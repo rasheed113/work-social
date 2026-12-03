@@ -56,11 +56,6 @@
       .join('<i class="ws-live-ticker-separator">◆</i>');
   }
 
-  function measure(ticker) {
-    const firstGroup = ticker.querySelector('.ws-live-ticker-group');
-    if (!firstGroup) return;
-    firstGroup.getBoundingClientRect();
-  }
 
   function render(force = false) {
     const ticker = document.querySelector(SELECTOR);
@@ -82,7 +77,6 @@
       </span></span>
     `;
 
-    requestAnimationFrame(() => measure(ticker));
   }
 
   function rotateLabel(now) {
@@ -111,10 +105,6 @@
       }
     }, 120);
 
-    window.addEventListener('resize', () => {
-      const ticker = document.querySelector(SELECTOR);
-      if (ticker) requestAnimationFrame(() => measure(ticker));
-    }, { passive: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
