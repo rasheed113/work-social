@@ -6,10 +6,7 @@
   let active = 0;
   let lastSignature = '';
   let initialized = false;
-  let frameId = 0;
-  let lastFrameTime = 0;
-  let offset = 0;
-  let groupWidth = 0;
+  let rotationTimer = 0;
   let nextRotation = 0;
 
   const clean = (value) => (value || '').replace(/\s+/g, ' ').trim();
@@ -62,8 +59,7 @@
   function measure(ticker) {
     const firstGroup = ticker.querySelector('.ws-live-ticker-group');
     if (!firstGroup) return;
-    groupWidth = firstGroup.getBoundingClientRect().width;
-    if (groupWidth > 0) offset %= groupWidth;
+    firstGroup.getBoundingClientRect();
   }
 
   function render(force = false) {
@@ -86,7 +82,6 @@
       </span></span>
     `;
 
-    offset = 0;
     requestAnimationFrame(() => measure(ticker));
   }
 
@@ -99,21 +94,6 @@
     if (label) label.textContent = categories[active];
   }
 
-  function animate(now) {
-    if (!lastFrameTime) lastFrameTime = now;
-    const delta = Math.min(50, now - lastFrameTime);
-    lastFrameTime = now;
-
-    const ticker = document.querySelector(SELECTOR);
-    const track = ticker?.querySelector('.ws-live-ticker-track');
-    if (track && groupWidth > 0) {
-      offset = (offset + (delta / 1000) * SPEED_PX_PER_SECOND) % groupWidth;
-      track.style.transform = `translate3d(${-offset}px, 0, 0)`;
-    }
-
-    rotateLabel(now);
-    frameId = requestAnimationFrame(animate);
-  }
 
   function boot() {
     if (initialized) return;
@@ -127,7 +107,7 @@
         window.clearInterval(wait);
         render(true);
         nextRotation = performance.now() + ROTATE_MS;
-        if (!frameId) frameId = requestAnimationFrame(animate);
+        if (!rotationTimer) rotationTimer = window.setInterval(() => rotateLabel(performance.now()), 250);
       }
     }, 120);
 
