@@ -5,10 +5,7 @@
   const SPEED_PX_PER_SECOND = 54;
   const WEATHER_REFRESH_MS = 15 * 60 * 1000;
   let initialized = false;
-  let frameId = 0;
-  let lastFrameTime = 0;
-  let offset = 0;
-  let groupWidth = 0;
+  let clockSyncTimer = 0;
   let currentWeather = null;
   let portal = null;
   let portalHost = null;
@@ -82,8 +79,7 @@
   function measure() {
     const group = portal?.querySelector('.wslc-group');
     if (!group) return;
-    groupWidth = group.getBoundingClientRect().width;
-    if (groupWidth > 0) offset = -groupWidth;
+    group.getBoundingClientRect();
   }
 
   async function loadWeather() {
@@ -105,22 +101,6 @@
     }, () => {}, { enableHighAccuracy:false, maximumAge:10*60*1000, timeout:10000 });
   }
 
-  function animate(now) {
-    if (!lastFrameTime) lastFrameTime = now;
-    const delta = Math.min(50, now - lastFrameTime);
-    lastFrameTime = now;
-    const current = ensurePortal();
-    if (current) {
-      syncClock();
-      const track = current.querySelector('.wslc-track');
-      if (track && groupWidth > 0) {
-        offset += (delta / 1000) * SPEED_PX_PER_SECOND;
-        if (offset >= 0) offset = -groupWidth;
-        track.style.transform = `translate3d(${offset}px,0,0)`;
-      }
-    }
-    frameId = requestAnimationFrame(animate);
-  }
 
   function boot() {
     if (initialized) return;
@@ -132,7 +112,7 @@
       ensurePortal();
       loadWeather();
       window.setInterval(loadWeather, WEATHER_REFRESH_MS);
-      if (!frameId) frameId = requestAnimationFrame(animate);
+      if (!clockSyncTimer) clockSyncTimer = window.setInterval(() => { const current = ensurePortal(); if (current) syncClock(); }, 500);
     }, 120);
     window.addEventListener('resize', () => requestAnimationFrame(measure), { passive:true });
   }
