@@ -18,8 +18,9 @@ main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance 
 }
 main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section > div:first-child span:first-child {
   color: #64748b !important;
-  font-size: 9px !important;
-  letter-spacing: .08em !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  letter-spacing: .045em !important;
   text-shadow: none !important;
 }
 main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section > div:last-child {
