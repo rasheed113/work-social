@@ -2,7 +2,6 @@
   const PROGRESS_TICKER_SELECTOR = '.wo-ticker';
   const PORTAL_CLASS = 'wslc-context-portal';
   const SOURCE_CLOCK_CLASS = 'wslc-source-clock';
-  const SPEED_PX_PER_SECOND = 54;
   const WEATHER_REFRESH_MS = 15 * 60 * 1000;
   let initialized = false;
   let clockSyncTimer = 0;
@@ -72,15 +71,8 @@
     const content = itemHtml(formatDate(new Date()));
     groups[0].innerHTML = content;
     groups[1].innerHTML = content;
-    groupWidth = 0;
-    requestAnimationFrame(measure);
   }
 
-  function measure() {
-    const group = portal?.querySelector('.wslc-group');
-    if (!group) return;
-    group.getBoundingClientRect();
-  }
 
   async function loadWeather() {
     if (!navigator.geolocation) return;
@@ -114,7 +106,6 @@
       window.setInterval(loadWeather, WEATHER_REFRESH_MS);
       if (!clockSyncTimer) clockSyncTimer = window.setInterval(() => { const current = ensurePortal(); if (current) syncClock(); }, 500);
     }, 120);
-    window.addEventListener('resize', () => requestAnimationFrame(measure), { passive:true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once:true }); else boot();
