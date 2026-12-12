@@ -6,6 +6,7 @@
   --ws-dna-blue:#2563EB; --ws-dna-cyan:#2563EB; --ws-dna-violet:#1D4ED8;
   --ws-dna-text:#111827; --ws-dna-text-soft:#4B5563; --ws-dna-muted:#6B7280;
   --ws-dna-primary-soft:#EFF6FF;
+  --font:'Poppins', sans-serif;
   --ws-dna-r-sm:12px; --ws-dna-r-md:16px; --ws-dna-r-lg:22px;
   --ws-dna-shadow:0 18px 48px rgba(17,24,39,.08); --ws-dna-shadow-soft:0 10px 30px rgba(17,24,39,.06);
   --ws-dna-focus:0 0 0 3px rgba(37,99,235,.14);
