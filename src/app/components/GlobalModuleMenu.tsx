@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { signOut } from '../../features/auth/api/signOut';
 import { accountModePath, getLastAccountMode, setLastAccountMode, type AccountMode } from '../../features/account/accountModePersistence';
-import { getRegisteredAccounts, refreshRegisteredAccount, registerAccount, type RegisteredAccount } from '../../features/account/accountSessionRegistry';
+import { getRegisteredAccounts, registerAccount, type RegisteredAccount } from '../../features/account/accountSessionRegistry';
 
 interface GlobalModuleMenuProps { onNavigate: (path: string) => void; }
 type ModuleId = 'social' | 'work' | 'expense' | 'diary';
@@ -75,14 +75,12 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
     setSwitchError(null);
     setSwitching(true);
     try {
-      const freshTarget = await refreshRegisteredAccount(account);
-      if (!freshTarget) {
-        throw new Error('This account session has expired. Sign in to this account again, then retry switching.');
-      }
-
+      // Activate the saved session through the single shared Supabase client.
+      // setSession refreshes an expired access token and persists any rotated
+      // refresh token in the same auth storage used by the rest of the app.
       const { data, error } = await supabase.auth.setSession({
-        access_token: freshTarget.access_token,
-        refresh_token: freshTarget.refresh_token,
+        access_token: account.session.access_token,
+        refresh_token: account.session.refresh_token,
       });
       if (error) throw error;
       if (!data.session) throw new Error('Supabase did not return an active session.');
