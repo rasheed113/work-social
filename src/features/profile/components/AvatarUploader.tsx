@@ -52,18 +52,18 @@ export function AvatarUploader({ userId, avatarUrl, onUploaded }: AvatarUploader
 
   return <div className="profile-avatar-editor premium-avatar-editor">
     <style>{`
-      .premium-avatar-editor { width:100%; max-width:320px; min-width:0; box-sizing:border-box; display:grid; justify-items:center; gap:10px; padding:14px; border:1px solid rgba(99,102,241,.14); border-radius:16px; background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,247,255,.92)); box-shadow:0 7px 20px rgba(15,23,42,.055),inset 0 1px 0 rgba(255,255,255,.98); overflow:hidden; }
-      .premium-avatar-editor .profile-avatar-preview { position:relative; width:160px; height:160px; max-width:100%; overflow:hidden; border:4px solid white; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,#eef2ff,#ecfeff); box-shadow:0 9px 25px rgba(79,70,229,.18),0 0 0 5px rgba(109,93,252,.07); }
-      .premium-avatar-editor .profile-avatar-preview::after { content:''; position:absolute; inset:0; border-radius:50%; box-shadow:inset 0 0 22px rgba(109,93,252,.10); pointer-events:none; }
-      .premium-avatar-editor > button { border:0; border-radius:999px; padding:9px 16px; font-weight:850; color:white; background:linear-gradient(135deg,#6d5dfc,#3b82f6,#22c1dc); box-shadow:0 7px 17px rgba(79,70,229,.20); cursor:pointer; }
+      .premium-avatar-editor { width:100%; max-width:320px; min-width:0; box-sizing:border-box; display:grid; justify-items:center; gap:10px; padding:14px; border:1px solid #E5E7EB; border-radius:16px; background:#FFFFFF; box-shadow:0 2px 10px rgba(17,24,39,.05); overflow:hidden; }
+      .premium-avatar-editor .profile-avatar-preview { position:relative; width:160px; height:160px; max-width:100%; overflow:hidden; border:4px solid #FFFFFF; border-radius:50%; display:grid; place-items:center; background:#F8F9FA; box-shadow:0 2px 8px rgba(17,24,39,.08); }
+      .premium-avatar-editor .profile-avatar-preview::after { content:''; position:absolute; inset:0; border-radius:50%; box-shadow:inset 0 0 12px rgba(17,24,39,.04); pointer-events:none; }
+      .premium-avatar-editor > button { border:0; border-radius:999px; padding:9px 16px; font-weight:850; color:white; background:#2563EB; box-shadow:0 2px 6px rgba(37,99,235,.16); cursor:pointer; }
       .premium-avatar-editor > button:disabled { opacity:.55; cursor:default; }
-      .premium-avatar-editor > div:not(.profile-avatar-preview) { width:100%; min-width:0; display:grid; gap:8px; padding:10px; box-sizing:border-box; border:1px solid rgba(99,102,241,.11); border-radius:12px; background:rgba(255,255,255,.72); }
-      .premium-avatar-editor label { display:grid; gap:4px; font-size:12px; font-weight:800; color:#334155; }
-      .premium-avatar-editor input[type=range] { width:100%; accent-color:#6d5dfc; }
-      .premium-avatar-editor > div:not(.profile-avatar-preview) button { border:0; border-radius:999px; padding:8px 12px; font-weight:800; cursor:pointer; background:rgba(15,23,42,.07); color:#17202a; }
-      .premium-avatar-editor > div:not(.profile-avatar-preview) button:first-of-type { background:linear-gradient(135deg,#6d5dfc,#22c1dc); color:white; box-shadow:0 5px 13px rgba(79,70,229,.16); }
-      .premium-avatar-editor > p { margin:0; text-align:center; font-size:12px; line-height:1.35; opacity:.58; }
-      .premium-avatar-editor > p[role=alert] { color:#b4232d; opacity:1; font-weight:700; }
+      .premium-avatar-editor > div:not(.profile-avatar-preview) { width:100%; min-width:0; display:grid; gap:8px; padding:10px; box-sizing:border-box; border:1px solid #E5E7EB; border-radius:12px; background:#F8F9FA; }
+      .premium-avatar-editor label { display:grid; gap:4px; font-size:12px; font-weight:800; color:#111827; }
+      .premium-avatar-editor input[type=range] { width:100%; accent-color:#2563EB; }
+      .premium-avatar-editor > div:not(.profile-avatar-preview) button { border:0; border-radius:999px; padding:8px 12px; font-weight:800; cursor:pointer; background:#EFF6FF; color:#4B5563; }
+      .premium-avatar-editor > div:not(.profile-avatar-preview) button:first-of-type { background:#2563EB; color:#FFFFFF; box-shadow:0 1px 4px rgba(37,99,235,.14); }
+      .premium-avatar-editor > p { margin:0; text-align:center; font-size:12px; line-height:1.35; color:#6B7280; opacity:1; }
+      .premium-avatar-editor > p[role=alert] { color:#B4232D; opacity:1; font-weight:700; }
     `}</style>
     <div className="profile-avatar-preview">
       {previewUrl ? <img src={previewUrl} alt="Profile avatar preview" style={selectedFile ? { width:`${Math.max(100,zoom*100)}%`, height:`${Math.max(100,zoom*100)}%`, maxWidth:'none', maxHeight:'none', transform:`translate(${offsetX/5}%, ${offsetY/5}%)`, objectFit:'cover', display:'block' } : { width:'100%', height:'100%', objectFit:'cover', display:'block' }} /> : <span aria-hidden="true">👤</span>}
