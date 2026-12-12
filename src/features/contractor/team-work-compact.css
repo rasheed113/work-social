@@ -65,8 +65,8 @@
   .ctd-card-icon{width:20px!important;height:20px!important;font-size:9px!important}
   .ctd-card-label{margin-top:3px!important;font-size:8px!important}
   .ctd-card-value{font-size:13px!important}
-  .ctd-card-caption{font-size:7.5px!important}
-  .ctd-card-open{font-size:7.5px!important;margin-top:2px!important}
+  .ctd-card-caption{font-size:8px!important}
+  .ctd-card-open{font-size:8px!important;margin-top:2px!important}
   .ctd-work-card{padding:7px!important}
 }
 @media (prefers-reduced-motion:reduce){
