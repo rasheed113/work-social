@@ -77,3 +77,26 @@ body:has(.co4-page) .work-social-router-shell{background:transparent}
 @media(max-width:620px){.co4-progress{grid-template-columns:110px minmax(0,1fr);gap:12px}.co4-ring{width:110px;height:110px}.co4-ring-inner{width:86px;height:86px}.co4-percent{font-size:23px}.co4-summary{grid-template-columns:1fr}.co4-hero{padding:17px}.co4-page{padding-top:13px}}
 @media(max-width:430px){.co4-progress{grid-template-columns:96px minmax(0,1fr);gap:9px}.co4-ring{width:96px;height:96px}.co4-ring-inner{width:75px;height:75px}.co4-percent{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.co4-settings:hover,.co4-summary-card:hover,.co4-team:hover,.co4-activity-row:hover,.co4-priority-btn:hover,.co4-btn:hover{transform:none}.co4-settings,.co4-summary-card,.co4-team,.co4-activity-row,.co4-priority-btn,.co4-btn{transition:none}}
+
+
+/* Uniform Design System — final light-surface normalization for Contractor Overview 3D. */
+body:has(.co4-page){background:var(--bg,#fff);color:var(--text,#111827);font-family:var(--font,'Poppins',sans-serif)}
+.co4-page{background:var(--bg,#fff)!important;color:var(--text,#111827)}
+.co4-page:before,.co4-page:after{display:none}
+.co4-brand,.co4-title,.co4-percent{color:var(--text,#111827);text-shadow:none;filter:none}
+.co4-title{-webkit-text-fill-color:currentColor;background:none}
+.co4-context,.co4-sub,.co4-muted,.co4-count{color:#4B5563;text-shadow:none}
+.co4-kicker,.co4-section-title{color:var(--primary,#2563EB);text-shadow:none}
+.co4-progress,.co4-hero,.co4-settings,.co4-kpi,.co4-summary-card,.co4-team,.co4-activity-row,.co4-empty,.co4-error,.co4-metric,.co4-remaining,.co4-priority{background:var(--surface,#F8F9FA)!important;border:1px solid var(--border,#E5E7EB)!important;box-shadow:0 2px 10px rgba(17,24,39,.045)!important}
+.co4-ring-inner{background:var(--bg,#fff)!important;border:1px solid var(--border,#E5E7EB);box-shadow:inset 0 1px 2px rgba(17,24,39,.04)}
+.co4-ring{box-shadow:none}
+.co4-ring::after,.co4-ring-inner::before,.co4-hero:after{display:none}
+.co4-ring::before{box-shadow:none}
+.co4-remaining{color:var(--text,#111827)}
+.co4-priority{background:var(--primary-soft,#EFF6FF)!important}
+.co4-bar{background:var(--border,#E5E7EB)}
+.co4-bar-fill{box-shadow:none}
+.co4-summary-icon,.co4-avatar{box-shadow:none}
+.co4-summary-card:hover,.co4-team:hover,.co4-activity-row:hover,.co4-settings:hover{box-shadow:0 5px 16px rgba(17,24,39,.07)!important}
+@media(max-width:620px){.co4-progress{max-width:620px}}
+@media(prefers-reduced-motion:reduce){.co4-page *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
