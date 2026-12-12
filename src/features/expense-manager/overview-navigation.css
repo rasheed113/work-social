@@ -5,22 +5,23 @@
   justify-content: center;
   margin: 0;
   padding: 0 11px;
-  border: 1px solid rgba(37,99,235,.13);
+  border: 1px solid #BFDBFE;
   border-radius: 10px;
-  background: linear-gradient(145deg, rgba(239,246,255,.96), rgba(248,250,252,.94));
-  color: #2563eb;
+  background: #EFF6FF;
+  color: #2563EB;
   font-size: 10px;
   font-weight: 900;
   line-height: 1;
-  box-shadow: 0 5px 12px rgba(37,99,235,.07), inset 0 1px 0 rgba(255,255,255,.98);
+  box-shadow: 0 1px 3px rgba(17,24,39,.04);
   white-space: nowrap;
   transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, background 150ms ease;
 }
 
 .expense-overview__card:has(.expense-overview__budget) .expense-overview__card-action:hover {
-  border-color: rgba(37,99,235,.24);
-  background: linear-gradient(145deg, #fff, #eef2ff);
-  box-shadow: 0 7px 15px rgba(37,99,235,.11), inset 0 1px 0 #fff;
+  border-color: #2563EB;
+  background: #F8F9FA;
+  color: #1D4ED8;
+  box-shadow: 0 2px 6px rgba(37,99,235,.08);
   transform: translateY(-1px);
 }
 
@@ -35,8 +36,11 @@
 /* Overview financial summary: compact presentation only. Data, calculations and period semantics remain in ExpenseOverviewDashboard. */
 .expense-overview .expense-overview__grid > .expense-overview__card.expense-overview__balance {
   padding: 13px 14px;
+  border: 1px solid #E5E7EB;
   border-radius: 16px;
-  box-shadow: 0 12px 28px rgba(15,23,42,.16), inset 0 1px 0 rgba(255,255,255,.12);
+  background: #FFFFFF;
+  color: #111827;
+  box-shadow: 0 2px 8px rgba(17,24,39,.05);
 }
 
 .expense-overview .expense-overview__grid > .expense-overview__card.expense-overview__balance .expense-overview__balance-top {
@@ -60,8 +64,11 @@
 
 .expense-overview .expense-overview__grid > .expense-overview__card.expense-overview__metric {
   padding: 12px 14px;
+  border: 1px solid #E5E7EB;
   border-radius: 16px;
-  box-shadow: 0 9px 22px rgba(15,23,42,.055), inset 0 1px 0 rgba(255,255,255,.95);
+  background: #F8F9FA;
+  color: #111827;
+  box-shadow: 0 2px 7px rgba(17,24,39,.04);
 }
 
 .expense-overview .expense-overview__grid > .expense-overview__card.expense-overview__metric .expense-overview__metric-value {
