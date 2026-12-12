@@ -211,3 +211,17 @@
   .wo .wo-finbox strong{font-size:10px!important}
   .wo .wo-live-map-health,.wo .wo-live-finance-orbit{padding:7px!important}
 }
+
+
+/* Worker Overview ticker only — remove inherited dark hero surface without changing motion. */
+.wo .wo-ticker{
+  background:linear-gradient(90deg,#ffffff 0%,#f8f9fa 50%,#ffffff 100%)!important;
+  color:#4b5563!important;
+  border-top:1px solid #e5e7eb!important;
+  border-bottom:1px solid #e5e7eb!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+.wo .wo-ticker div{
+  color:#374151!important;
+  text-shadow:none!important;
+}
