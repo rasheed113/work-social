@@ -149,3 +149,65 @@
   .co5-page .cosa,.co5-page .cofi,.co5-page .wsi,.co5-page .ctwi{padding:13px!important}
   .co5-page .cosa-head p,.co5-page .cofi-head p,.co5-page .wsi-copy,.co5-page .ctwi-copy{font-size:11px!important;line-height:1.5!important}
 }
+
+
+/* Worker Overview cards 02–04: nested surfaces and generated SVG panels. */
+.wo .wo-prism-facet{
+  background:linear-gradient(145deg,#ffffff,#f8f9fa 72%,#eff6ff)!important;
+  color:#111827!important;
+  border:1px solid #bfdbfe!important;
+  box-shadow:0 5px 14px rgba(17,24,39,.08)!important;
+  backdrop-filter:blur(10px)!important;
+}
+.wo .wo-prism-facet b{color:#4b5563!important}
+.wo .wo-prism-facet strong{color:#111827!important}
+.wo .wo-prism-value{text-shadow:none!important}
+.wo .wo-finbox{
+  background:#f8f9fa!important;
+  color:#111827!important;
+  border:1px solid #e5e7eb!important;
+}
+.wo .wo-finbox small{color:#4b5563!important}
+.wo .wo-finbox strong{color:#111827!important}
+.wo .wo-rem{
+  background:#eff6ff!important;
+  color:#374151!important;
+  border:1px solid #bfdbfe!important;
+  border-left:3px solid #2563eb!important;
+}
+.wo .wo-live-map-health{
+  background:linear-gradient(145deg,#ffffff,#f8f9fa 65%,#eff6ff)!important;
+  border:1px solid #dbeafe!important;
+  box-shadow:0 5px 16px rgba(17,24,39,.06)!important;
+}
+.wo .wo-live-map-health text{fill:#374151!important}
+.wo .wo-live-map-health path{stroke:#93c5fd!important}
+.wo .wo-live-map-health circle[fill^="rgba"]{
+  fill:#eff6ff!important;
+  fill-opacity:1!important;
+}
+.wo .wo-live-map-health circle[stroke]{
+  fill:#ffffff!important;
+  stroke-width:2!important;
+}
+.wo .wo-live-finance-orbit{
+  background:radial-gradient(circle at 50% 48%,#eff6ff,#ffffff 70%)!important;
+  border:1px solid #dbeafe!important;
+  box-shadow:0 6px 18px rgba(17,24,39,.07)!important;
+}
+.wo .wo-live-finance-orbit text{font-family:inherit!important}
+.wo .wo-health-note{
+  background:linear-gradient(90deg,#eff6ff,#f8f9fa)!important;
+  border:1px solid #dbeafe!important;
+  border-left:3px solid #2563eb!important;
+  color:#374151!important;
+}
+@media(max-width:620px){
+  .wo .wo-prism-facet{padding:8px!important}
+  .wo .wo-prism-facet b{font-size:8px!important;line-height:1.35!important}
+  .wo .wo-prism-facet strong{font-size:10px!important}
+  .wo .wo-finbox{padding:9px 6px!important}
+  .wo .wo-finbox small{font-size:8px!important}
+  .wo .wo-finbox strong{font-size:10px!important}
+  .wo .wo-live-map-health,.wo .wo-live-finance-orbit{padding:7px!important}
+}
