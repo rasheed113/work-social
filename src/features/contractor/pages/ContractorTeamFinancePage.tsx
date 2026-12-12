@@ -75,7 +75,7 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
 .tf-nums strong{display:block;margin-top:2px;font-size:9px;white-space:nowrap}
 .tf-actions{grid-column:1/-1;display:flex;gap:6px}
 .tf-btn{flex:1;min-height:29px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:7px;font-weight:950;cursor:pointer}
-.tf-btn:hover{background:#dbeafe}
+.tf-btn:hover{background:#eff6ff}
 .tf-btn.pay{background:#2563eb;color:#fff;border-color:#2563eb}.tf-btn.pay:hover{background:#1d4ed8}
 .tf-state{padding:15px;border-radius:12px;background:#f8f9fa;border:1px solid #e5e7eb;color:#4b5563;font-size:10px;text-align:center}
 .tf-overlay{position:fixed;inset:0;z-index:1400;padding:40px 10px 20px;overflow:auto;background:rgba(17,24,39,.38);backdrop-filter:blur(3px)}
