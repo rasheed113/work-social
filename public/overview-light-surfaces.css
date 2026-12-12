@@ -29,41 +29,123 @@
 .wo .wo-empty,.wo .wo-error{background:#f8f9fa!important;color:#374151!important;border:1px solid #e5e7eb!important}
 .wo .wo-flow{background:#f8f9fa!important;color:#111827!important;border:1px solid #e5e7eb!important}
 .wo .wo-node{color:#111827!important}
-.co4-page .cosa{background:linear-gradient(145deg,#fff,#f8fafc)!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:0 4px 16px rgba(17,24,39,.06)!important}
-.co4-page .cosa:after{border-color:rgba(37,99,235,.08)!important}
-.co4-page .cosa-atmosphere:before{background:radial-gradient(circle,rgba(37,99,235,.07),transparent 68%)!important}
-.co4-page .cosa-atmosphere:after{background:radial-gradient(circle,rgba(99,102,241,.06),transparent 68%)!important}
-.co4-page .cosa-kicker,.co4-page .cosa-primary-copy>span{color:#2563eb!important}
-.co4-page .cosa h2,.co4-page .cosa-primary-copy strong,.co4-page .cosa-node strong{color:#111827!important}
-.co4-page .cosa-head p,.co4-page .cosa-primary-copy p,.co4-page .cosa-node p,.co4-page .cosa-node small,.co4-page .cosa-count span,.co4-page .cosa-foot{color:#6b7280!important}
-.co4-page .cosa-count,.co4-page .cosa-primary,.co4-page .cosa-node{background:#f8f9fa!important;border:1px solid #e5e7eb!important;box-shadow:none!important}
-.co4-page .cosa-primary.risk{border-color:#fecaca!important;background:#fef2f2!important}
-.co4-page .cosa-primary.work{border-color:#bfdbfe!important;background:#eff6ff!important}
-.co4-page .cosa-primary.clear{border-color:#bbf7d0!important;background:#f0fdf4!important}
-.co4-page .cosa-orb{background:#eff6ff!important;border-color:#bfdbfe!important;box-shadow:none!important}
-.co4-page .cosa-orb span{color:#2563eb!important}
-.co4-page .cosa-node-icon{background:#eff6ff!important;color:#1d4ed8!important}
-.co4-page .cosa-node.risk .cosa-node-icon{background:#fef2f2!important;color:#b91c1c!important}
-.co4-page .cosa-node.warning .cosa-node-icon{background:#fffbeb!important;color:#b45309!important}
-.co4-page .cosa-count.active strong{color:#b91c1c!important}.co4-page .cosa-count.clear strong{color:#15803d!important}
-.co4-page .cosa-primary button{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
-.co4-page .cosa-meter b{background:linear-gradient(90deg,#dc2626,#f59e0b)!important}
-.co4-page .cosa-foot{border-color:#e5e7eb!important}
-.co4-page .cofi{background:linear-gradient(145deg,#fff,#f8fafc)!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:0 4px 16px rgba(17,24,39,.06)!important}
-.co4-page .cofi-head,.co4-page .cofi-command,.co4-page .cofi-data,.co4-page .cofi-node,.co4-page .cofi-secondary,.co4-page .cofi-bottom{background:#f8f9fa!important;color:#111827!important;border-color:#e5e7eb!important;box-shadow:none!important}
-.co4-page .cofi-eyebrow,.co4-page .cofi-marker,.co4-page .cofi-coverage-label{color:#2563eb!important}
-.co4-page .cofi-state,.co4-page .cofi-core-value,.co4-page .cofi-primary,.co4-page .cofi-node strong{color:#111827!important}
-.co4-page .cofi p,.co4-page .cofi small,.co4-page .cofi-source{color:#6b7280!important}
-.co4-page .cofi-core-stage{background:radial-gradient(circle,#eff6ff,#fff 72%)!important;border-color:#dbeafe!important;box-shadow:none!important}
-.co4-page .cofi-shadow,.co4-page .cofi-halo{opacity:.12!important}
-.co4-page .cofi-ring{border-color:#bfdbfe!important;box-shadow:0 0 0 5px #eff6ff!important}
-.co4-page .codpr,.co4-page .coec{background:linear-gradient(105deg,#fff,#f8fafc 55%,#eff6ff)!important;border:1px solid #dbeafe!important;box-shadow:0 3px 10px rgba(17,24,39,.05)!important;color:#111827!important}
-.co4-page .codpr:before,.co4-page .codpr:after,.co4-page .coec:before,.co4-page .coec:after{background:linear-gradient(90deg,#fff,transparent)!important}
-.co4-page .codpr-glow,.co4-page .coec-glow{opacity:.15!important}
-.co4-page .codpr-label,.co4-page .coec-label{background:#eff6ff!important;color:#1d4ed8!important;border:1px solid #bfdbfe!important;box-shadow:none!important;text-shadow:none!important}
-.co4-page .codpr-label i,.co4-page .coec-label i{background:#2563eb!important;box-shadow:0 0 6px rgba(37,99,235,.3)!important}
-.co4-page .codpr-item,.co4-page .coec-track span{color:#374151!important;text-shadow:none!important}
-.co4-page .coec-time{color:#1d4ed8!important;text-shadow:none!important;filter:none!important}
-.co4-page .codpr-track,.co4-page .coec-track{filter:none!important}
-@media(max-width:620px){.wo .wo-field{min-height:330px}.wo .wo-star-node{width:104px;padding:8px}.co4-page .cosa,.co4-page .cofi{padding:12px}}
+.co5-page .cosa{background:linear-gradient(145deg,#fff,#f8fafc)!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:0 4px 16px rgba(17,24,39,.06)!important}
+.co5-page .cosa:after{border-color:rgba(37,99,235,.08)!important}
+.co5-page .cosa-atmosphere:before{background:radial-gradient(circle,rgba(37,99,235,.07),transparent 68%)!important}
+.co5-page .cosa-atmosphere:after{background:radial-gradient(circle,rgba(99,102,241,.06),transparent 68%)!important}
+.co5-page .cosa-kicker,.co5-page .cosa-primary-copy>span{color:#2563eb!important}
+.co5-page .cosa h2,.co5-page .cosa-primary-copy strong,.co5-page .cosa-node strong{color:#111827!important}
+.co5-page .cosa-head p,.co5-page .cosa-primary-copy p,.co5-page .cosa-node p,.co5-page .cosa-node small,.co5-page .cosa-count span,.co5-page .cosa-foot{color:#6b7280!important}
+.co5-page .cosa-count,.co5-page .cosa-primary,.co5-page .cosa-node{background:#f8f9fa!important;border:1px solid #e5e7eb!important;box-shadow:none!important}
+.co5-page .cosa-primary.risk{border-color:#fecaca!important;background:#fef2f2!important}
+.co5-page .cosa-primary.work{border-color:#bfdbfe!important;background:#eff6ff!important}
+.co5-page .cosa-primary.clear{border-color:#bbf7d0!important;background:#f0fdf4!important}
+.co5-page .cosa-orb{background:#eff6ff!important;border-color:#bfdbfe!important;box-shadow:none!important}
+.co5-page .cosa-orb span{color:#2563eb!important}
+.co5-page .cosa-node-icon{background:#eff6ff!important;color:#1d4ed8!important}
+.co5-page .cosa-node.risk .cosa-node-icon{background:#fef2f2!important;color:#b91c1c!important}
+.co5-page .cosa-node.warning .cosa-node-icon{background:#fffbeb!important;color:#b45309!important}
+.co5-page .cosa-count.active strong{color:#b91c1c!important}.co5-page .cosa-count.clear strong{color:#15803d!important}
+.co5-page .cosa-primary button{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+.co5-page .cosa-meter b{background:linear-gradient(90deg,#dc2626,#f59e0b)!important}
+.co5-page .cosa-foot{border-color:#e5e7eb!important}
+.co5-page .cofi{background:linear-gradient(145deg,#fff,#f8fafc)!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:0 4px 16px rgba(17,24,39,.06)!important}
+.co5-page .cofi-head,.co5-page .cofi-command,.co5-page .cofi-data,.co5-page .cofi-node,.co5-page .cofi-secondary,.co5-page .cofi-bottom{background:#f8f9fa!important;color:#111827!important;border-color:#e5e7eb!important;box-shadow:none!important}
+.co5-page .cofi-eyebrow,.co5-page .cofi-marker,.co5-page .cofi-coverage-label{color:#2563eb!important}
+.co5-page .cofi-state,.co5-page .cofi-core-value,.co5-page .cofi-primary,.co5-page .cofi-node strong{color:#111827!important}
+.co5-page .cofi p,.co5-page .cofi small,.co5-page .cofi-source{color:#6b7280!important}
+.co5-page .cofi-core-stage{background:radial-gradient(circle,#eff6ff,#fff 72%)!important;border-color:#dbeafe!important;box-shadow:none!important}
+.co5-page .cofi-shadow,.co5-page .cofi-halo{opacity:.12!important}
+.co5-page .cofi-ring{border-color:#bfdbfe!important;box-shadow:0 0 0 5px #eff6ff!important}
+.co5-page .codpr,.co5-page .coec{background:linear-gradient(105deg,#fff,#f8fafc 55%,#eff6ff)!important;border:1px solid #dbeafe!important;box-shadow:0 3px 10px rgba(17,24,39,.05)!important;color:#111827!important}
+.co5-page .codpr:before,.co5-page .codpr:after,.co5-page .coec:before,.co5-page .coec:after{background:linear-gradient(90deg,#fff,transparent)!important}
+.co5-page .codpr-glow,.co5-page .coec-glow{opacity:.15!important}
+.co5-page .codpr-label,.co5-page .coec-label{background:#eff6ff!important;color:#1d4ed8!important;border:1px solid #bfdbfe!important;box-shadow:none!important;text-shadow:none!important}
+.co5-page .codpr-label i,.co5-page .coec-label i{background:#2563eb!important;box-shadow:0 0 6px rgba(37,99,235,.3)!important}
+.co5-page .codpr-item,.co5-page .coec-track span{color:#374151!important;text-shadow:none!important}
+.co5-page .coec-time{color:#1d4ed8!important;text-shadow:none!important;filter:none!important}
+.co5-page .codpr-track,.co5-page .coec-track{filter:none!important}
+@media(max-width:620px){.wo .wo-field{min-height:330px}.wo .wo-star-node{width:104px;padding:8px}.co5-page .cosa,.co5-page .cofi{padding:12px}}
 @media(prefers-reduced-motion:reduce){.wo .wo-field:before,.wo .wo-field-star,.wo .wo-field-core,.wo .wo-star-node:before,.wo .wo-prism:after,.wo .wo-prism-core{animation:none!important}}
+
+
+/* Nested cards inside Contractor Overview — use the actual .co5-page root. */
+.co5-page .cosa,.co5-page .cofi,.co5-page .wsi,.co5-page .ctwi{
+  color:#111827!important;
+  background:#fff!important;
+  border:1px solid #e5e7eb!important;
+  box-shadow:0 4px 16px rgba(17,24,39,.06)!important;
+}
+.co5-page .cosa-primary,.co5-page .cosa-count,.co5-page .cosa-node,
+.co5-page .cofi-head,.co5-page .cofi-command,.co5-page .cofi-data,
+.co5-page .cofi-node,.co5-page .cofi-secondary,.co5-page .cofi-bottom,
+.co5-page .wsi-stage,.co5-page .wsi-signals>*,.co5-page .wsi-foot,
+.co5-page .ctwi-lead,.co5-page .ctwi-team,.co5-page .ctwi-output,
+.co5-page .ctwi-metrics>div,.co5-page .ctwi-team-foot,.co5-page .ctwi-foot{
+  background:#f8f9fa!important;
+  color:#111827!important;
+  border-color:#e5e7eb!important;
+  box-shadow:none!important;
+}
+.co5-page .cosa h2,.co5-page .cosa strong,.co5-page .cofi h2,
+.co5-page .cofi strong,.co5-page .wsi-title,.co5-page .wsi-signals strong,
+.co5-page .ctwi-title,.co5-page .ctwi-team-name,.co5-page .ctwi-metrics strong,
+.co5-page .ctwi-output-value{color:#111827!important}
+.co5-page .cosa p,.co5-page .cosa small,.co5-page .cosa-node p,
+.co5-page .cofi p,.co5-page .cofi small,.co5-page .cofi-source,
+.co5-page .wsi-copy,.co5-page .wsi-axis,.co5-page .wsi-foot,
+.co5-page .ctwi-copy,.co5-page .ctwi-team-number,.co5-page .ctwi-contribution,
+.co5-page .ctwi-foot small,.co5-page .ctwi-lead small{
+  color:#4b5563!important;
+}
+.co5-page .cosa-kicker,.co5-page .cofi-eyebrow,.co5-page .wsi-kicker,
+.co5-page .ctwi-kicker{color:#2563eb!important}
+.co5-page .cofi-core-stage{background:radial-gradient(circle,#eff6ff,#fff 72%)!important}
+.co5-page .cofi-chamber{background:radial-gradient(circle at 30% 20%,#fff,#dbeafe 58%,#eff6ff 100%)!important;border-color:#bfdbfe!important;box-shadow:inset 0 0 18px rgba(37,99,235,.08)!important}
+.co5-page .cofi-core-value strong{color:#1e3a8a!important;text-shadow:none!important}
+.co5-page .cofi-core-value span,.co5-page .cofi-marker{color:#1d4ed8!important}
+.co5-page .cofi-marker{background:#eff6ff!important;border-color:#bfdbfe!important}
+.co5-page .cofi-ring.ring-track{border-color:#dbeafe!important}
+.co5-page .cofi-ring.ring-progress{border-top-color:#2563eb!important;border-right-color:#818cf8!important}
+.co5-page .cofi-node b{background:#eff6ff!important;color:#1d4ed8!important}
+.co5-page .cofi-state{background:#f8f9fa!important;color:#374151!important;border-color:#e5e7eb!important}
+.co5-page .wsi-range{color:#374151!important;background:#f8f9fa!important;border-color:#e5e7eb!important}
+.co5-page .wsi-range[aria-pressed="true"]{color:#fff!important;background:#2563eb!important;border-color:#2563eb!important}
+.co5-page .wsi-signal-label,.co5-page .wsi-signal-value{color:#374151!important}
+.co5-page .ctwi-lead span,.co5-page .ctwi-metrics span,.co5-page .ctwi-team-foot span,
+.co5-page .ctwi-foot span{color:#4b5563!important}
+.co5-page .ctwi-lead strong,.co5-page .ctwi-progress-line strong{color:#1d4ed8!important}
+.co5-page .ctwi-signal{color:#374151!important}
+.co5-page .ctwi-signal.up{color:#047857!important}
+.co5-page .ctwi-signal.down{color:#9a3412!important}
+.co5-page .ctwi-signal.steady{color:#4338ca!important}
+
+/* Worker Overview typography: improve contrast and minimum readable sizes in nested surfaces. */
+.wo .wo-brand small,.wo .wo-copy,.wo .wo-muted,.wo .wo-stat small,
+.wo .wo-team small,.wo .wo-finbox small,.wo .wo-field-label,
+.wo .wo-field-footer,.wo .wo-prism-meta span,.wo .wo-prism-facet b{
+  color:#4b5563!important;
+}
+.wo .wo-k,.wo .wo-eyebrow,.wo .wo-field-status{color:#1d4ed8!important}
+.wo .wo-time,.wo h2,.wo .wo-brand b,.wo .wo-stat strong,
+.wo .wo-team b,.wo .wo-finbox strong,.wo .wo-prism-value,
+.wo .wo-prism-facet strong{color:#111827!important}
+.wo .wo-muted,.wo .wo-copy{font-size:12px!important;line-height:1.55!important}
+.wo .wo-eyebrow,.wo .wo-k{font-size:10px!important}
+.wo .wo-stat small,.wo .wo-team small,.wo .wo-finbox small,
+.wo .wo-field-label,.wo .wo-field-status,.wo .wo-field-footer,
+.wo .wo-prism-meta span,.wo .wo-prism-facet b{font-size:9px!important;line-height:1.4!important}
+.wo .wo-stat strong,.wo .wo-team b,.wo .wo-finbox strong{font-size:14px!important}
+.wo .wo-team em{color:#4338ca!important;font-size:10px!important}
+.wo .wo-mini{background:#eff6ff!important;color:#1d4ed8!important;border-color:#bfdbfe!important}
+.wo .wo-rem{background:#eff6ff!important;color:#374151!important;border-left-color:#2563eb!important;font-size:11px!important}
+.wo .wo-empty,.wo .wo-error{font-size:11px!important;line-height:1.5!important}
+.wo .wo-star-node small,.wo .wo-field-core small,.wo .wo-field-core em{font-size:8px!important;color:#4b5563!important}
+.wo .wo-prism-facet b,.wo .wo-prism-value small,.wo .wo-prism-value em{color:#374151!important}
+.wo .wo-prism-meta b{color:#1d4ed8!important}
+@media(max-width:620px){
+  .wo .wo-copy,.wo .wo-muted{font-size:12px!important}
+  .wo .wo-stat small,.wo .wo-team small,.wo .wo-finbox small{font-size:9px!important}
+  .co5-page .cosa,.co5-page .cofi,.co5-page .wsi,.co5-page .ctwi{padding:13px!important}
+  .co5-page .cosa-head p,.co5-page .cofi-head p,.co5-page .wsi-copy,.co5-page .ctwi-copy{font-size:11px!important;line-height:1.5!important}
+}
