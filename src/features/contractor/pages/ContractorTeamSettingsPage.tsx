@@ -5,7 +5,7 @@ import { supabase } from '../../../lib/supabase/client';
 
 interface Props { profileId: string; teamNumber: string; }
 type Team = { team_number: number; name: string; purpose: string; created_at: string };
-const shell={width:'100%',maxWidth:760,minHeight:'100%',margin:'0 auto',padding:'14px 12px 104px',boxSizing:'border-box' as const,background:'#FFFFFF',color:'#111827',fontFamily:"'Poppins',sans-serif'};
+const shell={width:'100%',maxWidth:760,minHeight:'100%',margin:'0 auto',padding:'14px 12px 104px',boxSizing:'border-box' as const,background:'#FFFFFF',color:'#111827',fontFamily:"'Poppins', sans-serif"};
 const card={padding:16,border:'1px solid #E5E7EB',borderRadius:12,background:'#FFFFFF',boxShadow:'0 2px 8px rgba(17,24,39,.04)'};
 export function ContractorTeamSettingsPage({profileId,teamNumber}:Props){
  const [team,setTeam]=useState<Team|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
