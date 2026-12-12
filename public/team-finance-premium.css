@@ -1,1 +1,40 @@
-.ctf-page .ctf-select{appearance:none;-webkit-appearance:none;min-height:40px;margin-top:6px;padding:0 38px 0 12px;border:1px solid rgba(79,70,229,.2);border-radius:11px;background:linear-gradient(145deg,#ffffff 0%,#f5f7ff 52%,#eef2ff 100%);background-image:linear-gradient(145deg,#ffffff 0%,#f5f7ff 52%,#eef2ff 100%),linear-gradient(45deg,transparent 50%,#4f46e5 50%),linear-gradient(135deg,#4f46e5 50%,transparent 50%);background-position:0 0,calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:100% 100%,5px 5px,5px 5px;background-repeat:no-repeat;color:#1e293b;font-size:9px;font-weight:850;letter-spacing:.01em;box-shadow:0 8px 18px rgba(79,70,229,.09),inset 0 1px 0 rgba(255,255,255,.95);cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}.ctf-page .ctf-select:hover{border-color:rgba(79,70,229,.36);box-shadow:0 10px 22px rgba(79,70,229,.13),inset 0 1px 0 rgba(255,255,255,.98);transform:translateY(-1px)}.ctf-page .ctf-select:focus{outline:none;border-color:rgba(79,70,229,.5);box-shadow:0 0 0 3px rgba(99,102,241,.12),0 10px 22px rgba(79,70,229,.13),inset 0 1px 0 rgba(255,255,255,.98)}.ctf-page .ctf-select option{background:#fff;color:#172033;font-weight:700}
+.ctf-page .ctf-select{
+  appearance:none;
+  -webkit-appearance:none;
+  min-height:40px;
+  margin-top:6px;
+  padding:0 38px 0 12px;
+  border:1px solid var(--border,#E5E7EB);
+  border-radius:11px;
+  background-color:var(--bg,#FFFFFF);
+  background-image:linear-gradient(45deg,transparent 50%,var(--primary,#2563EB) 50%),linear-gradient(135deg,var(--primary,#2563EB) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+  color:var(--text,#111827);
+  font-family:var(--font,'Poppins',sans-serif);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.01em;
+  box-shadow:0 2px 7px rgba(17,24,39,.04);
+  cursor:pointer;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease
+}
+.ctf-page .ctf-select:hover{
+  border-color:#BFDBFE;
+  box-shadow:0 4px 10px rgba(37,99,235,.07)
+}
+.ctf-page .ctf-select:focus-visible{
+  outline:2px solid var(--primary,#2563EB);
+  outline-offset:2px;
+  border-color:var(--primary,#2563EB);
+  box-shadow:0 0 0 3px var(--primary-soft,#EFF6FF)
+}
+.ctf-page .ctf-select option{
+  background:var(--bg,#FFFFFF);
+  color:var(--text,#111827);
+  font-weight:600
+}
+@media(prefers-reduced-motion:reduce){
+  .ctf-page .ctf-select{transition:none!important}
+}
