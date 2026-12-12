@@ -30,6 +30,10 @@ export async function refreshRegisteredAccount(account: RegisteredAccount): Prom
     refresh_token: account.session.refresh_token,
   });
   if (error || !data.session) return null;
+
+  // Supabase refresh tokens rotate. Persist the replacement immediately so a
+  // later failure while activating the global client cannot leave a consumed token.
+  registerAccount({ ...account, session: data.session });
   return data.session;
 }
 
