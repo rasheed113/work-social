@@ -1,0 +1,69 @@
+/* Worker + Contractor Overview only — light Uniform Design System surfaces. */
+.wo{background:#fff!important;color:#111827!important}
+.wo .wo-hero,.wo .wo-card{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:0 3px 14px rgba(17,24,39,.06)!important}
+.wo .wo-brand,.wo .wo-brand b,.wo h1,.wo h2,.wo .wo-time,.wo .wo-stat strong,.wo .wo-team strong,.wo .wo-finbox strong,.wo .wo-prism-value{color:#111827!important}
+.wo .wo-brand small,.wo .wo-copy,.wo .wo-muted,.wo .wo-stat small,.wo .wo-team small,.wo .wo-finbox small,.wo .wo-field-label,.wo .wo-field-footer{color:#6b7280!important}
+.wo .wo-k,.wo .wo-eyebrow{color:#2563eb!important}
+.wo .wo-set,.wo .wo-btn{background:#eff6ff!important;color:#1d4ed8!important;border:1px solid #bfdbfe!important}
+.wo .wo-live{background:#eff6ff!important;border-color:#bfdbfe!important;color:#1d4ed8!important}
+.wo .wo-ticker{background:#f8f9fa!important;border-block-color:#e5e7eb!important;color:#4b5563!important}
+.wo .wo-field{background:radial-gradient(circle at 50% 50%,rgba(37,99,235,.08),transparent 24%),linear-gradient(145deg,#fff,#f8fafc 58%,#eff6ff)!important;border:1px solid #dbeafe!important;box-shadow:0 8px 24px rgba(17,24,39,.06)!important}
+.wo .wo-field:after{background:radial-gradient(circle at 50% 50%,transparent 0,transparent 40%,rgba(37,99,235,.035) 100%)!important}
+.wo .wo-field-grid{opacity:.7!important;background-image:linear-gradient(rgba(37,99,235,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.055) 1px,transparent 1px)!important}
+.wo .wo-field-star{background:#2563eb!important;box-shadow:0 0 9px rgba(37,99,235,.35)!important}
+.wo .wo-field-lines span{background:linear-gradient(90deg,rgba(37,99,235,.38),rgba(99,102,241,.12),transparent)!important;box-shadow:0 0 8px rgba(37,99,235,.12)!important}
+.wo .wo-field-core{background:radial-gradient(circle at 34% 28%,#fff,rgba(219,234,254,.95) 40%,rgba(239,246,255,.98) 100%)!important;border-color:#93c5fd!important;box-shadow:0 0 0 10px rgba(37,99,235,.025),0 0 35px rgba(37,99,235,.12),inset 0 0 25px rgba(37,99,235,.06)!important}
+.wo .wo-field-core small,.wo .wo-field-core em{color:#4b5563!important}
+.wo .wo-field-core strong{background:linear-gradient(180deg,#1e3a8a,#2563eb,#4f46e5)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.wo .wo-star-node{background:linear-gradient(145deg,#fff,#f8fafc 72%,#eff6ff)!important;color:#111827!important;border:1px solid #dbeafe!important;box-shadow:0 8px 20px rgba(17,24,39,.08),inset 0 1px 0 #fff!important;backdrop-filter:blur(13px)}
+.wo .wo-star-node b{color:#111827!important}
+.wo .wo-star-node small{color:#6b7280!important}
+.wo .wo-star-node i{background:linear-gradient(90deg,#2563eb,#818cf8)!important}
+.wo .wo-field-status{color:#2563eb!important}
+.wo .wo-prism{background:radial-gradient(circle at 50% 46%,rgba(37,99,235,.09),transparent 25%),linear-gradient(145deg,#fff,#f8fafc 55%,#eff6ff)!important;border:1px solid #dbeafe!important;box-shadow:0 8px 24px rgba(17,24,39,.06)!important}
+.wo .wo-prism:before{background:radial-gradient(ellipse at center,transparent 28%,rgba(37,99,235,.035) 80%)!important}
+.wo .wo-prism-grid{background-image:linear-gradient(rgba(37,99,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.05) 1px,transparent 1px)!important}
+.wo .wo-prism-value,.wo .wo-prism-meta,.wo .wo-prism-facet{color:#374151!important}
+.wo .wo-finbox,.wo .wo-stat,.wo .wo-mini,.wo .wo-team,.wo .wo-node{background:#f8f9fa!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:0 2px 8px rgba(17,24,39,.04)!important}
+.wo .wo-arrow,.wo .cyan{color:#2563eb!important}.wo .violet{color:#6d28d9!important}.wo .lime{color:#15803d!important}
+.wo .wo-empty,.wo .wo-error{background:#f8f9fa!important;color:#374151!important;border:1px solid #e5e7eb!important}
+.wo .wo-flow{background:#f8f9fa!important;color:#111827!important;border:1px solid #e5e7eb!important}
+.wo .wo-node{color:#111827!important}
+.co4-page .cosa{background:linear-gradient(145deg,#fff,#f8fafc)!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:0 4px 16px rgba(17,24,39,.06)!important}
+.co4-page .cosa:after{border-color:rgba(37,99,235,.08)!important}
+.co4-page .cosa-atmosphere:before{background:radial-gradient(circle,rgba(37,99,235,.07),transparent 68%)!important}
+.co4-page .cosa-atmosphere:after{background:radial-gradient(circle,rgba(99,102,241,.06),transparent 68%)!important}
+.co4-page .cosa-kicker,.co4-page .cosa-primary-copy>span{color:#2563eb!important}
+.co4-page .cosa h2,.co4-page .cosa-primary-copy strong,.co4-page .cosa-node strong{color:#111827!important}
+.co4-page .cosa-head p,.co4-page .cosa-primary-copy p,.co4-page .cosa-node p,.co4-page .cosa-node small,.co4-page .cosa-count span,.co4-page .cosa-foot{color:#6b7280!important}
+.co4-page .cosa-count,.co4-page .cosa-primary,.co4-page .cosa-node{background:#f8f9fa!important;border:1px solid #e5e7eb!important;box-shadow:none!important}
+.co4-page .cosa-primary.risk{border-color:#fecaca!important;background:#fef2f2!important}
+.co4-page .cosa-primary.work{border-color:#bfdbfe!important;background:#eff6ff!important}
+.co4-page .cosa-primary.clear{border-color:#bbf7d0!important;background:#f0fdf4!important}
+.co4-page .cosa-orb{background:#eff6ff!important;border-color:#bfdbfe!important;box-shadow:none!important}
+.co4-page .cosa-orb span{color:#2563eb!important}
+.co4-page .cosa-node-icon{background:#eff6ff!important;color:#1d4ed8!important}
+.co4-page .cosa-node.risk .cosa-node-icon{background:#fef2f2!important;color:#b91c1c!important}
+.co4-page .cosa-node.warning .cosa-node-icon{background:#fffbeb!important;color:#b45309!important}
+.co4-page .cosa-count.active strong{color:#b91c1c!important}.co4-page .cosa-count.clear strong{color:#15803d!important}
+.co4-page .cosa-primary button{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+.co4-page .cosa-meter b{background:linear-gradient(90deg,#dc2626,#f59e0b)!important}
+.co4-page .cosa-foot{border-color:#e5e7eb!important}
+.co4-page .cofi{background:linear-gradient(145deg,#fff,#f8fafc)!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:0 4px 16px rgba(17,24,39,.06)!important}
+.co4-page .cofi-head,.co4-page .cofi-command,.co4-page .cofi-data,.co4-page .cofi-node,.co4-page .cofi-secondary,.co4-page .cofi-bottom{background:#f8f9fa!important;color:#111827!important;border-color:#e5e7eb!important;box-shadow:none!important}
+.co4-page .cofi-eyebrow,.co4-page .cofi-marker,.co4-page .cofi-coverage-label{color:#2563eb!important}
+.co4-page .cofi-state,.co4-page .cofi-core-value,.co4-page .cofi-primary,.co4-page .cofi-node strong{color:#111827!important}
+.co4-page .cofi p,.co4-page .cofi small,.co4-page .cofi-source{color:#6b7280!important}
+.co4-page .cofi-core-stage{background:radial-gradient(circle,#eff6ff,#fff 72%)!important;border-color:#dbeafe!important;box-shadow:none!important}
+.co4-page .cofi-shadow,.co4-page .cofi-halo{opacity:.12!important}
+.co4-page .cofi-ring{border-color:#bfdbfe!important;box-shadow:0 0 0 5px #eff6ff!important}
+.co4-page .codpr,.co4-page .coec{background:linear-gradient(105deg,#fff,#f8fafc 55%,#eff6ff)!important;border:1px solid #dbeafe!important;box-shadow:0 3px 10px rgba(17,24,39,.05)!important;color:#111827!important}
+.co4-page .codpr:before,.co4-page .codpr:after,.co4-page .coec:before,.co4-page .coec:after{background:linear-gradient(90deg,#fff,transparent)!important}
+.co4-page .codpr-glow,.co4-page .coec-glow{opacity:.15!important}
+.co4-page .codpr-label,.co4-page .coec-label{background:#eff6ff!important;color:#1d4ed8!important;border:1px solid #bfdbfe!important;box-shadow:none!important;text-shadow:none!important}
+.co4-page .codpr-label i,.co4-page .coec-label i{background:#2563eb!important;box-shadow:0 0 6px rgba(37,99,235,.3)!important}
+.co4-page .codpr-item,.co4-page .coec-track span{color:#374151!important;text-shadow:none!important}
+.co4-page .coec-time{color:#1d4ed8!important;text-shadow:none!important;filter:none!important}
+.co4-page .codpr-track,.co4-page .coec-track{filter:none!important}
+@media(max-width:620px){.wo .wo-field{min-height:330px}.wo .wo-star-node{width:104px;padding:8px}.co4-page .cosa,.co4-page .cofi{padding:12px}}
+@media(prefers-reduced-motion:reduce){.wo .wo-field:before,.wo .wo-field-star,.wo .wo-field-core,.wo .wo-star-node:before,.wo .wo-prism:after,.wo .wo-prism-core{animation:none!important}}
