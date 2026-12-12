@@ -182,7 +182,7 @@ main.premium-chat-page aside input[placeholder="Search people..."]:hover {
 }
 main.premium-chat-page aside input[placeholder="Search people..."]:focus {
   transform: translateY(-1px) !important;
-  border-color: rgba(109,93,252,.72) !important;
+  border-color: #2563EB !important;
   background-color: #fff !important;
   box-shadow: inset 0 1px 0 #fff, 0 9px 21px rgba(79,70,229,.14), 0 0 0 3px rgba(229,231,235,.9), 0 0 28px rgba(37,99,235,.04) !important;
 }
