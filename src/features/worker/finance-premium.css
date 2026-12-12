@@ -1,5 +1,5 @@
 /* Worker Personal Finance — presentation only. Data, routing, and business logic remain untouched. */
-main:has(> section[aria-label="Finance summary"]) {
+.worker-finance-page {
   --finance-bg-0: #FFFFFF;
   --primary: #2563EB;
   --bg: #FFFFFF;
@@ -24,7 +24,7 @@ main:has(> section[aria-label="Finance summary"]) {
   isolation: isolate;
 }
 
-main:has(> section[aria-label="Finance summary"]):before {
+.worker-finance-page:before {
   content: "";
   position: absolute;
   inset: -80px -60px auto;
@@ -34,12 +34,12 @@ main:has(> section[aria-label="Finance summary"]):before {
   z-index: -1;
 }
 
-main:has(> section[aria-label="Finance summary"]) > header {
+.worker-finance-page > header {
   margin-bottom: 18px !important;
   align-items: flex-end !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > header h1 {
+.worker-finance-page > header h1 {
   color: var(--finance-text) !important;
   font-size: clamp(28px, 7vw, 42px) !important;
   line-height: .98 !important;
@@ -48,12 +48,12 @@ main:has(> section[aria-label="Finance summary"]) > header h1 {
   text-shadow: 0 8px 28px rgba(17,24,39,.08) !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > header > div > div {
+.worker-finance-page > header > div > div {
   color: var(--finance-cyan) !important;
   opacity: .88;
 }
 
-main:has(> section[aria-label="Finance summary"]) > header button {
+.worker-finance-page > header button {
   min-height: 40px !important;
   border-radius: 14px !important;
   border: 1px solid #BFDBFE !important;
@@ -64,7 +64,7 @@ main:has(> section[aria-label="Finance summary"]) > header button {
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > header button:last-child {
+.worker-finance-page > header button:last-child {
   min-height: 44px !important;
   padding-inline: 16px !important;
   border-color: #2563EB !important;
@@ -73,17 +73,17 @@ main:has(> section[aria-label="Finance summary"]) > header button:last-child {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 0 0 1px rgba(37,99,235,.08), 0 14px 30px rgba(37,99,235,.12) !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > header button:hover {
+.worker-finance-page > header button:hover {
   transform: translateY(-1px);
-  border-color: rgba(103,232,249,.45) !important;
+  border-color: #93C5FD !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > header button:active {
+.worker-finance-page > header button:active {
   transform: translateY(1px) scale(.985);
 }
 
 /* Saved / deleted / restored notice */
-main:has(> section[aria-label="Finance summary"]) > [role="status"] {
+.worker-finance-page > [role="status"] {
   margin-bottom: 14px !important;
   padding: 10px 12px !important;
   border-radius: 15px !important;
@@ -94,12 +94,12 @@ main:has(> section[aria-label="Finance summary"]) > [role="status"] {
 }
 
 /* Four semantic finance cards */
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] {
+.worker-finance-page > section[aria-label="Finance summary"] {
   gap: 10px !important;
   margin-bottom: 16px !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section {
+.worker-finance-page > section[aria-label="Finance summary"] > section {
   position: relative;
   min-width: 0 !important;
   min-height: 92px !important;
@@ -113,7 +113,7 @@ main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance 
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:before {
+.worker-finance-page > section[aria-label="Finance summary"] > section:before {
   content: "";
   position: absolute;
   width: 150px;
@@ -125,7 +125,7 @@ main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance 
   pointer-events: none;
 }
 
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:after {
+.worker-finance-page > section[aria-label="Finance summary"] > section:after {
   content: "";
   position: absolute;
   inset: 1px 12px auto;
@@ -135,56 +135,56 @@ main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance 
 }
 
 /* Total Earnings — violet */
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(1) {
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(1) {
   border-color: #DBEAFE !important;
   background: #EFF6FF !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(1):before { background: rgba(37,99,235,.07); }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(1) > div:last-child { color: #1D4ED8 !important; }
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(1):before { background: rgba(37,99,235,.07); }
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(1) > div:last-child { color: #1D4ED8 !important; }
 
 /* Current Balance — blue/cyan */
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(2) {
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(2) {
   border-color: #BFDBFE !important;
   background: #EFF6FF !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(2):before { background: rgba(37,99,235,.08); }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(2) > div:last-child { color: #1D4ED8 !important; }
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(2):before { background: rgba(37,99,235,.08); }
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(2) > div:last-child { color: #1D4ED8 !important; }
 
 /* Advance — restrained amber */
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(3) {
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(3) {
   border-color: #FDE68A !important;
   background: #FFFBEB !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(3):before { background: rgba(217,119,6,.08); }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(3) > div:last-child { color: #92400E !important; }
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(3):before { background: rgba(217,119,6,.08); }
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(3) > div:last-child { color: #92400E !important; }
 
 /* Received — emerald/teal */
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(4) {
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(4) {
   border-color: #BBF7D0 !important;
   background: #F0FDF4 !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(4):before { background: rgba(22,163,74,.08); }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:nth-child(4) > div:last-child { color: #166534 !important; }
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(4):before { background: rgba(22,163,74,.08); }
+.worker-finance-page > section[aria-label="Finance summary"] > section:nth-child(4) > div:last-child { color: #166534 !important; }
 
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section:hover {
+.worker-finance-page > section[aria-label="Finance summary"] > section:hover {
   transform: translateY(-2px);
   box-shadow: inset 0 1px 0 rgba(17,24,39,.04), 0 22px 50px rgba(2,6,23,.34) !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section > div {
+.worker-finance-page > section[aria-label="Finance summary"] > section > div {
   position: relative;
   z-index: 1;
 }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section > div:first-child span:first-child {
+.worker-finance-page > section[aria-label="Finance summary"] > section > div:first-child span:first-child {
   color: #4B5563 !important;
   font-size: 9px !important;
   letter-spacing: .12em !important;
   text-shadow: none !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section > div:first-child span:last-child {
+.worker-finance-page > section[aria-label="Finance summary"] > section > div:first-child span:last-child {
   color: #166534 !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section > div:last-child {
+.worker-finance-page > section[aria-label="Finance summary"] > section > div:last-child {
   margin-top: 7px !important;
   font-size: clamp(18px, 5vw, 27px) !important;
   line-height: 1 !important;
@@ -194,7 +194,7 @@ main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance 
 }
 
 /* Payments · Earnings command section */
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) {
+.worker-finance-page > section:nth-of-type(2) {
   margin-bottom: 16px !important;
   padding: 13px !important;
   border-radius: 24px !important;
@@ -203,7 +203,7 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) {
   box-shadow: inset 0 1px 0 rgba(17,24,39,.03), 0 20px 48px rgba(17,24,39,.04) !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:first-child {
+.worker-finance-page > section:nth-of-type(2) > div:first-child {
   padding: 3px !important;
   gap: 6px !important;
   margin-bottom: 11px !important;
@@ -212,7 +212,7 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div
   border: 1px solid #E5E7EB;
 }
 
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:first-child > button {
+.worker-finance-page > section:nth-of-type(2) > div:first-child > button {
   min-height: 40px !important;
   border-radius: 12px !important;
   border: 1px solid transparent !important;
@@ -221,7 +221,7 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div
   box-shadow: none !important;
 }
 
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:first-child > button:first-child {
+.worker-finance-page > section:nth-of-type(2) > div:first-child > button:first-child {
   color: #111827 !important;
   background: linear-gradient(135deg, rgba(37,99,235,.1), rgba(37,99,235,.08)) !important;
   border-color: #BFDBFE !important;
@@ -229,7 +229,7 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div
 }
 
 /* Daily / weekly / monthly segmented control */
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:nth-child(2) {
+.worker-finance-page > section:nth-of-type(2) > div:nth-child(2) {
   gap: 6px !important;
   padding: 3px !important;
   margin-bottom: 11px !important;
@@ -237,7 +237,7 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div
   background: rgba(17,24,39,.04);
   border: 1px solid #E5E7EB;
 }
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:nth-child(2) > button {
+.worker-finance-page > section:nth-of-type(2) > div:nth-child(2) > button {
   min-height: 38px !important;
   border-radius: 12px !important;
   border: 1px solid transparent !important;
@@ -247,18 +247,18 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div
   text-transform: capitalize !important;
   letter-spacing: .01em !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:nth-child(2) > button:hover {
+.worker-finance-page > section:nth-of-type(2) > div:nth-child(2) > button:hover {
   color: #4B5563 !important;
 }
 
 /* Period navigation */
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:nth-child(3) {
+.worker-finance-page > section:nth-of-type(2) > div:nth-child(3) {
   padding: 4px !important;
   border-radius: 17px;
   background: rgba(17,24,39,.04);
   border: 1px solid rgba(148,163,184,.07);
 }
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:nth-child(3) > button {
+.worker-finance-page > section:nth-of-type(2) > div:nth-child(3) > button {
   min-height: 40px !important;
   border-radius: 12px !important;
   background: #F8F9FA !important;
@@ -266,16 +266,16 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div
   color: #4B5563 !important;
   box-shadow: inset 0 1px 0 rgba(17,24,39,.03) !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:nth-child(3) > div > div:first-child {
+.worker-finance-page > section:nth-of-type(2) > div:nth-child(3) > div > div:first-child {
   color: #6B7280 !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:nth-child(3) > div > div:last-child {
+.worker-finance-page > section:nth-of-type(2) > div:nth-child(3) > div > div:last-child {
   color: #111827 !important;
   font-size: 16px !important;
 }
 
 /* Received ledger copy */
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div:last-child {
+.worker-finance-page > section:nth-of-type(2) > div:last-child {
   padding: 9px !important;
   border-radius: 14px;
   background: #F8F9FA;
@@ -283,13 +283,13 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(2) > div
 }
 
 /* History heading / Work Entries only */
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(3) {
+.worker-finance-page > section:nth-of-type(3) {
   min-width: 0;
 }
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(3) > div:first-child {
+.worker-finance-page > section:nth-of-type(3) > div:first-child {
   margin-bottom: 11px !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(3) > div:first-child > div > div:first-child {
+.worker-finance-page > section:nth-of-type(3) > div:first-child > div > div:first-child {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
@@ -299,7 +299,7 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(3) > div
   background: rgba(37,99,235,.08);
   color: #6b7b95 !important;
 }
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(3) h2 {
+.worker-finance-page > section:nth-of-type(3) h2 {
   margin-top: 5px !important;
   color: #111827 !important;
   font-size: 20px !important;
@@ -307,7 +307,7 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(3) h2 {
 }
 
 /* Individual earnings / received mini-cards */
-main:has(> section[aria-label="Finance summary"]) article {
+.worker-finance-page article {
   position: relative;
   overflow: hidden;
   padding: 15px !important;
@@ -317,43 +317,43 @@ main:has(> section[aria-label="Finance summary"]) article {
   box-shadow: inset 0 1px 0 rgba(17,24,39,.03), 0 13px 32px rgba(17,24,39,.04) !important;
   transition: transform .17s ease, border-color .17s ease, box-shadow .17s ease !important;
 }
-main:has(> section[aria-label="Finance summary"]) article:after {
+.worker-finance-page article:after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: #F8F9FA;
 }
-main:has(> section[aria-label="Finance summary"]) article:hover {
+.worker-finance-page article:hover {
   transform: translateY(-2px);
   border-color: #BFDBFE !important;
   box-shadow: inset 0 1px 0 rgba(17,24,39,.03), 0 18px 38px rgba(17,24,39,.04) !important;
 }
-main:has(> section[aria-label="Finance summary"]) article > div:first-child,
-main:has(> section[aria-label="Finance summary"]) article > div:nth-child(2),
-main:has(> section[aria-label="Finance summary"]) article > button {
+.worker-finance-page article > div:first-child,
+.worker-finance-page article > div:nth-child(2),
+.worker-finance-page article > button {
   position: relative;
   z-index: 1;
 }
-main:has(> section[aria-label="Finance summary"]) article > div:first-child > div:first-child {
+.worker-finance-page article > div:first-child > div:first-child {
   font-size: 18px !important;
   font-weight: 950 !important;
   letter-spacing: -.025em !important;
   text-shadow: 0 6px 18px rgba(17,24,39,.06) !important;
 }
-main:has(> section[aria-label="Finance summary"]) article > div:first-child > div:nth-child(2) {
+.worker-finance-page article > div:first-child > div:nth-child(2) {
   color: #111827 !important;
   font-size: 13px !important;
   font-weight: 850 !important;
 }
-main:has(> section[aria-label="Finance summary"]) article > div:first-child > div:last-child {
+.worker-finance-page article > div:first-child > div:last-child {
   color: #6B7280 !important;
 }
-main:has(> section[aria-label="Finance summary"]) article > div:nth-child(2) {
+.worker-finance-page article > div:nth-child(2) {
   color: #4B5563 !important;
   font-size: 11px !important;
 }
-main:has(> section[aria-label="Finance summary"]) article > button {
+.worker-finance-page article > button {
   margin-top: 11px !important;
   min-height: 34px !important;
   padding: 0 10px !important;
@@ -364,7 +364,7 @@ main:has(> section[aria-label="Finance summary"]) article > button {
 }
 
 /* Received edit/delete controls */
-main:has(> section[aria-label="Finance summary"]) article > div:last-child button {
+.worker-finance-page article > div:last-child button {
   min-height: 34px !important;
   border-radius: 10px !important;
   background: #F8F9FA !important;
@@ -372,17 +372,17 @@ main:has(> section[aria-label="Finance summary"]) article > div:last-child butto
   color: #4B5563 !important;
   box-shadow: inset 0 1px 0 rgba(17,24,39,.03) !important;
 }
-main:has(> section[aria-label="Finance summary"]) article > div:last-child button:first-child {
+.worker-finance-page article > div:last-child button:first-child {
   color: #1D4ED8 !important;
   border-color: #BFDBFE !important;
 }
-main:has(> section[aria-label="Finance summary"]) article > div:last-child button:last-child {
+.worker-finance-page article > div:last-child button:last-child {
   color: #B91C1C !important;
   border-color: #FECACA !important;
 }
 
 /* Load more */
-main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(3) > button:last-child {
+.worker-finance-page > section:nth-of-type(3) > button:last-child {
   min-height: 42px !important;
   margin-top: 11px !important;
   border-radius: 14px !important;
@@ -392,47 +392,47 @@ main:has(> section[aria-label="Finance summary"]) > section:nth-of-type(3) > but
 }
 
 /* Accessible tactile focus */
-main:has(> section[aria-label="Finance summary"]) button:focus-visible,
-main:has(> section[aria-label="Finance summary"]) input:focus-visible,
-main:has(> section[aria-label="Finance summary"]) select:focus-visible {
+.worker-finance-page button:focus-visible,
+.worker-finance-page input:focus-visible,
+.worker-finance-page select:focus-visible {
   outline: 2px solid #2563EB !important;
   outline-offset: 2px !important;
 }
 
 @media (max-width: 560px) {
-  main:has(> section[aria-label="Finance summary"]) {
+  .worker-finance-page {
     padding-left: 12px !important;
     padding-right: 12px !important;
   }
-  main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section {
+  .worker-finance-page > section[aria-label="Finance summary"] > section {
     min-height: 88px !important;
   }
 }
 
 @media (max-width: 390px) {
-  main:has(> section[aria-label="Finance summary"]) > header {
+  .worker-finance-page > header {
     align-items: flex-start !important;
   }
-  main:has(> section[aria-label="Finance summary"]) > header h1 {
+  .worker-finance-page > header h1 {
     font-size: 26px !important;
   }
-  main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] {
+  .worker-finance-page > section[aria-label="Finance summary"] {
     gap: 8px !important;
   }
-  main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section {
+  .worker-finance-page > section[aria-label="Finance summary"] > section {
     min-height: 84px !important;
     padding: 10px !important;
   }
-  main:has(> section[aria-label="Finance summary"]) > section[aria-label="Finance summary"] > section > div:last-child {
+  .worker-finance-page > section[aria-label="Finance summary"] > section > div:last-child {
     font-size: 18px !important;
   }
-  main:has(> section[aria-label="Finance summary"]) article {
+  .worker-finance-page article {
     padding: 13px !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  main:has(> section[aria-label="Finance summary"]) * {
+  .worker-finance-page * {
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
