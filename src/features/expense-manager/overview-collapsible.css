@@ -6,6 +6,7 @@
   padding-bottom: 16px;
   border: 1px solid #E5E7EB;
   background: #FFFFFF;
+  color: #111827;
   box-shadow: 0 2px 8px rgba(17,24,39,.04);
   transition: max-height 240ms ease, box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
@@ -70,7 +71,7 @@
 
 .expense-overview__card-head--collapsible .expense-overview__card-action:hover {
   border-color: #2563EB;
-  background: #FFFFFF;
+  background: #F8F9FA;
   color: #1D4ED8;
   box-shadow: 0 2px 6px rgba(37,99,235,.08);
   transform: translateY(-1px);
