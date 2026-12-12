@@ -21,6 +21,7 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [accounts, setAccounts] = useState<RegisteredAccount[]>([]);
   const [switching, setSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -37,7 +38,24 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
     setAccounts(getRegisteredAccounts());
   };
 
-  useEffect(() => { void syncAccount(); }, []);
+  useEffect(() => {
+    void syncAccount();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) return;
+      const id = session.user.id;
+      const existing = getRegisteredAccounts().find((item) => item.id === id);
+      registerAccount({
+        id,
+        email: session.user.email ?? existing?.email ?? '',
+        displayName: existing?.displayName ?? session.user.user_metadata?.display_name ?? session.user.email?.split('@')[0] ?? 'Work Social account',
+        avatarUrl: existing?.avatarUrl ?? null,
+        session,
+      });
+      setProfileId(id);
+      setAccounts(getRegisteredAccounts());
+    });
+    return () => subscription.unsubscribe();
+  }, []);
   useEffect(() => { if (open) void syncAccount(); }, [open]);
   useEffect(() => {
     if (!open && !accountOpen) return;
@@ -54,23 +72,35 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
   const selectAccount = async (account: RegisteredAccount) => {
     if (switching) return;
     if (account.id === profileId) { closeAll(); return; }
+    setSwitchError(null);
     setSwitching(true);
+    try {
+      const freshTarget = await refreshRegisteredAccount(account);
+      if (!freshTarget) {
+        throw new Error('This account session has expired. Sign in to this account again, then retry switching.');
+      }
 
-    const freshTarget = await refreshRegisteredAccount(account);
-    if (!freshTarget) { setSwitching(false); return; }
+      const { data, error } = await supabase.auth.setSession({
+        access_token: freshTarget.access_token,
+        refresh_token: freshTarget.refresh_token,
+      });
+      if (error) throw error;
+      if (!data.session) throw new Error('Supabase did not return an active session.');
+      if (data.session.user.id !== account.id) {
+        throw new Error('The selected account did not match the authenticated session. No account change was applied.');
+      }
 
-    const { data, error } = await supabase.auth.setSession({
-      access_token: freshTarget.access_token,
-      refresh_token: freshTarget.refresh_token,
-    });
-    if (error || !data.session) { setSwitching(false); return; }
-
-    registerAccount({ ...account, session: data.session });
-    setProfileId(account.id);
-    const mode = getLastAccountMode(account.id) ?? 'social';
-    setSwitching(false);
-    closeAll();
-    onNavigate(accountModePath(mode));
+      registerAccount({ ...account, session: data.session });
+      setProfileId(data.session.user.id);
+      setAccounts(getRegisteredAccounts());
+      const mode = getLastAccountMode(data.session.user.id) ?? 'social';
+      closeAll();
+      onNavigate(accountModePath(mode));
+    } catch (error) {
+      setSwitchError(error instanceof Error ? error.message : 'Account switching failed. Please try again.');
+    } finally {
+      setSwitching(false);
+    }
   };
 
   const currentMode = profileId ? (modeFromPath(window.location.pathname) ?? getLastAccountMode(profileId) ?? 'social') : 'social';
@@ -121,10 +151,10 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
 .ws-pill{flex:0 0 auto;padding:4px 7px;border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:9px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
 .ws-close{width:32px;height:32px;display:grid;place-items:center;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#4b5563;font-size:19px;font-weight:700;cursor:pointer}
 .ws-close:hover{background:#f8fafc;color:#111827}
-.ws-switching{text-align:center;padding:18px 10px;color:#4b5563;font-size:12px;line-height:1.5}
+.ws-switching{text-align:center;padding:18px 10px;color:#4b5563;font-size:12px;line-height:1.5}\n.ws-switch-error{margin:0 2px 9px;padding:10px 11px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#991b1b;font-size:11px;line-height:1.45;font-weight:650}
 @media(max-width:600px){.ws-menu-trigger{width:38px;height:38px}.ws-workspace-panel{top:46px;right:0;width:min(300px,calc(100vw - 12px));padding:9px}.ws-account-panel{top:66px;right:6px;width:min(340px,calc(100vw - 12px));max-height:calc(100dvh - 78px);overflow:auto;padding:10px}.ws-head{padding:6px 5px 10px}.ws-account{padding:9px}.ws-avatar{width:40px;height:40px;flex-basis:40px}}`}</style>
     <button type="button" className="ws-menu-trigger" aria-label="Open Work Social menu" aria-expanded={open} onClick={() => setOpen(value => !value)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
     {open && <div className="ws-workspace-panel" role="menu"><div className="ws-head"><div className="ws-head-copy"><span className="ws-title">Work Social</span><span className="ws-sub">Switch workspace</span></div><div className="ws-actions"><button type="button" className="ws-icon" aria-label="Switch account" title="Switch account" onClick={openAccountSwitcher}>⇄</button><button type="button" className="ws-icon logout" aria-label="Logout" title="Logout" disabled={signingOut} onClick={() => void logout()}>⎋</button></div></div><div className="ws-divider"/>{modules.map(module => <button key={module.id} type="button" className="ws-module" data-active={currentModule === module.id} onClick={() => { closeAll(); onNavigate(module.path); }}><span className="ws-dot"/><span className="ws-label">{module.label}</span>{currentModule === module.id && <span className="ws-check">✓</span>}</button>)}</div>}
-    {accountOpen && <section className="ws-account-panel" aria-label="Switch Account"><div className="ws-head"><div className="ws-head-copy"><span className="ws-title">Switch Account</span><span className="ws-sub">Select a signed-in account</span></div><button type="button" className="ws-close" aria-label="Close account switcher" onClick={closeAll}>×</button></div>{switching ? <div className="ws-switching">Switching account…</div> : accounts.length === 0 ? <div className="ws-switching">No other signed-in account is registered on this browser yet.</div> : <div className="ws-tree">{accounts.map(account => <button key={account.id} type="button" className="ws-account" onClick={() => void selectAccount(account)} disabled={switching}><span className="ws-avatar">{account.avatarUrl ? <img src={account.avatarUrl} alt="" /> : nameOf(account).charAt(0).toUpperCase()}</span><span className="ws-copy"><span className="ws-name">{nameOf(account)}</span><span className="ws-email">{account.email}</span></span>{account.id === profileId ? <span className="ws-pill">Current</span> : <span className="ws-arrow">›</span>}</button>)}</div>}</section>}
+    {accountOpen && <section className="ws-account-panel" aria-label="Switch Account"><div className="ws-head"><div className="ws-head-copy"><span className="ws-title">Switch Account</span><span className="ws-sub">Select a signed-in account</span></div><button type="button" className="ws-close" aria-label="Close account switcher" onClick={closeAll}>×</button></div>{switchError && <div className="ws-switch-error" role="alert">{switchError}</div>}{switching ? <div className="ws-switching">Switching account…</div> : accounts.length === 0 ? <div className="ws-switching">No other signed-in account is registered on this browser yet.</div> : <div className="ws-tree">{accounts.map(account => <button key={account.id} type="button" className="ws-account" onClick={() => void selectAccount(account)} disabled={switching}><span className="ws-avatar">{account.avatarUrl ? <img src={account.avatarUrl} alt="" /> : nameOf(account).charAt(0).toUpperCase()}</span><span className="ws-copy"><span className="ws-name">{nameOf(account)}</span><span className="ws-email">{account.email}</span></span>{account.id === profileId ? <span className="ws-pill">Current</span> : <span className="ws-arrow">›</span>}</button>)}</div>}</section>}
   </div>;
 }
