@@ -437,3 +437,134 @@ main:has(> section[aria-label="Finance summary"]) select:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Component-level light theme enforcement.
+   The page still contains legacy inline presentation values; these scoped
+   overrides ensure the actual rendered Worker Finance UI follows the shared
+   light design without changing finance data or interaction logic. */
+.worker-finance-page {
+  color: #111827 !important;
+  background: #FFFFFF !important;
+  font-family: 'Poppins', sans-serif !important;
+}
+.worker-finance-page > p { color: #4B5563 !important; }
+.worker-finance-page > p[role="alert"] {
+  color: #B91C1C !important;
+  background: #FEF2F2 !important;
+  border: 1px solid #FECACA !important;
+  border-radius: 12px !important;
+}
+.worker-finance-page > header h1 { color: #111827 !important; }
+.worker-finance-page > header > div > div { color: #2563EB !important; }
+.worker-finance-page > header button:first-child {
+  color: #1D4ED8 !important;
+  background: #FFFFFF !important;
+  border: 1px solid #BFDBFE !important;
+}
+.worker-finance-page > header button:last-child {
+  color: #FFFFFF !important;
+  background: #2563EB !important;
+  border-color: #2563EB !important;
+}
+.worker-finance-page > section:nth-of-type(2) {
+  color: #111827 !important;
+  background: #FFFFFF !important;
+}
+.worker-finance-page > section:nth-of-type(2) button {
+  color: #1D4ED8 !important;
+  background: #F8F9FA !important;
+  border: 1px solid #E5E7EB !important;
+  box-shadow: none !important;
+}
+.worker-finance-page > section:nth-of-type(2) > div:nth-child(3) > div > div {
+  color: #111827 !important;
+}
+.worker-finance-page > section:nth-of-type(2) > div:last-child {
+  color: #4B5563 !important;
+  background: #F8F9FA !important;
+  border-color: #E5E7EB !important;
+}
+.worker-finance-page > section:nth-of-type(3) {
+  color: #111827 !important;
+}
+.worker-finance-page > section:nth-of-type(3) h2,
+.worker-finance-page > section:nth-of-type(3) strong {
+  color: #111827 !important;
+}
+.worker-finance-page > section:nth-of-type(3) > div:first-child > div > div:first-child,
+.worker-finance-page > section:nth-of-type(3) > div:first-child > span {
+  color: #6B7280 !important;
+}
+.worker-finance-page > section:nth-of-type(3) > div:last-child:not(:first-child) {
+  color: #111827 !important;
+  background: #F8F9FA !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 14px !important;
+}
+.worker-finance-page article > div:first-child > div:first-child {
+  color: #2563EB !important;
+}
+.worker-finance-page article > div:first-child > div:nth-child(2) {
+  color: #111827 !important;
+}
+.worker-finance-page article > div:first-child > div:last-child,
+.worker-finance-page article > div:nth-child(2) {
+  color: #4B5563 !important;
+}
+.worker-finance-page article > button {
+  color: #1D4ED8 !important;
+}
+.worker-finance-page [role="presentation"] {
+  background: rgba(17, 24, 39, .38) !important;
+}
+.worker-finance-page [role="dialog"] {
+  color: #111827 !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  box-shadow: 0 22px 60px rgba(17,24,39,.16) !important;
+}
+.worker-finance-page [role="dialog"] h2,
+.worker-finance-page [role="dialog"] strong {
+  color: #111827 !important;
+}
+.worker-finance-page [role="dialog"] p,
+.worker-finance-page [role="dialog"] label,
+.worker-finance-page [role="dialog"] label > div {
+  color: #4B5563 !important;
+}
+.worker-finance-page [role="dialog"] input {
+  color: #111827 !important;
+  background: #FFFFFF !important;
+  border: 1px solid #D1D5DB !important;
+  border-radius: 8px !important;
+}
+.worker-finance-page [role="dialog"] input::placeholder { color: #9CA3AF !important; }
+.worker-finance-page [role="dialog"] button {
+  color: #1D4ED8 !important;
+  background: #F8F9FA !important;
+  border: 1px solid #D1D5DB !important;
+  box-shadow: none !important;
+}
+.worker-finance-page [role="dialog"][aria-labelledby="received-modal-title"] button:last-child {
+  color: #FFFFFF !important;
+  background: #2563EB !important;
+  border-color: #2563EB !important;
+}
+.worker-finance-page [role="dialog"][aria-labelledby="delete-title"] button:last-child {
+  color: #FFFFFF !important;
+  background: #B91C1C !important;
+  border-color: #B91C1C !important;
+}
+.worker-finance-page [role="dialog"] [role="alert"] {
+  color: #B91C1C !important;
+}
+.worker-finance-page [role="status"] {
+  color: #166534 !important;
+  background: #F0FDF4 !important;
+  border-color: #BBF7D0 !important;
+}
+@media (max-width: 560px) {
+  .worker-finance-page { padding-left: 12px !important; padding-right: 12px !important; }
+  .worker-finance-page [role="dialog"] { max-height: calc(100dvh - 16px); overflow-y: auto; }
+}
