@@ -125,7 +125,6 @@ returns table (
   lifetime_total numeric(24,4)
 )
 language sql
-security definer
 stable
 set search_path = ''
 as $$
