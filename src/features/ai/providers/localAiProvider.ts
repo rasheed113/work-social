@@ -22,7 +22,7 @@ const MAX_TOKENS = 2048;
 const MAX_CONTEXT_SIZE = 8192;
 const MAX_STOP_SEQUENCES = 8;
 const DEFAULT_UNAVAILABLE_CAPABILITIES = { textGeneration: false, visionInput: false, multimodalInput: false, streaming: false, cancellation: false } as const;
-export type LocalActionBridge = (text: string, generatedResponse: string, conversationId: string | null) => Promise<LocalActionBridgeResult>;
+export type LocalActionBridge = (text: string, generatedResponse: string, conversationId: string | null, accountMode?: 'salary_person' | 'contract' | 'contractor') => Promise<LocalActionBridgeResult>;
 
 export class LocalAiProvider implements AiProvider {
   readonly id = 'local' as const;
@@ -90,7 +90,7 @@ export class LocalAiProvider implements AiProvider {
         const actionDetection = detectLocalWorkAction(latestUser.content, new Date().toISOString());
         if (actionDetection.kind !== 'not_action') {
           offlineAiTrace('LOCAL_ACTION_FAST_PATH', { kind: actionDetection.kind, valid: actionDetection.kind === 'action' });
-          const bridged = await this.actionBridge(latestUser.content, '', messages[0]?.conversationId || null);
+          const bridged = await this.actionBridge(latestUser.content, '', messages[0]?.conversationId || null, options?.accountMode ?? 'contract');
           return { conversationId: bridged.conversationId, message: bridged.assistantMessage, pendingActions: bridged.pendingActions, provider: this.id, mode: this.mode };
         }
       }
