@@ -122,35 +122,34 @@ return pending(c,u,convId,name,{received_id:entry.id,worker_profile_id:workerId}
 if(name==="get_team_finance_history"){
 const fromIso=str(a.from_iso),toIso=str(a.to_iso),requestedTeam=num(a.team_number);
 if(!fromIso||!toIso||!Number.isFinite(Date.parse(fromIso))||!Number.isFinite(Date.parse(toIso))||Date.parse(fromIso)>=Date.parse(toIso))throw new E(400,"TEAM_FINANCE_DATE_RANGE_INVALID","Valid Team Finance date range required hai.");
-let tq=c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");
-const{data:ownedTeams,error:teamError}=await tq;
+const{data:ownedTeams,error:teamError}=await c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");
 if(teamError)throw new E(500,"DATABASE_ERROR",teamError.message);
-let teams=(ownedTeams??[]) as R[];
+let selectedIds:number[]|null=null;
 if(Array.isArray(a.team_ids)){
-let requestedIds:number[];
-try{requestedIds=normalizeTeamIds(a.team_ids)}catch(error){throw new E(400,"TEAM_FINANCE_SELECTION_INVALID",error instanceof Error?error.message:"Invalid Team selection.");}
-if(requestedIds.some((id:number)=>!teams.some((team:R)=>num(team.id)===id)))throw new E(403,"TEAM_FINANCE_ACCESS_DENIED","Selected Team IDs mein koi Team aapke ownership mein nahi.");
-teams=teams.filter((team:R)=>requestedIds.includes(num(team.id)));
-if(requestedTeam>0)teams=teams.filter((team:R)=>num(team.team_number)===requestedTeam);
-}else if(requestedTeam>0){teams=teams.filter((team:R)=>num(team.team_number)===requestedTeam);}
-const results:R[]=[];
-for(const team of teams){
-const{data:workers,error:workerError}=await c.rpc("get_contractor_team_detail",{p_team_number:team.team_number});
-if(workerError)throw new E(500,"DATABASE_ERROR",workerError.message);
-const selected=(workers??[]).filter((worker:R)=>Boolean(worker.worker_profile_id)&&(!str(a.worker_profile_id)||worker.worker_profile_id===str(a.worker_profile_id)));
-for(const worker of selected){
-const{data:payments,error}=await c.rpc("get_contractor_team_worker_payment_history",{p_team_number:team.team_number,p_worker_profile_id:worker.worker_profile_id,p_start:fromIso,p_end:toIso});
-if(error)throw new E(500,"DATABASE_ERROR",error.message);
-for(const payment of payments??[])results.push({id:payment.id,team_id:team.id,team_number:team.team_number,team_name:team.name,worker_profile_id:worker.worker_profile_id,worker_name:worker.worker_display_name??worker.worker_username??"Worker",amount:payment.amount,payable_applied_amount:payment.payable_applied_amount,advance_amount:payment.advance_amount,paid_at:payment.paid_at,note:payment.note,payable_id:payment.payable_id,payable_amount:payment.payable_amount});
+try{selectedIds=normalizeTeamIds(a.team_ids)}catch(error){throw new E(400,"TEAM_FINANCE_SELECTION_INVALID",error instanceof Error?error.message:"Invalid Team selection.");}
+if(selectedIds.some((id:number)=>!(ownedTeams??[]).some((team:R)=>num(team.id)===id)))throw new E(403,"TEAM_FINANCE_ACCESS_DENIED","Selected Team IDs mein koi Team aapke ownership mein nahi.");
 }
+if(requestedTeam>0){
+const team=(ownedTeams??[]).find((row:R)=>num(row.team_number)===requestedTeam);
+if(!team)throw new E(403,"TEAM_FINANCE_ACCESS_DENIED","Yeh Team aapke contractor account ke under nahi hai.");
+if(selectedIds&&!selectedIds.includes(num(team.id)))throw new E(400,"TEAM_FINANCE_SELECTION_CONFLICT","team_number selected team_ids ke andar nahi hai.");
+selectedIds=[num(team.id)];
 }
-const limit=Math.min(Math.max(num(a.limit)||50,1),100);
+const pageSize=Math.min(Math.max(num(a.limit)||50,1),100);
 let cursor;
 try{cursor=parseTeamHistoryCursor(a.cursor)}catch(error){throw new E(400,"TEAM_FINANCE_CURSOR_INVALID",error instanceof Error?error.message:"Invalid Team Finance cursor.");}
-const sorted=results.sort((x:R,y:R)=>(Date.parse(String(y.paid_at??""))-Date.parse(String(x.paid_at??"")))||String(y.id).localeCompare(String(x.id)));
-const afterCursor=cursor?sorted.filter((row:R)=>Date.parse(String(row.paid_at??""))<Date.parse(cursor.occurred_at)||(Date.parse(String(row.paid_at??""))===Date.parse(cursor.occurred_at)&&String(row.id)<cursor.id)):sorted;
-const hasMore=afterCursor.length>limit,records=hasMore?afterCursor.slice(0,limit):afterCursor;
-return{records,limit,has_more:hasMore,next_cursor:hasMore&&records.length?makeTeamHistoryCursor({id:records[records.length-1].id,occurred_at:records[records.length-1].paid_at}):null};
+const{data:rows,error}=await c.rpc("get_contractor_team_payment_history",{
+p_team_ids:selectedIds,
+p_worker_profile_id:str(a.worker_profile_id)||null,
+p_start:fromIso,
+p_end:toIso,
+p_cursor_paid_at:cursor?.occurred_at??null,
+p_cursor_id:cursor?.id??null,
+p_page_size:pageSize
+});
+if(error)throw new E(error.code==="42501"?403:500,error.code==="42501"?"TEAM_FINANCE_ACCESS_DENIED":"DATABASE_ERROR",error.message);
+const fetched=(rows??[]) as R[],hasMore=fetched.length>pageSize,records=hasMore?fetched.slice(0,pageSize):fetched;
+return{selected_teams:(ownedTeams??[]).filter((team:R)=>selectedIds?selectedIds.includes(num(team.id)):true).map((team:R)=>({id:team.id,team_number:team.team_number,name:team.name})),records,limit:pageSize,has_more:hasMore,next_cursor:hasMore&&records.length?makeTeamHistoryCursor({id:records[records.length-1].id,occurred_at:records[records.length-1].paid_at}):null};
 }
 if(name==="delete_team_finance_payment"){
 const teamNumber=num(a.team_number),paymentId=str(a.payment_id);
