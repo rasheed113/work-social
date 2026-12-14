@@ -37,7 +37,6 @@ as $function$
 declare
   v_uid uuid := (select auth.uid());
   v_worker_id uuid;
-  v_is_owner boolean;
   v_authorized_team_ids bigint[];
   v_selected_team_ids bigint[];
 begin
@@ -64,11 +63,6 @@ begin
          and m.profile_id = v_uid
      );
 
-  select exists (
-    select 1 from public.contractor_teams t
-    where t.leader_profile_id = v_uid
-  ) into v_is_owner;
-
   if p_team_ids is null then
     v_selected_team_ids := v_authorized_team_ids;
   else
@@ -85,11 +79,6 @@ begin
     select coalesce(array_agg(distinct requested.team_id), '{}'::bigint[])
       into v_selected_team_ids
     from unnest(p_team_ids) requested(team_id);
-  end if;
-
-  if not v_is_owner and p_worker_name is not null and btrim(p_worker_name) <> ''
-     and v_worker_id is null then
-    return;
   end if;
 
   return query
@@ -131,9 +120,20 @@ begin
   left join public.profiles p on p.id = wp.profile_id
   where e.team_id = any(v_selected_team_ids)
     and e.lifecycle_state = 'active'
-    and (v_is_owner or e.worker_profile_id = v_worker_id)
+    and (
+      t.leader_profile_id = v_uid
+      or (
+        e.worker_profile_id = v_worker_id
+        and exists (
+          select 1 from public.contractor_team_members member_row
+          where member_row.team_id = t.id
+            and member_row.profile_id = v_uid
+        )
+      )
+    )
     and (p_worker_name is null or btrim(p_worker_name) = ''
-      or coalesce(p.display_name, p.username, '') ilike '%' || btrim(p_worker_name) || '%')
+      or p.display_name ilike '%' || btrim(p_worker_name) || '%'
+      or p.username ilike '%' || btrim(p_worker_name) || '%')
     and (p_query is null or btrim(p_query) = ''
       or concat_ws(' ', p.display_name, p.username, t.name, e.item_name,
         array_to_string(e.size, ' '), e.special_note) ilike '%' || btrim(p_query) || '%')
