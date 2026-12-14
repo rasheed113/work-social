@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const overview = readFileSync('src/features/worker/pages/WorkerOverviewPage.tsx', 'utf8');
 const navigation = readFileSync('src/features/worker/components/WorkerNavigation.tsx', 'utf8');
 const router = readFileSync('src/app/Router.tsx', 'utf8');
+const sharedNavigationCss = readFileSync('src/app/social-navigation-compact.css', 'utf8');
 
 assert.equal(
   overview.includes('nav[aria-label="Worker navigation"]{display:none!important}'),
@@ -33,6 +34,12 @@ assert.ok(
 assert.ok(
   router.includes("route==='work'?<WorkerNavigation/>"),
   'Worker navigation must remain mounted on Worker routes',
+);
+
+assert.ok(
+  !sharedNavigationCss.includes('body:has(.co5-page) nav[aria-label="Contractor navigation"]') &&
+    !sharedNavigationCss.includes('body:has(.co5-page) nav[aria-label="Main navigation"]'),
+  'Contractor Overview must not globally hide its bottom navigation',
 );
 
 console.log('Worker Personal Overview navigation regression tests passed.');
