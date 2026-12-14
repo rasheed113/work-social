@@ -1,8 +1,8 @@
 import { supabase } from '../../../lib/supabase/client';
 import type { AttendanceStatus, BonusAmountType, BonusFrequency, SalaryMonthSummary, SalaryPolicy, SalaryPolicyInput, WorkerType } from '../types/salary';
 
-export async function setWorkerType(workerProfileId: string, workerType: WorkerType) {
-  return supabase.from('worker_profiles').update({ worker_type: workerType }).eq('id', workerProfileId).select('worker_type').single();
+export async function setWorkerType(profileId: string, workerType: WorkerType) {
+  return supabase.from('worker_profiles').update({ worker_type: workerType }).eq('profile_id', profileId).select('worker_type').single();
 }
 
 export async function getSalaryPolicy(profileId: string) {
