@@ -82,6 +82,24 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
   useEffect(() => () => { if (streamFrameRef.current !== null) window.cancelAnimationFrame(streamFrameRef.current); }, []);
 
   useEffect(() => {
+    requestRef.current += 1;
+    if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; }
+    streamMessageIdRef.current = null;
+    streamBufferRef.current = '';
+    conversationIdRef.current = null;
+    pendingActionsRef.current = [];
+    sendingRef.current = false;
+    setConversationId(null);
+    setMessages([]);
+    setPendingActions([]);
+    setConversations([]);
+    setDraft('');
+    setSending(false);
+    setConfirming(null);
+    setError(null);
+  }, [accountMode]);
+
+  useEffect(() => {
     if (!open) return;
     let active = true;
     setLoadingHistory(true); setError(null);
