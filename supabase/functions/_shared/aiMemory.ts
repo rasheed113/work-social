@@ -21,6 +21,18 @@ const MAX_CONTEXT_CHARACTERS = 4_000;
 const MAX_CONTEXT_MEMORIES = 20;
 const SECRET_KEY_PATTERN = /(?:password|passwd|passcode|secret|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|bearer[ _-]?token|private[ _-]?key|cvv|cvc|pin[ _-]?code)/i;
 const SECRET_VALUE_PATTERN = /(?:password|passwd|passcode|secret|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|bearer[ _-]?token|private[ _-]?key|cvv|cvc|pin[ _-]?code)\s*[:=]?\s*\S+/i;
+const EMAIL_PATTERN = /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i;
+const LONG_NUMBER_PATTERN = /\\b\\d{8,}\\b/;
+const SENSITIVE_TOPIC_PATTERN = /\\b(?:health|medical|diagnosis|medication|religion|politics|sexual|intimate|passport|national id|cnic|ssn|iban|bank account|account number|card number|credit card|debit card|routing number|swift code)\\b/i;
+
+function containsProhibitedMemoryData(key: string, value: string): boolean {
+  const combined = key + " " + value;
+  return SECRET_KEY_PATTERN.test(key)
+    || SECRET_VALUE_PATTERN.test(value)
+    || EMAIL_PATTERN.test(combined)
+    || LONG_NUMBER_PATTERN.test(combined)
+    || SENSITIVE_TOPIC_PATTERN.test(combined);
+}
 
 function isMemoryType(value: unknown): value is AiMemoryType {
   return value === "preference" || value === "alias" || value === "workflow" || value === "instruction";
@@ -44,7 +56,7 @@ export function normalizeAiMemoryInput(value: Record<string, unknown>, nowIso = 
   if (!isMemorySource(source)) throw new Error("Memory source is invalid.");
   if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) throw new Error("Memory confidence must be between 0 and 1.");
   if (source === "stable_preference" && confidence < 0.85) throw new Error("A learned stable preference requires at least 0.85 confidence.");
-  if (SECRET_KEY_PATTERN.test(memoryKey) || SECRET_VALUE_PATTERN.test(memoryValue)) throw new Error("Secret-like information cannot be stored in AI memory.");
+  if (containsProhibitedMemoryData(memoryKey, memoryValue)) throw new Error("Secret-like information cannot be stored in AI memory.");
   if (expiresAt && (!Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) <= Date.parse(nowIso))) throw new Error("Memory expiry must be a future ISO timestamp.");
 
   return {
