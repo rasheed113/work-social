@@ -10,6 +10,6 @@ assert.match(assistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mod
 assert.match(modeBridge, /BaseWorkSocialAiAssistant profileId=\{profileId\} mode=\{mode\}/);
 assert.match(modeBridge, /AiChatModeBridge mode=\{mode\} onModeChange=\{setMode\}/);
 assert.match(modeBridge, /onModeChange\(nextMode\)/);
-assert.doesNotMatch(assistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mode\)/);
+assert.match(assistant, /confirmAiAction\(action.id, accountMode\)/);
 
-console.log('UI mode propagation contract passed: selected mode is a required component dependency and reaches sendAiMessage explicitly.');
+console.log('UI routing mode and account mode are separate dependencies; account mode reaches requests and confirmations.');
