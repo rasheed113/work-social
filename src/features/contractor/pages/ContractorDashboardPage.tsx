@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
 
@@ -26,7 +27,7 @@ type OverviewPayload = {
 
 const amount = (value: unknown) => Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 2 });
 const pieces = (value: unknown) => Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
-const panel: React.CSSProperties = {
+const panel: CSSProperties = {
   border: '1px solid #E5E7EB',
   borderRadius: 14,
   background: '#FFFFFF',
