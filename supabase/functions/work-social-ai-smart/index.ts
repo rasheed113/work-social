@@ -249,6 +249,19 @@ const{data,error}=await c.rpc("delete_contractor_team_worker_payment",{p_team_nu
 if(error)throw new E(500,"TEAM_PAYMENT_DELETE_FAILED",error.message);
 if(data!==str(x.payment_id))throw new E(409,"TEAM_PAYMENT_DELETE_NOT_VERIFIED","Team Finance payment could not be deleted.");
 result={success:true,soft_deleted:true,record_id:data};
+}else if(a.tool_name==="remember_ai_memory"){
+const memory=normalizeAiMemoryInput(x,new Date().toISOString());
+const{data:existing,error:existingError}=await c.from("ai_memories").select("id").eq("user_id",u).eq("memory_key",memory.memory_key).maybeSingle();
+if(existingError)throw new E(500,"AI_MEMORY_READ_FAILED",existingError.message);
+if(!existing){const{data:rows,error:countError}=await c.from("ai_memories").select("id").eq("user_id",u).limit(51);if(countError)throw new E(500,"AI_MEMORY_READ_FAILED",countError.message);if((rows??[]).length>=50)throw new E(409,"AI_MEMORY_LIMIT_REACHED","Aapki 50 saved memories already hain. Pehle kisi purani memory ko forget karein.");}
+const{data,error}=await c.from("ai_memories").upsert({user_id:u,...memory},{onConflict:"user_id,memory_key"}).select("id,memory_key,memory_value,memory_type,source,confidence,expires_at,updated_at").single();
+if(error)throw new E(500,"AI_MEMORY_SAVE_FAILED",error.message);
+result={success:true,saved:true,memory:data};
+}else if(a.tool_name==="forget_ai_memory"){
+const{data,error}=await c.from("ai_memories").delete().eq("id",str(x.memory_id)).eq("user_id",u).select("id").maybeSingle();
+if(error)throw new E(500,"AI_MEMORY_DELETE_FAILED",error.message);
+if(!data)throw new E(409,"AI_MEMORY_DELETE_NOT_VERIFIED","Saved memory could not be deleted.");
+result={success:true,forgotten:true,memory_id:data.id};
 }else throw new E(400,"UNSUPPORTED_PENDING_ACTION","Unsupported pending action.");if(a.tool_name!=="create_ai_work_bundle"){const{error:updateError}=await c.from("ai_pending_actions").update({status:"confirmed"}).eq("id",id).eq("user_id",u).eq("status","pending");if(updateError)throw new E(500,"DATABASE_ERROR",updateError.message)}return result}
 async function persistentMemoryContext(c:any,u:string,now:string){const{data,error}=await c.from("ai_memories").select("id,memory_key,memory_value,memory_type,source,confidence,expires_at,updated_at").eq("user_id",u).order("confidence",{ascending:false}).order("updated_at",{ascending:false}).limit(50);if(error)throw new E(500,"AI_MEMORY_READ_FAILED",error.message);return buildAiMemoryContext((data??[]) as AiMemoryRecord[],now)}
 async function gemini(contents:R[],memoryContext=""){const k=Deno.env.get("GEMINI_API_KEY");if(!k)throw new E(500,"GEMINI_CONFIG_ERROR","Gemini configuration is unavailable.");let r:Response;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(k)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents,systemInstruction:{parts:[{text:SYSTEM},...(memoryContext?[{text:memoryContext}]:[])]},tools:[{functionDeclarations:tools}],generationConfig:{thinkingConfig:{thinkingLevel:"MINIMAL"},maxOutputTokens:768}})})}catch(e){throw new E(502,"GEMINI_NETWORK_ERROR",e instanceof Error?e.message:"Gemini network request failed.")}let p:R={};try{p=await r.json()}catch{throw new E(502,"GEMINI_INVALID_RESPONSE","Gemini returned an invalid response.")}if(!r.ok)throw new E(502,"GEMINI_HTTP_ERROR",str(p?.error?.message)||`Gemini HTTP ${r.status}.`);return p}
