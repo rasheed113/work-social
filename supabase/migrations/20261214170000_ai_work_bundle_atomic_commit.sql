@@ -200,7 +200,8 @@ begin
 
     v_remaining := v_payment_amount;
 
-    -- Apply the paid amount to oldest outstanding payables first.
+    -- When work is part of this bundle, settle its newly created payable first;
+    -- payment-only actions settle the oldest outstanding payables first.
     -- The existing payment RPC handles applied-vs-advance amounts and its own sync trigger.
     for v_payable in
       select py.id, py.payable_amount
