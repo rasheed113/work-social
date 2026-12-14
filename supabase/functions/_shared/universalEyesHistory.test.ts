@@ -64,3 +64,45 @@ Deno.test("UniversalEyes routes Team Work module searches through the same repos
     throw new Error("UniversalEyes Team Work module routing failed.");
   }
 });
+
+
+Deno.test("UniversalEyes includes Contractor Personal Work even without a Worker identity", async () => {
+  const client = {
+    from: (table: string) => {
+      const builder: any = {
+        select: () => builder,
+        eq: () => builder,
+        order: () => builder,
+        limit: () => builder,
+        or: () => builder,
+        gte: () => builder,
+        lt: () => builder,
+        maybeSingle: async () => ({ data: null, error: null }),
+        then: (resolve: (value: unknown) => unknown) => Promise.resolve({
+          data: table === "contractor_work_entries" ? [{
+            id: "123e4567-e89b-42d3-a456-426614174002",
+            item_name: "Trouser",
+            size: "M",
+            pieces: 25,
+            rate_per_piece: 12,
+            commission_per_piece: 2,
+            actual_rate_per_piece: 14,
+            total: 350,
+            special_note: "Contractor personal",
+            occurred_at: "2026-12-14T11:00:00.000Z",
+          }] : [],
+          error: null,
+        }).then(resolve),
+      };
+      return builder;
+    },
+  };
+  const repository = createSupabaseUniversalEyesRepository(client);
+  const rows = await repository.searchWork("contractor-user", "Trouser", { limit: 10 });
+  if (rows.length !== 1 || rows[0].metadata.work_type !== "contractor_personal") {
+    throw new Error("Contractor Personal Work was not included in UniversalEyes.");
+  }
+  if (rows[0].metadata.quantity !== 25 || rows[0].metadata.actual_rate_per_piece !== 14) {
+    throw new Error("Contractor Personal Work fields were not mapped correctly.");
+  }
+});
