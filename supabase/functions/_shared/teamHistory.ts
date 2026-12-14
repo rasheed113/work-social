@@ -34,8 +34,11 @@ export function makeTeamHistoryCursor(row: Record<string, unknown>): string {
 export function dateBoundary(date: unknown, endExclusive = false): string | null {
   if (date == null || date === "") return null;
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("History dates must use YYYY-MM-DD.");
+  const [year, month, day] = date.split("-").map(Number);
+  const calendarDate = new Date(Date.UTC(year, month - 1, day));
+  if (!Number.isFinite(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== date) throw new Error("History date is invalid.");
   const parsed = new Date(date + "T00:00:00+05:00");
-  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) throw new Error("History date is invalid.");
+  if (!Number.isFinite(parsed.getTime())) throw new Error("History date is invalid.");
   if (endExclusive) parsed.setUTCDate(parsed.getUTCDate() + 1);
   return parsed.toISOString();
 }
