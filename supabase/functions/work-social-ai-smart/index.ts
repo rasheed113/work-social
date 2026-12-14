@@ -229,14 +229,15 @@ const result:R[]=[];
 for(const team of teams??[]){
 const isOwner=team.leader_profile_id===u;
 const isMember=memberIds.has(num(team.id));
-if(!isOwner&&!isMember)continue;
+if(accountMode==="contractor"&&!isOwner)continue;
+if(accountMode==="contract"&&!isOwner&&!isMember)continue;
 let workers:R[]=[];
-if(isOwner){
+if(accountMode==="contractor"&&isOwner){
 const{data:details,error:detailError}=await c.rpc("get_contractor_team_detail",{p_team_number:team.team_number});
 if(detailError)throw new E(500,"DATABASE_ERROR",detailError.message);
 workers=(details??[]).filter((worker:R)=>Boolean(worker.worker_profile_id)).map((worker:R)=>({worker_profile_id:worker.worker_profile_id,display_name:worker.worker_display_name??worker.worker_username??"Unnamed worker",username:worker.worker_username??null}));
 }
-result.push({id:team.id,team_number:team.team_number,name:team.name,role:isOwner?"contractor_owner":"worker_member",workers});
+result.push({id:team.id,team_number:team.team_number,name:team.name,role:accountMode==="contractor"?"contractor_owner":isOwner?"worker_self":"worker_member",workers});
 }
 return result;
 }
@@ -247,6 +248,8 @@ if(scope!=="all"&&scope!=="selected")throw new E(400,"TEAM_HISTORY_SCOPE_INVALID
 const{data:accessibleTeams,error:teamError}=await c.from("contractor_teams").select("id,team_number,name,leader_profile_id").order("id");
 if(teamError)throw new E(500,"DATABASE_ERROR",teamError.message);
 let candidates=(accessibleTeams??[]) as R[];
+if(accountMode==="contractor")candidates=candidates.filter((team:R)=>team.leader_profile_id===u);
+if(accountMode==="contract"){const{data:members,error:memberError}=await c.from("contractor_team_members").select("team_id").eq("profile_id",u);if(memberError)throw new E(500,"DATABASE_ERROR",memberError.message);const memberIds=new Set((members??[]).map((row:R)=>num(row.team_id)));candidates=candidates.filter((team:R)=>team.leader_profile_id===u||memberIds.has(num(team.id)));}
 if(str(a.team_name))candidates=candidates.filter((team:R)=>String(team.name??"").toLocaleLowerCase().includes(str(a.team_name).toLocaleLowerCase()));
 let selectedIds:number[]|null=null;
 if(Array.isArray(a.team_ids)){
@@ -254,6 +257,7 @@ try{selectedIds=normalizeTeamIds(a.team_ids)}catch(error){throw new E(400,"TEAM_
 }
 if(scope==="selected"&&!selectedIds&& !str(a.team_name))throw new E(400,"TEAM_HISTORY_SELECTION_REQUIRED","Selected scope ke liye get_my_teams se exact Team IDs select karna zaroori hai.");
 if(scope==="all"&&selectedIds)throw new E(400,"TEAM_HISTORY_SCOPE_CONFLICT","All scope mein team_ids mat bhejein; selected scope use karein.");
+if(scope==="all")selectedIds=candidates.map((team:R)=>num(team.id));
 if(str(a.team_name)&&selectedIds)selectedIds=selectedIds.filter((id:number)=>candidates.some((team:R)=>num(team.id)===id));
 if(str(a.team_name)&&!selectedIds)selectedIds=candidates.map((team:R)=>num(team.id));
 if(scope==="selected"&&!selectedIds?.length)throw new E(404,"TEAM_HISTORY_TEAMS_NOT_FOUND","Selected Teams accessible Team list mein nahi milin.");
@@ -264,7 +268,8 @@ try{cursor=parseTeamHistoryCursor(a.cursor)}catch(error){throw new E(400,"TEAM_H
 let fromIso:string|null,toIso:string|null;
 try{fromIso=dateBoundary(a.from_date);toIso=dateBoundary(a.to_date,true)}catch(error){throw new E(400,"TEAM_HISTORY_DATE_INVALID",error instanceof Error?error.message:"Invalid history date.");}
 if(fromIso&&toIso&&Date.parse(fromIso)>=Date.parse(toIso))throw new E(400,"TEAM_HISTORY_DATE_RANGE_INVALID","From date must be on or before To date.");
-const{data:rows,error}=await c.rpc("get_authorized_team_work_history",{
+const historyRpc=accountMode==="contract"?"get_worker_own_team_work_history":"get_authorized_team_work_history";
+const{data:rows,error}=await c.rpc(historyRpc,{
 p_team_ids:selectedIds,
 p_from:fromIso,
 p_to:toIso,
@@ -278,7 +283,7 @@ p_page_size:pageSize
 if(error)throw new E(error.code==="42501"?403:500,error.code==="42501"?"TEAM_HISTORY_ACCESS_DENIED":"DATABASE_ERROR",error.message);
 const fetched=(rows??[]) as R[],hasMore=fetched.length>pageSize,records=hasMore?fetched.slice(0,pageSize):fetched;
 const nextCursor=hasMore&&records.length?makeTeamHistoryCursor(records[records.length-1]):null;
-return{scope,selected_teams:(accessibleTeams??[]).filter((team:R)=>selectedIds?selectedIds.includes(num(team.id)):true).map((team:R)=>({id:team.id,team_number:team.team_number,name:team.name})),records, page_size:pageSize,has_more:hasMore,next_cursor:nextCursor};
+return{scope,selected_teams:candidates.filter((team:R)=>selectedIds?selectedIds.includes(num(team.id)):true).map((team:R)=>({id:team.id,team_number:team.team_number,name:team.name})),records, page_size:pageSize,has_more:hasMore,next_cursor:nextCursor};
 }
 if(name==="get_contractor_work_entries"){
 const pageSize=Math.min(Math.max(num(a.limit)||30,1),100);
