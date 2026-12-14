@@ -24,11 +24,11 @@ assert.ok(
   'Finance and Settings must remain available in the Worker navigation',
 );
 assert.ok(
-  navigation.includes('.wn-bottom-nav__item span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}'),
+  navigation.includes('.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item,.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}'),
   'Worker bottom navigation labels must retain readable high-contrast text',
 );
 assert.ok(
-  navigation.includes("background:active?'#1D4ED8':'#1F2937'"),
+  navigation.includes("background:active?'#1D4ED8':'#1F2937'") && navigation.includes("nav.wn-bottom-nav{background:#111827!important") && navigation.includes("[aria-current='page']{color:#FFFFFF!important"),
   'Worker navigation must use visible dark surfaces and a distinct active state',
 );
 assert.ok(
