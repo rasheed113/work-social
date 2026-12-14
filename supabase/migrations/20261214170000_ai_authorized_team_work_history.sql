@@ -152,3 +152,114 @@ $function$;
 
 revoke all on function public.get_authorized_team_work_history(bigint[], timestamptz, timestamptz, text, text, timestamptz, uuid, uuid, integer) from public, anon;
 grant execute on function public.get_authorized_team_work_history(bigint[], timestamptz, timestamptz, text, text, timestamptz, uuid, uuid, integer) to authenticated;
+
+
+-- Complete Team Finance history, including workers who have since left the Team.
+-- This endpoint is contractor-owner only and paginates directly over payment rows.
+create or replace function public.get_contractor_team_payment_history(
+  p_team_ids bigint[] default null,
+  p_worker_profile_id uuid default null,
+  p_start timestamptz default null,
+  p_end timestamptz default null,
+  p_cursor_paid_at timestamptz default null,
+  p_cursor_id uuid default null,
+  p_page_size integer default 50
+)
+returns table (
+  id uuid,
+  team_id bigint,
+  team_number bigint,
+  team_name text,
+  worker_profile_id uuid,
+  worker_display_name text,
+  worker_username text,
+  amount numeric,
+  payable_applied_amount numeric,
+  advance_amount numeric,
+  paid_at timestamptz,
+  note text,
+  payable_id uuid,
+  payable_amount numeric,
+  created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_uid uuid := (select auth.uid());
+  v_owned_team_ids bigint[];
+  v_selected_team_ids bigint[];
+begin
+  if v_uid is null then
+    raise exception 'Authentication required' using errcode = '42501';
+  end if;
+  if p_start is null or p_end is null or p_start >= p_end then
+    raise exception 'A valid Team Finance date range is required' using errcode = '22023';
+  end if;
+  if p_page_size is null or p_page_size < 1 or p_page_size > 100 then
+    raise exception 'Page size must be between 1 and 100' using errcode = '22023';
+  end if;
+
+  select coalesce(array_agg(t.id order by t.id), '{}'::bigint[])
+    into v_owned_team_ids
+  from public.contractor_teams t
+  where t.leader_profile_id = v_uid;
+
+  if p_team_ids is null then
+    v_selected_team_ids := v_owned_team_ids;
+  else
+    if cardinality(p_team_ids) > 50 then
+      raise exception 'At most 50 Teams can be selected' using errcode = '22023';
+    end if;
+    if exists (
+      select 1 from unnest(p_team_ids) requested(team_id)
+      where not (requested.team_id = any(v_owned_team_ids))
+    ) then
+      raise exception 'One or more selected Teams are not owned by this contractor' using errcode = '42501';
+    end if;
+    select coalesce(array_agg(distinct requested.team_id), '{}'::bigint[])
+      into v_selected_team_ids
+    from unnest(p_team_ids) requested(team_id);
+  end if;
+
+  return query
+  select
+    pm.id,
+    t.id,
+    t.team_number,
+    t.name,
+    pm.worker_profile_id,
+    p.display_name,
+    p.username,
+    pm.amount,
+    pm.payable_applied_amount,
+    pm.advance_amount,
+    pm.paid_at,
+    pm.note,
+    pm.payable_id,
+    py.payable_amount,
+    pm.created_at
+  from public.contractor_team_worker_payments pm
+  join public.contractor_teams t on t.id = pm.team_id
+  left join public.contractor_team_worker_payables py on py.id = pm.payable_id
+  left join public.worker_profiles wp on wp.id = pm.worker_profile_id
+  left join public.profiles p on p.id = wp.profile_id
+  where pm.team_id = any(v_selected_team_ids)
+    and t.leader_profile_id = v_uid
+    and pm.deleted_at is null
+    and pm.paid_at >= p_start
+    and pm.paid_at < p_end
+    and (p_worker_profile_id is null or pm.worker_profile_id = p_worker_profile_id)
+    and (
+      p_cursor_paid_at is null
+      or (pm.paid_at, pm.id) < (p_cursor_paid_at, p_cursor_id)
+    )
+  order by pm.paid_at desc, pm.id desc
+  limit p_page_size + 1;
+end;
+$function$;
+
+revoke all on function public.get_contractor_team_payment_history(bigint[], uuid, timestamptz, timestamptz, timestamptz, uuid, integer) from public, anon;
+grant execute on function public.get_contractor_team_payment_history(bigint[], uuid, timestamptz, timestamptz, timestamptz, uuid, integer) to authenticated;
