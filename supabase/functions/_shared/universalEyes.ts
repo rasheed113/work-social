@@ -27,7 +27,22 @@ export function createSupabaseUniversalEyesRepository(client: any): UniversalEye
   const escaped = (query: string) => query.replace(/[\\%_]/g, '\\$&');
   return {
     async searchSocial(userId, query, options) { const term=escaped(query); let builder=client.from('posts').select('id,content,privacy,created_at,location_name').eq('profile_id',userId).order('created_at',{ascending:false}).limit(safeLimit(options)); if(term) builder=builder.ilike('content',`%${term}%`); builder=dateRange(builder,'created_at',options); const {data,error}=await builder; if(error) throw error; return (data??[]).map((row:any)=>({module:'social',record_id:row.id,title:'Post',snippet:redactSensitiveContent(row.content),occurred_at:row.created_at??null,metadata:{privacy:row.privacy,location_name:redactSensitiveContent(row.location_name)}})); },
-    async searchWork(userId, query, options) { const workerId=await workProfileId(userId); if(!workerId)return[]; const term=escaped(query); let builder=client.from('work_entries').select('id,item_name,size,quantity,rate,total,special_note,occurred_at').eq('worker_profile_id',workerId).eq('work_context','my_work').eq('lifecycle_state','active').order('occurred_at',{ascending:false}).limit(safeLimit(options)); if(term)builder=builder.or(`item_name.ilike.%${term}%,special_note.ilike.%${term}%`); builder=dateRange(builder,'occurred_at',options); const {data,error}=await builder; if(error)throw error; return(data??[]).map((row:any)=>({module:'work',record_id:row.id,title:redactSensitiveContent(row.item_name??'Work Entry'),snippet:redactSensitiveContent(`${row.quantity??0} × ${row.rate??0}${row.size?` · size ${Array.isArray(row.size)?row.size.join(', '):row.size}`:''}${row.special_note?` · ${row.special_note}`:''}`),occurred_at:row.occurred_at??null,metadata:{size:row.size,quantity:row.quantity,rate:row.rate,total:row.total}})); },
+    async searchWork(userId, query, options) {
+      const workerId=await workProfileId(userId),term=escaped(query),limit=safeLimit(options);
+      const personalPromise=workerId?(()=>{let builder=client.from('work_entries').select('id,item_name,size,quantity,rate,total,special_note,occurred_at').eq('worker_profile_id',workerId).eq('work_context','my_work').eq('lifecycle_state','active').order('occurred_at',{ascending:false}).limit(limit);if(term)builder=builder.or(`item_name.ilike.%${term}%,special_note.ilike.%${term}%`);return dateRange(builder,'occurred_at',options);})():null;
+      let contractorBuilder=client.from('contractor_work_entries').select('id,item_name,size,pieces,rate_per_piece,commission_per_piece,actual_rate_per_piece,total,special_note,occurred_at').eq('profile_id',userId).order('occurred_at',{ascending:false}).limit(limit);
+      if(term)contractorBuilder=contractorBuilder.or(`item_name.ilike.%${term}%,special_note.ilike.%${term}%`);
+      contractorBuilder=dateRange(contractorBuilder,'occurred_at',options);
+      const [personalResult,contractorResult]=await Promise.all([
+        personalPromise?personalPromise.then((builder:any)=>builder):Promise.resolve({data:[],error:null}),
+        contractorBuilder
+      ]);
+      if(personalResult.error)throw personalResult.error;
+      if(contractorResult.error)throw contractorResult.error;
+      const personal=(personalResult.data??[]).map((row:any)=>({module:'work' as const,record_id:row.id,title:redactSensitiveContent(row.item_name??'Personal Work'),snippet:redactSensitiveContent(`${row.quantity??0} × ${row.rate??0}${row.size?` · size ${Array.isArray(row.size)?row.size.join(', '):row.size}`:''}${row.special_note?` · ${row.special_note}`:''}`),occurred_at:row.occurred_at??null,metadata:{work_type:'worker_personal',size:row.size,quantity:row.quantity,rate:row.rate,total:row.total}}));
+      const contractor=(contractorResult.data??[]).map((row:any)=>({module:'work' as const,record_id:row.id,title:redactSensitiveContent(row.item_name??'Contractor Personal Work'),snippet:redactSensitiveContent(`${row.pieces??0} pieces × ${row.rate_per_piece??0} · actual rate ${row.actual_rate_per_piece??0} · total ${row.total??0}${row.special_note?` · ${row.special_note}`:''}`),occurred_at:row.occurred_at??null,metadata:{work_type:'contractor_personal',size:row.size,quantity:row.pieces,rate:row.rate_per_piece,commission_per_piece:row.commission_per_piece,actual_rate_per_piece:row.actual_rate_per_piece,total:row.total}}));
+      return [...personal,...contractor].sort((a,b)=>(b.occurred_at??'').localeCompare(a.occurred_at??'')).slice(0,limit);
+    },
     async searchTeamWork(userId, query, options) {
       const limit=safeLimit(options);
       const {data,error}=await client.rpc('get_authorized_team_work_history',{
