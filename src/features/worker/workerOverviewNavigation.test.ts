@@ -28,7 +28,7 @@ assert.ok(
   'Worker bottom navigation labels must retain readable high-contrast text',
 );
 assert.ok(
-  navigation.includes("background:'#1F2937'") && navigation.includes("background:'#1D4ED8'"),
+  navigation.includes("background:active?'#1D4ED8':'#1F2937'"),
   'Worker navigation must use visible dark surfaces and a distinct active state',
 );
 assert.ok(
