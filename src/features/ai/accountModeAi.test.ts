@@ -18,6 +18,9 @@ for (const mode of ['salary_person', 'contract', 'contractor']) {
 }
 assert.match(shell, /WorkSocialAiAssistant profileId=\{session\.user\.id\} accountMode=\{accountMode\}/);
 assert.match(persistence, /work-social:account-mode-changed/);
+assert.match(shell, /detail\.profileId !== profileId/);
+assert.match(shell, /setAccountMode\(detail\.mode\)/, 'the app shell must apply the selected mode immediately without waiting for a database round-trip');
+assert.match(shell, /modeSyncVersion !== modeSyncVersion|version !== modeSyncVersion/, 'a stale initial role lookup must not overwrite a newer user-selected mode');
 assert.match(api, /account_mode: _options\?\.accountMode/);
 assert.match(api, /body: \{ action: 'confirm', action_id: actionId, account_mode: accountMode \}/);
 assert.match(api, /\.eq\('account_mode', accountMode\)/);
