@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, feat/ai-universal-eyes-phase-2, feat/contractor-overview-disco-pulse-ribbon, fix/worker-personal-finance-redesign, feat/ai-chat-uniform-design-system]
   pull_request:
-    branches: [main, feat/worker-work-entry-phase-3c]
+    branches: [main, feat/worker-work-entry-phase-3c, feat/ai-complete-module-history]
 permissions:
   contents: write
 jobs:
@@ -18,3 +18,7 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/work-social-ai-smart/index.ts
