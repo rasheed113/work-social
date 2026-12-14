@@ -172,26 +172,65 @@ const summary="FORGET SAVED MEMORY\n"+memory.memory_key+": "+memory.memory_value
 return pending(c,u,convId,name,{memory_id:memory.id},summary,"ai_memory","forget");
 }
 if(name==="get_my_profile"){const{data,error}=await c.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id",u).single();if(error)throw new E(500,"DATABASE_ERROR",error.message);return data}if(name==="get_my_posts"){const{data,error}=await c.from("posts").select("id,content,privacy,created_at,location_name").eq("profile_id",u).order("created_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||10,1),10));if(error)throw new E(500,"DATABASE_ERROR",error.message);return data??[]}if(name==="get_notifications"){const{data,error}=await c.from("notifications").select("id,type,sender_id,post_id,comment_id,is_read,created_at,metadata").eq("receiver_id",u).order("created_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||10,1),20));if(error)throw new E(500,"DATABASE_ERROR",error.message);return data??[]}
+if(name==="get_my_teams"){
+const{data:teams,error}=await c.from("contractor_teams").select("id,team_number,name,leader_profile_id").order("id");
+if(error)throw new E(500,"DATABASE_ERROR",error.message);
+const{data:members,error:memberError}=await c.from("contractor_team_members").select("team_id").eq("profile_id",u);
+if(memberError)throw new E(500,"DATABASE_ERROR",memberError.message);
+const memberIds=new Set((members??[]).map((row:R)=>num(row.team_id)));
+const result:R[]=[];
+for(const team of teams??[]){
+const isOwner=team.leader_profile_id===u;
+const isMember=memberIds.has(num(team.id));
+if(!isOwner&&!isMember)continue;
+let workers:R[]=[];
+if(isOwner){
+const{data:details,error:detailError}=await c.rpc("get_contractor_team_detail",{p_team_number:team.team_number});
+if(detailError)throw new E(500,"DATABASE_ERROR",detailError.message);
+workers=(details??[]).filter((worker:R)=>Boolean(worker.worker_profile_id)).map((worker:R)=>({worker_profile_id:worker.worker_profile_id,display_name:worker.worker_display_name??worker.worker_username??"Unnamed worker",username:worker.worker_username??null}));
+}
+result.push({id:team.id,team_number:team.team_number,name:team.name,role:isOwner?"contractor_owner":"worker_member",workers});
+}
+return result;
+}
 if(name==="get_contractor_team_workers"){let tq=c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");if(num(a.team_id)>0)tq=tq.eq("id",num(a.team_id));const{data:teams,error:te}=await tq;if(te)throw new E(500,"DATABASE_ERROR",te.message);const result:R[]=[];for(const team of teams??[]){const{data:details,error:detailError}=await c.rpc("get_contractor_team_detail",{p_team_number:team.team_number});if(detailError)throw new E(500,"DATABASE_ERROR",detailError.message);const workers=(details??[]).filter((w:R)=>Boolean(w.worker_profile_id)).map((w:R)=>({worker_profile_id:w.worker_profile_id,display_name:w.worker_display_name??w.worker_username??"Unnamed worker",username:w.worker_username??null,work_role:"worker"}));result.push({...team,workers})}return result}
 if(name==="get_team_work_history"){
-let tq=c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");
-if(str(a.team_name))tq=tq.ilike("name","%"+str(a.team_name)+"%");
-const{data:teams,error:teamError}=await tq;
+const scope=str(a.scope)||"all";
+if(scope!=="all"&&scope!=="selected")throw new E(400,"TEAM_HISTORY_SCOPE_INVALID","Team History scope must be all or selected.");
+const{data:accessibleTeams,error:teamError}=await c.from("contractor_teams").select("id,team_number,name,leader_profile_id").order("id");
 if(teamError)throw new E(500,"DATABASE_ERROR",teamError.message);
-const fromDate=str(a.from_date),toDate=str(a.to_date),workerTerm=str(a.worker_name).toLocaleLowerCase();
-const limit=Math.min(Math.max(num(a.limit)||20,1),50),results:R[]=[];
-for(const team of teams??[]){
-const{data:entries,error}=await c.rpc("get_contractor_team_work_entries",{p_team_number:team.team_number});
-if(error)throw new E(500,"DATABASE_ERROR",error.message);
-for(const entry of entries??[]){
-const occurred=String(entry.occurred_at??""),localDate=occurred.slice(0,10),workerName=str(entry.worker_display_name)||str(entry.worker_username)||"Unnamed worker";
-if(workerTerm&&!workerName.toLocaleLowerCase().includes(workerTerm))continue;
-if(fromDate&&localDate<fromDate)continue;
-if(toDate&&localDate>toDate)continue;
-results.push({id:entry.id,team_id:team.id,team_number:team.team_number,team_name:team.name,worker_profile_id:entry.worker_profile_id,worker_name:workerName,item_name:entry.item_name,size:entry.size,quantity:entry.quantity,rate:entry.rate,total:entry.total,special_note:entry.special_note,occurred_at:entry.occurred_at,updated_at:entry.updated_at});
+let candidates=(accessibleTeams??[]).filter((team:R)=>team.leader_profile_id===u||true);
+if(str(a.team_name))candidates=candidates.filter((team:R)=>String(team.name??"").toLocaleLowerCase().includes(str(a.team_name).toLocaleLowerCase()));
+let selectedIds:number[]|null=null;
+if(Array.isArray(a.team_ids)){
+try{selectedIds=normalizeTeamIds(a.team_ids)}catch(error){throw new E(400,"TEAM_HISTORY_SELECTION_INVALID",error instanceof Error?error.message:"Invalid Team selection.");}
 }
-}
-return results.sort((x:R,y:R)=>String(y.occurred_at??"").localeCompare(String(x.occurred_at??""))).slice(0,limit);
+if(scope==="selected"&&!selectedIds&& !str(a.team_name))throw new E(400,"TEAM_HISTORY_SELECTION_REQUIRED","Selected scope ke liye get_my_teams se exact Team IDs select karna zaroori hai.");
+if(scope==="all"&&selectedIds)throw new E(400,"TEAM_HISTORY_SCOPE_CONFLICT","All scope mein team_ids mat bhejein; selected scope use karein.");
+if(str(a.team_name)&&selectedIds)selectedIds=selectedIds.filter((id:number)=>candidates.some((team:R)=>num(team.id)===id));
+if(str(a.team_name)&&!selectedIds)selectedIds=candidates.map((team:R)=>num(team.id));
+if(scope==="selected"&&!selectedIds?.length)throw new E(404,"TEAM_HISTORY_TEAMS_NOT_FOUND","Selected Teams accessible Team list mein nahi milin.");
+if(selectedIds&&selectedIds.some((id:number)=>!candidates.some((team:R)=>num(team.id)===id)))throw new E(403,"TEAM_HISTORY_ACCESS_DENIED","Selected Team IDs mein se koi Team aapko accessible nahi hai.");
+const pageSize=Math.min(Math.max(num(a.page_size)||50,1),100);
+let cursor;
+try{cursor=parseTeamHistoryCursor(a.cursor)}catch(error){throw new E(400,"TEAM_HISTORY_CURSOR_INVALID",error instanceof Error?error.message:"Invalid history cursor.");}
+let fromIso:string|null,toIso:string|null;
+try{fromIso=dateBoundary(a.from_date);toIso=dateBoundary(a.to_date,true)}catch(error){throw new E(400,"TEAM_HISTORY_DATE_INVALID",error instanceof Error?error.message:"Invalid history date.");}
+if(fromIso&&toIso&&Date.parse(fromIso)>=Date.parse(toIso))throw new E(400,"TEAM_HISTORY_DATE_RANGE_INVALID","From date must be on or before To date.");
+const{data:rows,error}=await c.rpc("get_authorized_team_work_history",{
+p_team_ids:selectedIds,
+p_from:fromIso,
+p_to:toIso,
+p_worker_name:str(a.worker_name)||null,
+p_query:null,
+p_cursor_occurred_at:cursor?.occurred_at??null,
+p_cursor_id:cursor?.id??null,
+p_page_size:pageSize
+});
+if(error)throw new E(error.code==="42501"?403:500,error.code==="42501"?"TEAM_HISTORY_ACCESS_DENIED":"DATABASE_ERROR",error.message);
+const fetched=(rows??[]) as R[],hasMore=fetched.length>pageSize,records=hasMore?fetched.slice(0,pageSize):fetched;
+const nextCursor=hasMore&&records.length?makeTeamHistoryCursor(records[records.length-1]):null;
+return{scope,selected_teams:(accessibleTeams??[]).filter((team:R)=>selectedIds?selectedIds.includes(num(team.id)):true).map((team:R)=>({id:team.id,team_number:team.team_number,name:team.name})),records, page_size:pageSize,has_more:hasMore,next_cursor:nextCursor};
 }
 const w=await wid(c,u);if(name==="get_work_entries"){let q=c.from("work_entries").select("id,item_name,size,quantity,rate,total,special_note,occurred_at").eq("worker_profile_id",w).eq("work_context","my_work").eq("lifecycle_state","active").order("occurred_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||20,1),50));if(str(a.item_name))q=q.ilike("item_name",`%${str(a.item_name)}%`);if(str(a.size))q=q.ilike("size",`%${str(a.size)}%`);const{data,error}=await q;if(error)throw new E(500,"DATABASE_ERROR",error.message);return data??[]}if(name==="get_work_report"){const f=str(a.from_date),t=str(a.to_date);const{data,error}=await c.from("work_entries").select("id,item_name,size,quantity,rate,total,special_note,occurred_at").eq("worker_profile_id",w).eq("work_context","my_work").eq("lifecycle_state","active").gte("occurred_at",`${f}T00:00:00+05:00`).lt("occurred_at",`${t}T00:00:00+05:00`).limit(5000);if(error)throw new E(500,"DATABASE_ERROR",error.message);let pieces=0,value=0;for(const x of data??[]){pieces+=num(x.quantity)||0;value+=num(x.total)||0}return{from_date:f,to_date:t,entry_count:(data??[]).length,total_pieces:pieces,recorded_work_value:value,entries:data??[],timezone:tz,requested_at:now}}if(name==="get_work_finance"){let q=c.from("worker_finance_received").select("id,entry_type,amount,received_at,created_at").eq("worker_profile_id",w).is("deleted_at",null).order("received_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||30,1),50));if(str(a.from_date))q=q.gte("received_at",`${str(a.from_date)}T00:00:00+05:00`);if(str(a.to_date))q=q.lt("received_at",`${str(a.to_date)}T00:00:00+05:00`);const{data,error}=await q;if(error)throw new E(500,"DATABASE_ERROR",error.message);let total=0,payments=0,advances=0;for(const x of data??[]){const m=num(x.amount)||0;total+=m;if(x.entry_type==="payment")payments+=m;if(x.entry_type==="advance")advances+=m}return{total_received:total,payments,advances,records:data??[]}}if(name==="get_diary_entries"){let q=c.from("worker_diary_entries").select("id,entry_type,title,content,completed,created_at,updated_at,event_start_at,event_end_at,event_timezone").eq("worker_profile_id",w).order("updated_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||20,1),30));if(str(a.query))q=q.or(`title.ilike.%${str(a.query)}%,content.ilike.%${str(a.query)}%`);const{data,error}=await q;if(error)throw new E(500,"DATABASE_ERROR",error.message);return data??[]}if(name==="get_finance_overview")return finance(c,u,num(a.limit)||20);if(name==="get_finance_report"){const f=str(a.from_date),t=str(a.to_date);const{data,error}=await c.from("expense_transactions").select("id,type,amount,account_id,category_id,from_account_id,to_account_id,date,note").eq("user_id",u).gte("date",f).lt("date",t).order("date",{ascending:true}).limit(5000);if(error)throw new E(500,"DATABASE_ERROR",error.message);let income=0,expense=0,transfer=0;for(const x of data??[]){const m=num(x.amount)||0;if(x.type==="income")income+=m;else if(x.type==="expense")expense+=m;else transfer+=m}return{from_date:f,to_date:t,transaction_count:(data??[]).length,income,expense,transfer,net_cash_flow:income-expense,transactions:data??[]}}if(name==="get_account_balance"){const f=await finance(c,u,30),x=f.accounts.find((z:R)=>z.id===str(a.account_id));if(!x)throw new E(404,"ACCOUNT_NOT_FOUND","That Finance Manager account was not found.");return{id:x.id,name:x.name,currency:x.currency,opening_balance:x.opening_balance,balance:x.computed_balance}}
 if(name==="create_ai_work_bundle"){
