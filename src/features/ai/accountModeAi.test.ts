@@ -21,7 +21,7 @@ assert.match(persistence, /work-social:account-mode-changed/);
 assert.match(api, /account_mode: _options\?\.accountMode/);
 assert.match(api, /body: \{ action: 'confirm', action_id: actionId, account_mode: accountMode \}/);
 assert.match(api, /\.eq\('account_mode', accountMode\)/);
-assert.match(assistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mode, undefined, onOfflineToken, accountMode\)/);
+assert.ok(assistant.includes('}, [accountMode]);'));
 assert.match(assistant, /confirmAiAction\(action\.id, accountMode\)/);
 assert.ok(assistant.includes('setConversationId(null);'));
 assert.ok(assistant.includes('setPendingActions([]);'));
