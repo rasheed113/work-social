@@ -22,7 +22,7 @@ const MAX_TOKENS = 2048;
 const MAX_CONTEXT_SIZE = 8192;
 const MAX_STOP_SEQUENCES = 8;
 const DEFAULT_UNAVAILABLE_CAPABILITIES = { textGeneration: false, visionInput: false, multimodalInput: false, streaming: false, cancellation: false } as const;
-export type LocalActionBridge = (text: string, generatedResponse: string, conversationId: string | null) => Promise<LocalActionBridgeResult>;
+export type LocalActionBridge = (text: string, generatedResponse: string, conversationId: string | null, accountMode?: 'salary_person' | 'contract' | 'contractor') => Promise<LocalActionBridgeResult>;
 
 export class LocalAiProvider implements AiProvider {
   readonly id = 'local' as const;
@@ -90,12 +90,12 @@ export class LocalAiProvider implements AiProvider {
         const actionDetection = detectLocalWorkAction(latestUser.content, new Date().toISOString());
         if (actionDetection.kind !== 'not_action') {
           offlineAiTrace('LOCAL_ACTION_FAST_PATH', { kind: actionDetection.kind, valid: actionDetection.kind === 'action' });
-          const bridged = await this.actionBridge(latestUser.content, '', messages[0]?.conversationId || null);
+          const bridged = await this.actionBridge(latestUser.content, '', messages[0]?.conversationId || null, options?.accountMode ?? 'contract');
           return { conversationId: bridged.conversationId, message: bridged.assistantMessage, pendingActions: bridged.pendingActions, provider: this.id, mode: this.mode };
         }
       }
 
-      const boundedMessages = boundOfflineMessages(messages);
+      const accountMode = options?.accountMode ?? 'contract'; const accountModeInstruction = accountMode === 'salary_person' ? 'Active Work Social Account Mode: Salary Person. You have no live database context in Offline AI. Do not invent salary, attendance, overtime or allowance records or amounts; explain that Online AI is required for real account history.' : accountMode === 'contractor' ? 'Active Work Social Account Mode: Contractor. You have no live database context in Offline AI. Do not invent owned Teams, workers, team work or Team Finance records; explain that Online AI is required for real account history.' : 'Active Work Social Account Mode: Work per Job / Contract (Worker). You have no live database context in Offline AI. Never claim to know another worker\'s records or invent work/payment history; explain that Online AI is required for real account history.'; const boundedMessages = boundOfflineMessages([{ id: 'account-mode-context', conversationId: messages[0]?.conversationId ?? '', role: 'system', content: accountModeInstruction }, ...messages]);
       offlineAiTrace('OFFLINE_CONTEXT_BOUNDED', { originalMessageCount: messages.length, boundedMessageCount: boundedMessages.length, contextSize: generation.contextSize ?? DEFAULT_CONTEXT_SIZE, maxTokens: generation.maxTokens ?? DEFAULT_MAX_TOKENS });
       const request: InferenceRequest = { messages: boundedMessages, modality: images.length ? 'VISION' : 'TEXT', ...(images.length ? { attachments: images } : {}), ...generation };
       offlineAiTrace('GENERATION_STARTED', { state: this.runtime.getStatus(), messageCount: boundedMessages.length, startedAtMs: nowMs(), streaming: true });
