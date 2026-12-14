@@ -42,6 +42,25 @@ export function LocalAiDiagnosticCard({ diagnostic }: { diagnostic: LocalAiDiagn
       </div>
       <button type="button" onClick={() => void copy()} className="ws-local-ai-diagnostic-copy">{copied ? 'Copied' : 'Copy diagnostic'}</button>
     </div>
-    <style>{`.ws-local-ai-diagnostic{margin-top:10px;border:1px solid rgba(148,163,184,.18);border-radius:12px;background:rgba(15,23,42,.42);color:#cbd5e1;box-sizing:border-box;font:500 11px/1.4 inherit;overflow:hidden}.ws-local-ai-diagnostic-summary{padding:9px 11px;cursor:pointer;list-style:none;font-size:10px;font-weight:800;letter-spacing:.02em;color:#94a3b8}.ws-local-ai-diagnostic-summary::-webkit-details-marker{display:none}.ws-local-ai-diagnostic-summary span{display:inline-block;margin-left:4px;transition:transform .15s ease}.ws-local-ai-diagnostic[open] .ws-local-ai-diagnostic-summary span{transform:rotate(90deg)}.ws-local-ai-diagnostic-summary:focus-visible{outline:2px solid currentColor;outline-offset:-2px}.ws-local-ai-diagnostic-content{padding:0 10px 10px;min-width:0}.ws-local-ai-diagnostic-title{font-size:11px;font-weight:900;margin-bottom:8px;color:#e2e8f0}.ws-local-ai-diagnostic-scroll{max-height:min(42vh,360px);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}.ws-local-ai-diagnostic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}.ws-local-ai-diagnostic-grid>div{min-width:0;padding:6px 7px;border:1px solid rgba(148,163,184,.10);border-radius:8px;background:rgba(0,0,0,.10)}.ws-local-ai-diagnostic-grid .wide{grid-column:1/-1}.ws-local-ai-diagnostic-grid b{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:2px}.ws-local-ai-diagnostic-grid span{display:block;overflow-wrap:anywhere;color:#cbd5e1}.ws-local-ai-diagnostic-copy{margin-top:8px;border:1px solid rgba(148,163,184,.20);border-radius:8px;padding:7px 9px;background:rgba(51,65,85,.32);color:#e2e8f0;font:800 10px/1 inherit;cursor:pointer}.ws-local-ai-diagnostic-copy:focus-visible{outline:2px solid currentColor;outline-offset:2px}@media(max-width:520px){.ws-local-ai-diagnostic-grid{grid-template-columns:1fr}.ws-local-ai-diagnostic-grid .wide{grid-column:auto}}`}</style>
+    <style>{`
+.ws-local-ai-diagnostic{margin-top:10px;border:1px solid #E5E7EB;border-radius:8px;background:#FFFFFF;color:#374151;box-sizing:border-box;font:400 11px/1.5 var(--font,'Poppins',sans-serif);overflow:hidden}
+.ws-local-ai-diagnostic-summary{padding:10px 12px;cursor:pointer;list-style:none;font-size:11px;font-weight:600;color:#4B5563}
+.ws-local-ai-diagnostic-summary::-webkit-details-marker{display:none}
+.ws-local-ai-diagnostic-summary span{display:inline-block;margin-left:4px;transition:transform .15s ease}
+.ws-local-ai-diagnostic[open] .ws-local-ai-diagnostic-summary span{transform:rotate(90deg)}
+.ws-local-ai-diagnostic-summary:focus-visible{outline:2px solid #2563EB;outline-offset:-2px}
+.ws-local-ai-diagnostic-content{padding:0 12px 12px;min-width:0}
+.ws-local-ai-diagnostic-title{font-size:12px;font-weight:700;margin-bottom:8px;color:#111827}
+.ws-local-ai-diagnostic-scroll{max-height:min(42vh,360px);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+.ws-local-ai-diagnostic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.ws-local-ai-diagnostic-grid>div{min-width:0;padding:7px 8px;border:1px solid #E5E7EB;border-radius:8px;background:#F8F9FA}
+.ws-local-ai-diagnostic-grid .wide{grid-column:1/-1}
+.ws-local-ai-diagnostic-grid b{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:#6B7280;margin-bottom:2px}
+.ws-local-ai-diagnostic-grid span{display:block;overflow-wrap:anywhere;color:#111827}
+.ws-local-ai-diagnostic-copy{min-height:34px;margin-top:9px;border:1px solid #BFDBFE;border-radius:8px;padding:7px 10px;background:#EFF6FF;color:#1D4ED8;font:600 10px/1 var(--font,'Poppins',sans-serif);cursor:pointer}
+.ws-local-ai-diagnostic-copy:hover{background:#DBEAFE}
+.ws-local-ai-diagnostic-copy:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+@media(max-width:520px){.ws-local-ai-diagnostic-grid{grid-template-columns:1fr}.ws-local-ai-diagnostic-grid .wide{grid-column:auto}}
+`}</style>
   </details>;
 }
