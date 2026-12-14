@@ -47,7 +47,69 @@ async function pending(c:any,u:string,convId:string,tool:string,args:R,summary:s
 async function finance(c:any,u:string,limit:number){const l=Math.min(Math.max(limit||20,1),30);const[a,cat,tx]=await Promise.all([c.from("expense_accounts").select("id,name,type,currency,opening_balance,created_at").eq("user_id",u).order("created_at"),c.from("expense_categories").select("id,name,type,is_archived").eq("user_id",u).eq("is_archived",false).order("name"),c.from("expense_transactions").select("id,type,amount,account_id,category_id,from_account_id,to_account_id,date,note").eq("user_id",u).order("date",{ascending:false}).limit(Math.max(500,l*20))]);if(a.error)throw new E(500,"DATABASE_ERROR",a.error.message);if(cat.error)throw new E(500,"DATABASE_ERROR",cat.error.message);if(tx.error)throw new E(500,"DATABASE_ERROR",tx.error.message);const rows=tx.data??[];const accounts=(a.data??[]).map((x:R)=>{let b=num(x.opening_balance)||0;for(const t of rows){const m=num(t.amount)||0;if(t.type==="expense"&&t.account_id===x.id)b-=m;if(t.type==="income"&&t.account_id===x.id)b+=m;if(t.type==="transfer"&&t.from_account_id===x.id)b-=m;if(t.type==="transfer"&&t.to_account_id===x.id)b+=m}return{...x,computed_balance:b}});return{accounts,categories:cat.data??[],recent_transactions:rows.slice(0,l)}}
 function hasExplicitPaymentIntent(message:string){const m=message.toLowerCase();if(/\b(?:nahi|nahin|not)\b.{0,24}\b(?:paid|payment|cash|diya|diye)\b|\b(?:paid|payment|cash)\b.{0,24}\b(?:nahi|nahin|not)\b/i.test(m))return false;return /\bpaid\b|\bpayment\b.{0,24}\b(?:kar|ki|ho|de|di|done|gayi|gaya)\b|\b(?:paisa|paise|cash|raqam)\b.{0,24}\b(?:de|di|diya|diye|paid)\b|\b\d+(?:\.\d+)?\s+(?:rs\.?|pkr|rupees?|rupay)?\s*de\s+di(?:ya|ye)?\b|\bada\s+kar\s+di(?:ya|ye)?\b/i.test(m)}
 async function run(c:any,u:string,convId:string,name:string,a:R,now:string,tz:string,paymentIntent:boolean){
-if(name==="search_work_social"){const modules=Array.isArray(a.modules)?a.modules.filter((x:unknown):x is UniversalEyesModule=>["social","work","work_finance","diary","finance"].includes(String(x))):undefined;return searchUniversalEyes(createSupabaseUniversalEyesRepository(c),u,str(a.query),{modules,from:a.from?str(a.from):null,to:a.to?str(a.to):null,limit:a.limit==null?undefined:num(a.limit)});}
+if(name==="search_work_social"){const modules=Array.isArray(a.modules)?a.modules.filter((x:unknown):x is UniversalEyesModule=>["social","work","team_work","work_finance","diary","finance"].includes(String(x))):undefined;return searchUniversalEyes(createSupabaseUniversalEyesRepository(c),u,str(a.query),{modules,from:a.from?str(a.from):null,to:a.to?str(a.to):null,limit:a.limit==null?undefined:num(a.limit)});}
+if(name==="delete_my_work_entry"){
+const workerId=await wid(c,u),entryId=str(a.entry_id);
+const{data:entry,error}=await c.from("work_entries").select("id,item_name,size,quantity,rate,total,occurred_at").eq("id",entryId).eq("worker_profile_id",workerId).eq("work_context","my_work").eq("lifecycle_state","active").maybeSingle();
+if(error)throw new E(500,"DATABASE_ERROR",error.message);
+if(!entry)throw new E(404,"WORK_ENTRY_NOT_FOUND","Active Personal Work entry nahi mili.");
+const summary="PERSONAL WORK · "+entry.item_name+" · "+entry.quantity+" pieces × PKR "+entry.rate+" = PKR "+entry.total+" · "+String(entry.occurred_at).slice(0,10)+"\nAction: Move to Work Trash. You can restore it later.";
+return pending(c,u,convId,name,{entry_id:entry.id,worker_profile_id:workerId},summary,"work","trash");
+}
+if(name==="delete_team_work_entry"){
+const entryId=str(a.entry_id);
+const{data:teams,error:teamError}=await c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");
+if(teamError)throw new E(500,"DATABASE_ERROR",teamError.message);
+let found:R|null=null;
+for(const team of teams??[]){const{data:entries,error}=await c.rpc("get_contractor_team_work_entries",{p_team_number:team.team_number});if(error)throw new E(500,"DATABASE_ERROR",error.message);const match=(entries??[]).find((row:R)=>row.id===entryId);if(match){found={...match,team_id:team.id,team_number:team.team_number,team_name:team.name};break;}}
+if(!found)throw new E(404,"TEAM_WORK_ENTRY_NOT_FOUND","Active Team Work entry aapki owned Teams mein nahi mili.");
+const workerName=str(found.worker_display_name)||str(found.worker_username)||"Worker";
+const summary="TEAM WORK · "+workerName+" · "+found.item_name+" · "+found.quantity+" pieces × PKR "+found.rate+" = PKR "+found.total+" · "+found.team_name+"\nAction: Move to Team Work Trash. You can restore it later.";
+return pending(c,u,convId,name,{entry_id:entryId,team_number:found.team_number},summary,"team_work","trash");
+}
+if(name==="delete_diary_entry"){
+const workerId=await wid(c,u),entryId=str(a.entry_id);
+const{data:entry,error}=await c.from("worker_diary_entries").select("id,entry_type,title,content,created_at").eq("id",entryId).eq("worker_profile_id",workerId).maybeSingle();
+if(error)throw new E(500,"DATABASE_ERROR",error.message);
+if(!entry)throw new E(404,"DIARY_ENTRY_NOT_FOUND","Personal Diary entry nahi mili.");
+const summary="PERSONAL DIARY · "+(entry.title||entry.entry_type)+" · "+String(entry.created_at).slice(0,10)+"\n"+String(entry.content||"").slice(0,180)+"\nPERMANENT DELETE: This cannot be restored. Linked reminders will also be removed.";
+return pending(c,u,convId,name,{entry_id:entry.id,worker_profile_id:workerId},summary,"diary","permanent_delete");
+}
+if(name==="delete_finance_transaction"){
+const transactionId=str(a.transaction_id);
+const{data:entry,error}=await c.from("expense_transactions").select("id,type,amount,date,note,source_type,source_id").eq("id",transactionId).eq("user_id",u).maybeSingle();
+if(error)throw new E(500,"DATABASE_ERROR",error.message);
+if(!entry)throw new E(404,"FINANCE_TRANSACTION_NOT_FOUND","Finance Manager transaction nahi mili.");
+if(entry.source_type==="work_finance_received")throw new E(409,"SOURCE_BACKED_TRANSACTION","Yeh Work Finance se auto-generated income hai. Isay Work Finance history se remove karein taa-ke source aur linked income dono sync rahen.");
+const summary="FINANCE MANAGER · "+entry.type+" · PKR "+entry.amount+" · "+entry.date+" · "+(entry.note||"No note")+"\nPERMANENT DELETE: This transaction will be removed and account balance recalculated.";
+return pending(c,u,convId,name,{transaction_id:entry.id},summary,"finance_manager","permanent_delete");
+}
+if(name==="delete_work_finance_received"){
+const workerId=await wid(c,u),receivedId=str(a.received_id);
+const{data:entry,error}=await c.from("worker_finance_received").select("id,entry_type,amount,received_at,source_payment_id").eq("id",receivedId).eq("worker_profile_id",workerId).is("deleted_at",null).maybeSingle();
+if(error)throw new E(500,"DATABASE_ERROR",error.message);
+if(!entry)throw new E(404,"WORK_FINANCE_RECORD_NOT_FOUND","Active Work Finance received record nahi mila.");
+const sourceNote=entry.source_payment_id?"Original Team Finance payment remains recorded; only your Work Finance received-history row and its linked Work income mirror will be hidden.":"This record and its linked Work income mirror will be hidden; it can be restored from Work Finance Trash.";
+const summary="WORK FINANCE · "+entry.entry_type+" · PKR "+entry.amount+" · "+String(entry.received_at).slice(0,10)+"\nAction: Soft-delete from active received history. "+sourceNote;
+return pending(c,u,convId,name,{received_id:entry.id,worker_profile_id:workerId},summary,"work_finance","soft_delete");
+}
+if(name==="delete_team_finance_payment"){
+const teamNumber=num(a.team_number),paymentId=str(a.payment_id);
+if(!(teamNumber>0)||!paymentId)throw new E(400,"TEAM_PAYMENT_TARGET_REQUIRED","Team number aur exact payment ID required hain.");
+const{data:team,error:teamError}=await c.from("contractor_teams").select("id,team_number,name").eq("team_number",teamNumber).eq("leader_profile_id",u).maybeSingle();
+if(teamError)throw new E(500,"DATABASE_ERROR",teamError.message);
+if(!team)throw new E(403,"TEAM_ACCESS_DENIED","Yeh Team aapke contractor account ke under nahi hai.");
+const{data:payment,error}=await c.from("contractor_team_worker_payments").select("id,amount,paid_at,worker_profile_id,payable_applied_amount,advance_amount").eq("id",paymentId).eq("team_id",team.id).is("deleted_at",null).maybeSingle();
+if(error)throw new E(500,"DATABASE_ERROR",error.message);
+if(!payment)throw new E(404,"TEAM_PAYMENT_NOT_FOUND","Active Team Finance payment nahi mili.");
+const{data:workers,error:workersError}=await c.rpc("get_contractor_team_detail",{p_team_number:teamNumber});
+if(workersError)throw new E(500,"DATABASE_ERROR",workersError.message);
+const worker=(workers??[]).find((row:R)=>row.worker_profile_id===payment.worker_profile_id);
+const workerName=str(worker?.worker_display_name)||str(worker?.worker_username)||"Worker";
+const summary="TEAM FINANCE PAYMENT · "+workerName+" · PKR "+payment.amount+" · "+String(payment.paid_at).slice(0,10)+" · "+team.name+"\nDelete via secure Team Finance RPC. Payable allocations and linked Work Finance records will be recalculated.";
+return pending(c,u,convId,name,{team_number:teamNumber,payment_id:paymentId},summary,"team_finance","soft_delete");
+}
+
 if(name==="get_my_profile"){const{data,error}=await c.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id",u).single();if(error)throw new E(500,"DATABASE_ERROR",error.message);return data}if(name==="get_my_posts"){const{data,error}=await c.from("posts").select("id,content,privacy,created_at,location_name").eq("profile_id",u).order("created_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||10,1),10));if(error)throw new E(500,"DATABASE_ERROR",error.message);return data??[]}if(name==="get_notifications"){const{data,error}=await c.from("notifications").select("id,type,sender_id,post_id,comment_id,is_read,created_at,metadata").eq("receiver_id",u).order("created_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||10,1),20));if(error)throw new E(500,"DATABASE_ERROR",error.message);return data??[]}
 if(name==="get_contractor_team_workers"){let tq=c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");if(num(a.team_id)>0)tq=tq.eq("id",num(a.team_id));const{data:teams,error:te}=await tq;if(te)throw new E(500,"DATABASE_ERROR",te.message);const result:R[]=[];for(const team of teams??[]){const{data:details,error:detailError}=await c.rpc("get_contractor_team_detail",{p_team_number:team.team_number});if(detailError)throw new E(500,"DATABASE_ERROR",detailError.message);const workers=(details??[]).filter((w:R)=>Boolean(w.worker_profile_id)).map((w:R)=>({worker_profile_id:w.worker_profile_id,display_name:w.worker_display_name??w.worker_username??"Unnamed worker",username:w.worker_username??null,work_role:"worker"}));result.push({...team,workers})}return result}
 if(name==="get_team_work_history"){
