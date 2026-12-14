@@ -11,7 +11,7 @@ import {
 import type { AiProviderId, AiProviderMode, AiRoutingMode } from '../providers/contracts';
 import { offlineAiTrace } from '../runtime/localAiDiagnostics';
 
-interface Props { profileId: string; mode: AiRoutingMode; }
+interface Props { profileId: string; mode: AiRoutingMode; accountMode: 'salary_person' | 'contract' | 'contractor'; }
 type UiMessage = Pick<AiMessage, 'id' | 'role' | 'content'> & { provider?: AiProviderId; mode?: AiProviderMode };
 function readMessageProvenance(message: AiMessage): Pick<UiMessage, 'provider' | 'mode'> { const metadata = message.metadata ?? {}; const provider = metadata.provider === 'local' || metadata.provider === 'gemini' ? metadata.provider : undefined; const mode = metadata.mode === 'offline' || metadata.mode === 'online' ? metadata.mode : undefined; return { provider, mode }; }
 type VoiceState = 'IDLE' | 'LISTENING' | 'PROCESSING' | 'SPEAKING' | 'STOPPING';
@@ -41,7 +41,7 @@ function isVoiceCancellation(text: string) {
   return /^(?:nahi|nahin|no|nope|cancel|cancel it|don't|dont|mat karo|مت کرو|نہیں|منسوخ)\b/i.test(text.trim());
 }
 
-export function WorkSocialAiAssistant({ profileId: _profileId, mode }: Props) {
+export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode }: Props) {
   const [open, setOpen] = useState(false);
   const [conversations, setConversations] = useState<AiConversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -85,11 +85,11 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode }: Props) {
     if (!open) return;
     let active = true;
     setLoadingHistory(true); setError(null);
-    void listAiConversations().then((items) => { if (active) setConversations(items); }).catch((reason) => {
+    void listAiConversations(accountMode).then((items) => { if (active) setConversations(items); }).catch((reason) => {
       if (active) setError(reason instanceof Error ? reason.message : 'Could not load AI history.');
     }).finally(() => { if (active) setLoadingHistory(false); });
     return () => { active = false; };
-  }, [open, _profileId]);
+  }, [open, _profileId, accountMode]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'auto', block: 'nearest' }); const latest = messages[messages.length - 1]; if (latest?.role === 'assistant') offlineAiTrace('RESPONSE_RENDERED', { provider: latest.provider ?? null, mode: latest.mode ?? null, provenanceKnown: Boolean(latest.provider && latest.mode) }); }, [messages]);
 
@@ -206,7 +206,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode }: Props) {
       if (streamFrameRef.current === null) streamFrameRef.current = window.requestAnimationFrame(flushStream);
     };
     try {
-      const reply = await sendAiMessage(trimmed, conversationIdRef.current, mode, undefined, onOfflineToken);
+      const reply = await sendAiMessage(trimmed, conversationIdRef.current, mode, undefined, onOfflineToken, accountMode);
       if (requestId !== requestRef.current) return;
       if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; }
       if (typeof reply.message !== 'string' || !reply.message.trim()) throw new Error('Work Social AI returned an empty reply. Please try again.');
@@ -228,7 +228,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode }: Props) {
     if (isVoiceCancellation(text)) { await submitText(text, sessionId, true); return; }
     if (isVoiceConfirmation(text)) {
       setVoice('PROCESSING');
-      try { setConfirming(action.id); const result = await confirmAiAction(action.id); if (!result.success) throw new Error('The action was not completed.'); setPendingActions((current) => current.filter((item) => item.id !== action.id)); pendingActionsRef.current = pendingActionsRef.current.filter((item) => item.id !== action.id); const message = 'Done — the confirmed Work Social action was completed successfully.'; const messageId = `confirmed-${action.id}`; setMessages((current) => [...current, { id: messageId, role: 'assistant', content: message }]); speakVoiceResponse(message, sessionId, messageId); }
+      try { setConfirming(action.id); const result = await confirmAiAction(action.id, accountMode); if (!result.success) throw new Error('The action was not completed.'); setPendingActions((current) => current.filter((item) => item.id !== action.id)); pendingActionsRef.current = pendingActionsRef.current.filter((item) => item.id !== action.id); const message = 'Done — the confirmed Work Social action was completed successfully.'; const messageId = `confirmed-${action.id}`; setMessages((current) => [...current, { id: messageId, role: 'assistant', content: message }]); speakVoiceResponse(message, sessionId, messageId); }
       catch (reason) { setError(reason instanceof Error ? reason.message : 'The action could not be confirmed.'); scheduleListening(sessionId, 400); } finally { setConfirming(null); }
       return;
     }
