@@ -36,6 +36,20 @@ Deno.test("rejects secret-like memory values and keys", () => {
   }
 });
 
+Deno.test("rejects personal contact, account and sensitive-topic data", () => {
+  const values = [
+    { memory_key: "contact", memory_value: "user@example.com", memory_type: "preference", source: "explicit", confidence: 1 },
+    { memory_key: "contact", memory_value: "+923001234567", memory_type: "preference", source: "explicit", confidence: 1 },
+    { memory_key: "account", memory_value: "bank account number 123456789012", memory_type: "preference", source: "explicit", confidence: 1 },
+    { memory_key: "health", memory_value: "medical diagnosis details", memory_type: "preference", source: "explicit", confidence: 1 },
+  ];
+  for (const value of values) {
+    let rejected = false;
+    try { normalizeAiMemoryInput(value, "2026-12-14T12:00:00.000Z"); } catch { rejected = true; }
+    if (!rejected) throw new Error("Sensitive personal data was accepted.");
+  }
+});
+
 Deno.test("requires high confidence for learned stable preferences", () => {
   let rejected = false;
   try {
