@@ -82,6 +82,14 @@ assert.ok(
   'Work per Job Team Dashboard and Overview must render distinct pages',
 );
 assert.ok(
+  navigation.includes("view=team-work&team=${contractorPersonalTeam}") &&
+    navigation.includes("view=team-detail&team=${contractorPersonalTeam}") &&
+    navigation.includes("view=team-finance&team=${contractorPersonalTeam}") &&
+    navigation.includes("view=team-settings&team=${contractorPersonalTeam}") &&
+    navigation.includes("teamDashboardAlias=targetView==='team-work'&&currentView==='team-dashboard'") ,
+  'Contractor team-scoped personal workspace must retain four correctly connected navigation destinations',
+);
+assert.ok(
   navigation.includes("view=team-work&team=${resolvedTeamNumber}") &&
     navigation.includes("view=team-detail&team=${resolvedTeamNumber}") &&
     navigation.includes("view=team-finance&team=${resolvedTeamNumber}") &&
