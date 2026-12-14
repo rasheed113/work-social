@@ -23,6 +23,9 @@ assert.match(api, /body: \{ action: 'confirm', action_id: actionId, account_mode
 assert.match(api, /\.eq\('account_mode', accountMode\)/);
 assert.match(assistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mode, undefined, onOfflineToken, accountMode\)/);
 assert.match(assistant, /confirmAiAction\(action\.id, accountMode\)/);
+assert.ok(assistant.includes('setConversationId(null);'));
+assert.ok(assistant.includes('setPendingActions([]);'));
+assert.match(assistant, /\\}, \\[accountMode\\]\\);/);
 assert.match(backend, /validateAccountMode\(c,u,b\?\.account_mode\)/);
 assert.match(backend, /assertModeToolAccess\(accountMode,name\)/);
 assert.match(backend, /CONVERSATION_MODE_MISMATCH/);
