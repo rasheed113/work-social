@@ -207,7 +207,7 @@ begin
       from public.contractor_team_worker_payables py
       where py.team_id = v_team_id
         and py.worker_profile_id = v_worker_profile_id
-      order by py.created_at, py.id
+      order by case when py.work_entry_id = v_work_entry_id then 0 else 1 end, py.created_at, py.id
       for update
     loop
       exit when v_remaining <= 0;
