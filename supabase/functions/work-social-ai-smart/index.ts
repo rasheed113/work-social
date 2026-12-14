@@ -148,6 +148,27 @@ const summary="TEAM FINANCE PAYMENT · "+workerName+" · PKR "+payment.amount+" 
 return pending(c,u,convId,name,{team_number:teamNumber,payment_id:paymentId},summary,"team_finance","soft_delete");
 }
 
+if(name==="get_ai_memories"){
+const{data,error}=await c.from("ai_memories").select("id,memory_key,memory_value,memory_type,source,confidence,expires_at,updated_at").eq("user_id",u).order("confidence",{ascending:false}).order("updated_at",{ascending:false}).limit(50);
+if(error)throw new E(500,"AI_MEMORY_READ_FAILED",error.message);
+const active=(data??[]).filter((memory:R)=>!memory.expires_at||Date.parse(memory.expires_at)>Date.parse(now));
+return active;
+}
+if(name==="remember_ai_memory"){
+const memory=normalizeAiMemoryInput({memory_key:a.memory_key,memory_value:a.memory_value,memory_type:a.memory_type,source:a.source,confidence:a.confidence,expires_at:a.expires_at_iso},now);
+const{data:existing,error}=await c.from("ai_memories").select("id").eq("user_id",u).eq("memory_key",memory.memory_key).maybeSingle();
+if(error)throw new E(500,"AI_MEMORY_READ_FAILED",error.message);
+const summary=(existing?"UPDATE SAVED MEMORY":"SAVE NEW MEMORY")+"\n"+memory.memory_key+": "+memory.memory_value+"\nType: "+memory.memory_type+" · Source: "+memory.source+" · Confidence: "+memory.confidence+(memory.expires_at?" · Expires: "+memory.expires_at:" · No expiry")+".\nNothing will be stored until you confirm.";
+return pending(c,u,convId,name,memory,summary,"ai_memory","remember");
+}
+if(name==="forget_ai_memory"){
+const memoryId=str(a.memory_id);
+const{data:memory,error}=await c.from("ai_memories").select("id,memory_key,memory_value,memory_type").eq("id",memoryId).eq("user_id",u).maybeSingle();
+if(error)throw new E(500,"AI_MEMORY_READ_FAILED",error.message);
+if(!memory)throw new E(404,"AI_MEMORY_NOT_FOUND","Saved memory nahi mili.");
+const summary="FORGET SAVED MEMORY\n"+memory.memory_key+": "+memory.memory_value+"\nThis memory will be removed from your Work Social AI context after confirmation.";
+return pending(c,u,convId,name,{memory_id:memory.id},summary,"ai_memory","forget");
+}
 if(name==="get_my_profile"){const{data,error}=await c.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id",u).single();if(error)throw new E(500,"DATABASE_ERROR",error.message);return data}if(name==="get_my_posts"){const{data,error}=await c.from("posts").select("id,content,privacy,created_at,location_name").eq("profile_id",u).order("created_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||10,1),10));if(error)throw new E(500,"DATABASE_ERROR",error.message);return data??[]}if(name==="get_notifications"){const{data,error}=await c.from("notifications").select("id,type,sender_id,post_id,comment_id,is_read,created_at,metadata").eq("receiver_id",u).order("created_at",{ascending:false}).limit(Math.min(Math.max(num(a.limit)||10,1),20));if(error)throw new E(500,"DATABASE_ERROR",error.message);return data??[]}
 if(name==="get_contractor_team_workers"){let tq=c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");if(num(a.team_id)>0)tq=tq.eq("id",num(a.team_id));const{data:teams,error:te}=await tq;if(te)throw new E(500,"DATABASE_ERROR",te.message);const result:R[]=[];for(const team of teams??[]){const{data:details,error:detailError}=await c.rpc("get_contractor_team_detail",{p_team_number:team.team_number});if(detailError)throw new E(500,"DATABASE_ERROR",detailError.message);const workers=(details??[]).filter((w:R)=>Boolean(w.worker_profile_id)).map((w:R)=>({worker_profile_id:w.worker_profile_id,display_name:w.worker_display_name??w.worker_username??"Unnamed worker",username:w.worker_username??null,work_role:"worker"}));result.push({...team,workers})}return result}
 if(name==="get_team_work_history"){
