@@ -6,8 +6,14 @@ const accountModeSwitch = readFileSync('src/features/account/components/AccountM
 const workerSettings = readFileSync('src/features/worker/components/WorkerSettings.tsx', 'utf8');
 
 assert.match(accountModeSwitch, /setWorkerType\(profileId, value\)/, 'mode switch passes the authenticated profile ID');
-assert.match(workerSettings, /AccountModeSwitchCard[\\s\\S]*?profileId=\\{profileId \\?\\? ''\\}/, 'Worker Settings must pass the authenticated profile ID, not worker_profiles.id');
-assert.doesNotMatch(workerSettings, /AccountModeSwitchCard[\\s\\S]*?profileId=\\{workerProfile\\.id\\}/, 'Worker Settings must not pass the worker row ID as the account profile ID');
+assert.ok(
+  workerSettings.includes("<AccountModeSwitchCard currentMode={isSalaryPerson ? 'salary_person' : 'contract'} profileId={profileId ?? ''}"),
+  'Worker Settings must pass the authenticated profile ID, not worker_profiles.id',
+);
+assert.ok(
+  !workerSettings.includes('profileId={workerProfile.id}'),
+  'Worker Settings must not pass the worker row ID as the account profile ID',
+);
 assert.match(
   salaryApi,
   /setWorkerType\(profileId: string, workerType: WorkerType\)[\s\S]*?\.eq\('profile_id', profileId\)/,
