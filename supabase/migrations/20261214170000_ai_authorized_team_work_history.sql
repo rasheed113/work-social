@@ -10,6 +10,7 @@ create or replace function public.get_authorized_team_work_history(
   p_query text default null,
   p_cursor_occurred_at timestamptz default null,
   p_cursor_id uuid default null,
+  p_entry_id uuid default null,
   p_page_size integer default 50
 )
 returns table (
@@ -120,6 +121,7 @@ begin
   left join public.profiles p on p.id = wp.profile_id
   where e.team_id = any(v_selected_team_ids)
     and e.lifecycle_state = 'active'
+    and (p_entry_id is null or e.id = p_entry_id)
     and (
       t.leader_profile_id = v_uid
       or (
@@ -148,5 +150,5 @@ begin
 end;
 $function$;
 
-revoke all on function public.get_authorized_team_work_history(bigint[], timestamptz, timestamptz, text, text, timestamptz, uuid, integer) from public, anon;
+revoke all on function public.get_authorized_team_work_history(bigint[], timestamptz, timestamptz, text, text, timestamptz, uuid, uuid, integer) from public, anon;
 grant execute on function public.get_authorized_team_work_history(bigint[], timestamptz, timestamptz, text, text, timestamptz, uuid, integer) to authenticated;
