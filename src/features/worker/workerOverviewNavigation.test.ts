@@ -65,4 +65,34 @@ assert.ok(
   'Contractor Dashboard must render real contractor operational data, not an Overview alias',
 );
 
-console.log('Worker, Contractor and Personal Overview navigation regression tests passed.');
+const workerHouse = readFileSync('src/features/worker/pages/WorkerWorkHousePage.tsx', 'utf8');
+const workerTeamDashboard = readFileSync('src/features/worker/pages/WorkerTeamDashboardPage.tsx', 'utf8');
+assert.ok(
+  navigation.includes("label:'Dashboard'") && navigation.includes("label:'Overview'") &&
+    navigation.includes("/work/team-work/${workerTeamNumber}/dashboard") &&
+    navigation.includes("/work/team-work/${workerTeamNumber}/overview") &&
+    navigation.includes("/work/team-work/${workerTeamNumber}/finance") &&
+    navigation.includes("/work/team-work/${workerTeamNumber}/settings"),
+  'Work per Job Team navigation must expose four distinct destinations',
+);
+assert.ok(
+  workerHouse.includes("teamOverviewMatch) return <WorkerTeamDashboardPage />") &&
+    workerHouse.includes("teamDashboardMatch) return <TeamDashboardWorkBoundary><WorkerTeamDashboardWorkPageV2 />") &&
+    workerTeamDashboard.includes("isOverview ? `${team?.team_name ?? 'Team'} Overview`"),
+  'Work per Job Team Dashboard and Overview must render distinct pages',
+);
+assert.ok(
+  navigation.includes("view=team-work&team=${resolvedTeamNumber}") &&
+    navigation.includes("view=team-detail&team=${resolvedTeamNumber}") &&
+    navigation.includes("view=team-finance&team=${resolvedTeamNumber}") &&
+    navigation.includes("view=team-settings&team=${resolvedTeamNumber}"),
+  'Contractor Team navigation must expose four distinct Dashboard, Overview, Finance and Settings destinations',
+);
+assert.ok(
+  contractorAccount.includes("view==='team-finance'&&teamNumber)return <ContractorTeamFinanceByNumber teamNumber={teamNumber}/>") &&
+    contractorAccount.includes("get_contractor_team_context_by_number") &&
+    contractorAccount.includes("<ContractorTeamFinancePage teamNumber={String(teamId)}/>") ,
+  'Contractor Team Finance must resolve the selected team number to its authorized team ID before rendering',
+);
+
+console.log('Worker, Contractor, Personal and Team navigation regression tests passed.');
