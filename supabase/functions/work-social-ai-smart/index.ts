@@ -78,10 +78,16 @@ return pending(c,u,convId,name,{entry_id:entry.id,worker_profile_id:workerId},su
 }
 if(name==="delete_team_work_entry"){
 const entryId=str(a.entry_id);
+if(!entryId)throw new E(400,"TEAM_WORK_ENTRY_ID_REQUIRED","Exact Team Work entry ID required hai.");
 const{data:teams,error:teamError}=await c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");
 if(teamError)throw new E(500,"DATABASE_ERROR",teamError.message);
-let found:R|null=null;
-for(const team of teams??[]){const{data:entries,error}=await c.rpc("get_contractor_team_work_entries",{p_team_number:team.team_number});if(error)throw new E(500,"DATABASE_ERROR",error.message);const match=(entries??[]).find((row:R)=>row.id===entryId);if(match){found={...match,team_id:team.id,team_number:team.team_number,team_name:team.name};break;}}
+const{data:entries,error}=await c.rpc("get_authorized_team_work_history",{
+p_team_ids:(teams??[]).map((team:R)=>num(team.id)),
+p_from:null,p_to:null,p_worker_name:null,p_query:null,
+p_cursor_occurred_at:null,p_cursor_id:null,p_entry_id:entryId,p_page_size:1
+});
+if(error)throw new E(error.code==="42501"?403:500,error.code==="42501"?"TEAM_WORK_ACCESS_DENIED":"DATABASE_ERROR",error.message);
+const found=(entries??[])[0] as R|undefined;
 if(!found)throw new E(404,"TEAM_WORK_ENTRY_NOT_FOUND","Active Team Work entry aapki owned Teams mein nahi mili.");
 const workerName=str(found.worker_display_name)||str(found.worker_username)||"Worker";
 const summary="TEAM WORK · "+workerName+" · "+found.item_name+" · "+found.quantity+" pieces × PKR "+found.rate+" = PKR "+found.total+" · "+found.team_name+"\nAction: Move to Team Work Trash. You can restore it later.";
@@ -238,6 +244,7 @@ p_worker_name:str(a.worker_name)||null,
 p_query:null,
 p_cursor_occurred_at:cursor?.occurred_at??null,
 p_cursor_id:cursor?.id??null,
+p_entry_id:null,
 p_page_size:pageSize
 });
 if(error)throw new E(error.code==="42501"?403:500,error.code==="42501"?"TEAM_HISTORY_ACCESS_DENIED":"DATABASE_ERROR",error.message);
