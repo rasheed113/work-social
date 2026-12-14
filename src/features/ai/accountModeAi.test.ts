@@ -9,6 +9,7 @@ const backend = readFileSync('supabase/functions/work-social-ai-smart/index.ts',
 const migration = readFileSync('supabase/migrations/20261214210800_ai_account_mode_isolation.sql', 'utf8');
 const localBridge = readFileSync('src/features/ai/assistant/localActionBridge.ts', 'utf8');
 const localProvider = readFileSync('src/features/ai/providers/localAiProvider.ts', 'utf8');
+const movableLauncher = readFileSync('src/features/ai/components/MovableAiLauncher.tsx', 'utf8');
 
 assert.ok(!backend.includes(String.raw`/^\\d{4}-\\d{2}-\\d{2}$/`), 'Salary Person date validators must use real digit escapes, not literal backslash-d.');
 
@@ -17,7 +18,12 @@ for (const mode of ['salary_person', 'contract', 'contractor']) {
   assert.ok(backend.includes(mode), `backend must validate ${mode}`);
 }
 assert.match(shell, /WorkSocialAiAssistant profileId=\{session\.user\.id\} accountMode=\{accountMode\}/);
+assert.match(movableLauncher, /new MutationObserver\(attachCurrentLauncher\)/, 'the draggable launcher must rebind when the AI button is replaced during account-mode remounts');
+assert.match(movableLauncher, /launcher === attachedLauncher/);
 assert.match(persistence, /work-social:account-mode-changed/);
+assert.match(shell, /detail\.profileId !== profileId/);
+assert.match(shell, /setAccountMode\(detail\.mode\)/, 'the app shell must apply the selected mode immediately without waiting for a database round-trip');
+assert.match(shell, /modeSyncVersion !== modeSyncVersion|version !== modeSyncVersion/, 'a stale initial role lookup must not overwrite a newer user-selected mode');
 assert.match(api, /account_mode: _options\?\.accountMode/);
 assert.match(api, /body: \{ action: 'confirm', action_id: actionId, account_mode: accountMode \}/);
 assert.match(api, /\.eq\('account_mode', accountMode\)/);
