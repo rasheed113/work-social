@@ -10,6 +10,8 @@ const migration = readFileSync('supabase/migrations/20261214210800_ai_account_mo
 const localBridge = readFileSync('src/features/ai/assistant/localActionBridge.ts', 'utf8');
 const localProvider = readFileSync('src/features/ai/providers/localAiProvider.ts', 'utf8');
 
+assert.ok(!backend.includes(String.raw`/^\\d{4}-\\d{2}-\\d{2}$/`), 'Salary Person date validators must use real digit escapes, not literal backslash-d.');
+
 for (const mode of ['salary_person', 'contract', 'contractor']) {
   assert.ok(api.includes(mode), `frontend API must support ${mode}`);
   assert.ok(backend.includes(mode), `backend must validate ${mode}`);
