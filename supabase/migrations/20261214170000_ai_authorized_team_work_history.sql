@@ -159,6 +159,7 @@ grant execute on function public.get_authorized_team_work_history(bigint[], time
 create or replace function public.get_contractor_team_payment_history(
   p_team_ids bigint[] default null,
   p_worker_profile_id uuid default null,
+  p_worker_name text default null,
   p_start timestamptz default null,
   p_end timestamptz default null,
   p_cursor_paid_at timestamptz default null,
@@ -252,6 +253,9 @@ begin
     and pm.paid_at >= p_start
     and pm.paid_at < p_end
     and (p_worker_profile_id is null or pm.worker_profile_id = p_worker_profile_id)
+    and (p_worker_name is null or btrim(p_worker_name) = ''
+      or p.display_name ilike '%' || btrim(p_worker_name) || '%'
+      or p.username ilike '%' || btrim(p_worker_name) || '%')
     and (
       p_cursor_paid_at is null
       or (pm.paid_at, pm.id) < (p_cursor_paid_at, p_cursor_id)
@@ -261,5 +265,5 @@ begin
 end;
 $function$;
 
-revoke all on function public.get_contractor_team_payment_history(bigint[], uuid, timestamptz, timestamptz, timestamptz, uuid, integer) from public, anon;
-grant execute on function public.get_contractor_team_payment_history(bigint[], uuid, timestamptz, timestamptz, timestamptz, uuid, integer) to authenticated;
+revoke all on function public.get_contractor_team_payment_history(bigint[], uuid, text, timestamptz, timestamptz, timestamptz, uuid, integer) from public, anon;
+grant execute on function public.get_contractor_team_payment_history(bigint[], uuid, text, timestamptz, timestamptz, timestamptz, uuid, integer) to authenticated;
