@@ -42,4 +42,27 @@ assert.ok(
   'Contractor Overview must not globally hide its bottom navigation',
 );
 
-console.log('Worker Personal Overview navigation regression tests passed.');
+
+const contractorAccount = readFileSync('src/features/contractor/pages/ContractorAccountPage.tsx', 'utf8');
+const contractorDashboard = readFileSync('src/features/contractor/pages/ContractorDashboardPage.tsx', 'utf8');
+
+assert.ok(
+  navigation.includes("{ path: '/work/contractor?view=dashboard', label: 'Dashboard', icon: '▦' }") &&
+    navigation.includes("{ path: '/work/contractor?view=overview', label: 'Overview', icon: '⌂' }") &&
+    navigation.includes("{ path: '/work/contractor?view=finance', label: 'Finance', icon: '¤' }") &&
+    navigation.includes("{ path: '/work/contractor?view=settings', label: 'Settings', icon: '⚙' }"),
+  'Contractor personal navigation must expose four distinct Dashboard, Overview, Finance and Settings destinations',
+);
+assert.ok(
+  contractorAccount.includes("view==='dashboard')return <ContractorDashboardPage/>") &&
+    contractorAccount.includes("view==='overview'))return <ContractorOverviewPage"),
+  'Contractor Dashboard and Overview must render different page components',
+);
+assert.ok(
+  contractorDashboard.includes("supabase.rpc('get_contractor_overview_phase4')") &&
+    contractorDashboard.includes('Operational Dashboard') &&
+    contractorDashboard.includes('Production progress'),
+  'Contractor Dashboard must render real contractor operational data, not an Overview alias',
+);
+
+console.log('Worker, Contractor and Personal Overview navigation regression tests passed.');
