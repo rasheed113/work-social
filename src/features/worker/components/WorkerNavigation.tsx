@@ -15,7 +15,8 @@ const workerDestinations: Destination[] = [
   { path: '/work/settings', label: 'Settings', icon: '⚙' },
 ];
 const contractorDestinations: Destination[] = [
-  { path: '/work/contractor?view=overview', label: 'Home', icon: '⌂' },
+  { path: '/work/contractor?view=dashboard', label: 'Dashboard', icon: '▦' },
+  { path: '/work/contractor?view=overview', label: 'Overview', icon: '⌂' },
   { path: '/work/contractor?view=finance', label: 'Finance', icon: '¤' },
   { path: '/work/contractor?view=settings', label: 'Settings', icon: '⚙' },
 ];
