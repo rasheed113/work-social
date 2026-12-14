@@ -63,10 +63,6 @@ begin
     raise exception 'Work Bundle is already %', v_action.status;
   end if;
   if v_action.expires_at <= now() then
-    update public.ai_pending_actions
-       set status = 'expired'
-     where id = p_pending_action_id
-       and user_id = v_user_id;
     raise exception 'Work Bundle confirmation expired';
   end if;
 
