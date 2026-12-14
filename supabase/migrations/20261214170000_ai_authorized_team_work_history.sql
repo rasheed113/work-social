@@ -267,3 +267,12 @@ $function$;
 
 revoke all on function public.get_contractor_team_payment_history(bigint[], uuid, text, timestamptz, timestamptz, timestamptz, uuid, integer) from public, anon;
 grant execute on function public.get_contractor_team_payment_history(bigint[], uuid, text, timestamptz, timestamptz, timestamptz, uuid, integer) to authenticated;
+
+
+-- Support owner-wide Team history ordering and multi-Team payment pagination.
+create index if not exists worker_team_work_entries_history_idx
+  on public.worker_team_work_entries (team_id, lifecycle_state, occurred_at desc, id desc);
+
+create index if not exists contractor_team_worker_payments_team_paid_idx
+  on public.contractor_team_worker_payments (team_id, paid_at desc, id desc)
+  where deleted_at is null;
