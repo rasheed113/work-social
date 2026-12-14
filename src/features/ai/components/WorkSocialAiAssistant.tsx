@@ -236,7 +236,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
   }
   async function confirm(action: AiPendingAction) {
     if (confirming || sending) return; setConfirming(action.id); setError(null);
-    try { const result = await confirmAiAction(action.id); if (!result.success) throw new Error('The action was not completed.'); setPendingActions((current) => current.filter((item) => item.id !== action.id)); pendingActionsRef.current = pendingActionsRef.current.filter((item) => item.id !== action.id); setMessages((current) => [...current, { id: `confirmed-${action.id}`, role: 'assistant', content: 'Done — the confirmed Work Social action was completed successfully.' }]); }
+    try { const result = await confirmAiAction(action.id, accountMode); if (!result.success) throw new Error('The action was not completed.'); setPendingActions((current) => current.filter((item) => item.id !== action.id)); pendingActionsRef.current = pendingActionsRef.current.filter((item) => item.id !== action.id); setMessages((current) => [...current, { id: `confirmed-${action.id}`, role: 'assistant', content: 'Done — the confirmed Work Social action was completed successfully.' }]); }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'The action could not be confirmed.'); } finally { setConfirming(null); }
   }
   function toggleVoiceMode() { if (voiceActiveRef.current) stopVoiceMode(); else startVoiceMode(); }
