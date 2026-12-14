@@ -141,8 +141,8 @@ for(const payment of payments??[])results.push({id:payment.id,team_id:team.id,te
 const limit=Math.min(Math.max(num(a.limit)||50,1),100);
 let cursor;
 try{cursor=parseTeamHistoryCursor(a.cursor)}catch(error){throw new E(400,"TEAM_FINANCE_CURSOR_INVALID",error instanceof Error?error.message:"Invalid Team Finance cursor.");}
-const sorted=results.sort((x:R,y:R)=>String(y.paid_at??"").localeCompare(String(x.paid_at??""))||String(y.id).localeCompare(String(x.id)));
-const afterCursor=cursor?sorted.filter((row:R)=>String(row.paid_at??"")<cursor.occurred_at||(String(row.paid_at??"")===cursor.occurred_at&&String(row.id)<cursor.id)):sorted;
+const sorted=results.sort((x:R,y:R)=>(Date.parse(String(y.paid_at??""))-Date.parse(String(x.paid_at??"")))||String(y.id).localeCompare(String(x.id)));
+const afterCursor=cursor?sorted.filter((row:R)=>Date.parse(String(row.paid_at??""))<Date.parse(cursor.occurred_at)||(Date.parse(String(row.paid_at??""))===Date.parse(cursor.occurred_at)&&String(row.id)<cursor.id)):sorted;
 const hasMore=afterCursor.length>limit,records=hasMore?afterCursor.slice(0,limit):afterCursor;
 return{records,limit,has_more:hasMore,next_cursor:hasMore&&records.length?makeTeamHistoryCursor({id:records[records.length-1].id,occurred_at:records[records.length-1].paid_at}):null};
 }
@@ -212,7 +212,7 @@ const scope=str(a.scope)||"all";
 if(scope!=="all"&&scope!=="selected")throw new E(400,"TEAM_HISTORY_SCOPE_INVALID","Team History scope must be all or selected.");
 const{data:accessibleTeams,error:teamError}=await c.from("contractor_teams").select("id,team_number,name,leader_profile_id").order("id");
 if(teamError)throw new E(500,"DATABASE_ERROR",teamError.message);
-let candidates=(accessibleTeams??[]).filter((team:R)=>team.leader_profile_id===u||true);
+let candidates=(accessibleTeams??[]) as R[];
 if(str(a.team_name))candidates=candidates.filter((team:R)=>String(team.name??"").toLocaleLowerCase().includes(str(a.team_name).toLocaleLowerCase()));
 let selectedIds:number[]|null=null;
 if(Array.isArray(a.team_ids)){
