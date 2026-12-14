@@ -23,3 +23,5 @@ jobs:
           deno-version: v2.x
       - run: deno check supabase/functions/work-social-ai-smart/index.ts
       - run: deno test supabase/functions/_shared/aiMemory.test.ts
+      - run: deno test supabase/functions/_shared/teamHistory.test.ts
+      - run: deno test supabase/functions/_shared/universalEyesHistory.test.ts
