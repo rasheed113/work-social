@@ -11,8 +11,24 @@ assert.equal(
   'Personal Overview must not hide the Worker bottom navigation',
 );
 assert.ok(
-  navigation.includes("{ path: '/work', label: 'Home', icon: '⌂' }"),
-  'Worker navigation Home must route back to the Personal Overview',
+  navigation.includes("{ path: '/work/dashboard', label: 'Dashboard', icon: '▦' }"),
+  'Dashboard must open the existing Worker Work House / Salary Dashboard route',
+);
+assert.ok(
+  navigation.includes("{ path: '/work', label: 'Overview', icon: '⌂' }"),
+  'Overview must open the separate Personal Overview route',
+);
+assert.ok(
+  navigation.includes("label: 'Finance'") && navigation.includes("label: 'Settings'"),
+  'Finance and Settings must remain available in the Worker navigation',
+);
+assert.ok(
+  navigation.includes('.wn-bottom-nav__item span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}'),
+  'Worker bottom navigation labels must retain readable high-contrast text',
+);
+assert.ok(
+  navigation.includes("background:'#1F2937'") && navigation.includes("background:'#1D4ED8'"),
+  'Worker navigation must use visible dark surfaces and a distinct active state',
 );
 assert.ok(
   router.includes("route==='work'?<WorkerNavigation/>"),
