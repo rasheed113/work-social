@@ -19,7 +19,8 @@ const MAX_KEY_LENGTH = 128;
 const MAX_VALUE_LENGTH = 512;
 const MAX_CONTEXT_CHARACTERS = 4_000;
 const MAX_CONTEXT_MEMORIES = 20;
-const SECRET_PATTERN = /(?:password|passwd|passcode|secret|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|bearer[ _-]?token|private[ _-]?key|cvv|cvc|pin[ _-]?code)\s*[:=]?\s*\S+/i;
+const SECRET_KEY_PATTERN = /(?:password|passwd|passcode|secret|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|bearer[ _-]?token|private[ _-]?key|cvv|cvc|pin[ _-]?code)/i;
+const SECRET_VALUE_PATTERN = /(?:password|passwd|passcode|secret|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|bearer[ _-]?token|private[ _-]?key|cvv|cvc|pin[ _-]?code)\s*[:=]?\s*\S+/i;
 
 function isMemoryType(value: unknown): value is AiMemoryType {
   return value === "preference" || value === "alias" || value === "workflow" || value === "instruction";
@@ -61,8 +62,8 @@ export function buildAiMemoryContext(records: AiMemoryRecord[], nowIso = new Dat
   const now = Date.parse(nowIso);
   const active = records
     .filter((record) => (!record.expires_at || Date.parse(record.expires_at) > now)
-      && !SECRET_PATTERN.test(record.memory_key)
-      && !SECRET_PATTERN.test(record.memory_value))
+      && !SECRET_KEY_PATTERN.test(record.memory_key)
+      && !SECRET_VALUE_PATTERN.test(record.memory_value))
     .sort((a, b) => b.confidence - a.confidence || b.updated_at.localeCompare(a.updated_at))
     .slice(0, MAX_CONTEXT_MEMORIES);
 
