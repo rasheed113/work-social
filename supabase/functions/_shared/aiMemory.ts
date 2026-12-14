@@ -21,9 +21,9 @@ const MAX_CONTEXT_CHARACTERS = 4_000;
 const MAX_CONTEXT_MEMORIES = 20;
 const SECRET_KEY_PATTERN = /(?:password|passwd|passcode|secret|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|bearer[ _-]?token|private[ _-]?key|cvv|cvc|pin[ _-]?code)/i;
 const SECRET_VALUE_PATTERN = /(?:password|passwd|passcode|secret|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|bearer[ _-]?token|private[ _-]?key|cvv|cvc|pin[ _-]?code)\s*[:=]?\s*\S+/i;
-const EMAIL_PATTERN = /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i;
-const LONG_NUMBER_PATTERN = /\\b\\d{8,}\\b/;
-const SENSITIVE_TOPIC_PATTERN = /\\b(?:health|medical|diagnosis|medication|religion|politics|sexual|intimate|passport|national id|cnic|ssn|iban|bank account|account number|card number|credit card|debit card|routing number|swift code)\\b/i;
+const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+const LONG_NUMBER_PATTERN = /\b\d{8,}\b/;
+const SENSITIVE_TOPIC_PATTERN = /\b(?:health|medical|diagnosis|medication|religion|politics|sexual|intimate|passport|national id|cnic|ssn|iban|bank account|account number|card number|credit card|debit card|routing number|swift code)\b/i;
 
 function containsProhibitedMemoryData(key: string, value: string): boolean {
   const combined = key + " " + value;
