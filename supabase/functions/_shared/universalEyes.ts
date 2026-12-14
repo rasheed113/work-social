@@ -38,6 +38,7 @@ export function createSupabaseUniversalEyesRepository(client: any): UniversalEye
         p_query:query.trim()||null,
         p_cursor_occurred_at:null,
         p_cursor_id:null,
+        p_entry_id:null,
         p_page_size:limit
       });
       if(error)throw error;
