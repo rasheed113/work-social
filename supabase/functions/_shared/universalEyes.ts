@@ -29,25 +29,26 @@ export function createSupabaseUniversalEyesRepository(client: any): UniversalEye
     async searchSocial(userId, query, options) { const term=escaped(query); let builder=client.from('posts').select('id,content,privacy,created_at,location_name').eq('profile_id',userId).order('created_at',{ascending:false}).limit(safeLimit(options)); if(term) builder=builder.ilike('content',`%${term}%`); builder=dateRange(builder,'created_at',options); const {data,error}=await builder; if(error) throw error; return (data??[]).map((row:any)=>({module:'social',record_id:row.id,title:'Post',snippet:redactSensitiveContent(row.content),occurred_at:row.created_at??null,metadata:{privacy:row.privacy,location_name:redactSensitiveContent(row.location_name)}})); },
     async searchWork(userId, query, options) { const workerId=await workProfileId(userId); if(!workerId)return[]; const term=escaped(query); let builder=client.from('work_entries').select('id,item_name,size,quantity,rate,total,special_note,occurred_at').eq('worker_profile_id',workerId).eq('work_context','my_work').eq('lifecycle_state','active').order('occurred_at',{ascending:false}).limit(safeLimit(options)); if(term)builder=builder.or(`item_name.ilike.%${term}%,special_note.ilike.%${term}%`); builder=dateRange(builder,'occurred_at',options); const {data,error}=await builder; if(error)throw error; return(data??[]).map((row:any)=>({module:'work',record_id:row.id,title:redactSensitiveContent(row.item_name??'Work Entry'),snippet:redactSensitiveContent(`${row.quantity??0} × ${row.rate??0}${row.size?` · size ${Array.isArray(row.size)?row.size.join(', '):row.size}`:''}${row.special_note?` · ${row.special_note}`:''}`),occurred_at:row.occurred_at??null,metadata:{size:row.size,quantity:row.quantity,rate:row.rate,total:row.total}})); },
     async searchTeamWork(userId, query, options) {
-      const {data:teams,error:teamError}=await client.from('contractor_teams').select('id,team_number,name').eq('leader_profile_id',userId).order('id');
-      if(teamError)throw teamError;
-      const term=query.trim().toLocaleLowerCase();
-      const from=options.from?.slice(0,10)??'',to=options.to?.slice(0,10)??'';
-      const limit=safeLimit(options),results:UniversalEyesResult[]=[];
-      for(const team of teams??[]){
-        const {data:entries,error}=await client.rpc('get_contractor_team_work_entries',{p_team_number:team.team_number});
-        if(error)throw error;
-        for(const row of entries??[]){
-          const workerName=String(row.worker_display_name??row.worker_username??'Worker');
-          const occurred=String(row.occurred_at??''),day=occurred.slice(0,10);
-          const searchable=[workerName,team.name,row.item_name,Array.isArray(row.size)?row.size.join(' '):row.size,row.special_note].filter(Boolean).join(' ').toLocaleLowerCase();
-          if(term&&!searchable.includes(term))continue;
-          if(from&&day<from)continue;
-          if(to&&day>=to)continue;
-          results.push({module:'team_work',record_id:row.id,title:redactSensitiveContent(String(row.item_name??'Team Work')),snippet:redactSensitiveContent(`${workerName} · ${row.quantity??0} pieces × ${row.rate??0} · ${row.total??0} · ${team.name}`),occurred_at:occurred||null,metadata:{team_id:team.id,team_number:team.team_number,team_name:team.name,worker_profile_id:row.worker_profile_id,worker_name:workerName,size:row.size,quantity:row.quantity,rate:row.rate,total:row.total,special_note:row.special_note}});
-        }
-      }
-      return results.sort((a,b)=>(b.occurred_at??'').localeCompare(a.occurred_at??'')).slice(0,limit);
+      const limit=safeLimit(options);
+      const {data,error}=await client.rpc('get_authorized_team_work_history',{
+        p_team_ids:null,
+        p_from:options.from??null,
+        p_to:options.to??null,
+        p_worker_name:null,
+        p_query:query.trim()||null,
+        p_cursor_occurred_at:null,
+        p_cursor_id:null,
+        p_page_size:limit
+      });
+      if(error)throw error;
+      return(data??[]).slice(0,limit).map((row:any)=>({
+        module:'team_work',
+        record_id:row.id,
+        title:redactSensitiveContent(String(row.item_name??'Team Work')),
+        snippet:redactSensitiveContent(`${row.worker_display_name??row.worker_username??'Worker'} · ${row.quantity??0} pieces × ${row.rate??0} · ${row.total??0} · ${row.team_name}`),
+        occurred_at:row.occurred_at??null,
+        metadata:{team_id:row.team_id,team_number:row.team_number,team_name:row.team_name,worker_profile_id:row.worker_profile_id,worker_name:row.worker_display_name??row.worker_username??'Worker',size:row.size,quantity:row.quantity,rate:row.rate,total:row.total,special_note:row.special_note}
+      }));
     },
     async searchWorkFinance(userId, query, options) { const workerId=await workProfileId(userId); if(!workerId)return[]; let builder=client.from('worker_finance_received').select('id,entry_type,amount,received_at,created_at').eq('worker_profile_id',workerId).is('deleted_at',null).order('received_at',{ascending:false}).limit(safeLimit(options)); builder=dateRange(builder,'received_at',options); const term=escaped(query); if(term)builder=builder.ilike('entry_type',`%${term}%`); const {data,error}=await builder; if(error)throw error; return(data??[]).map((row:any)=>({module:'work_finance',record_id:row.id,title:row.entry_type==='advance'?'Advance received':'Payment received',snippet:redactSensitiveContent(`${row.amount??0}`),occurred_at:row.received_at??row.created_at??null,metadata:{entry_type:row.entry_type,amount:row.amount}})); },
     async searchDiary(userId, query, options) { const workerId=await workProfileId(userId); if(!workerId)return[]; const term=escaped(query); const limit=safeLimit(options); const makeQuery=(eventOnly:boolean)=>{ let builder=client.from('worker_diary_entries').select('id,entry_type,title,content,completed,created_at,updated_at,event_start_at,event_end_at,event_timezone').eq('worker_profile_id',workerId).order(eventOnly?'event_start_at':'updated_at',{ascending:false}).limit(limit); if(term)builder=builder.or(`title.ilike.%${term}%,content.ilike.%${term}%`); if(eventOnly){builder=builder.eq('entry_type','event'); builder=dateRange(builder,'event_start_at',options);}else{builder=builder.neq('entry_type','event'); builder=dateRange(builder,'created_at',options);} return builder; }; const [events,regular]=await Promise.all([makeQuery(true),makeQuery(false)]); const eventResult=await events; const regularResult=await regular; if(eventResult.error)throw eventResult.error; if(regularResult.error)throw regularResult.error; return[...(eventResult.data??[]),...(regularResult.data??[])].sort((a:any,b:any)=>String(b.event_start_at??b.updated_at??b.created_at??'').localeCompare(String(a.event_start_at??a.updated_at??a.created_at??''))).slice(0,limit).map((row:any)=>({module:'diary',record_id:row.id,title:redactSensitiveContent(row.title??row.entry_type??'Diary entry'),snippet:redactSensitiveContent(row.content),occurred_at:row.event_start_at??row.updated_at??row.created_at??null,metadata:{entry_type:row.entry_type,completed:row.completed,event_end_at:row.event_end_at,event_timezone:row.event_timezone}})); },
