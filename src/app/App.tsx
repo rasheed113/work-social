@@ -29,7 +29,7 @@ export function App() {
   const [initializing, setInitializing] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [accountMode, setAccountMode] = useState<WorkAccountMode>('contract');
-  useEffect(() => { if (!session?.user.id) return; const syncMode = () => setAccountMode(readWorkAccountMode(session.user.id)); syncMode(); const onModeChange = (event: Event) => { const detail = (event as CustomEvent<{ profileId?: string }>).detail; if (!detail?.profileId || detail.profileId === session.user.id) syncMode(); }; window.addEventListener('work-social:account-mode-changed', onModeChange); return () => window.removeEventListener('work-social:account-mode-changed', onModeChange); }, [session?.user.id]);
+  useEffect(() => { if (!session?.user.id) return; const profileId = session.user.id; const syncMode = () => setAccountMode(readWorkAccountMode(profileId)); syncMode(); const onModeChange = (event: Event) => { const detail = (event as CustomEvent<{ profileId?: string }>).detail; if (!detail?.profileId || detail.profileId === profileId) syncMode(); }; window.addEventListener('work-social:account-mode-changed', onModeChange); return () => window.removeEventListener('work-social:account-mode-changed', onModeChange); }, [session?.user.id]);
   useEffect(() => {
     let active = true;
     async function initializeAuth() {
