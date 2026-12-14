@@ -38,7 +38,8 @@ const tools=[
 {name:"delete_diary_entry",description:"Prepare permanently deleting one of the authenticated user's own Personal Diary entries. Requires exact entry_id from diary history. Confirmation must state this is permanent and associated reminders are removed.",parametersJsonSchema:{type:"object",properties:{entry_id:{type:"string"}},required:["entry_id"],additionalProperties:false}},
 {name:"delete_finance_transaction",description:"Prepare permanently deleting one Finance Manager transaction owned by the authenticated user. Requires exact transaction_id from Finance history. Do not use for auto-generated Work Finance transactions.",parametersJsonSchema:{type:"object",properties:{transaction_id:{type:"string"}},required:["transaction_id"],additionalProperties:false}},
 {name:"delete_work_finance_received",description:"Prepare hiding one of the authenticated user's own received Work Finance records from active history. Uses existing soft-delete lifecycle and removes its mirrored Work income transaction. It does not delete the contractor's source Team Finance payment.",parametersJsonSchema:{type:"object",properties:{received_id:{type:"string"}},required:["received_id"],additionalProperties:false}},
-{name:"delete_team_finance_payment",description:"Prepare deleting one active Team Finance payment from a Team owned by the authenticated contractor. Uses the existing payment delete RPC so payable allocations and mirrored Work Finance history are recalculated. Requires exact team_number and payment_id.",parametersJsonSchema:{type:"object",properties:{team_number:{type:"integer"},payment_id:{type:"string"}},required:["team_number","payment_id"],additionalProperties:false}}
+{name:"delete_team_finance_payment",description:"Prepare deleting one active Team Finance payment from a Team owned by the authenticated contractor. Uses the existing payment delete RPC so payable allocations and mirrored Work Finance history are recalculated. Requires exact team_number and payment_id.",parametersJsonSchema:{type:"object",properties:{team_number:{type:"integer"},payment_id:{type:"string"}},required:["team_number","payment_id"],additionalProperties:false}},
+{name:"get_team_finance_history",description:"Read real Team Finance payment history for Teams owned by the authenticated contractor. Optional team_number and worker_profile_id filters; date range is required. Returns exact payment IDs, worker names, paid amount, payable-applied amount, advance amount, date and note. Use this before any Team Finance payment deletion.",parametersJsonSchema:{type:"object",properties:{team_number:{type:["integer","null"]},worker_profile_id:{type:["string","null"]},from_iso:{type:"string"},to_iso:{type:"string"}},required:["team_number","worker_profile_id","from_iso","to_iso"],additionalProperties:false}}
 ];
 async function save(c:any,u:string,conv:string,role:string,content:string,metadata:R={},tool_name:string|null=null,tool_call_id:string|null=null){const{data,error}=await c.from("ai_messages").insert({user_id:u,conversation_id:conv,role,content,metadata,tool_name,tool_call_id}).select("id").single();if(error)throw new E(500,"DATABASE_ERROR",error.message);return data?.id}
 async function conv(c:any,u:string,id:string|null,title:string){if(id){const{data,error}=await c.from("ai_conversations").select("id").eq("id",id).eq("user_id",u).single();if(error||!data)throw new E(404,"CONVERSATION_NOT_FOUND","That AI conversation could not be found.");return id}const{data,error}=await c.from("ai_conversations").insert({user_id:u,title:title.slice(0,80),status:"active"}).select("id").single();if(error||!data)throw new E(500,"DATABASE_ERROR",error?.message||"Could not create AI conversation.");return data.id}
@@ -92,6 +93,26 @@ if(!entry)throw new E(404,"WORK_FINANCE_RECORD_NOT_FOUND","Active Work Finance r
 const sourceNote=entry.source_payment_id?"Original Team Finance payment remains recorded; only your Work Finance received-history row and its linked Work income mirror will be hidden.":"This record and its linked Work income mirror will be hidden; it can be restored from Work Finance Trash.";
 const summary="WORK FINANCE · "+entry.entry_type+" · PKR "+entry.amount+" · "+String(entry.received_at).slice(0,10)+"\nAction: Soft-delete from active received history. "+sourceNote;
 return pending(c,u,convId,name,{received_id:entry.id,worker_profile_id:workerId},summary,"work_finance","soft_delete");
+}
+if(name==="get_team_finance_history"){
+const fromIso=str(a.from_iso),toIso=str(a.to_iso),requestedTeam=num(a.team_number);
+if(!fromIso||!toIso||new Date(fromIso).getTime()>=new Date(toIso).getTime())throw new E(400,"TEAM_FINANCE_DATE_RANGE_INVALID","Valid Team Finance date range required hai.");
+let tq=c.from("contractor_teams").select("id,team_number,name").eq("leader_profile_id",u).order("id");
+if(requestedTeam>0)tq=tq.eq("team_number",requestedTeam);
+const{data:teams,error:teamError}=await tq;
+if(teamError)throw new E(500,"DATABASE_ERROR",teamError.message);
+const results:R[]=[];
+for(const team of teams??[]){
+const{data:workers,error:workerError}=await c.rpc("get_contractor_team_detail",{p_team_number:team.team_number});
+if(workerError)throw new E(500,"DATABASE_ERROR",workerError.message);
+const selected=(workers??[]).filter((worker:R)=>Boolean(worker.worker_profile_id)&&(!str(a.worker_profile_id)||worker.worker_profile_id===str(a.worker_profile_id)));
+for(const worker of selected){
+const{data:payments,error}=await c.rpc("get_contractor_team_worker_payment_history",{p_team_number:team.team_number,p_worker_profile_id:worker.worker_profile_id,p_start:fromIso,p_end:toIso});
+if(error)throw new E(500,"DATABASE_ERROR",error.message);
+for(const payment of payments??[])results.push({id:payment.id,team_number:team.team_number,team_name:team.name,worker_profile_id:worker.worker_profile_id,worker_name:worker.worker_display_name??worker.worker_username??"Worker",amount:payment.amount,payable_applied_amount:payment.payable_applied_amount,advance_amount:payment.advance_amount,paid_at:payment.paid_at,note:payment.note,payable_id:payment.payable_id,payable_amount:payment.payable_amount});
+}
+}
+return results.sort((x:R,y:R)=>String(y.paid_at??"").localeCompare(String(x.paid_at??""))).slice(0,100);
 }
 if(name==="delete_team_finance_payment"){
 const teamNumber=num(a.team_number),paymentId=str(a.payment_id);
