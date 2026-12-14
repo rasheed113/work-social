@@ -43,7 +43,7 @@ export function normalizeAiMemoryInput(value: Record<string, unknown>, nowIso = 
   if (!isMemorySource(source)) throw new Error("Memory source is invalid.");
   if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) throw new Error("Memory confidence must be between 0 and 1.");
   if (source === "stable_preference" && confidence < 0.85) throw new Error("A learned stable preference requires at least 0.85 confidence.");
-  if (SECRET_PATTERN.test(memoryKey) || SECRET_PATTERN.test(memoryValue)) throw new Error("Secret-like information cannot be stored in AI memory.");
+  if (SECRET_KEY_PATTERN.test(memoryKey) || SECRET_VALUE_PATTERN.test(memoryValue)) throw new Error("Secret-like information cannot be stored in AI memory.");
   if (expiresAt && (!Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) <= Date.parse(nowIso))) throw new Error("Memory expiry must be a future ISO timestamp.");
 
   return {
