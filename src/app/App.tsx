@@ -7,6 +7,8 @@ import { SignupForm } from '../features/auth/components/SignupForm';
 import { WorkSocialAiAssistant } from '../features/ai/components/WorkSocialAiAssistantWithMode';
 import { MovableAiLauncher } from '../features/ai/components/MovableAiLauncher';
 import { accountModePath, getLastAccountMode } from '../features/account/accountModePersistence';
+type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
+function readWorkAccountMode(profileId: string): WorkAccountMode { const value = getLastAccountMode(profileId); return value === 'salary_person' || value === 'contractor' || value === 'contract' ? value : 'contract'; }
 import { Router, navigate } from './Router';
 import { WorkSocialPremiumLoader } from './components/WorkSocialPremiumLoader';
 
@@ -26,6 +28,8 @@ export function App() {
   const [showSignup, setShowSignup] = useState(false);
   const [initializing, setInitializing] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [accountMode, setAccountMode] = useState<WorkAccountMode>('contract');
+  useEffect(() => { if (!session?.user.id) return; const syncMode = () => setAccountMode(readWorkAccountMode(session.user.id)); syncMode(); const onModeChange = (event: Event) => { const detail = (event as CustomEvent<{ profileId?: string }>).detail; if (!detail?.profileId || detail.profileId === session.user.id) syncMode(); }; window.addEventListener('work-social:account-mode-changed', onModeChange); return () => window.removeEventListener('work-social:account-mode-changed', onModeChange); }, [session?.user.id]);
   useEffect(() => {
     let active = true;
     async function initializeAuth() {
@@ -54,7 +58,7 @@ export function App() {
     <div className="work-social-router-shell" style={{ height: '100%', width: '100%', maxWidth: '100%', minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Router profileId={session.user.id} />
     </div>
-    <WorkSocialAiAssistant profileId={session.user.id} />
+    <WorkSocialAiAssistant profileId={session.user.id} accountMode={accountMode} />
     <MovableAiLauncher />
     <style>{`.work-social-router-shell > header{flex:0 0 auto;position:sticky!important;top:0!important}.work-social-router-shell > div.work-social-page-content{flex:1 1 auto;min-height:0!important;min-width:0!important;width:100%!important;max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.work-social-router-shell > nav{flex:0 0 auto}.work-social-router-shell > div.work-social-inbox-content{overflow-y:hidden!important;overflow-x:hidden!important;min-height:0!important;padding-bottom:0!important}.work-social-router-shell > div.work-social-inbox-content main.premium-chat-page{height:100%!important;min-height:0!important}@media(max-width:767px){.work-social-router-shell > div.work-social-inbox-content{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}.work-social-router-shell > div.work-social-inbox-content main.premium-chat-page{height:100%!important}}`}</style>
   </main>;
