@@ -2,7 +2,7 @@ name: build
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/ai-universal-eyes-phase-2, feat/contractor-overview-disco-pulse-ribbon, fix/worker-personal-finance-redesign, feat/ai-chat-uniform-design-system]
+    branches: [main, feat/ai-universal-eyes-phase-2, feat/contractor-overview-disco-pulse-ribbon, fix/worker-personal-finance-redesign, feat/ai-chat-uniform-design-system, feat/ai-persistent-memory]
   pull_request:
     branches: [main, feat/worker-work-entry-phase-3c, feat/ai-complete-module-history]
 permissions:
@@ -22,3 +22,4 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno check supabase/functions/work-social-ai-smart/index.ts
+      - run: deno test supabase/functions/_shared/aiMemory.test.ts
