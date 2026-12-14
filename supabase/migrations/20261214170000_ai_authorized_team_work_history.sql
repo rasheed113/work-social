@@ -151,4 +151,4 @@ end;
 $function$;
 
 revoke all on function public.get_authorized_team_work_history(bigint[], timestamptz, timestamptz, text, text, timestamptz, uuid, uuid, integer) from public, anon;
-grant execute on function public.get_authorized_team_work_history(bigint[], timestamptz, timestamptz, text, text, timestamptz, uuid, integer) to authenticated;
+grant execute on function public.get_authorized_team_work_history(bigint[], timestamptz, timestamptz, text, text, timestamptz, uuid, uuid, integer) to authenticated;
