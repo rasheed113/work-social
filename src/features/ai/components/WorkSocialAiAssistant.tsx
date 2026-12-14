@@ -273,6 +273,10 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode }: Props) {
 .ws-ai-header-sub{font-size:11px;line-height:1.4;color:#6B7280;margin-top:3px}
 .ws-ai-close{width:36px;height:36px;flex:0 0 36px;border:1px solid transparent;border-radius:8px;background:transparent;color:#4B5563;font:400 22px/1 var(--font,'Poppins',sans-serif);cursor:pointer;padding:0}
 .ws-ai-close:hover{border-color:#E5E7EB;background:#F8F9FA;color:#111827}
+.ws-ai-panel button:focus-visible,.ws-ai-input:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+.ws-ai-new:disabled,.ws-ai-conversation:disabled,.ws-ai-speaker:disabled,.ws-ai-voice:disabled,.ws-ai-send:disabled{cursor:not-allowed}
+.ws-ai-messages:focus-visible{outline:2px solid #2563EB;outline-offset:-2px}
+
 .ws-ai-messages{flex:1 1 auto;min-height:0;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain;background:#F8F9FA}
 .ws-ai-welcome{width:min(100%,560px);margin:auto;text-align:center;padding:28px 20px}
 .ws-ai-welcome h2{margin:0 0 8px;font-size:21px;line-height:1.3;font-weight:700;letter-spacing:-.02em;color:#111827}
