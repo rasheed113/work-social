@@ -225,6 +225,9 @@ begin
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'work_social_status_views') then
     alter publication supabase_realtime add table public.work_social_status_views;
   end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'call_sessions') then
+    alter publication supabase_realtime add table public.call_sessions;
+  end if;
 end;
 $status_publication$;
 
