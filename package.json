@@ -30,5 +30,8 @@
     "typescript": "6.0.3",
     "vite": "latest",
     "wrangler": "^4.135.0"
+  },
+  "overrides": {
+    "@supabase/auth-js": "2.120.0"
   }
 }
