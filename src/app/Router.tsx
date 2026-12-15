@@ -43,10 +43,11 @@ function viewedProfileId(pathname: string): string | null {
 function locationKey() { return `${window.location.pathname}${window.location.search}`; }
 export function navigate(path: string) { window.history.pushState({}, '', path); window.dispatchEvent(new PopStateEvent('popstate')); }
 
-interface RouterProps { profileId: string; }
+type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
+interface RouterProps { profileId: string; accountMode: WorkAccountMode; }
 const notificationCopy: Record<string, string> = { message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', follow: 'Someone started following you.' };
 
-export function Router({ profileId }: RouterProps) {
+export function Router({ profileId, accountMode }: RouterProps) {
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname));
   const [inviteMenuOpen, setInviteMenuOpen] = useState(false);
   const [inviteFeedback, setInviteFeedback] = useState('');
@@ -108,7 +109,7 @@ export function Router({ profileId }: RouterProps) {
   };
   const publicId=viewedProfileId(window.location.pathname);
   const pathname=window.location.pathname;
-  const inboxPage:ReactNode=<ChatExperiencePage profileId={profileId}/>;
+  const inboxPage:ReactNode=<ChatExperiencePage profileId={profileId} accountMode={accountMode}/>;
   const workPage:ReactNode=pathname==='/work/identity'
     ?<WorkerIdentityPage profileId={profileId}/>
     :pathname==='/work/finance'
