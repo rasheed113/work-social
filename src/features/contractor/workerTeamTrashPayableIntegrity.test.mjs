@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const migration = read('../../../supabase/migrations/20261215183000_contractor_team_work_independent_delete_and_disputes.sql');
 const restoreFix = read('../../../supabase/migrations/20261215203000_contractor_restore_preserves_worker_trash.sql');
+const trashVisibilityFix = read('../../../supabase/migrations/20261215220000_contractor_trash_hide_permanently_removed.sql');
 const contractorTrash = read('./components/ContractorTeamTrash.tsx');
 const workerTeamWork = read('../worker/pages/WorkerTeamDashboardWorkPageV2.tsx');
 const contractorFinance = read('./pages/ContractorTeamFinancePage.tsx');
@@ -57,6 +58,14 @@ assert.match(workerTeamWork, /Dispute Contractor Deletion/);
 
 assert.match(contractorTrash, /restore_contractor_team_work_entry/);
 assert.match(contractorTrash, /permanently_remove_contractor_team_work_entry/);
+assert.match(contractorTrash, /if\(r\.data!==true\)\{await load\(\);setConfirmId\(null\);setMenuId\(null\);setMenuPosition\(null\);setDetailsId\(null\);return\}/, 'Stale permanent-remove responses must reload and reconcile the Trash list');
+const trashVisibility = trashVisibilityFix.match(/create or replace function public\\.get_worker_team_work_trash[\\s\\S]*?\\$\\$;/i)?.[0] ?? '';
+assert.ok(trashVisibility, 'Trash visibility migration must replace the Team Trash RPC');
+assert.match(trashVisibility, /t\.leader_profile_id=\(select auth\.uid\(\)\)[\\s\\S]*?e\.contractor_permanently_deleted_at is null/i, 'Contractor Trash must exclude permanently removed entries');
+assert.match(trashVisibility, /wp\.profile_id=\(select auth\.uid\(\)\)[\\s\\S]*?e\.lifecycle_state='trashed'/i, 'Worker must retain their independent original Trash record');
+assert.match(trashVisibility, /revoke all on function public\.get_worker_team_work_trash\(bigint\) from public,anon/i);
+assert.match(trashVisibility, /grant execute on function public\.get_worker_team_work_trash\(bigint\) to authenticated/i);
+
 assert.match(contractorTeamPage, /trash_contractor_team_work_entry/);
 assert.match(contractorTeamPage, /Move to Contractor Trash/);
 assert.match(contractorTeamPage, /removed from Contractor Finance immediately/);
