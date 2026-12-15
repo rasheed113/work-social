@@ -214,8 +214,7 @@ language sql security definer stable set search_path='' as $
           and e.lifecycle_state='trashed')
     )
   order by e.updated_at desc,e.id desc;
-$;
-revoke all on function public.get_worker_team_work_trash(bigint) from public,anon;
+$$;revoke all on function public.get_worker_team_work_trash(bigint) from public,anon;
 grant execute on function public.get_worker_team_work_trash(bigint) to authenticated;
 revoke all on function public.get_worker_team_work_trash(bigint) from public,anon;
 grant execute on function public.get_worker_team_work_trash(bigint) to authenticated;
