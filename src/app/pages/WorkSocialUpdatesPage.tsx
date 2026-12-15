@@ -17,13 +17,13 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [draft, setDraft] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [active, setActive] = useState<StatusRow | null>(null);
-  const [seenOpen, setSeenOpen] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [deleteConfirm, setDeleteConfirm] = useState<StatusRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const swipeStartX = useRef<number | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -69,6 +69,12 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   }, [statuses]);
 
   const ownStatuses = useMemo(() => statuses.filter(row => row.profile_id === profileId), [statuses, profileId]);
+  const statusGroups = useMemo(() => {
+    const grouped = new Map<string, StatusRow[]>();
+    statuses.forEach(row => grouped.set(row.profile_id, [...(grouped.get(row.profile_id) ?? []), row]));
+    return [...grouped.entries()].map(([ownerId, updates]) => ({ ownerId, updates, latest: updates[0] }))
+      .sort((a, b) => a.ownerId === profileId ? -1 : b.ownerId === profileId ? 1 : new Date(b.latest.created_at).getTime() - new Date(a.latest.created_at).getTime());
+  }, [statuses, profileId]);
   const createStatus = async () => {
     const text = draft.trim();
     if (!text && !file) return;
@@ -109,7 +115,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         if (path) await supabase.storage.from(BUCKET).remove([path]);
         throw insertError;
       }
-      setDraft(''); setFile(null); setSeenOpen(null); if (fileRef.current) fileRef.current.value = '';
+      setDraft(''); setFile(null); if (fileRef.current) fileRef.current.value = '';
       // Publishing is complete once the row is committed; refresh the feed without
       // keeping the publish button stuck behind profile/viewer hydration.
       setSaving(false);
@@ -139,6 +145,23 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     }
   };
 
+  const navigateStatus = async (direction: -1 | 1) => {
+    if (!active) return;
+    const index = statuses.findIndex(row => row.id === active.id);
+    const next = statuses[index + direction];
+    if (next) await openStatus(next);
+  };
+
+  useEffect(() => {
+    if (!active) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); void navigateStatus(1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); void navigateStatus(-1); }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active, statuses]);
+
   const deleteStatus = async (row: StatusRow) => {
     if (row.profile_id !== profileId) return;
     setError(null);
@@ -149,7 +172,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     }
     const { error: deleteError } = await supabase.from('work_social_statuses').delete().eq('id', row.id).eq('profile_id', profileId);
     if (deleteError) { setError(`Media removed, but the status row could not be deleted: ${deleteError.message}`); await load(); return; }
-    setActive(null); setDeleteConfirm(null); setSeenOpen(null); await load();
+    setActive(null); setDeleteConfirm(null); await load();
   };
 
   const displayName = (id: string) => profiles[id]?.display_name || profiles[id]?.username || 'Work Social member';
@@ -197,26 +220,32 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     </section>
     {error && <div className="ws-status-error" role="alert">{error}</div>}
     <section aria-label="Recent updates"><h2 style={{fontSize:17,fontWeight:800,margin:'18px 2px 10px'}}>Recent updates</h2>
-      {loading ? <p>Loading updates…</p> : !statuses.length ? <div className="ws-status-card" style={{textAlign:'center',color:'#6B7280'}}>No active updates yet. Share the first My Day.</div> : <div className="ws-status-list">
-        {ownStatuses.length>0 && <div style={{fontSize:12,fontWeight:800,color:'#6B7280',margin:'4px 2px'}}>MY UPDATES</div>}
-        {statuses.map(row => <div key={row.id} style={{display:'flex',alignItems:'center',gap:8}}>
-          <button type="button" className="ws-status-row" onClick={()=>void openStatus(row)}>
-            <span className="ws-status-ring"><img src={profiles[row.profile_id]?.avatar_url || ''} alt=""/></span>
-            <span style={{minWidth:0,flex:1}}><span className="ws-status-name">{row.profile_id===profileId?'My Day':displayName(row.profile_id)}</span><span className="ws-status-time">{timeLabel(row.created_at)} · expires {expiryLabel(row.expires_at)}</span></span>
-            {row.profile_id===profileId && <span className="ws-status-seen">{seenBy(row.id).length} seen</span>}
-          </button>
-          {row.profile_id===profileId && <button type="button" className="ws-status-btn" onClick={()=>setSeenOpen(seenOpen===row.id?null:row.id)}>Seen list</button>}
-        </div>)}
+      {loading ? <p>Loading updates…</p> : !statusGroups.length ? <div className="ws-status-card" style={{textAlign:'center',color:'#6B7280'}}>No active updates yet. Share the first My Day.</div> : <div className="ws-status-list" aria-label="Updates by people">
+        {statusGroups.map(group => <button key={group.ownerId} type="button" className="ws-status-row" onClick={()=>void openStatus(group.latest)} aria-label={`Open ${group.ownerId===profileId?'My Day':displayName(group.ownerId)}, ${group.updates.length} updates`}>
+          <span className="ws-status-ring"><img src={profiles[group.ownerId]?.avatar_url || ''} alt=""/></span>
+          <span style={{minWidth:0,flex:1}}><span className="ws-status-name">{group.ownerId===profileId?'My Day':displayName(group.ownerId)}</span><span className="ws-status-time">{group.updates.length} update{group.updates.length===1?'':'s'} · {timeLabel(group.latest.created_at)}</span></span>
+          <span className="ws-status-seen">{group.updates.length}</span>
+        </button>)}
       </div>}
     </section>
-    {seenOpen && ownStatuses.some(row => row.id === seenOpen) && <section className="ws-status-card" aria-label="Status viewers"><strong>Seen by · {seenBy(seenOpen).length}</strong>{seenBy(seenOpen).length ? seenBy(seenOpen).map(view=><div key={view.viewer_id} style={{padding:'8px 0',borderBottom:'1px solid #E5E7EB',fontSize:14}}>{displayName(view.viewer_id)} <span style={{color:'#6B7280',fontSize:12}}>{timeLabel(view.viewed_at)}</span></div>) : <p style={{color:'#6B7280'}}>No one has seen this update yet.</p>}</section>}
-    {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="View status" onClick={()=>setActive(null)}><div className="ws-status-viewer-card" onClick={event=>event.stopPropagation()} style={{overflow:'hidden',minHeight:0}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:12}}><strong>{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><button className="ws-status-btn" type="button" onClick={()=>setActive(null)}>Close</button></div>
-      {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
-      {active.text_content && <p style={{fontSize:17,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{active.text_content}</p>}
-      <small style={{color:'#6B7280'}}>Posted {timeLabel(active.created_at)} · expires {expiryLabel(active.expires_at)}</small>
-      {active.profile_id===profileId && <button className="ws-status-btn" type="button" style={{display:'block',marginTop:14,color:'#B91C1C',borderColor:'#FECACA',background:'#FEF2F2'}} onClick={()=>setDeleteConfirm(active)}>Delete update</button>}
-    </div></div>}
+    {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="View status" onClick={()=>setActive(null)} onTouchStart={event=>{swipeStartX.current=event.changedTouches[0]?.clientX??null}} onTouchEnd={event=>{const start=swipeStartX.current;swipeStartX.current=null;if(start===null)return;const delta=event.changedTouches[0]?.clientX-start;if(Math.abs(delta)>55)void navigateStatus(delta<0?1:-1)}}>
+      <div className="ws-status-viewer-card" onClick={event=>event.stopPropagation()} style={{overflow:'hidden',minHeight:0}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:4}}><strong>{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span style={{fontSize:12,color:'#D1D5DB'}}>{statuses.findIndex(row=>row.id===active.id)+1} / {statuses.length}</span><button className="ws-status-btn" type="button" onClick={()=>setActive(null)}>Close</button></div>
+        <div style={{display:'flex',gap:3,height:3,marginBottom:6}}>{statuses.map((row,index)=><span key={row.id} style={{height:3,flex:1,borderRadius:999,background:row.id===active.id?'#2563EB':index<statuses.findIndex(item=>item.id===active.id)?'#93C5FD':'#475569'}}/>)}</div>
+        {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
+        {active.text_content && <p style={{fontSize:17,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{active.text_content}</p>}
+        <small style={{color:'#D1D5DB'}}>Posted {timeLabel(active.created_at)} · expires {expiryLabel(active.expires_at)}</small>
+        {active.profile_id===profileId && <section aria-label="Seen list for this update" style={{maxHeight:130,overflowY:'auto',padding:'8px 10px',borderRadius:12,background:'#111827',color:'#fff'}}>
+          <strong style={{fontSize:13}}>Seen by · {seenBy(active.id).length}</strong>
+          {seenBy(active.id).length ? seenBy(active.id).map(view=><div key={view.viewer_id} style={{padding:'6px 0',borderBottom:'1px solid #374151',fontSize:13}}>{displayName(view.viewer_id)} <span style={{color:'#9CA3AF',fontSize:11}}>{timeLabel(view.viewed_at)}</span></div>) : <p style={{margin:'6px 0 0',fontSize:12,color:'#D1D5DB'}}>No one has seen this update yet.</p>}
+        </section>}
+        <div style={{display:'flex',justifyContent:'space-between',gap:8}}>
+          <button className="ws-status-btn" type="button" disabled={statuses.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}>Previous</button>
+          {active.profile_id===profileId && <button className="ws-status-btn" type="button" style={{color:'#B91C1C',borderColor:'#FECACA',background:'#FEF2F2'}} onClick={()=>setDeleteConfirm(active)}>Delete update</button>}
+          <button className="ws-status-btn" type="button" disabled={statuses.findIndex(row=>row.id===active.id)>=statuses.length-1} onClick={()=>void navigateStatus(1)}>Next</button>
+        </div>
+      </div>
+    </div>}
     {deleteConfirm && <div role="dialog" aria-modal="true" aria-label="Confirm delete update" style={{position:'fixed',inset:0,zIndex:9500,display:'grid',placeItems:'center',padding:18,background:'rgba(0,0,0,.55)'}}><div style={{width:'min(360px,100%)',padding:20,borderRadius:18,background:'#fff',color:'#111827',boxShadow:'0 20px 60px rgba(0,0,0,.25)'}}><strong style={{fontSize:18}}>Delete this update?</strong><p style={{fontSize:14,color:'#6B7280',lineHeight:1.5}}>Are you sure you want to delete this My Day update? This cannot be undone.</p><div style={{display:'flex',justifyContent:'flex-end',gap:9,marginTop:18}}><button type="button" className="ws-status-btn" onClick={()=>setDeleteConfirm(null)}>No</button><button type="button" className="ws-status-btn" style={{background:'#DC2626',color:'#fff',borderColor:'#DC2626'}} onClick={()=>void deleteStatus(deleteConfirm)}>Yes, delete</button></div></div></div>}
   </main>;
 }
