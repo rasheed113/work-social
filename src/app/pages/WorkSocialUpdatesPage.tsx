@@ -75,6 +75,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     return [...grouped.entries()].map(([ownerId, updates]) => ({ ownerId, updates, latest: updates[0] }))
       .sort((a, b) => a.ownerId === profileId ? -1 : b.ownerId === profileId ? 1 : new Date(b.latest.created_at).getTime() - new Date(a.latest.created_at).getTime());
   }, [statuses, profileId]);
+  const statusSequence = useMemo(() => statusGroups.flatMap(group => group.updates), [statusGroups]);
   const createStatus = async () => {
     const text = draft.trim();
     if (!text && !file) return;
@@ -147,8 +148,8 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
 
   const navigateStatus = async (direction: -1 | 1) => {
     if (!active) return;
-    const index = statuses.findIndex(row => row.id === active.id);
-    const next = statuses[index + direction];
+    const index = statusSequence.findIndex(row => row.id === active.id);
+    const next = statusSequence[index + direction];
     if (next) await openStatus(next);
   };
 
@@ -160,7 +161,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, statuses]);
+  }, [active, statusSequence]);
 
   const deleteStatus = async (row: StatusRow) => {
     if (row.profile_id !== profileId) return;
@@ -230,8 +231,8 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     </section>
     {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="View status" onClick={()=>setActive(null)} onTouchStart={event=>{swipeStartX.current=event.changedTouches[0]?.clientX??null}} onTouchEnd={event=>{const start=swipeStartX.current;swipeStartX.current=null;if(start===null)return;const delta=event.changedTouches[0]?.clientX-start;if(Math.abs(delta)>55)void navigateStatus(delta<0?1:-1)}}>
       <div className="ws-status-viewer-card" onClick={event=>event.stopPropagation()} style={{overflow:'hidden',minHeight:0}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:4}}><strong>{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span style={{fontSize:12,color:'#D1D5DB'}}>{statuses.findIndex(row=>row.id===active.id)+1} / {statuses.length}</span><button className="ws-status-btn" type="button" onClick={()=>setActive(null)}>Close</button></div>
-        <div style={{display:'flex',gap:3,height:3,marginBottom:6}}>{statuses.map((row,index)=><span key={row.id} style={{height:3,flex:1,borderRadius:999,background:row.id===active.id?'#2563EB':index<statuses.findIndex(item=>item.id===active.id)?'#93C5FD':'#475569'}}/>)}</div>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:4}}><strong>{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span style={{fontSize:12,color:'#D1D5DB'}}>{statusSequence.findIndex(row=>row.id===active.id)+1} / {statusSequence.length}</span><button className="ws-status-btn" type="button" onClick={()=>setActive(null)}>Close</button></div>
+        <div style={{display:'flex',gap:3,height:3,marginBottom:6}}>{statusSequence.map((row,index)=><span key={row.id} style={{height:3,flex:1,borderRadius:999,background:row.id===active.id?'#2563EB':index<statusSequence.findIndex(item=>item.id===active.id)?'#93C5FD':'#475569'}}/>)}</div>
         {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
         {active.text_content && <p style={{fontSize:17,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{active.text_content}</p>}
         <small style={{color:'#D1D5DB'}}>Posted {timeLabel(active.created_at)} · expires {expiryLabel(active.expires_at)}</small>
@@ -240,9 +241,9 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
           {seenBy(active.id).length ? seenBy(active.id).map(view=><div key={view.viewer_id} style={{padding:'6px 0',borderBottom:'1px solid #374151',fontSize:13}}>{displayName(view.viewer_id)} <span style={{color:'#9CA3AF',fontSize:11}}>{timeLabel(view.viewed_at)}</span></div>) : <p style={{margin:'6px 0 0',fontSize:12,color:'#D1D5DB'}}>No one has seen this update yet.</p>}
         </section>}
         <div style={{display:'flex',justifyContent:'space-between',gap:8}}>
-          <button className="ws-status-btn" type="button" disabled={statuses.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}>Previous</button>
+          <button className="ws-status-btn" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}>Previous</button>
           {active.profile_id===profileId && <button className="ws-status-btn" type="button" style={{color:'#B91C1C',borderColor:'#FECACA',background:'#FEF2F2'}} onClick={()=>setDeleteConfirm(active)}>Delete update</button>}
-          <button className="ws-status-btn" type="button" disabled={statuses.findIndex(row=>row.id===active.id)>=statuses.length-1} onClick={()=>void navigateStatus(1)}>Next</button>
+          <button className="ws-status-btn" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}>Next</button>
         </div>
       </div>
     </div>}
