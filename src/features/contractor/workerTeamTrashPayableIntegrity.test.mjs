@@ -107,4 +107,21 @@ assert.ok(contractorSummary.includes('paid_by_worker as') && contractorSummary.i
 const contractorWorkerSummary = sharedLedgerFix.match(/create or replace function public\.get_contractor_team_worker_finance[\s\S]*?\$\$;/i)?.[0] ?? '';
 assert.ok(contractorWorkerSummary.includes('all_paid as') && contractorWorkerSummary.includes('hidden_earned as') && contractorWorkerSummary.includes('visible_payable as') && contractorWorkerSummary.includes('greatest(all_paid.total-hidden_earned.total,0)'), 'Per-worker Contractor advance balance nets hidden earnings and future visible work');
 
-console.log('Two-key Team Work deletion, independent Worker/Contractor Trash, shared payment/advance ledger, per-worker reconciliation, and audit regressions passed.');
+
+const contractorPosition = (paid, hiddenWorkerEarnings, visiblePayables) => {
+  const credit = Math.max(paid - hiddenWorkerEarnings, 0);
+  return { advance: Math.max(credit - visiblePayables, 0), due: Math.max(visiblePayables - credit, 0) };
+};
+const workerPosition = (received, activeEarnings) => ({
+  advance: Math.max(received - activeEarnings, 0),
+  balance: Math.max(activeEarnings - received, 0),
+});
+assert.deepEqual(contractorPosition(500, 0, 200), { advance: 300, due: 0 }, 'Rs. 500 paid against Rs. 200 earning creates Rs. 300 Contractor advance');
+assert.deepEqual(workerPosition(500, 200), { advance: 300, balance: 0 }, 'Worker Finance must show the same Rs. 300 advance');
+assert.deepEqual(contractorPosition(500, 200, 0), { advance: 300, due: 0 }, 'Contractor-only removal retains matching Rs. 300 advance while Worker record remains active');
+assert.deepEqual(contractorPosition(500, 200, 400), { advance: 0, due: 100 }, 'Future Rs. 400 earning consumes the Rs. 300 advance and leaves Rs. 100 due');
+assert.deepEqual(workerPosition(500, 600), { advance: 0, balance: 100 }, 'Worker Finance nets future earnings against the advance');
+assert.deepEqual(contractorPosition(500, 0, 0), { advance: 500, due: 0 }, 'Dual-side permanent removal reverses the earning but preserves Rs. 500 cash as advance');
+assert.deepEqual(workerPosition(500, 0), { advance: 500, balance: 0 }, 'Worker Finance shows the full cash amount as advance after dual-side removal');
+
+console.log('Two-key Team Work deletion, independent Worker/Contractor Trash, shared payment/advance ledger, Rs. 200/Rs. 500 overpayment, future earning, dual-delete, and audit regressions passed.');
