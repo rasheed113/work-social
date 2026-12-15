@@ -15,8 +15,9 @@ export async function saveSalaryPolicy(workerProfileId: string, input: SalaryPol
   return supabase.from('salary_policies').insert({ worker_profile_id: workerProfileId, ...input }).select('*').single<SalaryPolicy>();
 }
 
-export async function updateSalaryPolicy(workerProfileId: string, policyId: string, input: SalaryPolicyInput) {
-  return supabase.from('salary_policies').update({ ...input, updated_at: new Date().toISOString() }).eq('id', policyId).eq('worker_profile_id', workerProfileId).select('*').single<SalaryPolicy>();
+export async function updateSalaryPolicy(_workerProfileId: string, policyId: string, input: SalaryPolicyInput) {
+  const { data, error } = await supabase.rpc('revise_salary_policy', { p_policy_id: policyId, p_input: input });
+  return { data: (Array.isArray(data) ? data[0] : data) as SalaryPolicy | null, error };
 }
 
 export async function saveBonusPolicy(workerProfileId: string, input: { frequency: BonusFrequency; expected_month_count: number; amount_type: BonusAmountType; fixed_amount: number | null; effective_from: string }) {
@@ -32,13 +33,20 @@ export async function saveOvertime(workerProfileId: string, workDate: string, ho
   return { data: data?.[0] ?? null, error };
 }
 
+export async function getSalaryMonthAllowanceTotal(month: string) {
+  const { data, error } = await supabase.rpc('get_salary_person_month_allowance_total', { p_month: month });
+  return { data: Number(data ?? 0), error };
+}
+
 export async function getSalaryMonthSummary(month: string) {
   const { data, error } = await supabase.rpc('get_salary_person_month_summary', { p_month: month });
   return { data: (data?.[0] ?? null) as SalaryMonthSummary | null, error };
 }
 
-export async function getFinalizedSalaryTotals(workerProfileId: string) {
-  return supabase.from('salary_periods').select('base_salary,overtime_amount,adjustments,bonus_amount,final_amount').eq('worker_profile_id', workerProfileId).eq('status', 'finalized');
+export async function getFinalizedSalaryTotals(workerProfileId: string, beforeDate?: string) {
+  let query = supabase.from('salary_periods').select('base_salary,overtime_amount,adjustments,bonus_amount,final_amount,period_start,period_end').eq('worker_profile_id', workerProfileId).eq('status', 'finalized');
+  if (beforeDate) query = query.lt('period_end', beforeDate);
+  return query;
 }
 
 export type SalaryFinanceRecordType = 'payment' | 'advance' | 'other';
@@ -56,7 +64,7 @@ export interface SalaryFinanceRecord {
 export async function listSalaryFinanceRecords(profileId: string) {
   const { data: worker, error: workerError } = await supabase.from('worker_profiles').select('id').eq('profile_id', profileId).maybeSingle<{ id: string }>();
   if (workerError || !worker?.id) return { data: [] as SalaryFinanceRecord[], error: workerError ?? new Error('Worker Identity is unavailable.') };
-  const result = await supabase.from('worker_finance_received').select('id,worker_profile_id,entry_type,amount,received_at,created_at,deleted_at').eq('worker_profile_id', worker.id).is('deleted_at', null).order('received_at', { ascending: false }).order('id', { ascending: false }).returns<SalaryFinanceRecord[]>();
+  const result = await supabase.from('worker_finance_received').select('id,worker_profile_id,entry_type,amount,received_at,created_at,deleted_at').eq('worker_profile_id', worker.id).is('deleted_at', null).is('source_payment_id', null).order('received_at', { ascending: false }).order('id', { ascending: false }).returns<SalaryFinanceRecord[]>();
   return { data: result.data ?? [], error: result.error };
 }
 
