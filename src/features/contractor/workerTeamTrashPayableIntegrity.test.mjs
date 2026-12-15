@@ -69,9 +69,9 @@ assert.match(contractorFinance, /get_contractor_team_finance_summary_by_team_id/
 
 const correctedRestore = restoreFix.match(/create or replace function public\.restore_contractor_team_work_entry[\s\S]*?\$\$;/i)?.[0] ?? '';
 assert.ok(correctedRestore, 'Follow-up migration must replace Contractor restore RPC');
-assert.doesNotMatch(correctedRestore, /lifecycle_state\\s*=/i, 'Contractor restore must never change the Worker-owned Trash state');
+assert.doesNotMatch(correctedRestore, /lifecycle_state\s*=/i, 'Contractor restore must never change the Worker-owned Trash state');
 assert.match(correctedRestore, /(?:e\.)?contractor_deleted_at\s+is not null/i, 'Contractor restore must require an entry in Contractor-side Trash');
-assert.match(correctedRestore, /returning e\\.total,e\\.lifecycle_state/i, 'Contractor restore must read the unchanged Worker lifecycle');
+assert.match(correctedRestore, /returning e\.total,e\.lifecycle_state/i, 'Contractor restore must read the unchanged Worker lifecycle');
 assert.match(correctedRestore, /case when v_worker_lifecycle='active' then v_total else 0 end/i, 'Payable remains excluded while Worker keeps entry in Trash');
 
 
