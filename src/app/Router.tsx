@@ -51,6 +51,8 @@ const notificationCopy: Record<string, string> = { message: 'You have a new mess
 
 export function Router({ profileId }: RouterProps) {
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname));
+  const [inviteMenuOpen, setInviteMenuOpen] = useState(false);
+  const [inviteFeedback, setInviteFeedback] = useState('');
   const [locationVersion, setLocationVersion] = useState(() => locationKey());
   const [notificationUnread, setNotificationUnread] = useState(0), [chatUnread, setChatUnread] = useState(0);
   const seenNotificationIdsRef = useRef(new Set<string>());
@@ -62,6 +64,51 @@ export function Router({ profileId }: RouterProps) {
   useEffect(()=>{if(route==='notifications')void loadUnread();if(route==='inbox')void loadChatUnread()},[route]);
 
   const badge=(count:number)=>count>8?'9+':String(count);
+  const inviteUrl = window.location.origin;
+  const inviteMessage = `Join me on Work Social — a space to connect and manage work. ${inviteUrl}`;
+  const copyInviteLink = async () => {
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(inviteUrl);
+      else {
+        const input = document.createElement('textarea');
+        input.value = inviteUrl;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand('copy');
+        input.remove();
+        if (!copied) throw new Error('Clipboard copy was unavailable');
+      }
+      setInviteFeedback('Invite link copied');
+      setInviteMenuOpen(false);
+      window.setTimeout(() => setInviteFeedback(''), 2400);
+    } catch {
+      setInviteFeedback('Could not copy link. Please use Share.');
+      window.setTimeout(() => setInviteFeedback(''), 3000);
+    }
+  };
+  const shareInvite = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Join Work Social', text: 'Join me on Work Social — a space to connect and manage work.', url: inviteUrl });
+        setInviteMenuOpen(false);
+      } catch (error) {
+        if (error instanceof Error && error.name !== 'AbortError') {
+          setInviteFeedback('Sharing was unavailable. Try WhatsApp or Copy Link.');
+          window.setTimeout(() => setInviteFeedback(''), 3000);
+        }
+      }
+      return;
+    }
+    setInviteFeedback('Your device does not support the share menu. Try WhatsApp or Copy Link.');
+    window.setTimeout(() => setInviteFeedback(''), 3000);
+  };
+  const shareOnWhatsApp = () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(inviteMessage)}`, '_blank', 'noopener,noreferrer');
+    setInviteMenuOpen(false);
+  };
   const publicId=viewedProfileId(window.location.pathname);
   const pathname=window.location.pathname;
   const inboxPage:ReactNode=(<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/><CallSpeakerEnhancer /></>);
@@ -105,16 +152,35 @@ export function Router({ profileId }: RouterProps) {
       .ws-main-header__brand-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden}\
       .ws-main-header__title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;line-height:1.05;font-weight:900;letter-spacing:-.035em;color:#111827}\
       .ws-main-header__tagline{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;line-height:1.2;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6B7280}\
+      .ws-invite-control{position:relative;z-index:5;flex:0 0 auto}
+      .ws-invite-trigger{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid #BFDBFE;border-radius:8px;background:#EFF6FF;color:#1D4ED8;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+      .ws-invite-trigger:hover{background:#DBEAFE}
+      .ws-invite-trigger:focus-visible,.ws-invite-menu button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+      .ws-invite-menu{position:absolute;top:calc(100% + 8px);right:0;width:220px;padding:6px;border:1px solid #E5E7EB;border-radius:12px;background:#FFFFFF;box-shadow:0 12px 32px rgba(17,24,39,.16);z-index:1100}
+      .ws-invite-menu button{width:100%;min-height:42px;display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#111827;text-align:left;font-size:13px;font-weight:700;cursor:pointer}
+      .ws-invite-menu button:hover{background:#F3F4F6}
+      .ws-invite-feedback{position:absolute;top:calc(100% + 8px);right:0;z-index:1101;max-width:240px;padding:8px 10px;border:1px solid #D1FAE5;border-radius:8px;background:#ECFDF5;color:#065F46;font-size:12px;font-weight:700;box-shadow:0 8px 20px rgba(17,24,39,.12)}
       .ws-main-header__chat{margin-left:0;min-width:0;min-height:40px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;box-sizing:border-box;border:1px solid #2563EB;border-radius:8px;color:#FFFFFF;background:#2563EB;box-shadow:none;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}\
       .ws-main-header__chat:hover{background:#1D4ED8;border-color:#1D4ED8}\
       .ws-main-header__chat:active{transform:translateY(1px)}\
       .ws-main-header__brand:focus-visible,.ws-main-header__chat:focus-visible{outline:2px solid #2563EB;outline-offset:2px}\
       .ws-main-header__badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border:1px solid #DBEAFE;border-radius:999px;background:#1D4ED8;font-size:10px;line-height:1;font-weight:900}\
-      @media (max-width:420px){.ws-main-header{padding-left:8px;padding-right:8px;gap:7px}.ws-main-header__brand{gap:8px}.ws-main-header__logo{width:38px;height:38px;flex-basis:38px;font-size:17px}.ws-main-header__title{font-size:16px}.ws-main-header__tagline{font-size:7px;letter-spacing:.1em}.ws-main-header__chat{padding:0 10px;font-size:13px}.ws-main-header__badge{min-width:18px;height:18px}}\
+      @media (max-width:420px){.ws-invite-trigger{min-height:38px;padding:0 9px;font-size:12px}.ws-invite-menu{right:-45px;width:210px}.ws-main-header{padding-left:8px;padding-right:8px;gap:7px}.ws-main-header__brand{gap:8px}.ws-main-header__logo{width:38px;height:38px;flex-basis:38px;font-size:17px}.ws-main-header__title{font-size:16px}.ws-main-header__tagline{font-size:7px;letter-spacing:.1em}.ws-main-header__chat{padding:0 10px;font-size:13px}.ws-main-header__badge{min-width:18px;height:18px}}\
       @media (max-width:340px){.ws-main-header{gap:4px}.ws-main-header__brand{gap:5px;padding-left:0;padding-right:0}.ws-main-header__logo{width:34px;height:34px;flex-basis:34px;font-size:15px}.ws-main-header__title{font-size:13px}.ws-main-header__tagline{font-size:5px;letter-spacing:.065em}.ws-main-header__chat{padding:0 6px;font-size:11px;gap:3px}}\
     `}</style>
     <header className="ws-main-header">
       <button type="button" className="ws-main-header__brand" onClick={()=>navigate('/')} aria-label="Work Social home"><span className="ws-main-header__logo" aria-hidden="true">WS</span><span className="ws-main-header__brand-copy"><strong className="ws-main-header__title">Work Social</strong><span className="ws-main-header__tagline">Your Social Work Space</span></span></button>
+      <div className="ws-invite-control">
+        <button type="button" className="ws-invite-trigger" aria-haspopup="menu" aria-expanded={inviteMenuOpen} aria-label="Invite friends" onClick={()=>setInviteMenuOpen(open=>!open)}>
+          <span aria-hidden="true">↗</span><span className="ws-invite-label">Invite</span>
+        </button>
+        {inviteMenuOpen&&<div className="ws-invite-menu" role="menu" aria-label="Invite friends">
+          <button type="button" role="menuitem" onClick={()=>void copyInviteLink()}>▣ <span>Copy Invite Link</span></button>
+          <button type="button" role="menuitem" onClick={shareOnWhatsApp}>◉ <span>WhatsApp</span></button>
+          <button type="button" role="menuitem" onClick={()=>void shareInvite()}>↗ <span>More Sharing Options</span></button>
+        </div>}
+        {inviteFeedback&&<span className="ws-invite-feedback" role="status">{inviteFeedback}</span>}
+      </div>
       <button type="button" className="ws-main-header__chat" onClick={()=>navigate('/inbox')}>💬 Chat {chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>
       <GlobalModuleMenu onNavigate={navigate}/>
     </header>
