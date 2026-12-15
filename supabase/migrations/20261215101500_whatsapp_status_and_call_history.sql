@@ -22,12 +22,12 @@ create or replace function public.set_work_social_status_created_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $status_created_at$
 begin
   new.created_at := now();
   return new;
 end;
-$;
+$status_created_at$;
 drop trigger if exists set_work_social_status_created_at on public.work_social_statuses;
 create trigger set_work_social_status_created_at
 before insert on public.work_social_statuses
@@ -147,6 +147,21 @@ create table if not exists public.call_sessions (
 );
 create index if not exists call_sessions_caller_started_idx on public.call_sessions (caller_id, started_at desc);
 create index if not exists call_sessions_recipient_started_idx on public.call_sessions (recipient_id, started_at desc);
+
+create or replace function public.set_call_session_started_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $call_started_at$
+begin
+  new.started_at := now();
+  return new;
+end;
+$call_started_at$;
+drop trigger if exists set_call_session_started_at on public.call_sessions;
+create trigger set_call_session_started_at
+before insert on public.call_sessions
+for each row execute function public.set_call_session_started_at();
 alter table public.call_sessions enable row level security;
 
 drop policy if exists "call participants read call history" on public.call_sessions;
@@ -202,7 +217,7 @@ create trigger guard_call_session_lifecycle
 before update on public.call_sessions
 for each row execute function public.guard_call_session_lifecycle();
 
-do $
+do $status_publication$
 begin
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'work_social_statuses') then
     alter publication supabase_realtime add table public.work_social_statuses;
@@ -211,7 +226,7 @@ begin
     alter publication supabase_realtime add table public.work_social_status_views;
   end if;
 end;
-$;
+$status_publication$;
 
 -- Expired status rows disappear from queries immediately through RLS and are
 -- physically pruned every five minutes. Status-view rows cascade with deletion.
