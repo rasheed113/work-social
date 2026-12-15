@@ -110,7 +110,7 @@ export function ContractorDashboardPage() {
               <div style={{ height: 9, marginTop: 10, borderRadius: 99, overflow: 'hidden', background: '#E5E7EB' }}>
                 <div style={{ height: '100%', width: `${completion ?? 0}%`, borderRadius: 99, background: '#2563EB', transition: 'width .3s ease' }} />
               </div>
-              <p style={{ margin: '8px 0 0', color: '#6B7280', fontSize: 9 }}>Completed pieces compared with the taken-work baseline.</p>
+              <p style={{ margin: '8px 0 0', color: '#6B7280', fontSize: 11 }}>Completed pieces compared with the taken-work baseline.</p>
             </section>
 
             <section style={{ display: 'grid', gap: 9 }}>
@@ -123,7 +123,7 @@ export function ContractorDashboardPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
                     <div>
                       <strong style={{ fontSize: 13 }}>{team.team_name}</strong>
-                      <div style={{ marginTop: 3, color: '#6B7280', fontSize: 9 }}>Team {team.team_number} · {pieces(team.active_workers)} active workers</div>
+                      <div style={{ marginTop: 3, color: '#6B7280', fontSize: 11 }}>Team {team.team_number} · {pieces(team.active_workers)} active workers</div>
                     </div>
                     <span style={{ padding: '4px 7px', borderRadius: 99, background: Number(team.remaining_pieces) > 0 ? '#FEF3C7' : '#ECFDF5', color: Number(team.remaining_pieces) > 0 ? '#92400E' : '#047857', fontSize: 10, fontWeight: 900 }}>
                       {Number(team.remaining_pieces) > 0 ? 'IN PROGRESS' : 'COMPLETE'}
@@ -156,9 +156,9 @@ function Metric({ label, value, detail }: { label: string; value: string; detail
 }
 function Mini({ label, value }: { label: string; value: string }) {
   return <div style={{ padding: 8, borderRadius: 9, background: '#F8F9FA', border: '1px solid #E5E7EB' }}>
-    <div style={{ color: '#6B7280', fontSize: 9, fontWeight: 900 }}>{label}</div>
+    <div style={{ color: '#6B7280', fontSize: 11, fontWeight: 900 }}>{label}</div>
     <strong style={{ display: 'block', marginTop: 3, fontSize: 14 }}>{value}</strong>
   </div>;
 }
 const primaryAction: React.CSSProperties = { minHeight: 38, padding: '0 12px', border: '1px solid #2563EB', borderRadius: 9, background: '#2563EB', color: '#FFFFFF', fontSize: 11, fontWeight: 900, cursor: 'pointer' };
-const secondaryAction: React.CSSProperties = { minHeight: 38, padding: '0 12px', border: '1px solid #D1D5DB', borderRadius: 9, background: '#FFFFFF', color: '#1F2937', fontSize: 9, fontWeight: 900, cursor: 'pointer' };
+const secondaryAction: React.CSSProperties = { minHeight: 38, padding: '0 12px', border: '1px solid #D1D5DB', borderRadius: 9, background: '#FFFFFF', color: '#1F2937', fontSize: 11, fontWeight: 900, cursor: 'pointer' };
