@@ -81,7 +81,9 @@ assert.match(reactionMigration, /auth\.uid\(\) is null/i, 'Reaction RPC must pre
 assert.match(reactionMigration, /public\.is_conversation_member\(m\.conversation_id\)/, 'Reaction RPC must preserve conversation membership authorization');
 assert.match(reactionMigration, /security definer/i, 'Reaction RPC must preserve its existing execution security mode');
 
-assert.match(inbox, /actionMenuRef\} className="premium-message-actions" onPointerDownCapture=\{e=>e\.stopPropagation\(\)\}/, 'Action popup must stop outside-close pointer events during capture');
+assert.match(inbox, /className="premium-message-actions-backdrop" onPointerDown=\{e=>\{if\(e\.target===e\.currentTarget\)\{setActionId\(null\);setActionPosition\(null\)\}\}\}/, 'Only an explicit tap on the backdrop may dismiss the action popup');
+assert.match(inbox, /ref=\{actionMenuRef\} className="premium-message-actions" onPointerDown=\{e=>e\.stopPropagation\(\)\}/, 'Taps inside the action popup must never reach the dismissing backdrop');
+assert.doesNotMatch(inbox, /document\.addEventListener\('pointerdown',onPointerDown\)/, 'Document-level outside-click listener must not dismiss the popup before picker callbacks run');
 const reactionHandler = inbox.match(/const toggleReaction=async\(id:string,emoji:string\)=>\{[\s\S]*?(?=const deleteMe=async)/)?.[0];
 assert.ok(reactionHandler, 'Reaction handler must exist');
 assert.doesNotMatch(reactionHandler, /setActionId\(null\)|setActionPosition\(null\)/, 'Applying a reaction must not dismiss the Reaction/Edit/Delete/Reply popup before the user finishes the selection');
