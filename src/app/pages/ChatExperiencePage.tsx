@@ -3,7 +3,6 @@ import { InboxPage } from './InboxPage';
 import { InboxGroupMaker } from '../components/InboxGroupMaker';
 import { InboxGroupMenu } from '../components/InboxGroupMenu';
 import { CallSpeakerEnhancer } from '../components/CallSpeakerEnhancer';
-import { NotificationsPage } from './NotificationsPage';
 import { WorkSocialUpdatesPage } from './WorkSocialUpdatesPage';
 import { WorkSocialCallsPage } from './WorkSocialCallsPage';
 import { WorkSocialAiAssistant } from '../../features/ai/components/WorkSocialAiAssistantWithMode';
@@ -87,7 +86,7 @@ export function ChatExperiencePage({profileId}:{profileId:string}){
   `}</style>
   <div className={`ws-chat-experience__content${tab==='chats'?' ws-chat-experience__content--chats':''}`}>
    {tab==='chats'&&<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/><CallSpeakerEnhancer/></>}
-   {tab==='updates'&&<><WorkSocialUpdatesPage profileId={profileId}/><div style={{maxWidth:760,margin:'0 auto',padding:'0 14px 20px'}}><NotificationsPage/></div></>}
+   {tab==='updates'&&<WorkSocialUpdatesPage profileId={profileId}/>}
    {tab==='calls'&&<WorkSocialCallsPage profileId={profileId}/>}
    <div style={{display:tab==='ai-chat'?'flex':'none',height:'100%',minHeight:0,flexDirection:'column'}}><WorkSocialAiAssistant profileId={profileId} accountMode={accountMode} embedded active={tab==='ai-chat'}/></div>
   </div>
