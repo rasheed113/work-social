@@ -50,3 +50,6 @@ export async function restoreWorkerWorkEntry(entryId: string) { return supabase.
 export async function removeWorkerWorkEntryPermanently(entryId: string) { return supabase.rpc('remove_worker_work_entry_permanently', { p_entry_id: entryId }); }
 export async function emptyWorkerWorkTrash() { return supabase.rpc('empty_worker_work_trash'); }
 export async function getWorkerWorkTotals(bounds: WorkPeriodBounds) { const result = await supabase.rpc('get_worker_work_totals', { p_day_start: bounds.dayStart, p_day_end: bounds.dayEnd, p_week_start: bounds.weekStart, p_week_end: bounds.weekEnd, p_month_start: bounds.monthStart, p_month_end: bounds.monthEnd }); const row = Array.isArray(result.data) ? result.data[0] : result.data; return { data: normalizeWorkerWorkTotals(row as Partial<WorkerWorkTotals> | null | undefined), error: result.error }; }
+
+/** Move every active Personal Work entry owned by the authenticated user to recoverable Trash. */
+export async function trashAllWorkerWorkEntries() { return supabase.rpc('trash_all_worker_work_entries'); }
