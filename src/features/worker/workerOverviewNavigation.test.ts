@@ -25,12 +25,17 @@ assert.ok(
   'Finance and Settings must remain available in the Worker navigation',
 );
 assert.ok(
-  navigation.includes('.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item,.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}'),
-  'Worker bottom navigation labels must retain readable high-contrast text',
+  navigation.includes("import '../worker-workhouse-audit.css'") &&
+    navigation.includes('.work-social-router-shell > nav[aria-label="Worker navigation"]') &&
+    navigation.includes('color: var(--work-house-ink) !important') &&
+    navigation.includes('background: #FFFFFF !important'),
+  'Worker bottom navigation must use the light Uniform Design System with readable dark labels',
 );
 assert.ok(
-  navigation.includes("background:active?'#1D4ED8':'#1F2937'") && navigation.includes("nav.wn-bottom-nav{background:#111827!important") && navigation.includes("[aria-current='page']{color:#FFFFFF!important"),
-  'Worker navigation must use visible dark surfaces and a distinct active state',
+  navigation.includes('.wn-bottom-nav__item[aria-current="page"]') &&
+    navigation.includes('background: var(--work-house-blue) !important') &&
+    navigation.includes('-webkit-text-fill-color: #FFFFFF !important'),
+  'Worker navigation must show a blue active destination with high-contrast white text',
 );
 assert.ok(
   router.includes("route==='work'?<WorkerNavigation/>"),
