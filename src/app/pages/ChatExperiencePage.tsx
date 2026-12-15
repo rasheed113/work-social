@@ -39,7 +39,7 @@ export function ChatExperiencePage({profileId}:{profileId:string}){
    .ws-chat-experience__content{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;padding-bottom:calc(76px + env(safe-area-inset-bottom));}
    .ws-chat-experience__content--chats{overflow:hidden;padding:0}
    .ws-chat-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #E5E7EB;background:rgba(255,255,255,.98);box-shadow:0 -5px 18px rgba(17,24,39,.07);backdrop-filter:blur(12px)}
-   .ws-chat-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:58px;padding:5px 2px;border:0;border-radius:14px;background:transparent;color:#6B7280;font:700 12px/1.2 inherit}
+   .ws-chat-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:58px;padding:5px 2px;border:0;border-radius:14px;background:transparent;color:#6B7280;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2}
    .ws-chat-tab-icon{font-size:22px;line-height:1.1}
    .ws-chat-tab[aria-current="page"]{background:#EFF6FF;color:#1D4ED8}
    .ws-chat-tab:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
