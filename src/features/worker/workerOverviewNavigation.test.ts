@@ -82,6 +82,12 @@ assert.ok(
   'Work per Job Team navigation must expose four distinct destinations',
 );
 assert.ok(
+  workerHouse.includes("import { WorkerTrash } from '../components/WorkerTrash';") &&
+    workerHouse.includes("if (pathname === '/work/trash' && profile.workerProfile?.worker_type !== 'salary_person') return <WorkerTrash />;") &&
+    workerHouse.includes("return <WorkerOverviewPage />"),
+  'Work per Job / Contract /work/trash must render the real WorkerTrash page before the Overview fallback',
+);
+assert.ok(
   workerHouse.includes("teamOverviewMatch) return <WorkerTeamDashboardPage />") &&
     workerHouse.includes("teamDashboardMatch) return <TeamDashboardWorkBoundary><WorkerTeamDashboardWorkPageV2 />") &&
     workerTeamDashboard.includes("isOverview ? `${team?.team_name ?? 'Team'} Overview`"),
