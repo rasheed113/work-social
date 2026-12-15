@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { countActiveWorkerWorkEntries, trashAllWorkerWorkEntries } from '../api/workEntries';
 import { navigate } from '../../../app/Router';
 import { useWorkerWorkDashboard } from '../hooks/useWorkerWorkDashboard';
 import { WorkerNewWorkEntryModal } from './WorkerNewWorkEntryModal';
@@ -16,11 +17,38 @@ const defaultDashboardCards = [
 
 export function WorkerHome({ profileId }: WorkerHomeProps) {
   const [newEntryOpen, setNewEntryOpen] = useState(false);
+  const [confirmTrashAll, setConfirmTrashAll] = useState(false);
+  const [trashingAll, setTrashingAll] = useState(false);
+  const [trashAllMessage, setTrashAllMessage] = useState<string | null>(null);
+  const [trashAllError, setTrashAllError] = useState<string | null>(null);
+  const [activeEntryCount, setActiveEntryCount] = useState<number | null>(null);
   const [dashboardOrder, setDashboardOrder] = useState(defaultDashboardCards.map(card => card.id));
   const [hiddenDashboardCards, setHiddenDashboardCards] = useState<string[]>([]);
   const dashboard = useWorkerWorkDashboard(profileId);
 
   const saveEntry = async (input: Parameters<typeof dashboard.createEntry>[0]) => dashboard.createEntry(input);
+
+  const openDeleteAllConfirmation = async () => {
+    setTrashAllError(null); setTrashAllMessage(null); setActiveEntryCount(null);
+    const result = await countActiveWorkerWorkEntries();
+    if (result.error) { setTrashAllError('Could not load your active Work Entry count. Please try again.'); return; }
+    setActiveEntryCount(result.count ?? 0); setConfirmTrashAll(true);
+  };
+
+  const moveAllToTrash = async () => {
+    setTrashingAll(true); setTrashAllError(null); setTrashAllMessage(null);
+    try {
+      const result = await trashAllWorkerWorkEntries();
+      if (result.error) throw result.error;
+      const count = Number(result.data ?? 0);
+      setTrashAllMessage(count > 0 ? `${count} Work ${count === 1 ? 'entry has' : 'entries have'} been moved to Trash. You can restore ${count === 1 ? 'it' : 'them'} anytime from Trash.` : 'There are no active Work Entries to move to Trash.');
+      setConfirmTrashAll(false);
+      await dashboard.reload();
+    } catch (error) {
+      console.error('Move all Personal Work entries to Trash failed.', error);
+      setTrashAllError('Could not move your Work Entries to Trash. Please try again. Your entries have not been confirmed as moved.');
+    } finally { setTrashingAll(false); }
+  };
 
   return (
     <main className="worker-home" style={{ width: '100%', maxWidth: 1080, margin: '0 auto', padding: 'clamp(16px, 3vw, 28px) clamp(10px, 2.5vw, 20px) 104px', boxSizing: 'border-box' }}>
@@ -79,11 +107,15 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
         <div className="worker-home__actions">
           <WorkerDashboardCustomize workerProfileId={dashboard.workerProfileId ?? ''} cards={defaultDashboardCards} onLayoutChange={(order, hidden) => { setDashboardOrder(order); setHiddenDashboardCards(hidden); }} />
           <button className="worker-home__button" type="button" onClick={() => navigate('/work/trash')}>🗑️ Trash</button>
+          <button className="worker-home__button" type="button" onClick={() => void openDeleteAllConfirmation()} disabled={!dashboard.workerProfileId || dashboard.loading || trashingAll}>Delete All (Move to Trash)</button>
           <button className="worker-home__button worker-home__button--primary" type="button" onClick={() => setNewEntryOpen(true)} disabled={!dashboard.workerProfileId || dashboard.loading}>+ New Entry</button>
         </div>
       </header>
 
       {dashboard.error && <p className="worker-home__section worker-home__section--error" role="alert">{dashboard.error}</p>}
+      {trashAllMessage && <p className="worker-home__section" role="status" style={{marginBottom:14,padding:14,color:'#166534',background:'#f0fdf4'}}>{trashAllMessage} <button type="button" className="worker-home__card-button" onClick={() => navigate('/work/trash')}>Open Trash</button></p>}
+      {trashAllError && <p className="worker-home__section worker-home__section--error" role="alert">{trashAllError}</p>}
+      {confirmTrashAll && <section className="worker-home__section" role="alertdialog" aria-modal="true" aria-labelledby="worker-delete-all-title" style={{marginBottom:14,padding:16,borderColor:'#fbbf24'}}><h2 id="worker-delete-all-title" style={{margin:0,fontSize:17}}>Move all active Personal Work entries to Trash?</h2><p className="worker-home__section-copy">This will move {activeEntryCount ?? 'all'} active Personal Work entries to recoverable Trash. It does not permanently delete them. You can restore entries later.</p><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}><button className="worker-home__button" type="button" onClick={() => setConfirmTrashAll(false)} disabled={trashingAll}>Cancel</button><button className="worker-home__button" type="button" onClick={() => void moveAllToTrash()} disabled={trashingAll}>{trashingAll ? 'Moving to Trash…' : 'Confirm Delete All'}</button></div></section>}
 
       {!dashboard.loading && !dashboard.workerProfileId && !dashboard.error ? (
         <section className="worker-home__section worker-home__setup">
