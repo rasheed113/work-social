@@ -12,7 +12,6 @@ type LegacyAudio={dataUrl:string;durationMs:number};
 type LegacyMedia={path:string;mime:string;name:string;size:number};
 type LightboxMedia={type:'image'|'video';url:string;name:string};
 type ActionPosition={top:number;left:number;placement:'above'|'below'};
-const REACTIONS=['😂','❤️','👍','😢','😡','😮'];
 const reactionToDb:Record<string,string>={'😂':'haha','❤️':'love','👍':'like','😢':'sad','😡':'angry','😮':'wow'};
 const dbToReaction:Record<string,string>={haha:'😂',love:'❤️',like:'👍',sad:'😢',angry:'😡',wow:'😮'};
 const AUDIO_PREFIX='__work_social_audio__:'; const MEDIA_PREFIX='__work_social_media__:';
