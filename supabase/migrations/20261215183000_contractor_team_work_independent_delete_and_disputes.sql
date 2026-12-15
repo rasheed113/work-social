@@ -67,7 +67,7 @@ grant execute on function public.trash_contractor_team_work_entry(uuid) to authe
 -- Contractor can restore only their own side. The Worker-side lifecycle_state is untouched.
 create or replace function public.restore_contractor_team_work_entry(p_entry_id uuid)
 returns boolean language plpgsql security definer set search_path='' as $$
-declare v_total numeric(24,4); v_payable_id uuid;
+declare v_total numeric(24,4); v_payable_id uuid; v_worker_lifecycle text;
 begin
   update public.worker_team_work_entries e
      set contractor_deleted_at=null, contractor_deleted_by=null, contractor_permanently_deleted_at=null, updated_at=now()
@@ -75,11 +75,11 @@ begin
      and e.contractor_deleted_at is not null
      and (e.contractor_permanently_deleted_at is null or exists(select 1 from public.contractor_team_work_entry_disputes d where d.work_entry_id=e.id and d.status='pending'))
      and exists(select 1 from public.contractor_teams t where t.id=e.team_id and t.leader_profile_id=(select auth.uid()))
-  returning e.total into v_total;
+  returning e.total,e.lifecycle_state into v_total,v_worker_lifecycle;
   if not found then return false; end if;
 
   update public.contractor_team_worker_payables
-     set contractor_deleted_at=null, payable_amount=v_total
+     set contractor_deleted_at=null, payable_amount=case when v_worker_lifecycle='active' then v_total else 0 end
    where work_entry_id=p_entry_id
   returning id into v_payable_id;
   if v_payable_id is not null then
@@ -105,7 +105,7 @@ begin
          contractor_permanently_deleted_at=now(),
          updated_at=now()
    where e.id=p_entry_id
-     and e.contractor_deleted_at is not null
+     and (e.contractor_deleted_at is not null or e.lifecycle_state='trashed')
      and e.contractor_permanently_deleted_at is null
      and exists(select 1 from public.contractor_teams t where t.id=e.team_id and t.leader_profile_id=(select auth.uid()));
   return found;
@@ -157,16 +157,23 @@ grant execute on function public.get_contractor_team_work_entry_disputes(bigint)
 
 -- Worker Trash remains worker-controlled. Contractor restoration/deletion uses separate RPCs.
 create or replace function public.restore_worker_team_work_entry(p_entry_id uuid)
-returns boolean language plpgsql security definer set search_path='' as $$
+returns boolean language plpgsql security definer set search_path='' as $
+declare v_total numeric(24,4); v_contractor_deleted timestamptz; v_permanent timestamptz; v_payable_id uuid;
 begin
   update public.worker_team_work_entries e
      set lifecycle_state='active',updated_at=now()
    where e.id=p_entry_id and e.lifecycle_state='trashed'
      and e.worker_profile_id in(select wp.id from public.worker_profiles wp where wp.profile_id=(select auth.uid()))
-     and exists(select 1 from public.contractor_team_members m where m.team_id=e.team_id and m.profile_id=(select auth.uid()));
-  return found;
+     and exists(select 1 from public.contractor_team_members m where m.team_id=e.team_id and m.profile_id=(select auth.uid()))
+  returning e.total,e.contractor_deleted_at,e.contractor_permanently_deleted_at into v_total,v_contractor_deleted,v_permanent;
+  if not found then return false; end if;
+  if v_contractor_deleted is null and v_permanent is null then
+    update public.contractor_team_worker_payables set payable_amount=v_total where work_entry_id=p_entry_id returning id into v_payable_id;
+    if v_payable_id is not null then perform private.recalculate_contractor_team_payable(v_payable_id); end if;
+  end if;
+  return true;
 end;
-$$;
+$;
 revoke all on function public.restore_worker_team_work_entry(uuid) from public,anon;
 grant execute on function public.restore_worker_team_work_entry(uuid) to authenticated;
 
@@ -178,7 +185,7 @@ language sql security definer stable set search_path='' as $$
   join public.contractor_teams t on t.id=e.team_id
   where t.team_number=p_team_number
     and (
-      (t.leader_profile_id=(select auth.uid()) and e.contractor_deleted_at is not null)
+      (t.leader_profile_id=(select auth.uid()) and (e.contractor_deleted_at is not null or e.lifecycle_state='trashed'))
       or (e.worker_profile_id in(select wp.id from public.worker_profiles wp where wp.profile_id=(select auth.uid()))
           and exists(select 1 from public.contractor_team_members m where m.team_id=e.team_id and m.profile_id=(select auth.uid()))
           and e.lifecycle_state='trashed')
@@ -222,6 +229,65 @@ language sql security definer stable set search_path='' as $$
 $$;
 revoke all on function public.get_contractor_team_work_entries(bigint) from public,anon;
 grant execute on function public.get_contractor_team_work_entries(bigint) to authenticated;
+
+-- Worker-side Trash also removes the active Contractor payable until either side restores.
+create or replace function public.trash_worker_team_work_entry(p_entry_id uuid)
+returns boolean language plpgsql security definer set search_path='' as $
+declare v_payable_id uuid;
+begin
+  update public.worker_team_work_entries e
+     set lifecycle_state='trashed',updated_at=now()
+   where e.id=p_entry_id and e.lifecycle_state='active'
+     and e.worker_profile_id in(select wp.id from public.worker_profiles wp where wp.profile_id=(select auth.uid()))
+     and exists(select 1 from public.contractor_team_members m where m.team_id=e.team_id and m.profile_id=(select auth.uid()));
+  if not found then return false; end if;
+  update public.contractor_team_worker_payables set payable_amount=0 where work_entry_id=p_entry_id returning id into v_payable_id;
+  return true;
+end;
+$;
+revoke all on function public.trash_worker_team_work_entry(uuid) from public,anon;
+grant execute on function public.trash_worker_team_work_entry(uuid) to authenticated;
+
+-- Do not let a Worker edit recreate a Contractor payable while either side has the entry in Trash.
+create or replace function private.sync_contractor_team_payable_after_work_update()
+returns trigger language plpgsql security definer set search_path='' as $
+declare v_payable_id uuid;
+begin
+  if new.quantity is not distinct from old.quantity and new.rate is not distinct from old.rate then return new; end if;
+  update public.contractor_team_worker_payables
+     set quantity=new.quantity,
+         worker_rate=new.rate,
+         payable_amount=case when new.lifecycle_state='active' and new.contractor_deleted_at is null and new.contractor_permanently_deleted_at is null then new.total else 0 end
+   where work_entry_id=new.id
+   returning id into v_payable_id;
+  if v_payable_id is not null and new.lifecycle_state='active' and new.contractor_deleted_at is null and new.contractor_permanently_deleted_at is null then
+    perform private.recalculate_contractor_team_payable(v_payable_id);
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.sync_contractor_team_payable_after_work_update() from public,anon,authenticated;
+drop trigger if exists contractor_team_worker_payable_after_work_update on public.worker_team_work_entries;
+create trigger contractor_team_worker_payable_after_work_update
+after update of quantity,rate on public.worker_team_work_entries
+for each row execute function private.sync_contractor_team_payable_after_work_update();
+
+-- Hide zeroed invalid/trashed payables from the payment selector.
+create or replace function public.get_contractor_team_worker_payables(p_team_number bigint,p_worker_profile_id uuid)
+returns table(id uuid,payable_amount numeric(24,4),quantity numeric(18,4),worker_rate numeric(24,4),created_at timestamptz,work_entry_id uuid,remaining numeric(24,4))
+language sql security definer stable set search_path='' as $
+  select py.id,py.payable_amount,py.quantity,py.worker_rate,py.created_at,py.work_entry_id,
+    greatest(py.payable_amount-coalesce((select sum(pm.payable_applied_amount) from public.contractor_team_worker_payments pm where pm.payable_id=py.id and pm.deleted_at is null),0),0)::numeric(24,4)
+  from public.contractor_team_worker_payables py
+  join public.contractor_teams t on t.id=py.team_id
+  where t.team_number=p_team_number and t.leader_profile_id=(select auth.uid())
+    and py.worker_profile_id=p_worker_profile_id and py.payable_amount>0
+    and exists(select 1 from public.worker_team_work_entries e where e.id=py.work_entry_id and e.lifecycle_state='active' and e.contractor_deleted_at is null and e.contractor_permanently_deleted_at is null)
+  order by py.created_at desc;
+$;
+revoke all on function public.get_contractor_team_worker_payables(bigint,uuid) from public,anon;
+grant execute on function public.get_contractor_team_worker_payables(bigint,uuid) to authenticated;
+
 
 -- Worker AI/history access keeps the worker's own original entry; contractor history excludes its own deletions.
 create or replace function public.get_authorized_team_work_history(
