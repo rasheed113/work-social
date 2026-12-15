@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const migration = read('../../../supabase/migrations/20261215183000_preserve_team_payables_on_work_purge.sql');
+const migration = read('../../../supabase/migrations/20261215183000_contractor_team_work_independent_delete_and_disputes.sql');
 const contractorTrash = read('./components/ContractorTeamTrash.tsx');
 const workerTeamWork = read('../worker/pages/WorkerTeamDashboardWorkPageV2.tsx');
 const contractorFinance = read('./pages/ContractorTeamFinancePage.tsx');
