@@ -127,9 +127,9 @@ grant execute on function public.permanently_remove_contractor_team_work_entry(u
 
 -- Backward-compatible legacy RPC: never physically delete the canonical Worker entry.
 create or replace function public.delete_worker_team_work_entry_permanently(p_entry_id uuid)
-returns boolean language sql security definer set search_path='' as $
+returns boolean language sql security definer set search_path='' as $$
   select public.permanently_remove_contractor_team_work_entry(p_entry_id);
-$;
+$$;
 revoke all on function public.delete_worker_team_work_entry_permanently(uuid) from public,anon;
 grant execute on function public.delete_worker_team_work_entry_permanently(uuid) to authenticated;
 
