@@ -56,7 +56,7 @@ export interface SalaryFinanceRecord {
 export async function listSalaryFinanceRecords(profileId: string) {
   const { data: worker, error: workerError } = await supabase.from('worker_profiles').select('id').eq('profile_id', profileId).maybeSingle<{ id: string }>();
   if (workerError || !worker?.id) return { data: [] as SalaryFinanceRecord[], error: workerError ?? new Error('Worker Identity is unavailable.') };
-  const result = await supabase.from('worker_finance_received').select('id,worker_profile_id,entry_type,amount,received_at,created_at,deleted_at').eq('worker_profile_id', worker.id).is('deleted_at', null).order('received_at', { ascending: false }).order('id', { ascending: false }).returns<SalaryFinanceRecord[]>();
+  const result = await supabase.from('worker_finance_received').select('id,worker_profile_id,entry_type,amount,received_at,created_at,deleted_at').eq('worker_profile_id', worker.id).is('deleted_at', null).is('source_payment_id', null).order('received_at', { ascending: false }).order('id', { ascending: false }).returns<SalaryFinanceRecord[]>();
   return { data: result.data ?? [], error: result.error };
 }
 
