@@ -119,10 +119,8 @@ begin
   if not found then raise exception 'Salary policy not found or access denied'; end if;
   if v_old.effective_to is not null then raise exception 'A historical salary policy cannot be edited; create a new effective policy instead'; end if;
   v_new := jsonb_populate_record(null::public.salary_policies,p_input);
-  v_start := v_new.salary_start_date;
-  if v_start is null or v_start <= v_old.salary_start_date then
-    raise exception 'A revised salary policy must start after the existing policy start date to preserve historical calculations';
-  end if;
+  v_start := greatest(coalesce(v_new.salary_start_date,current_date),current_date,v_old.salary_start_date+1);
+  v_new.salary_start_date := v_start;
   update public.salary_policies set effective_to=v_start-1,updated_at=now() where id=v_old.id;
   insert into public.salary_policies(
     worker_profile_id,salary_amount,currency,salary_type,working_hours,overtime_multiplier,sunday_paid,holidays_paid,
@@ -178,7 +176,7 @@ begin
     )
     and case a.eligibility_rule
       when 'always' then true
-      when 'present_only' then v_present>0
+      when 'present_only' then v_present>0 and v_absent=0
       when 'after_absences' then v_absent<coalesce(a.loss_after_count,1)
       when 'after_unpaid_leaves' then v_leave_treatment='unpaid' and v_leave<coalesce(a.loss_after_count,1)
       when 'custom' then false
@@ -189,3 +187,87 @@ end;
 $$;
 revoke all on function public.get_salary_person_month_allowance_total(date) from public,anon;
 grant execute on function public.get_salary_person_month_allowance_total(date) to authenticated;
+
+
+-- Apply effective-dated salary policy segments separately within the month.
+-- This prevents a mid-month policy revision from recalculating the entire month
+-- using only the newest policy.
+create or replace function public.get_salary_person_month_summary(p_month date)
+returns table(
+  month_start date,month_end date,base_salary numeric,overtime_hours numeric,
+  overtime_amount numeric,adjustments numeric,bonus_amount numeric,
+  present_days integer,absent_days integer,leave_days integer,paid_days integer,
+  attendance_percentage numeric,final_salary numeric
+)
+language sql stable set search_path=''
+as $$
+with bounds as (
+  select date_trunc('month',p_month)::date s,
+         (date_trunc('month',p_month)+interval '1 month - 1 day')::date e
+), policy_segments as (
+  select sp.*,greatest(sp.salary_start_date,b.s) segment_start,
+         least(coalesce(sp.effective_to,b.e),b.e) segment_end,b.s,b.e
+  from public.salary_policies sp cross join bounds b
+  where sp.worker_profile_id=public.current_worker_profile_id()
+    and sp.salary_start_date<=b.e and coalesce(sp.effective_to,b.e)>=b.s
+), segment_attendance as (
+  select ps.id,ps.salary_type,ps.salary_amount,ps.salary_deduction_per_absent_day,
+         ps.absent_rule,ps.attendance_allowance,ps.allowance_loss_rule,
+         ps.allowance_loss_after_absences,ps.leave_treatment,ps.segment_start,
+         ps.segment_end,ps.s,ps.e,
+         count(r.id) filter(where r.status='present')::integer present_days,
+         count(r.id) filter(where r.status='absent')::integer absent_days,
+         count(r.id) filter(where r.status='leave')::integer leave_days
+  from policy_segments ps
+  left join public.salary_attendance_records r
+    on r.worker_profile_id=public.current_worker_profile_id()
+   and r.attendance_date between ps.segment_start and ps.segment_end
+  group by ps.id,ps.salary_type,ps.salary_amount,ps.salary_deduction_per_absent_day,
+           ps.absent_rule,ps.attendance_allowance,ps.allowance_loss_rule,
+           ps.allowance_loss_after_absences,ps.leave_treatment,ps.segment_start,
+           ps.segment_end,ps.s,ps.e
+), salary_calc as (
+  select
+    coalesce(sum(case salary_type
+      when 'daily' then salary_amount*((segment_end-segment_start)+1)
+      when 'weekly' then salary_amount*((segment_end-segment_start)+1)/7
+      when '15_days' then salary_amount*((segment_end-segment_start)+1)/15
+      else salary_amount*((segment_end-segment_start)+1)::numeric/((e-s)+1)
+    end),0)::numeric(24,4) base_salary,
+    coalesce(sum(case when absent_rule='daily_salary'
+      then -(coalesce(salary_deduction_per_absent_day,0)*absent_days) else 0 end
+      -case when allowance_loss_rule='threshold'
+        and absent_days>=coalesce(allowance_loss_after_absences,2147483647)
+        then coalesce(attendance_allowance,0) else 0 end),0)::numeric(24,4) adjustments,
+    coalesce(sum(present_days),0)::integer present_days,
+    coalesce(sum(absent_days),0)::integer absent_days,
+    coalesce(sum(leave_days),0)::integer leave_days,
+    coalesce(sum(present_days+case when leave_treatment='paid' then leave_days else 0 end),0)::integer paid_days
+  from segment_attendance
+), overtime as (
+  select coalesce(sum(hours),0)::numeric(10,2) overtime_hours,
+         coalesce(sum(amount),0)::numeric(24,4) overtime_amount
+  from public.salary_overtime_records r,bounds b
+  where r.worker_profile_id=public.current_worker_profile_id()
+    and r.work_date between b.s and b.e
+), bonus as (
+  select coalesce(sum(amount),0)::numeric(24,4) bonus_amount
+  from public.salary_bonus_records r,bounds b
+  where r.worker_profile_id=public.current_worker_profile_id()
+    and r.bonus_date between b.s and b.e
+), attendance_totals as (
+  select count(*) filter(where r.status in ('present','absent','leave'))::integer total_days
+  from public.salary_attendance_records r,bounds b
+  where r.worker_profile_id=public.current_worker_profile_id()
+    and r.attendance_date between b.s and b.e
+)
+select b.s,b.e,sc.base_salary,o.overtime_hours,o.overtime_amount,sc.adjustments,
+       bonus.bonus_amount,sc.present_days,sc.absent_days,sc.leave_days,sc.paid_days,
+       case when at.total_days>0 then (sc.present_days::numeric/at.total_days*100)::numeric(8,4) else 0 end,
+       (sc.base_salary+o.overtime_amount+bonus.bonus_amount+sc.adjustments)::numeric(24,4)
+from bounds b cross join salary_calc sc cross join overtime o cross join bonus
+cross join attendance_totals at;
+$$;
+
+revoke all on function public.get_salary_person_month_summary(date) from public,anon;
+grant execute on function public.get_salary_person_month_summary(date) to authenticated;
