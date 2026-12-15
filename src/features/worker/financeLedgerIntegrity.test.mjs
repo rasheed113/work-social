@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(path, 'utf8');
 const financeApi = read('src/features/worker/api/finance.ts');
 const salaryApi = read('src/features/worker/api/salary.ts');
-const salaryPage = read('src/features/worker/pages/SalaryFinancePage.tsx');
+const salaryPage = read('src/features/worker/pages/SalarySetupPage.tsx');
 const workerFinance = read('src/features/worker/hooks/useWorkerFinance.ts');
 const teamFinance = read('src/features/contractor/pages/ContractorTeamFinancePage.tsx');
 const expenseTransactions = read('src/features/expense-manager/data/expenseManagerTransactions.ts');
