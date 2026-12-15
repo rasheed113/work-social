@@ -81,8 +81,9 @@ assert.match(reactionMigration, /auth\.uid\(\) is null/i, 'Reaction RPC must pre
 assert.match(reactionMigration, /public\.is_conversation_member\(m\.conversation_id\)/, 'Reaction RPC must preserve conversation membership authorization');
 assert.match(reactionMigration, /security definer/i, 'Reaction RPC must preserve its existing execution security mode');
 
-assert.match(inbox, /className="premium-message-actions-backdrop" onPointerDown=\{e=>\{if\(e\.target===e\.currentTarget\)\{setActionId\(null\);setActionPosition\(null\)\}\}\}/, 'Only an explicit tap on the backdrop may dismiss the action popup');
-assert.match(inbox, /ref=\{actionMenuRef\} className="premium-message-actions" onPointerDown=\{e=>e\.stopPropagation\(\)\}/, 'Taps inside the action popup must never reach the dismissing backdrop');
+assert.match(inbox, /actionId===m\.id&&createPortal\(/, 'Message action popup must render in a body-level portal, outside chat message touch handlers');
+assert.match(inbox, /className="premium-message-actions-backdrop" onPointerDown=\{e=>\{e\.stopPropagation\(\);if\(e\.target===e\.currentTarget\)\{setActionId\(null\);setActionPosition\(null\)\}\}\} onTouchStart=\{e=>e\.stopPropagation\(\)\} onTouchEnd=\{e=>e\.stopPropagation\(\)\} style=\{\{position:'fixed'.*pointerEvents:actionPosition\?'auto':'none'/, 'Backdrop must stay non-interactive until the popup is positioned and must isolate touch/pointer events');
+assert.match(inbox, /ref=\{actionMenuRef\} className="premium-message-actions" onPointerDown=\{e=>e\.stopPropagation\(\)\} onTouchStart=\{e=>e\.stopPropagation\(\)\} onTouchEnd=\{e=>e\.stopPropagation\(\)\}/, 'Touching inside the popup must not bubble into message long-press or backdrop dismissal handlers');
 assert.doesNotMatch(inbox, /document\.addEventListener\('pointerdown',onPointerDown\)/, 'Document-level outside-click listener must not dismiss the popup before picker callbacks run');
 const reactionHandler = inbox.match(/const toggleReaction=async\(id:string,emoji:string\)=>\{[\s\S]*?(?=const deleteMe=async)/)?.[0];
 assert.ok(reactionHandler, 'Reaction handler must exist');
