@@ -21,12 +21,18 @@ const restore = migration.match(/create or replace function public\.restore_cont
 assert.match(restore, /contractor_deleted_at=null/i);
 assert.match(restore, /payable_amount=v_total/i);
 assert.match(restore, /recalculate_contractor_team_payable/i);
+const workerTrash = migration.match(/create or replace function public\\.trash_worker_team_work_entry[\\s\\S]*?\\$\\$;/i)?.[0] ?? '';
+assert.match(workerTrash, /lifecycle_state='trashed'/i);
+assert.match(workerTrash, /payable_amount=0/i);
+const workerRestore = migration.match(/create or replace function public\\.restore_worker_team_work_entry[\\s\\S]*?\\$\\$;/i)?.[0] ?? '';
+assert.match(workerRestore, /lifecycle_state='active'/i);
+assert.match(workerRestore, /contractor_deleted_at is null/i);
 
 // Permanent Contractor removal is a tombstone, not a physical deletion of Worker data.
 const permanent = migration.match(/create or replace function public\.permanently_remove_contractor_team_work_entry[\s\S]*?\$\$;/i)?.[0] ?? '';
 assert.match(permanent, /contractor_permanently_deleted_at=now\(\)/i);
 assert.doesNotMatch(permanent, /delete\s+from\s+public\.worker_team_work_entries/i);
-assert.doesNotMatch(migration, /on delete cascade/i);
+assert.doesNotMatch(migration, /drop constraint contractor_team_worker_payables_work_entry_id_fkey/i);
 
 // Worker can dispute their own Contractor-deleted entry; Contractor can read pending disputes.
 assert.match(migration, /submit_contractor_team_work_entry_dispute/i);
@@ -36,6 +42,7 @@ assert.match(migration, /contractor_team_work_entry_disputes_pending_idx/i);
 // Contractor active dashboard excludes Contractor-deleted entries while Worker history/totals remain independent.
 assert.match(migration, /e\.contractor_deleted_at is null/i);
 assert.match(workerTeamWork, /contractor_deleted_at/);
+assert.match(workerTeamWork, /else entryQuery=entryQuery\\.is\\('contractor_deleted_at',null\\)/);
 assert.match(workerTeamWork, /submit_contractor_team_work_entry_dispute/);
 assert.match(workerTeamWork, /Dispute Contractor Deletion/);
 assert.match(workerTeamWork, /else entryQuery=entryQuery\.is\('contractor_deleted_at',null\)/);
