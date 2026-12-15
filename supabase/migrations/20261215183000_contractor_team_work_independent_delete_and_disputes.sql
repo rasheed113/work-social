@@ -199,7 +199,7 @@ grant execute on function public.restore_worker_team_work_entry(uuid) to authent
 drop function if exists public.get_worker_team_work_trash(bigint);
 create function public.get_worker_team_work_trash(p_team_number bigint)
 returns table(id uuid,item_name text,size text[],quantity numeric,rate numeric,total numeric,special_note text,occurred_at timestamptz,updated_at timestamptz,worker_profile_id uuid,worker_display_name text,worker_username text,worker_avatar_url text)
-language sql security definer stable set search_path='' as $
+language sql security definer stable set search_path='' as $$
   select e.id,e.item_name,e.size,e.quantity,e.rate,e.total,e.special_note,e.occurred_at,e.updated_at,
          e.worker_profile_id,p.display_name,p.username,p.avatar_url
   from public.worker_team_work_entries e
