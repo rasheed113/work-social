@@ -13,4 +13,10 @@ assert.match(modeBridge, /BaseWorkSocialAiAssistant[\s\S]*mode="online"[\s\S]*ac
 assert.doesNotMatch(modeBridge, /AiChatModeBridge|\\bOFFLINE\\b|\\bAUTO\\b|Switch to Offline|\\boffline\\b/i);
 assert.match(modeBridge, /key=\{\x60\$\{profileId\}:\$\{accountMode\}\x60\}/);
 
-console.log('AI online-only routing and Account / Work Mode propagation contract passed.');
+
+assert.match(assistant, /if \(voiceActiveRef\.current\) stopVoiceMode\(\); else setVoice\('IDLE'\)/);
+assert.match(assistant, /if \(event\.error === 'no-speech'\) \{ stopVoiceMode\(\); return; \}/);
+assert.match(assistant, /if \(voiceTranscriptRef\.current\.trim\(\)\) armVoiceSilenceTimer\(sessionId\); else stopVoiceMode\(\)/);
+assert.match(assistant, /if \(voiceActiveRef\.current\) \{ const sessionId = voiceSessionRef\.current; clearRestartTimer\(\); clearVoiceSilenceTimer\(\); stopRecognition\(\); voiceTranscriptRef\.current = ''; setVoice\('PROCESSING'\); await submitText\(text, sessionId, true\); return; \}/);
+
+console.log('AI online-only routing, account-mode propagation, and voice-stop lifecycle contracts passed.');

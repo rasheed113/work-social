@@ -137,13 +137,13 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
   const speakVoiceResponse = (text: string, sessionId: number, messageId: string) => {
     if (!voiceActiveRef.current || sessionId !== voiceSessionRef.current) return;
     const clean = text.trim();
-    if (!clean) { scheduleListening(sessionId, 150); return; }
-    if (!('speechSynthesis' in window)) { scheduleListening(sessionId, 150); return; }
+    if (!clean) { stopVoiceMode(); return; }
+    if (!('speechSynthesis' in window)) { stopVoiceMode(); return; }
     speechTokenRef.current += 1; const token = speechTokenRef.current; window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(clean); utterance.lang = speechLocale(clean); utterance.rate = 0.96; utterance.pitch = 1;
     speechRef.current = utterance; setSpeakingId(messageId); setVoice('SPEAKING');
     utterance.onstart = () => { if (!voiceActiveRef.current || token !== speechTokenRef.current || sessionId !== voiceSessionRef.current) return; setSpeakingId(messageId); };
-    const finish = () => { if (token !== speechTokenRef.current || sessionId !== voiceSessionRef.current) return; speechRef.current = null; setSpeakingId(null); if (voiceActiveRef.current) scheduleListening(sessionId, 180); else setVoice('IDLE'); };
+    const finish = () => { if (token !== speechTokenRef.current || sessionId !== voiceSessionRef.current) return; speechRef.current = null; setSpeakingId(null); if (voiceActiveRef.current) stopVoiceMode(); else setVoice('IDLE'); };
     utterance.onend = finish; utterance.onerror = finish; window.speechSynthesis.speak(utterance);
   };
 
@@ -185,10 +185,10 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
       if (!voiceActiveRef.current || sessionId !== voiceSessionRef.current) return;
       if (event.error === 'aborted') return;
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') { voiceActiveRef.current = false; clearVoiceSilenceTimer(); setVoice('IDLE'); setError('Microphone permission is required.'); return; }
-      if (event.error === 'no-speech') { scheduleListening(sessionId, 120); return; }
+      if (event.error === 'no-speech') { stopVoiceMode(); return; }
       setError('Voice input could not be heard. Voice Chat will retry.'); scheduleListening(sessionId, 500);
     };
-    recognition.onend = () => { if (recognitionRef.current === recognition) recognitionRef.current = null; if (!voiceActiveRef.current || sessionId !== voiceSessionRef.current) return; if (voiceStateRef.current === 'LISTENING') scheduleListening(sessionId, 120); };
+    recognition.onend = () => { if (recognitionRef.current === recognition) recognitionRef.current = null; if (!voiceActiveRef.current || sessionId !== voiceSessionRef.current) return; if (voiceTranscriptRef.current.trim()) armVoiceSilenceTimer(sessionId); else stopVoiceMode(); };
     try { recognition.start(); } catch { if (recognitionRef.current === recognition) recognitionRef.current = null; if (voiceActiveRef.current && sessionId === voiceSessionRef.current) scheduleListening(sessionId, 300); }
   };
 
@@ -237,10 +237,10 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
       setPendingActions(reply.pending_actions); pendingActionsRef.current = reply.pending_actions;
       setConversations((current) => { const existing = current.find((item) => item.id === reply.conversation_id); if (existing) return current.map((item) => item.id === existing.id ? { ...item, updated_at: new Date().toISOString() } : item); return [{ id: reply.conversation_id, title: trimmed.slice(0, 80), status: 'active', created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, ...current].slice(0, 30); });
       if (activeVoiceSession) speakVoiceResponse(reply.message, voiceSessionId!, assistantId);
-    } catch (reason) { if (requestId === requestRef.current) { if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; } setMessages((current) => current.filter((message) => message.id !== assistantId)); streamMessageIdRef.current = null; streamBufferRef.current = ''; setError(reason instanceof Error ? reason.message : 'Work Social AI could not complete the request.'); if (activeVoiceSession) scheduleListening(voiceSessionId!, 400); } }
+    } catch (reason) { if (requestId === requestRef.current) { if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; } setMessages((current) => current.filter((message) => message.id !== assistantId)); streamMessageIdRef.current = null; streamBufferRef.current = ''; setError(reason instanceof Error ? reason.message : 'Work Social AI could not complete the request.'); if (activeVoiceSession) stopVoiceMode(); } }
     finally { if (requestId === requestRef.current) { setSending(false); sendingRef.current = false; } }
   }
-  async function submit() { const text = draft.trim(); if (!text || sending) return; setDraft(''); await submitText(text); }
+  async function submit() { const text = draft.trim(); if (!text || sending) return; setDraft(''); if (voiceActiveRef.current) { const sessionId = voiceSessionRef.current; clearRestartTimer(); clearVoiceSilenceTimer(); stopRecognition(); voiceTranscriptRef.current = ''; setVoice('PROCESSING'); await submitText(text, sessionId, true); return; } await submitText(text); }
 
   async function handleVoiceConfirmation(text: string, sessionId: number) {
     const action = pendingActionsRef.current[0]; if (!action) { await submitText(text, sessionId, true); return; }
