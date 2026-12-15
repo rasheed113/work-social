@@ -110,7 +110,10 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         throw insertError;
       }
       setDraft(''); setFile(null); setSeenOpen(null); if (fileRef.current) fileRef.current.value = '';
-      await load();
+      // Publishing is complete once the row is committed; refresh the feed without
+      // keeping the publish button stuck behind profile/viewer hydration.
+      setSaving(false);
+      void load();
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Update publish nahi ho saka.'); }
     finally { setSaving(false); setUploadProgress(0); }
   };
@@ -174,7 +177,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .ws-status-error{padding:10px 12px;border-radius:12px;background:#FEF2F2;color:#991B1B;font-size:13px;margin:10px 0}
       .ws-status-viewer{position:fixed;inset:0;z-index:9000;background:#05070B;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
       .ws-status-viewer-card{position:relative;display:flex;flex-direction:column;gap:8px;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:auto;border-radius:0;background:#05070B;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
-      .ws-status-viewer-media{display:block;width:100%;height:calc(100dvh - 150px);max-height:none;object-fit:contain;border-radius:8px;background:#05070B;flex:1 1 auto;min-height:0}
+       .ws-status-viewer-media{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#05070B;flex:1 1 auto;min-height:0}
       .ws-status-viewer-card small{color:#D1D5DB!important}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
     `}</style>
@@ -186,9 +189,9 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       </div>
       {file && <div style={{marginTop:9,fontSize:13,color:'#4B5563'}}>{file.name} <button type="button" onClick={()=>setFile(null)} aria-label="Remove selected media">Remove</button></div>}
       <div className="ws-status-actions">
-        <input ref={fileRef} type="file" accept="image/*,video/*" capture="environment" hidden onChange={event=>setFile(event.target.files?.[0]??null)}/>
+        <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={event=>setFile(event.target.files?.[0]??null)}/>
         <button className="ws-status-btn" type="button" onClick={()=>fileRef.current?.click()}>＋ Photo / Video</button>
-        <button className="ws-status-btn ws-status-publish" type="button" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}>{saving?`Uploading ${uploadProgress}%`:'Share update'}</button>
+        <button className="ws-status-btn ws-status-publish" type="button" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}>{saving?(file?`Uploading ${uploadProgress}%`:'Publishing…'):'Share update'}</button>
       </div>
       {saving && file && <div role="status" aria-live="polite" style={{marginTop:10}}><div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'#6B7280',marginBottom:5}}><span>Uploading media</span><strong>{uploadProgress}%</strong></div><div style={{height:7,overflow:'hidden',borderRadius:999,background:'#DBEAFE'}}><div style={{height:'100%',width:`${uploadProgress}%`,borderRadius:999,background:'#2563EB',transition:'width .12s linear'}}/></div></div>}
     </section>
@@ -207,7 +210,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       </div>}
     </section>
     {seenOpen && ownStatuses.some(row => row.id === seenOpen) && <section className="ws-status-card" aria-label="Status viewers"><strong>Seen by · {seenBy(seenOpen).length}</strong>{seenBy(seenOpen).length ? seenBy(seenOpen).map(view=><div key={view.viewer_id} style={{padding:'8px 0',borderBottom:'1px solid #E5E7EB',fontSize:14}}>{displayName(view.viewer_id)} <span style={{color:'#6B7280',fontSize:12}}>{timeLabel(view.viewed_at)}</span></div>) : <p style={{color:'#6B7280'}}>No one has seen this update yet.</p>}</section>}
-    {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="View status" onClick={()=>setActive(null)}><div className="ws-status-viewer-card" onClick={event=>event.stopPropagation()}>
+    {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="View status" onClick={()=>setActive(null)}><div className="ws-status-viewer-card" onClick={event=>event.stopPropagation()} style={{overflow:'hidden',minHeight:0}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:12}}><strong>{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><button className="ws-status-btn" type="button" onClick={()=>setActive(null)}>Close</button></div>
       {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
       {active.text_content && <p style={{fontSize:17,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{active.text_content}</p>}
