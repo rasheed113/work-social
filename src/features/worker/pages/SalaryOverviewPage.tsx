@@ -19,7 +19,7 @@ export function SalaryOverviewPage({profileId}:{profileId:string}){
  const [loading,setLoading]=useState(true),[error,setError]=useState('');
  const month=useMemo(monthKey,[]);
  useEffect(()=>{let active=true;(async()=>{setLoading(true);const [p,s,a,g]=await Promise.all([getSalaryPolicy(profileId),getSalaryMonthSummary(month),listSalaryAllowances(profileId),getFinalizedSalaryTotals(profileId)]);if(!active)return;const failure=p.error||s.error||a.error||g.error;if(failure)setError(failure.message);setPolicy(p.data);setSummary(s.data);setAllowances(a.data??[]);setTotals((g.data??[]).reduce((v,row)=>({months:v.months+1,base:v.base+Number(row.base_salary||0),overtime:v.overtime+Number(row.overtime_amount||0),bonus:v.bonus+Number(row.bonus_amount||0),adjustments:v.adjustments+Number(row.adjustments||0),final:v.final+Number(row.final_amount||0)}),{months:0,base:0,overtime:0,bonus:0,adjustments:0,final:0}));setLoading(false)})().catch(e=>{if(active){setError(e instanceof Error?e.message:'Salary overview could not be loaded.');setLoading(false)}});return()=>{active=false}},[profileId,month]);
- const name=workerProfile?.display_name||workerProfile?.username||'Salary Person';
+ const name=workerProfile?.worker_type==='salary_person'?'Salary Person':'Your account';
  const currency=policy?.currency??'PKR';
  const allowanceTotal=allowances.reduce((sum,row)=>sum+Number(row.amount||0),0);
  return <main style={{minHeight:'100dvh',padding:'16px 12px 112px',background:'#F8F9FA',color:'#111827',boxSizing:'border-box'}}><div style={{width:'100%',maxWidth:900,margin:'0 auto',display:'grid',gap:12}}>
