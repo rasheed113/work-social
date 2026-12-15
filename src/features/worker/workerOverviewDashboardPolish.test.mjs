@@ -7,6 +7,9 @@ const workerOverview = read('./pages/WorkerOverviewPage.tsx');
 const contractor = read('../contractor/pages/ContractorDashboardPage.tsx');
 const contractorOverview = read('../contractor/pages/ContractorOverviewPage.tsx');
 const salary = read('./pages/SalaryDashboardPage.tsx');
+const salaryOverview = read('./pages/SalaryOverviewPage.tsx');
+const teamDashboard = read('./pages/WorkerTeamDashboardPage.tsx');
+const expenseOverview = read('../expense-manager/components/ExpenseOverviewDashboard.tsx');
 
 assert.ok(ticker.includes('ticker === lastTickerElement'), 'ticker must re-render when React replaces its DOM node');
 assert.ok(ticker.includes('escapeHtml(item)'), 'ticker text must be escaped before HTML rendering');
@@ -17,4 +20,8 @@ assert.ok(contractor.includes('fontSize: 14 }}>{value}'), 'Contractor mini-metri
 assert.ok(contractorOverview.includes('.co5-kpis span,.co5-team-metrics span{font-size:9px}'), 'Detailed Contractor Overview labels must remain readable');
 assert.ok(contractorOverview.includes('.co5-hero>p{font-size:12px}'), 'Detailed Contractor Overview copy must remain readable');
 assert.ok(salary.includes("background: 'linear-gradient(145deg,#eff6ff 0%,#ffffff 55%,#dbeafe 100%)', color: '#111827'"), 'Salary hero must follow the light design system');
+assert.ok(salaryOverview.includes('fontSize:11'), 'Salary Overview labels and supporting text must use readable sizes');
+assert.ok(teamDashboard.includes('.td-card strong{font-size:14px!important}'), 'Worker Team Dashboard card values must remain readable');
+assert.ok(expenseOverview.includes('.expense-overview__row-title{font-size:12px}'), 'Expense Overview transaction titles must remain readable');
+assert.ok(expenseOverview.includes('.expense-overview__balance-meta{font-size:12px;color:#e5e7eb}'), 'Expense Overview balance card supporting text must have readable contrast');
 console.log('Worker, Contractor and Salary dashboard polish regression checks passed.');
