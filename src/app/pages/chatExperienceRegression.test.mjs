@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [inbox, chat, updates, calls, pkg, reactionMigration] = await Promise.all([
+const [inbox, chat, updates, calls, pkg, reactionMigration, router] = await Promise.all([
   read('./InboxPage.tsx'),
   read('./ChatExperiencePage.tsx'),
   read('./WorkSocialUpdatesPage.tsx'),
   read('../components/StableInboxCallControls.tsx'),
   read('../../../package.json'),
   read('../../../supabase/migrations/20261215124000_allow_full_emoji_message_reactions.sql'),
+  read('../Router.tsx'),
 ]);
 
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
@@ -107,3 +108,5 @@ assert.match(inbox, /Delete for everyone <span[^>]*>Remove for all chat particip
 assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions must stack vertically without overlapping on mobile');
 
 assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\\(\\)\\}/, 'Picker mouse-down callbacks must remain reachable');
+
+assert.match(router, /route==='inbox'\?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick=\{\(\)=>navigate\('\/'\)\}>← Home<\/button>/, 'Inbox must expose a visible Home exit navigation instead of trapping users on the chat route');
