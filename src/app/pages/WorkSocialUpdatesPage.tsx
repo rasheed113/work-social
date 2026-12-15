@@ -29,14 +29,15 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(100);
     if (statusError) { setError(statusError.message); setLoading(false); return; }
     const rows = (data ?? []) as StatusRow[];
-    const ids = [...new Set(rows.map(row => row.profile_id))];
+    const ids = [...new Set([profileId, ...rows.map(row => row.profile_id)])];
     const profileResult = ids.length ? await supabase.from('profiles').select('id,display_name,username,avatar_url').in('id', ids) : { data: [], error: null };
     if (profileResult.error) { setError(profileResult.error.message); setLoading(false); return; }
     const profileMap = Object.fromEntries(((profileResult.data ?? []) as ProfileRow[]).map(p => [p.id, p]));
     const paths = rows.filter(row => row.media_path).map(row => row.media_path as string);
     const signed = paths.length ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 900) : { data: [], error: null };
     const urlMap: Record<string,string> = {};
-    if (!signed.error) paths.forEach((path, index) => { const url = signed.data?.[index]?.signedUrl; if (url) urlMap[path] = url; });
+    if (signed.error) setError(signed.error.message);
+    else paths.forEach((path, index) => { const url = signed.data?.[index]?.signedUrl; if (url) urlMap[path] = url; });
     const ownStatusIds = rows.filter(x => x.profile_id === profileId).map(x => x.id);
     const viewResult = ownStatusIds.length ? await supabase.from('work_social_status_views').select('status_id,viewer_id,viewed_at').in('status_id', ownStatusIds) : { data: [], error: null };
     if (viewResult.error) { setError(viewResult.error.message); setLoading(false); return; }
