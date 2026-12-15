@@ -1,7 +1,7 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../../app/Router';
-import { addSalaryFinanceRecord, getFinalizedSalaryTotals, getSalaryMonthSummary, getSalaryPolicy, listSalaryFinanceRecords, type SalaryFinanceRecord, type SalaryFinanceRecordType } from '../api/salary';
+import { addSalaryFinanceRecord, getFinalizedSalaryTotals, getSalaryMonthAllowanceTotal, getSalaryMonthSummary, getSalaryPolicy, listSalaryFinanceRecords, type SalaryFinanceRecord, type SalaryFinanceRecordType } from '../api/salary';
 import { useWorkerProfile } from '../hooks/useWorkerProfile';
 import type { SalaryMonthSummary, SalaryPolicy } from '../types/salary';
 
@@ -27,7 +27,7 @@ export function SalaryFinancePage({ profileId }: { profileId: string }) {
   const [policy, setPolicy] = useState<SalaryPolicy | null>(null);
   const [summary, setSummary] = useState<SalaryMonthSummary | null>(null);
   const [records, setRecords] = useState<SalaryFinanceRecord[]>([]);
-  const [completedTotal, setCompletedTotal] = useState(0);
+  const [completedTotal, setCompletedTotal] = useState(0);\n  const [allowanceTotal, setAllowanceTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,17 +39,17 @@ export function SalaryFinancePage({ profileId }: { profileId: string }) {
 
   const load = async () => {
     setLoading(true); setError(null);
-    const [policyResult, summaryResult, totalsResult, recordsResult] = await Promise.all([getSalaryPolicy(profileId), getSalaryMonthSummary(monthKey), getFinalizedSalaryTotals(profileId, monthKey), listSalaryFinanceRecords(profileId)]);
-    const firstError = policyResult.error ?? summaryResult.error ?? totalsResult.error ?? recordsResult.error;
+    const [policyResult, summaryResult, allowanceResult, totalsResult, recordsResult] = await Promise.all([getSalaryPolicy(profileId), getSalaryMonthSummary(monthKey), getSalaryMonthAllowanceTotal(monthKey), getFinalizedSalaryTotals(profileId, monthKey), listSalaryFinanceRecords(profileId)]);
+    const firstError = policyResult.error ?? summaryResult.error ?? allowanceResult.error ?? totalsResult.error ?? recordsResult.error;
     if (firstError) setError(firstError.message);
-    setPolicy(policyResult.data); setSummary(summaryResult.data); setRecords(recordsResult.data);
+    setPolicy(policyResult.data); setSummary(summaryResult.data); setAllowanceTotal(allowanceResult.data ?? 0); setRecords(recordsResult.data);
     setCompletedTotal((totalsResult.data ?? []).reduce((total, row) => total + Number(row.final_amount || 0), 0));
     setLoading(false);
   };
   useEffect(() => { if (workerProfile) void load(); }, [profileId, workerProfile]);
 
   const currency = policy?.currency ?? 'PKR';
-  const currentSalary = Number(summary?.final_salary ?? 0);
+  const currentSalary = Number(summary?.final_salary ?? 0) + allowanceTotal;
   const totalSalary = completedTotal + currentSalary;
   const currentMonth = new Date(monthKey).getMonth();
   const currentYear = new Date(monthKey).getFullYear();
