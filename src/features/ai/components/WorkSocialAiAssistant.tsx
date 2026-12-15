@@ -10,6 +10,7 @@ import {
 } from '../api/workSocialAi';
 import type { AiProviderId, AiProviderMode, AiRoutingMode } from '../providers/contracts';
 import { offlineAiTrace } from '../runtime/localAiDiagnostics';
+import { getUserFacingErrorMessage } from '../../../lib/errors/userFacingError';
 
 interface Props { profileId: string; mode: AiRoutingMode; accountMode: 'salary_person' | 'contract' | 'contractor'; embedded?: boolean; active?: boolean; }
 type UiMessage = Pick<AiMessage, 'id' | 'role' | 'content'> & { provider?: AiProviderId; mode?: AiProviderMode };
@@ -237,7 +238,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
       setPendingActions(reply.pending_actions); pendingActionsRef.current = reply.pending_actions;
       setConversations((current) => { const existing = current.find((item) => item.id === reply.conversation_id); if (existing) return current.map((item) => item.id === existing.id ? { ...item, updated_at: new Date().toISOString() } : item); return [{ id: reply.conversation_id, title: trimmed.slice(0, 80), status: 'active', created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, ...current].slice(0, 30); });
       if (activeVoiceSession) speakVoiceResponse(reply.message, voiceSessionId!, assistantId);
-    } catch (reason) { if (requestId === requestRef.current) { if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; } setMessages((current) => current.filter((message) => message.id !== assistantId)); streamMessageIdRef.current = null; streamBufferRef.current = ''; setError(reason instanceof Error ? reason.message : 'Work Social AI could not complete the request.'); if (activeVoiceSession) stopVoiceMode(); } }
+    } catch (reason) { if (requestId === requestRef.current) { if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; } setMessages((current) => current.filter((message) => message.id !== assistantId)); streamMessageIdRef.current = null; streamBufferRef.current = ''; setError(getUserFacingErrorMessage(reason, 'Work Social AI could not complete the request.')); if (activeVoiceSession) stopVoiceMode(); } }
     finally { if (requestId === requestRef.current) { setSending(false); sendingRef.current = false; } }
   }
   async function submit() { const text = draft.trim(); if (!text || sending) return; setDraft(''); if (voiceActiveRef.current) { const sessionId = voiceSessionRef.current; clearRestartTimer(); clearVoiceSilenceTimer(); stopRecognition(); voiceTranscriptRef.current = ''; setVoice('PROCESSING'); await submitText(text, sessionId, true); return; } await submitText(text); }
@@ -248,7 +249,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
     if (isVoiceConfirmation(text)) {
       setVoice('PROCESSING');
       try { setConfirming(action.id); const result = await confirmAiAction(action.id, accountMode); if (!result.success) throw new Error('The action was not completed.'); setPendingActions((current) => current.filter((item) => item.id !== action.id)); pendingActionsRef.current = pendingActionsRef.current.filter((item) => item.id !== action.id); const message = 'Done — the confirmed Work Social action was completed successfully.'; const messageId = `confirmed-${action.id}`; setMessages((current) => [...current, { id: messageId, role: 'assistant', content: message }]); speakVoiceResponse(message, sessionId, messageId); }
-      catch (reason) { setError(reason instanceof Error ? reason.message : 'The action could not be confirmed.'); scheduleListening(sessionId, 400); } finally { setConfirming(null); }
+      catch (reason) { setError(getUserFacingErrorMessage(reason, 'The action could not be confirmed.')); scheduleListening(sessionId, 400); } finally { setConfirming(null); }
       return;
     }
     await submitText(text, sessionId, true);
