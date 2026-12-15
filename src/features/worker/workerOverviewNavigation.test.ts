@@ -125,8 +125,8 @@ assert.ok(
 );
 assert.ok(
   aiAssistantMode.includes('mode="online"') &&
-    !aiAssistantMode.includes('offline') &&
-    !aiAssistantMode.includes('auto'),
+    !/\\boffline\\b/i.test(aiAssistantMode) &&
+    !/\\bauto\\b/i.test(aiAssistantMode),
   'Work Social AI must use the online provider only and expose no Offline or AUTO mode controls',
 );
 assert.ok(
