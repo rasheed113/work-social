@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const overview = readFileSync('src/features/worker/pages/WorkerOverviewPage.tsx', 'utf8');
 const navigation = readFileSync('src/features/worker/components/WorkerNavigation.tsx', 'utf8');
 const router = readFileSync('src/app/Router.tsx', 'utf8');
+const sharedNavigationCss = readFileSync('src/app/social-navigation-compact.css', 'utf8');
 
 assert.equal(
   overview.includes('nav[aria-label="Worker navigation"]{display:none!important}'),
@@ -11,12 +12,133 @@ assert.equal(
   'Personal Overview must not hide the Worker bottom navigation',
 );
 assert.ok(
-  navigation.includes("{ path: '/work', label: 'Home', icon: '⌂' }"),
-  'Worker navigation Home must route back to the Personal Overview',
+  navigation.includes("{ path: '/work/dashboard', label: 'Dashboard', icon: '▦' }"),
+  'Dashboard must open the existing Worker Work House / Salary Dashboard route',
+);
+assert.ok(
+  navigation.includes("{ path: '/work', label: 'Overview', icon: '⌂' }"),
+  'Overview must open the separate Personal Overview route',
+);
+assert.ok(
+  navigation.includes("label: 'Finance'") && navigation.includes("label: 'Settings'"),
+  'Finance and Settings must remain available in the Worker navigation',
+);
+assert.ok(
+  navigation.includes('.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item,.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}'),
+  'Worker bottom navigation labels must retain readable high-contrast text',
+);
+assert.ok(
+  navigation.includes("background:active?'#1D4ED8':'#1F2937'") && navigation.includes("nav.wn-bottom-nav{background:#111827!important") && navigation.includes("[aria-current='page']{color:#FFFFFF!important"),
+  'Worker navigation must use visible dark surfaces and a distinct active state',
 );
 assert.ok(
   router.includes("route==='work'?<WorkerNavigation/>"),
   'Worker navigation must remain mounted on Worker routes',
 );
 
-console.log('Worker Personal Overview navigation regression tests passed.');
+assert.ok(
+  !sharedNavigationCss.includes('body:has(.co5-page) nav[aria-label="Contractor navigation"]') &&
+    !sharedNavigationCss.includes('body:has(.co5-page) nav[aria-label="Main navigation"]'),
+  'Contractor Overview must not globally hide its bottom navigation',
+);
+
+
+const contractorAccount = readFileSync('src/features/contractor/pages/ContractorAccountPage.tsx', 'utf8');
+const contractorDashboard = readFileSync('src/features/contractor/pages/ContractorDashboardPage.tsx', 'utf8');
+
+assert.ok(
+  navigation.includes("{ path: '/work/contractor?view=dashboard', label: 'Dashboard', icon: '▦' }") &&
+    navigation.includes("{ path: '/work/contractor?view=overview', label: 'Overview', icon: '⌂' }") &&
+    navigation.includes("{ path: '/work/contractor?view=finance', label: 'Finance', icon: '¤' }") &&
+    navigation.includes("{ path: '/work/contractor?view=settings', label: 'Settings', icon: '⚙' }"),
+  'Contractor personal navigation must expose four distinct Dashboard, Overview, Finance and Settings destinations',
+);
+assert.ok(
+  contractorAccount.includes("view==='dashboard')return <ContractorDashboardPage/>") &&
+    contractorAccount.includes("view==='overview'))return <ContractorOverviewPage"),
+  'Contractor Dashboard and Overview must render different page components',
+);
+assert.ok(
+  contractorDashboard.includes("supabase.rpc('get_contractor_overview_phase4')") &&
+    contractorDashboard.includes('Operational Dashboard') &&
+    contractorDashboard.includes('Production progress'),
+  'Contractor Dashboard must render real contractor operational data, not an Overview alias',
+);
+
+const workerHouse = readFileSync('src/features/worker/pages/WorkerWorkHousePage.tsx', 'utf8');
+const workerTeamDashboard = readFileSync('src/features/worker/pages/WorkerTeamDashboardPage.tsx', 'utf8');
+const salaryOverview = readFileSync('src/features/worker/pages/SalaryOverviewPage.tsx', 'utf8');
+const contractorOverview = readFileSync('src/features/contractor/pages/ContractorOverviewPage.tsx', 'utf8');
+const contractorTeamDetail = readFileSync('src/features/contractor/pages/ContractorTeamDetailPage.tsx', 'utf8');
+const contractorTeamPage = readFileSync('src/features/contractor/pages/ContractorTeamPage.tsx', 'utf8');
+const teamFinance = readFileSync('src/features/worker/pages/WorkerTeamFinancePage.tsx', 'utf8');
+assert.ok(
+  navigation.includes("label:'Dashboard'") && navigation.includes("label:'Overview'") &&
+    navigation.includes("/work/team-work/${workerTeamNumber}/dashboard") &&
+    navigation.includes("/work/team-work/${workerTeamNumber}/overview") &&
+    navigation.includes("/work/team-work/${workerTeamNumber}/finance") &&
+    navigation.includes("/work/team-work/${workerTeamNumber}/settings"),
+  'Work per Job Team navigation must expose four distinct destinations',
+);
+assert.ok(
+  workerHouse.includes("teamOverviewMatch) return <WorkerTeamDashboardPage />") &&
+    workerHouse.includes("teamDashboardMatch) return <TeamDashboardWorkBoundary><WorkerTeamDashboardWorkPageV2 />") &&
+    workerTeamDashboard.includes("isOverview ? `${team?.team_name ?? 'Team'} Overview`"),
+  'Work per Job Team Dashboard and Overview must render distinct pages',
+);
+assert.ok(
+  navigation.includes("view=team-work&team=${contractorPersonalTeam}") &&
+    navigation.includes("view=team-detail&team=${contractorPersonalTeam}") &&
+    navigation.includes("view=team-finance&team=${contractorPersonalTeam}") &&
+    navigation.includes("view=team-settings&team=${contractorPersonalTeam}") &&
+    navigation.includes("teamDashboardAlias=targetView==='team-work'&&currentView==='team-dashboard'") ,
+  'Contractor team-scoped personal workspace must retain four correctly connected navigation destinations',
+);
+assert.ok(
+  navigation.includes("view=team-work&team=${resolvedTeamNumber}") &&
+    navigation.includes("view=team-detail&team=${resolvedTeamNumber}") &&
+    navigation.includes("view=team-finance&team=${resolvedTeamNumber}") &&
+    navigation.includes("view=team-settings&team=${resolvedTeamNumber}"),
+  'Contractor Team navigation must expose four distinct Dashboard, Overview, Finance and Settings destinations',
+);
+assert.ok(
+  contractorAccount.includes("view==='team-finance'&&teamNumber)return <ContractorTeamFinanceByNumber teamNumber={teamNumber}/>") &&
+    contractorAccount.includes("get_contractor_team_context_by_number") &&
+    contractorAccount.includes("<ContractorTeamFinancePage teamNumber={String(teamId)}/>") ,
+  'Contractor Team Finance must resolve the selected team number to its authorized team ID before rendering',
+);
+
+assert.ok(
+  navigation.indexOf("{ path: '/work', label: 'Overview'") < navigation.indexOf("{ path: '/work/dashboard', label: 'Dashboard'") &&
+    navigation.indexOf("{ path: '/work/contractor?view=overview', label: 'Overview'") < navigation.indexOf("{ path: '/work/contractor?view=dashboard', label: 'Dashboard'"),
+  'Overview must occupy the left-most position before Dashboard in Worker and Contractor navigation',
+);
+assert.ok(
+  workerHouse.includes("if (profile.workerProfile?.worker_type === 'salary_person') return <SalaryOverviewPage profileId={session.profileId} />") &&
+    salaryOverview.includes("getSalaryMonthSummary(month)") &&
+    salaryOverview.includes("getFinalizedSalaryTotals(profileId)") &&
+    salaryOverview.includes("listSalaryAllowances(profileId)"),
+  'Salary Person must render its own Overview backed by salary, attendance and allowance records',
+);
+assert.ok(
+  teamFinance.includes('.wtf-page{background:#F8F9FA!important;color:#111827!important}') &&
+    teamFinance.includes('.wtf-card,.wtf-section,.wtf-history-item,.wtf-period-total,.wtf-modal{background:#FFFFFF!important'),
+  'Work per Job Team Finance cards and modals must use the light Uniform Design System',
+);
+assert.ok(
+  overview.includes('navigate(\'/work/team-work\')') &&
+    overview.includes('Personal Work') &&
+    contractorOverview.includes('contractor-team-operations') &&
+    contractorOverview.includes('My Teams'),
+  'Personal Overview pages must expose direct navigation to personal work and team workspaces',
+);
+assert.ok(
+  workerTeamDashboard.includes('Personal Overview') &&
+    workerTeamDashboard.includes('My Teams') &&
+    contractorTeamDetail.includes('Personal Overview') &&
+    contractorTeamPage.includes('Back to Contractor Overview') &&
+    contractorTeamPage.includes('Personal Overview'),
+  'Team pages must expose clear navigation back to Personal Overview and team workspace context',
+);
+
+console.log('Worker, Contractor, Salary Person, Team navigation and light finance regression tests passed.');

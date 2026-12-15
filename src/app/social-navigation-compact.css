@@ -86,16 +86,7 @@ nav[aria-label="Main navigation"] > button > b {
   }
 }
 
-/* Contractor Overview: no bottom navigation on this command-center surface. */
-body:has(.co5-page) nav[aria-label="Main navigation"],
-body:has(.co5-page) nav[aria-label="Contractor navigation"] {
-  display: none !important;
-}
-
-body:has(.co5-page) .work-social-page-content {
-  padding-bottom: 0 !important;
-}
-
+/* Contractor Overview keeps its contextual bottom navigation visible. */
 /* Expense Manager mobile footer: sit flush with the viewport bottom. */
 @media (max-width: 767px) {
   .expense-manager-navigation {

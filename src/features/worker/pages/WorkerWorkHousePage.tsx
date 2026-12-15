@@ -2,6 +2,7 @@ import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremi
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { SalaryDashboardPage } from './SalaryDashboardPage';
 import { WorkerOverviewPage } from './WorkerOverviewPage';
+import { SalaryOverviewPage } from './SalaryOverviewPage';
 import { WorkerWorkHouse } from '../components/WorkerWorkHouse';
 import { useCurrentWorkerProfileId } from '../hooks/useCurrentWorkerProfileId';
 import { useWorkerProfile } from '../hooks/useWorkerProfile';
@@ -31,14 +32,16 @@ export function WorkerWorkHousePage() {
   if (workerFinanceMatch) return <WorkerTeamFinancePage />;
   const teamSettingsMatch = pathname.match(/^\/work\/team-work\/(\d+)\/settings\/?$/);
   if (teamSettingsMatch) return <WorkerTeamDashboardPage />;
-  if (/^\/work\/team-work\/\d+(?:\/|$)/.test(pathname)) {
-    return <TeamDashboardWorkBoundary><WorkerTeamDashboardWorkPageV2 /></TeamDashboardWorkBoundary>;
-  }
+  const teamOverviewMatch = pathname.match(/^\/work\/team-work\/(\d+)\/overview\/?$/);
+  if (teamOverviewMatch) return <WorkerTeamDashboardPage />;
+  const teamDashboardMatch = pathname.match(/^\/work\/team-work\/(\d+)(?:\/dashboard)?\/?$/);
+  if (teamDashboardMatch) return <TeamDashboardWorkBoundary><WorkerTeamDashboardWorkPageV2 /></TeamDashboardWorkBoundary>;
   if (pathname === '/work/team-work') return <WorkerTeamWorkPage />;
   if (pathname === '/work/diary') return <WorkerWorkHouse profileId={session.profileId} />;
   if (pathname === '/work/dashboard') {
     if (profile.workerProfile?.worker_type === 'salary_person') return <SalaryDashboardPage profileId={session.profileId} />;
     return <WorkerWorkHouse profileId={session.profileId} />;
   }
+  if (profile.workerProfile?.worker_type === 'salary_person') return <SalaryOverviewPage profileId={session.profileId} />;
   return <WorkerOverviewPage />;
 }
