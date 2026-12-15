@@ -10,7 +10,7 @@ create table if not exists public.work_social_statuses (
   expires_at timestamptz generated always as (created_at + interval '24 hours') stored,
   constraint work_social_statuses_content_check check (
     (media_type = 'text' and nullif(btrim(text_content), '') is not null and media_path is null)
-    or (media_type in ('image','video') and (nullif(btrim(text_content), '') is not null or media_path is not null))
+    or (media_type in ('image','video') and media_path is not null)
   )
 );
 create index if not exists work_social_statuses_active_idx
@@ -54,7 +54,7 @@ using (expires_at > now());
 drop policy if exists "users create own statuses" on public.work_social_statuses;
 create policy "users create own statuses"
 on public.work_social_statuses for insert to authenticated
-with check (profile_id = (select auth.uid()));
+with check (profile_id = (select auth.uid()) and (media_path is null or split_part(media_path, '/', 1) = (select auth.uid())::text));
 
 drop policy if exists "users delete own statuses" on public.work_social_statuses;
 create policy "users delete own statuses"
