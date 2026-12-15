@@ -57,7 +57,7 @@ grant execute on function public.get_worker_team_work_trash(bigint) to authentic
 -- Worker Team Finance counts both manually recorded receipts and Contractor payments.
 create or replace function public.get_worker_team_finance_summary(p_team_number bigint)
 returns table(daily_earnings numeric,weekly_earnings numeric,monthly_earnings numeric,total_earnings numeric,received_amount numeric,current_balance numeric,advance_amount numeric)
-language sql stable security definer set search_path='' as $$
+language sql stable set search_path='' as $
 with ctx as (
   select c.team_id,c.worker_profile_id from public.get_worker_team_work_context(p_team_number) c limit 1
 ), work as (
