@@ -4,6 +4,7 @@ interface Props {
   profileId: string;
   accountMode: 'salary_person' | 'contract' | 'contractor';
   embedded?: boolean;
+  active?: boolean;
 }
 
 /**
@@ -11,7 +12,7 @@ interface Props {
  * history, account-mode isolation, voice controls and confirmation flow.
  * Local-model selection/preparation and automatic fallback controls are retired.
  */
-export function WorkSocialAiAssistant({ profileId, accountMode, embedded = false }: Props) {
+export function WorkSocialAiAssistant({ profileId, accountMode, embedded = false, active = true }: Props) {
   return (
     <BaseWorkSocialAiAssistant
       key={`${profileId}:${accountMode}`}
@@ -19,6 +20,7 @@ export function WorkSocialAiAssistant({ profileId, accountMode, embedded = false
       mode="online"
       accountMode={accountMode}
       embedded={embedded}
+      active={active}
     />
   );
 }
