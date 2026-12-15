@@ -50,4 +50,4 @@ assert.match(expenseTransactions, /order\('id',\{ascending:false\}\)/,
 assert.match(periodMigration, /get_salary_person_month_allowance_total/,
   'eligible salary allowances must have a server-side monthly calculation');
 
-console.log('Finance ledger integrity regression tests passed.');
+// Keep these assertions in the repository-wide npm test gate.\nconsole.log('Finance ledger integrity regression tests passed.');
