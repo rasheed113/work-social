@@ -70,6 +70,7 @@ const workerTeamDashboard = readFileSync('src/features/worker/pages/WorkerTeamDa
 const salaryOverview = readFileSync('src/features/worker/pages/SalaryOverviewPage.tsx', 'utf8');
 const contractorOverview = readFileSync('src/features/contractor/pages/ContractorOverviewPage.tsx', 'utf8');
 const contractorTeamDetail = readFileSync('src/features/contractor/pages/ContractorTeamDetailPage.tsx', 'utf8');
+const contractorTeamPage = readFileSync('src/features/contractor/pages/ContractorTeamPage.tsx', 'utf8');
 const teamFinance = readFileSync('src/features/worker/pages/WorkerTeamFinancePage.tsx', 'utf8');
 assert.ok(
   navigation.includes("label:'Dashboard'") && navigation.includes("label:'Overview'") &&
@@ -134,7 +135,9 @@ assert.ok(
 assert.ok(
   workerTeamDashboard.includes('Personal Overview') &&
     workerTeamDashboard.includes('My Teams') &&
-    contractorTeamDetail.includes('Personal Overview'),
+    contractorTeamDetail.includes('Personal Overview') &&
+    contractorTeamPage.includes('Back to Contractor Overview') &&
+    contractorTeamPage.includes('Personal Overview'),
   'Team pages must expose clear navigation back to Personal Overview and team workspace context',
 );
 
