@@ -18,7 +18,14 @@ const RTC_CONFIG: RTCConfiguration = {
 };
 
 const CALL_TIMEOUT_MS = 45_000;
-const Icon = ({ t }: { t: string }) => <span aria-hidden>{({ phone: '📞', video: '🎥', mic: '🎙️', camera: '📷', speaker: '🔊', end: '📵' } as Record<string, string>)[t]}</span>;
+const Icon = ({ t }: { t: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+ {t==='phone'||t==='end'?<><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8 9.76a16 16 0 0 0 6 6l1.31-1.31a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92Z" transform={t==='end'?'rotate(135 12 12)':undefined}/></>:null}
+ {t==='video'?<><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></>:null}
+ {t==='mic'?<><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></>:null}
+ {t==='camera'?<><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></>:null}
+ {t==='speaker'?<><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></>:null}
+ </svg>;
+async function updateCallSession(callId:string,status:'connected'|'missed'|'rejected'|'ended'|'failed',extra:Record<string,unknown>={}){const {error}=await supabase.from('call_sessions').update({status,...extra}).eq('call_id',callId);if(error)console.warn('[Work Social] call history update failed:',error.message);}
 
 export function StableInboxCallControls({ profileId }: { profileId: string }) {
   const [cid, setCid] = useState<string | null>(() => new URLSearchParams(location.search).get('conversation'));
@@ -152,13 +159,14 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
         timerRef.current = window.setTimeout(() => {
           if (incomingRef.current?.callId !== s.callId) return;
           expiredIncomingCallIdsRef.current.add(s.callId);
+          void updateCallSession(s.callId,'missed',{ended_at:new Date().toISOString()});
           cleanup();
           setError('Incoming call timed out.');
         }, CALL_TIMEOUT_MS);
         showBrowserNotification(`Incoming ${s.kind === 'video' ? 'video' : 'voice'} call`, `${p.display_name?.trim() || 'Someone'} is calling you`, `call:${s.callId}`);
         return;
       }
-      if ((s.type === 'hangup' || s.type === 'reject') && (activeRef.current?.id === s.callId || incomingRef.current?.callId === s.callId)) { cleanup(); return; }
+      if ((s.type === 'hangup' || s.type === 'reject') && (activeRef.current?.id === s.callId || incomingRef.current?.callId === s.callId)) { void updateCallSession(s.callId,s.type==='reject'?'rejected':'ended',{ended_at:new Date().toISOString()}); cleanup(); return; }
       if (s.type === 'answer' && s.sdp && activeRef.current?.id === s.callId && pcRef.current) {
         await pcRef.current.setRemoteDescription(s.sdp);
         for (const c of pendingIceRef.current.splice(0)) await pcRef.current.addIceCandidate(c);
@@ -212,7 +220,7 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     stream.getTracks().forEach(track => pc.addTrack(track, stream));
     pc.ontrack = event => { remoteRef.current = event.streams[0] || remoteRef.current!; if (remoteVideoRef.current) { remoteVideoRef.current.srcObject = remoteRef.current; void remoteVideoRef.current.play().catch(() => undefined); } if (remoteAudioRef.current) { remoteAudioRef.current.srcObject = remoteRef.current; void remoteAudioRef.current.play().catch(() => undefined); } setConnected(true); };
     pc.onicecandidate = event => { if (event.candidate) void send({ callId: id, from: profileId, to: target.id, kind, type: 'ice', candidate: event.candidate.toJSON(), conversationId }).catch(e => setError(e instanceof Error ? e.message : 'ICE signaling failed')); };
-    pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') { setConnected(true); setError(null); if (timerRef.current !== null) window.clearTimeout(timerRef.current); timerRef.current = null; } else if (pc.connectionState === 'failed') setError('Call connection failed: ICE could not establish a network path.'); else if (pc.connectionState === 'disconnected') setError('Call network disconnected. Trying to recover…'); };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') { setConnected(true); void updateCallSession(id,'connected',{connected_at:new Date().toISOString()}); setError(null); if (timerRef.current !== null) window.clearTimeout(timerRef.current); timerRef.current = null; } else if (pc.connectionState === 'failed') { setError('Call connection failed: ICE could not establish a network path.'); void updateCallSession(id,'failed',{ended_at:new Date().toISOString()}); } else if (pc.connectionState === 'disconnected') setError('Call network disconnected. Trying to recover…'); };
     pc.oniceconnectionstatechange = () => { if (pc.iceConnectionState === 'failed') setError('ICE failed. TURN relay could not establish a network path.'); };
     if (offer) await pc.setRemoteDescription(offer);
     for (const c of pendingIceRef.current.splice(0)) await pc.addIceCandidate(c);
@@ -223,9 +231,7 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
   const start = async (kind: Kind) => {
     const target = peerRef.current; const conversationId = cidRef.current;
     if (!target || !conversationId || activeRef.current || incomingRef.current || !ready) return;
-    const id = crypto.randomUUID(); setError(null); setActive({ id, kind, outgoing: true });
-    try { await setup(kind, id, conversationId, target); timerRef.current = window.setTimeout(() => { if (activeRef.current?.id === id && pcRef.current?.connectionState !== 'connected') { setError(`No connection established after ${CALL_TIMEOUT_MS / 1000} seconds.`); cleanup(); } }, CALL_TIMEOUT_MS); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not start call'); pcRef.current?.close(); pcRef.current = null; stopMedia(); setConnected(false); activeRef.current = null; setActive(null); }
+    const id = crypto.randomUUID(); setError(null); const { error: historyError } = await supabase.from('call_sessions').insert({ call_id:id, conversation_id:conversationId, caller_id:profileId, recipient_id:target.id, kind, status:'ringing' }); if (historyError) { setError('Call history could not be saved; call not started: '+historyError.message); return; } activeRef.current = { id, kind, outgoing: true }; setActive(activeRef.current); try { await setup(kind, id, conversationId, target); timerRef.current = window.setTimeout(() => { if (activeRef.current?.id === id && pcRef.current?.connectionState !== 'connected') { setError('No connection established after '+(CALL_TIMEOUT_MS/1000)+' seconds.'); void updateCallSession(id,'missed',{ended_at:new Date().toISOString()}); cleanup(); } }, CALL_TIMEOUT_MS); } catch (e) { setError(e instanceof Error ? e.message : 'Could not start call'); void updateCallSession(id,'failed',{ended_at:new Date().toISOString()}); pcRef.current?.close(); pcRef.current = null; stopMedia(); setConnected(false); activeRef.current = null; setActive(null); }
   };
 
   const accept = async () => {
@@ -236,8 +242,8 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     stopCallRingtone();
     activeRef.current = { id: s.callId, kind: s.kind, outgoing: false };
     setIncoming(null); setActive(activeRef.current);
-    try { await setup(s.kind, s.callId, s.conversationId, target, s.sdp); if (activeRef.current?.id !== s.callId || !pcRef.current) throw new Error('Incoming call is no longer active'); const pc = pcRef.current; const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); const local = pc.localDescription; if (!local) throw new Error('WebRTC local answer was not created'); if (activeRef.current?.id !== s.callId) throw new Error('Incoming call ended before answer was sent'); await send({ callId: s.callId, from: profileId, to: s.from, kind: s.kind, type: 'answer', sdp: { type: local.type, sdp: local.sdp || '' }, conversationId: s.conversationId }); timerRef.current = window.setTimeout(() => { if (activeRef.current?.id === s.callId && pcRef.current?.connectionState !== 'connected') { setError(`No connection established after ${CALL_TIMEOUT_MS / 1000} seconds.`); cleanup(); } }, CALL_TIMEOUT_MS); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not accept call'); pcRef.current?.close(); pcRef.current = null; stopMedia(); setConnected(false); activeRef.current = null; setActive(null); }
+    try { await setup(s.kind, s.callId, s.conversationId, target, s.sdp); if (activeRef.current?.id !== s.callId || !pcRef.current) throw new Error('Incoming call is no longer active'); const pc = pcRef.current; const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); const local = pc.localDescription; if (!local) throw new Error('WebRTC local answer was not created'); if (activeRef.current?.id !== s.callId) throw new Error('Incoming call ended before answer was sent'); await send({ callId: s.callId, from: profileId, to: s.from, kind: s.kind, type: 'answer', sdp: { type: local.type, sdp: local.sdp || '' }, conversationId: s.conversationId }); timerRef.current = window.setTimeout(() => { if (activeRef.current?.id === s.callId && pcRef.current?.connectionState !== 'connected') { setError(`No connection established after ${CALL_TIMEOUT_MS / 1000} seconds.`); void updateCallSession(s.callId,'missed',{ended_at:new Date().toISOString()}); cleanup(); } }, CALL_TIMEOUT_MS); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not accept call'); void updateCallSession(s.callId,'failed',{ended_at:new Date().toISOString()}); pcRef.current?.close(); pcRef.current = null; stopMedia(); setConnected(false); activeRef.current = null; setActive(null); }
   };
 
   const decline = async () => {
@@ -248,10 +254,11 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     incomingRef.current = null;
     stopCallRingtone();
     await send({ ...s, from: profileId, to: s.from, type: 'reject' }).catch(() => undefined);
+    void updateCallSession(s.callId,'rejected',{ended_at:new Date().toISOString()});
     cleanup();
   };
 
-  const hangup = async () => { const a = activeRef.current; const p = peerRef.current; const conversationId = cidRef.current; if (a && p && conversationId) await send({ callId: a.id, from: profileId, to: p.id, kind: a.kind, type: 'hangup', conversationId }).catch(() => undefined); cleanup(); };
+  const hangup = async () => { const a = activeRef.current; const p = peerRef.current; const conversationId = cidRef.current; if (a && p && conversationId) { await send({ callId: a.id, from: profileId, to: p.id, kind: a.kind, type: 'hangup', conversationId }).catch(() => undefined); void updateCallSession(a.id,'ended',{ended_at:new Date().toISOString()}); } cleanup(); };
   const mute = () => { const tracks = localRef.current?.getAudioTracks() || []; if (tracks.length) { const on = !tracks.every(t => t.enabled); tracks.forEach(t => { t.enabled = on; }); setMuted(!on); } };
   const camera = () => { const tracks = localRef.current?.getVideoTracks() || []; if (tracks.length) { const on = !tracks.every(t => t.enabled); tracks.forEach(t => { t.enabled = on; }); setCameraOff(!on); } };
   const toggleSpeaker = () => { setSpeaker(v => !v); if (remoteAudioRef.current && 'setSinkId' in remoteAudioRef.current) { const audio = remoteAudioRef.current as HTMLAudioElement & { setSinkId: (id: string) => Promise<void> }; void audio.setSinkId('').catch(() => undefined); } };

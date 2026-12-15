@@ -6,11 +6,8 @@ import { FriendsPage } from './pages/FriendsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
-import { InboxPage } from './pages/InboxPage';
 import { StableInboxCallControls } from './components/StableInboxCallControls';
-import { CallSpeakerEnhancer } from './components/CallSpeakerEnhancer';
-import { InboxGroupMaker } from './components/InboxGroupMaker';
-import { InboxGroupMenu } from './components/InboxGroupMenu';
+import { ChatExperiencePage } from './pages/ChatExperiencePage';
 import { BlockedUsersPage } from './pages/BlockedUsersPage';
 import { GlobalModuleMenu } from './components/GlobalModuleMenu';
 import { playNotificationSound, requestNotificationPermission, showBrowserNotification } from './services/notificationAudio';
@@ -46,10 +43,11 @@ function viewedProfileId(pathname: string): string | null {
 function locationKey() { return `${window.location.pathname}${window.location.search}`; }
 export function navigate(path: string) { window.history.pushState({}, '', path); window.dispatchEvent(new PopStateEvent('popstate')); }
 
-interface RouterProps { profileId: string; }
+type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
+interface RouterProps { profileId: string; accountMode: WorkAccountMode; }
 const notificationCopy: Record<string, string> = { message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', follow: 'Someone started following you.' };
 
-export function Router({ profileId }: RouterProps) {
+export function Router({ profileId, accountMode }: RouterProps) {
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname));
   const [inviteMenuOpen, setInviteMenuOpen] = useState(false);
   const [inviteFeedback, setInviteFeedback] = useState('');
@@ -111,7 +109,7 @@ export function Router({ profileId }: RouterProps) {
   };
   const publicId=viewedProfileId(window.location.pathname);
   const pathname=window.location.pathname;
-  const inboxPage:ReactNode=(<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/><CallSpeakerEnhancer /></>);
+  const inboxPage:ReactNode=<ChatExperiencePage profileId={profileId} accountMode={accountMode}/>;
   const workPage:ReactNode=pathname==='/work/identity'
     ?<WorkerIdentityPage profileId={profileId}/>
     :pathname==='/work/finance'
@@ -186,6 +184,6 @@ export function Router({ profileId }: RouterProps) {
     </header>
     <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'?0:92,overflowX:'clip'}}>{pages[route]}</div>
     <StableInboxCallControls key={profileId} profileId={profileId}/>
-    {route==='work'?<WorkerNavigation/>:route==='expenseManager'?null:<nav aria-label="Main navigation" style={{position:'fixed',left:10,right:10,bottom:'0px',zIndex:1000,display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7,padding:8,paddingBottom:'max(8px, env(safe-area-inset-bottom))',background:'#FFFFFF',border:'1px solid #E5E7EB',borderRadius:'16px 16px 0 0',boxShadow:'0 -2px 10px rgba(17,24,39,.06)'}}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined} style={{position:'relative',minHeight:48,border:active?'1px solid #BFDBFE':'1px solid transparent',borderRadius:8,color:active?'#1D4ED8':'#4B5563',background:active?'#EFF6FF':'transparent',cursor:'pointer'}}><span style={{display:'block',fontSize:18}}>{item.icon}</span><span style={{fontSize:9,fontWeight:800}}>{item.label}</span>{!!item.count&&<b style={{position:'absolute',top:3,right:8,minWidth:18,borderRadius:999,background:'#db2777',color:'#fff',fontSize:9}}>{badge(item.count)}</b>}</button>})}</nav>}
+    {route==='work'?<WorkerNavigation/>:route==='expenseManager'||route==='inbox'?null:<nav aria-label="Main navigation" style={{position:'fixed',left:10,right:10,bottom:'0px',zIndex:1000,display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7,padding:8,paddingBottom:'max(8px, env(safe-area-inset-bottom))',background:'#FFFFFF',border:'1px solid #E5E7EB',borderRadius:'16px 16px 0 0',boxShadow:'0 -2px 10px rgba(17,24,39,.06)'}}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined} style={{position:'relative',minHeight:48,border:active?'1px solid #BFDBFE':'1px solid transparent',borderRadius:8,color:active?'#1D4ED8':'#4B5563',background:active?'#EFF6FF':'transparent',cursor:'pointer'}}><span style={{display:'block',fontSize:18}}>{item.icon}</span><span style={{fontSize:9,fontWeight:800}}>{item.label}</span>{!!item.count&&<b style={{position:'absolute',top:3,right:8,minWidth:18,borderRadius:999,background:'#db2777',color:'#fff',fontSize:9}}>{badge(item.count)}</b>}</button>})}</nav>}
   </>;
 }
