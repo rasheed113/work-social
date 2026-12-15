@@ -125,6 +125,14 @@ $$;
 revoke all on function public.permanently_remove_contractor_team_work_entry(uuid) from public,anon;
 grant execute on function public.permanently_remove_contractor_team_work_entry(uuid) to authenticated;
 
+-- Backward-compatible legacy RPC: never physically delete the canonical Worker entry.
+create or replace function public.delete_worker_team_work_entry_permanently(p_entry_id uuid)
+returns boolean language sql security definer set search_path='' as $
+  select public.permanently_remove_contractor_team_work_entry(p_entry_id);
+$;
+revoke all on function public.delete_worker_team_work_entry_permanently(uuid) from public,anon;
+grant execute on function public.delete_worker_team_work_entry_permanently(uuid) to authenticated;
+
 -- Worker can challenge a Contractor-side deletion without losing or changing their entry.
 create or replace function public.submit_contractor_team_work_entry_dispute(p_entry_id uuid,p_note text)
 returns uuid language plpgsql security definer set search_path='' as $$
