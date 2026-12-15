@@ -11,7 +11,7 @@ const monthKey=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMont
 const panel={padding:16,border:'1px solid #E5E7EB',borderRadius:14,background:'#FFFFFF',boxShadow:'0 3px 12px rgba(17,24,39,.05)'};
 
 export function SalaryOverviewPage({profileId}:{profileId:string}){
- const {workerProfile,profile,loading:profileLoading}=useWorkerProfile(profileId);
+ const {profile,loading:profileLoading}=useWorkerProfile(profileId);
  const [policy,setPolicy]=useState<SalaryPolicy|null>(null);
  const [summary,setSummary]=useState<SalaryMonthSummary|null>(null);
  const [allowances,setAllowances]=useState<Array<{id:string;allowance_type:string;amount:number|string}>>([]);
