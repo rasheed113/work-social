@@ -37,6 +37,16 @@ assert.match(periodMigration, /join cohort c on c\.id=pm\.payable_id/,
   'outstanding due must follow the original payable cohort, not only same-period cash activity');
 assert.match(periodMigration, /revise_salary_policy/,
   'historical salary policies must be revised by effective date rather than overwritten');
+assert.match(periodMigration, /salary_start_date>=current_date/,
+  'same-day or future Salary policy edits must not be pushed into a later day');
+assert.match(periodMigration, /greatest\(sp\.salary_start_date,b\.s\)/,
+  'monthly salary calculations must split the month by effective policy dates');
+assert.match(periodMigration, /v_present>0 and v_absent=0/,
+  'present-only monthly allowances must not be paid when absences exist');
+assert.match(salaryPage, /setStartDate\(policyResult\.data\.salary_start_date\)/,
+  'Salary Setup must retain the effective date returned by the server');
+assert.match(expenseTransactions, /order\('id',\{ascending:false\}\)/,
+  'Expense Manager pagination must have a stable final tie-breaker');
 assert.match(periodMigration, /get_salary_person_month_allowance_total/,
   'eligible salary allowances must have a server-side monthly calculation');
 
