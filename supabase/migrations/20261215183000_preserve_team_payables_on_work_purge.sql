@@ -70,10 +70,10 @@ returns boolean language plpgsql security definer set search_path='' as $$
 declare v_total numeric(24,4); v_payable_id uuid;
 begin
   update public.worker_team_work_entries e
-     set contractor_deleted_at=null, contractor_deleted_by=null, updated_at=now()
+     set contractor_deleted_at=null, contractor_deleted_by=null, contractor_permanently_deleted_at=null, updated_at=now()
    where e.id=p_entry_id
      and e.contractor_deleted_at is not null
-     and e.contractor_permanently_deleted_at is null
+     and (e.contractor_permanently_deleted_at is null or exists(select 1 from public.contractor_team_work_entry_disputes d where d.work_entry_id=e.id and d.status='pending'))
      and exists(select 1 from public.contractor_teams t where t.id=e.team_id and t.leader_profile_id=(select auth.uid()))
   returning e.total into v_total;
   if not found then return false; end if;
