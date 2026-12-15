@@ -1,6 +1,6 @@
 /* Work House visual consistency and responsive layout safeguards.
    Scoped to the Worker navigation shell so Social and Contractor surfaces remain untouched. */
-.work-social-router-shell:has(> nav.wn-bottom-nav) {
+.work-social-router-shell:has(> nav[aria-label="Worker navigation"]) {
   --work-house-blue: #2563EB;
   --work-house-ink: #111827;
   --work-house-muted: #4B5563;
@@ -8,35 +8,35 @@
 }
 
 /* Uniform light navigation: keep every label legible on mobile. */
-.work-social-router-shell > nav.wn-bottom-nav {
+.work-social-router-shell > nav[aria-label="Worker navigation"] {
   background: #FFFFFF !important;
   color: var(--work-house-ink) !important;
   border: 1px solid var(--work-house-border) !important;
   box-shadow: 0 -4px 18px rgba(17,24,39,.10) !important;
   padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
 }
-.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item,
-.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item span {
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item,
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item span {
   color: var(--work-house-ink) !important;
   -webkit-text-fill-color: var(--work-house-ink) !important;
 }
-.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item {
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item {
   background: #FFFFFF !important;
   border-color: #E5E7EB !important;
   min-height: 48px !important;
   gap: 4px !important;
 }
-.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item[aria-current="page"] {
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item[aria-current="page"] {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
   background: var(--work-house-blue) !important;
   border-color: var(--work-house-blue) !important;
 }
-.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item[aria-current="page"] span {
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item[aria-current="page"] span {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
 }
-.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item span:not([aria-hidden="true"]) {
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item span:not([aria-hidden="true"]) {
   font-size: 11px !important;
   line-height: 1.2 !important;
   overflow-wrap: anywhere;
