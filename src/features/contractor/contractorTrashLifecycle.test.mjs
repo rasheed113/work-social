@@ -24,8 +24,8 @@ assert.match(router, /pathname==='\/work\/trash' && accountMode==='contractor'/)
 assert.match(router, /<ContractorAccountPage initialView="trash"\/>/);
 
 assert.match(teamTrash, /get_worker_team_work_trash/);
-assert.match(teamTrash, /restore_worker_team_work_entry/);
-assert.match(teamTrash, /delete_worker_team_work_entry_permanently/);
+assert.match(teamTrash, /restore_contractor_team_work_entry/);
+assert.match(teamTrash, /permanently_remove_contractor_team_work_entry/);
 assert.match(teamTrash, /confirmError/);
 assert.match(teamTrash, /ctd-panel\.ctt-panel/);
 assert.doesNotMatch(teamTrash, /immutable audit history is retained/i);
