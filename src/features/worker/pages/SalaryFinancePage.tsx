@@ -10,7 +10,7 @@ const card = { border: '1px solid rgba(148,163,184,.2)', borderRadius: 18, backg
 const button = { minHeight: 40, padding: '0 13px', borderRadius: 11, border: '1px solid rgba(100,116,139,.18)', background: 'linear-gradient(145deg,#fff,#f5f7fb)', fontWeight: 850, cursor: 'pointer', boxShadow: '0 6px 12px rgba(15,23,42,.06), inset 0 1px 0 #fff' };
 const input = { width: '100%', minHeight: 42, boxSizing: 'border-box' as const, border: '1px solid #cbd5e1', borderRadius: 11, padding: '0 11px', font: 'inherit', background: '#fff' };
 const money = (value: number, currency: string) => `${currency} ${Math.abs(Number(value || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const monthKey = new Date().toISOString().slice(0, 10);
+const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;\nconst todayKey = localDateKey(new Date());\nconst monthKey = localDateKey(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 const positive = '#15803d';
 const negative = '#dc2626';
 const neutral = '#0f172a';
@@ -35,11 +35,11 @@ export function SalaryFinancePage({ profileId }: { profileId: string }) {
   const [addOpen, setAddOpen] = useState(false);
   const [type, setType] = useState<SalaryFinanceRecordType>('payment');
   const [amount, setAmount] = useState('');
-  const [receivedAt, setReceivedAt] = useState(monthKey);
+  const [receivedAt, setReceivedAt] = useState(todayKey);
 
   const load = async () => {
     setLoading(true); setError(null);
-    const [policyResult, summaryResult, totalsResult, recordsResult] = await Promise.all([getSalaryPolicy(profileId), getSalaryMonthSummary(monthKey), getFinalizedSalaryTotals(profileId), listSalaryFinanceRecords(profileId)]);
+    const [policyResult, summaryResult, totalsResult, recordsResult] = await Promise.all([getSalaryPolicy(profileId), getSalaryMonthSummary(monthKey), getFinalizedSalaryTotals(profileId, monthKey), listSalaryFinanceRecords(profileId)]);
     const firstError = policyResult.error ?? summaryResult.error ?? totalsResult.error ?? recordsResult.error;
     if (firstError) setError(firstError.message);
     setPolicy(policyResult.data); setSummary(summaryResult.data); setRecords(recordsResult.data);
