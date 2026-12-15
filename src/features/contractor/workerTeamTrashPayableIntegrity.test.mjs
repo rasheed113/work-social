@@ -38,7 +38,7 @@ assert.match(migration, /e\.contractor_deleted_at is null/i);
 assert.match(workerTeamWork, /contractor_deleted_at/);
 assert.match(workerTeamWork, /submit_contractor_team_work_entry_dispute/);
 assert.match(workerTeamWork, /Dispute Contractor Deletion/);
-assert.match(workerTeamWork, /contractor_deleted_at\?\.is_team_owner/);
+assert.match(workerTeamWork, /else entryQuery=entryQuery\.is\('contractor_deleted_at',null\)/);
 assert.match(workerTeamWork, /contractor_deleted_at/);
 
 // UI uses dedicated Contractor-side restore/permanent-remove controls, not Worker Trash RPCs.
