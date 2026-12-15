@@ -311,7 +311,7 @@ $status_publication$;
 -- the SELECT RLS policy. Keep their media rows intact rather than deleting
 -- Storage metadata directly (which would leave binary objects orphaned).
 -- Unanswered real call attempts are marked missed after the 45-second ring window.
-do $
+do $$
 begin
   if exists (select 1 from cron.job where jobname = 'work-social-expire-unanswered-calls') then
     perform cron.unschedule('work-social-expire-unanswered-calls');
