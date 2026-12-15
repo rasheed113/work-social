@@ -347,8 +347,7 @@ const{data,error}=await c.from("posts").delete().eq("id",str(x.post_id)).eq("pro
 if(error)throw new E(500,"SOCIAL_POST_DELETE_FAILED",error.message);
 if(!data)throw new E(409,"SOCIAL_POST_DELETE_NOT_VERIFIED","Social post could not be deleted.");
 result={success:true,deleted:true,record_id:data.id};
-}else else if(a.tool_name==="delete_all_my_work_entries"){const{data,error}=await c.rpc("trash_all_worker_work_entries");if(error)throw new E(500,"WORK_ENTRY_BULK_TRASH_FAILED",error.message);const count=Number(data??0);result={success:true,trashed:true,count,message:String(count)+" active Personal Work entries moved to recoverable Trash."}}
-if(a.tool_name==="delete_my_work_entry"){
+}else if(a.tool_name==="delete_all_my_work_entries"){const{data,error}=await c.rpc("trash_all_worker_work_entries");if(error)throw new E(500,"WORK_ENTRY_BULK_TRASH_FAILED",error.message);const count=Number(data??0);result={success:true,trashed:true,count,message:String(count)+" active Personal Work entries moved to recoverable Trash."}}else if(a.tool_name==="delete_my_work_entry"){
 const{data,error}=await c.rpc("trash_worker_work_entry",{p_entry_id:str(x.entry_id)});
 if(error)throw new E(500,"WORK_ENTRY_TRASH_FAILED",error.message);
 if(data!==str(x.entry_id))throw new E(409,"WORK_ENTRY_TRASH_NOT_VERIFIED","Work Entry could not be moved to Trash.");
