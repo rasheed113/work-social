@@ -9,6 +9,15 @@ alter table public.worker_team_work_entries
 alter table public.contractor_team_worker_payables
   add column if not exists contractor_deleted_at timestamptz;
 
+-- Existing entries already in either side's Trash must not keep contributing an active payable.
+update public.contractor_team_worker_payables py
+   set payable_amount=0
+ where exists (
+   select 1 from public.worker_team_work_entries e
+   where e.id=py.work_entry_id
+     and (e.lifecycle_state='trashed' or e.contractor_deleted_at is not null or e.contractor_permanently_deleted_at is not null)
+ );
+
 create index if not exists worker_team_work_entries_contractor_trash_idx
   on public.worker_team_work_entries(team_id, contractor_deleted_at desc, occurred_at desc)
   where contractor_deleted_at is not null;
