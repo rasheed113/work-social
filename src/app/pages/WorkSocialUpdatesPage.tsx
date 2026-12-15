@@ -82,11 +82,13 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         mediaType = file.type.startsWith('video/') ? 'video' : 'image';
         const extension = file.name.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '') || (mediaType === 'video' ? 'mp4' : 'jpg');
         path = `${profileId}/${crypto.randomUUID()}.${extension}`;
+        const uploadPath = path;
+        if (!uploadPath) throw new Error('Could not create upload path.');
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError || !sessionData.session?.access_token) throw new Error('Login session expire ho gayi. Dobara sign in karein.');
         await new Promise<void>((resolve, reject) => {
           const xhr = new XMLHttpRequest();
-          const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+          const encodedPath = uploadPath.split('/').map(encodeURIComponent).join('/');
           xhr.open('POST', `${supabaseStorageConfig.url}/storage/v1/object/${BUCKET}/${encodedPath}`);
           xhr.setRequestHeader('Authorization', `Bearer ${sessionData.session!.access_token}`);
           xhr.setRequestHeader('apikey', supabaseStorageConfig.publishableKey);
