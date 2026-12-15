@@ -315,7 +315,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
 .ws-ai-confirm{min-height:36px;border:1px solid #B45309;border-radius:8px;padding:7px 11px;background:#B45309;color:#FFFFFF;font:600 12px/1.2 var(--font,'Poppins',sans-serif);cursor:pointer}
 .ws-ai-confirm:hover:not(:disabled){background:#92400E}
 .ws-ai-confirm:disabled{opacity:.55;cursor:wait}
-.ws-ai-error{flex:0 0 auto;margin:0 16px 10px;padding:10px 12px;border:1px solid #FECACA;border-radius:8px;background:#FEF2F2;color:#991B1B;font-size:12px;line-height:1.5}
+.ws-ai-error{flex:0 0 auto;display:flex;align-items:flex-start;gap:8px;margin:0 16px 10px;padding:11px 13px;border:1px solid #FDE68A;border-radius:10px;background:#FFFBEB;color:#78350F;font-size:12px;line-height:1.55}
 .ws-ai-composer{display:flex;flex:0 0 auto;min-height:68px;width:100%;position:relative;z-index:2;gap:8px;padding:12px 14px;border-top:1px solid #E5E7EB;background:#FFFFFF}
 .ws-ai-input-wrap{display:flex;align-items:flex-end;min-width:0;flex:1 1 auto;gap:5px;padding:4px 6px;border:1px solid #D1D5DB;border-radius:8px;background:#FFFFFF}
 .ws-ai-input-wrap:focus-within{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
