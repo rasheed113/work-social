@@ -272,6 +272,12 @@ begin
   if old.ended_at is not null and new.ended_at is distinct from old.ended_at then
     raise exception 'Call end timestamp is immutable';
   end if;
+  if new.status <> 'connected' and old.connected_at is null and new.connected_at is not null then
+    raise exception 'Only a connected call can set its connection timestamp';
+  end if;
+  if new.status not in ('missed','rejected','ended','failed') and new.ended_at is not null then
+    raise exception 'Only a finished call can set its end timestamp';
+  end if;
 
   if new.status = 'connected' then
     new.connected_at := coalesce(old.connected_at, now());
