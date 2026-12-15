@@ -46,10 +46,56 @@ create index if not exists work_social_status_views_status_idx
 alter table public.work_social_statuses enable row level security;
 alter table public.work_social_status_views enable row level security;
 
+-- Preserve existing account privacy and block rules for Status visibility.
+-- This helper reads another profile's privacy setting without exposing user_settings.
+create or replace function private.can_view_work_social_status(p_owner uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+set row_security = 'off'
+as $status_visibility$
+declare
+  v_viewer uuid := auth.uid();
+  v_private boolean := false;
+begin
+  if v_viewer is null or p_owner is null then
+    return false;
+  end if;
+  if v_viewer = p_owner then
+    return true;
+  end if;
+  if public.is_blocked_between(v_viewer, p_owner) then
+    return false;
+  end if;
+
+  select coalesce(us.is_private_account, false)
+    into v_private
+    from public.user_settings us
+   where us.profile_id = p_owner;
+
+  if not coalesce(v_private, false) then
+    return true;
+  end if;
+
+  return exists (
+    select 1
+      from public.friends f
+     where (f.profile_a_id = v_viewer and f.profile_b_id = p_owner)
+        or (f.profile_b_id = v_viewer and f.profile_a_id = p_owner)
+  );
+end;
+$status_visibility$;
+
+revoke all on function private.can_view_work_social_status(uuid) from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.can_view_work_social_status(uuid) to authenticated;
+
 drop policy if exists "active statuses visible to signed-in users" on public.work_social_statuses;
 create policy "active statuses visible to signed-in users"
 on public.work_social_statuses for select to authenticated
-using (expires_at > now());
+using (expires_at > now() and private.can_view_work_social_status(profile_id));
 
 drop policy if exists "users create own statuses" on public.work_social_statuses;
 create policy "users create own statuses"
@@ -83,6 +129,7 @@ with check (
     where s.id = work_social_status_views.status_id
       and s.profile_id <> (select auth.uid())
       and s.expires_at > now()
+      and private.can_view_work_social_status(s.profile_id)
   )
 );
 
@@ -200,14 +247,37 @@ begin
     or new.started_at is distinct from old.started_at then
     raise exception 'Call identity fields are immutable';
   end if;
+  -- Repeated lifecycle notifications are idempotent.
+  if new.status = old.status then
+    return old;
+  end if;
+
   if old.status in ('missed','rejected','ended','failed') then
     raise exception 'A finished call cannot be changed';
   end if;
-  if new.connected_at is not null and new.connected_at < old.started_at then
-    raise exception 'Call connection time cannot precede start';
+
+  if old.status = 'ringing' and new.status not in ('connected','missed','rejected','ended','failed') then
+    raise exception 'Invalid call transition from ringing';
   end if;
-  if new.ended_at is not null and new.ended_at < old.started_at then
-    raise exception 'Call end time cannot precede start';
+  if old.status = 'connected' and new.status not in ('ended','failed') then
+    raise exception 'Invalid call transition from connected';
+  end if;
+  if new.status = 'rejected' and auth.uid() is not null and auth.uid() <> old.recipient_id then
+    raise exception 'Only the call recipient can reject a call';
+  end if;
+
+  if old.connected_at is not null and new.connected_at is distinct from old.connected_at then
+    raise exception 'Call connection timestamp is immutable';
+  end if;
+  if old.ended_at is not null and new.ended_at is distinct from old.ended_at then
+    raise exception 'Call end timestamp is immutable';
+  end if;
+
+  if new.status = 'connected' then
+    new.connected_at := coalesce(old.connected_at, now());
+  end if;
+  if new.status in ('missed','rejected','ended','failed') then
+    new.ended_at := coalesce(old.ended_at, now());
   end if;
   return new;
 end;
@@ -231,18 +301,12 @@ begin
 end;
 $status_publication$;
 
--- Expired status rows disappear from queries immediately through RLS and are
--- physically pruned every five minutes. Status-view rows cascade with deletion.
-do $$
+-- Expired statuses are immediately hidden by their generated expires_at and
+-- the SELECT RLS policy. Keep their media rows intact rather than deleting
+-- Storage metadata directly (which would leave binary objects orphaned).
+-- Unanswered real call attempts are marked missed after the 45-second ring window.
+do $
 begin
-  if exists (select 1 from cron.job where jobname = 'work-social-expire-statuses') then
-    perform cron.unschedule('work-social-expire-statuses');
-  end if;
-  perform cron.schedule(
-    'work-social-expire-statuses',
-    '*/5 * * * *',
-    $job$delete from public.work_social_statuses where expires_at <= now();$job$
-  );
   if exists (select 1 from cron.job where jobname = 'work-social-expire-unanswered-calls') then
     perform cron.unschedule('work-social-expire-unanswered-calls');
   end if;
