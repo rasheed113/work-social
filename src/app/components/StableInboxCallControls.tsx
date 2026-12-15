@@ -283,7 +283,7 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     try {
       const cameraStream = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { facingMode: { ideal: nextFacing } },
+        video: { facingMode: { exact: nextFacing } },
       });
       replacement = cameraStream.getVideoTracks()[0] ?? null;
       if (!replacement) throw new Error('The selected camera did not provide a video track.');
