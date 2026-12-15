@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { InboxPage } from './InboxPage';
 import { InboxGroupMaker } from '../components/InboxGroupMaker';
 import { InboxGroupMenu } from '../components/InboxGroupMenu';
-import { CallSpeakerEnhancer } from '../components/CallSpeakerEnhancer';
 import { WorkSocialUpdatesPage } from './WorkSocialUpdatesPage';
 import { WorkSocialCallsPage } from './WorkSocialCallsPage';
 import { WorkSocialAiAssistant } from '../../features/ai/components/WorkSocialAiAssistantWithMode';
@@ -33,8 +32,8 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
   <style>{`
    .ws-chat-experience{position:relative;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;overflow:hidden;background:#F8F9FA;color:#111827}
    .ws-chat-experience__content{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;padding-bottom:calc(76px + env(safe-area-inset-bottom));}
-   .ws-chat-experience__content--chats{overflow:hidden;padding:0}
-   .ws-chat-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #E5E7EB;background:rgba(255,255,255,.98);box-shadow:0 -5px 18px rgba(17,24,39,.07);backdrop-filter:blur(12px)}
+   .ws-chat-experience__content--chats{overflow:hidden;padding:0 0 calc(76px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+   body.ws-call-fullscreen-active .ws-chat-tabs{display:none!important}.ws-chat-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #E5E7EB;background:rgba(255,255,255,.98);box-shadow:0 -5px 18px rgba(17,24,39,.07);backdrop-filter:blur(12px)}
    .ws-chat-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:58px;padding:5px 2px;border:0;border-radius:14px;background:transparent;color:#6B7280;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2}
    .ws-chat-tab-icon{font-size:22px;line-height:1.1}
    .ws-chat-tab[aria-current="page"]{background:#EFF6FF;color:#1D4ED8}
@@ -82,7 +81,7 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
    @media(min-width:768px){.ws-chat-tabs{left:50%;right:auto;width:min(620px,calc(100% - 32px));transform:translateX(-50%);border:1px solid #E5E7EB;border-bottom:0;border-radius:18px 18px 0 0}.ws-chat-experience__content{padding-bottom:88px}}
   `}</style>
   <div className={`ws-chat-experience__content${tab==='chats'?' ws-chat-experience__content--chats':''}`} data-active-chat-tab={tab}>
-   {tab==='chats'&&<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/><CallSpeakerEnhancer/></>}
+   {tab==='chats'&&<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/></>}
    {tab==='updates'&&<WorkSocialUpdatesPage profileId={profileId}/>}
    {tab==='calls'&&<WorkSocialCallsPage profileId={profileId}/>}
    <div style={{display:tab==='ai-chat'?'flex':'none',height:'100%',minHeight:0,flexDirection:'column'}}><WorkSocialAiAssistant profileId={profileId} accountMode={accountMode} embedded active={tab==='ai-chat'}/></div>

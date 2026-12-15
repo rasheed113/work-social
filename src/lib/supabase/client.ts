@@ -17,6 +17,8 @@ const env = (import.meta as ViteImportMeta).env ?? {};
 const supabaseUrl = env.VITE_SUPABASE_URL || SUPABASE_URL;
 const supabasePublishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY;
 
+export const supabaseStorageConfig = { url: supabaseUrl, publishableKey: supabasePublishableKey };
+
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
     flowType: 'pkce',

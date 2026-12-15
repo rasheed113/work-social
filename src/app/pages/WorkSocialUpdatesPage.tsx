@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { supabase } from '../../lib/supabase/client';
+import { supabase, supabaseStorageConfig } from '../../lib/supabase/client';
 
 type StatusRow = { id: string; profile_id: string; text_content: string | null; media_path: string | null; media_type: 'text'|'image'|'video'; created_at: string; expires_at: string };
 type ProfileRow = { id: string; display_name: string | null; username: string | null; avatar_url: string | null };
@@ -7,6 +7,7 @@ type StatusView = { status_id: string; viewer_id: string; viewed_at: string };
 
 const BUCKET = 'work-social-status-media';
 const timeLabel = (value: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(value));
+const expiryLabel = (value: string) => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 
 export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [statuses, setStatuses] = useState<StatusRow[]>([]);
@@ -19,6 +20,8 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [seenOpen, setSeenOpen] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [deleteConfirm, setDeleteConfirm] = useState<StatusRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -79,8 +82,23 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         mediaType = file.type.startsWith('video/') ? 'video' : 'image';
         const extension = file.name.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '') || (mediaType === 'video' ? 'mp4' : 'jpg');
         path = `${profileId}/${crypto.randomUUID()}.${extension}`;
-        const uploaded = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
-        if (uploaded.error) throw uploaded.error;
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !sessionData.session?.access_token) throw new Error('Login session expire ho gayi. Dobara sign in karein.');
+        await new Promise<void>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+          xhr.open('POST', `${supabaseStorageConfig.url}/storage/v1/object/${BUCKET}/${encodedPath}`);
+          xhr.setRequestHeader('Authorization', `Bearer ${sessionData.session!.access_token}`);
+          xhr.setRequestHeader('apikey', supabaseStorageConfig.publishableKey);
+          xhr.setRequestHeader('Content-Type', file.type);
+          xhr.setRequestHeader('x-upsert', 'false');
+          xhr.setRequestHeader('cache-control', 'max-age=3600');
+          xhr.upload.onprogress = event => { if (event.lengthComputable) setUploadProgress(Math.round(event.loaded / event.total * 100)); };
+          xhr.onload = () => { if (xhr.status >= 200 && xhr.status < 300) resolve(); else { let message = `Upload failed (${xhr.status})`; try { const payload = JSON.parse(xhr.responseText); message = payload.message || payload.error || message; } catch {} reject(new Error(message)); } };
+          xhr.onerror = () => reject(new Error('Network error while uploading update.'));
+          xhr.onabort = () => reject(new Error('Upload cancelled.'));
+          xhr.send(file);
+        });
       }
       const { error: insertError } = await supabase.from('work_social_statuses').insert({
         profile_id: profileId, text_content: text || null, media_path: path, media_type: mediaType,
@@ -89,10 +107,10 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         if (path) await supabase.storage.from(BUCKET).remove([path]);
         throw insertError;
       }
-      setDraft(''); setFile(null); if (fileRef.current) fileRef.current.value = '';
+      setDraft(''); setFile(null); setSeenOpen(null); if (fileRef.current) fileRef.current.value = '';
       await load();
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Update publish nahi ho saka.'); }
-    finally { setSaving(false); }
+    finally { setSaving(false); setUploadProgress(0); }
   };
 
   const openStatus = async (row: StatusRow) => {
@@ -126,7 +144,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     }
     const { error: deleteError } = await supabase.from('work_social_statuses').delete().eq('id', row.id).eq('profile_id', profileId);
     if (deleteError) { setError(`Media removed, but the status row could not be deleted: ${deleteError.message}`); await load(); return; }
-    setActive(null); await load();
+    setActive(null); setDeleteConfirm(null); setSeenOpen(null); await load();
   };
 
   const displayName = (id: string) => profiles[id]?.display_name || profiles[id]?.username || 'Work Social member';
@@ -152,9 +170,10 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .ws-status-time{font-size:12px;color:#6B7280;display:block;margin-top:4px}
       .ws-status-seen{font-size:12px;color:#1D4ED8;font-weight:700;margin-left:auto;white-space:nowrap}
       .ws-status-error{padding:10px 12px;border-radius:12px;background:#FEF2F2;color:#991B1B;font-size:13px;margin:10px 0}
-      .ws-status-viewer{position:fixed;inset:0;z-index:5000;background:#0B1220;display:flex;align-items:center;justify-content:center;padding:16px}
-      .ws-status-viewer-card{width:min(560px,100%);max-height:90dvh;overflow:auto;border-radius:18px;background:#fff;color:#111827;padding:14px}
-      .ws-status-viewer-media{display:block;width:100%;max-height:65dvh;object-fit:contain;border-radius:12px;background:#111827}
+      .ws-status-viewer{position:fixed;inset:0;z-index:9000;background:#05070B;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+      .ws-status-viewer-card{position:relative;display:flex;flex-direction:column;gap:8px;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:auto;border-radius:0;background:#05070B;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+      .ws-status-viewer-media{display:block;width:100%;height:calc(100dvh - 150px);max-height:none;object-fit:contain;border-radius:8px;background:#05070B;flex:1 1 auto;min-height:0}
+      .ws-status-viewer-card small{color:#D1D5DB!important}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
     `}</style>
     <h1 className="ws-updates-title">Updates</h1><p className="ws-updates-sub">My Day stays visible for 24 hours, then expires automatically.</p>
@@ -165,10 +184,11 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       </div>
       {file && <div style={{marginTop:9,fontSize:13,color:'#4B5563'}}>{file.name} <button type="button" onClick={()=>setFile(null)} aria-label="Remove selected media">Remove</button></div>}
       <div className="ws-status-actions">
-        <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={event=>setFile(event.target.files?.[0]??null)}/>
+        <input ref={fileRef} type="file" accept="image/*,video/*" capture="environment" hidden onChange={event=>setFile(event.target.files?.[0]??null)}/>
         <button className="ws-status-btn" type="button" onClick={()=>fileRef.current?.click()}>＋ Photo / Video</button>
-        <button className="ws-status-btn ws-status-publish" type="button" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}>{saving?'Posting…':'Share update'}</button>
+        <button className="ws-status-btn ws-status-publish" type="button" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}>{saving?`Uploading ${uploadProgress}%`:'Share update'}</button>
       </div>
+      {saving && file && <div role="status" aria-live="polite" style={{marginTop:10}}><div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'#6B7280',marginBottom:5}}><span>Uploading media</span><strong>{uploadProgress}%</strong></div><div style={{height:7,overflow:'hidden',borderRadius:999,background:'#DBEAFE'}}><div style={{height:'100%',width:`${uploadProgress}%`,borderRadius:999,background:'#2563EB',transition:'width .12s linear'}}/></div></div>}
     </section>
     {error && <div className="ws-status-error" role="alert">{error}</div>}
     <section aria-label="Recent updates"><h2 style={{fontSize:17,fontWeight:800,margin:'18px 2px 10px'}}>Recent updates</h2>
@@ -177,20 +197,21 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         {statuses.map(row => <div key={row.id} style={{display:'flex',alignItems:'center',gap:8}}>
           <button type="button" className="ws-status-row" onClick={()=>void openStatus(row)}>
             <span className="ws-status-ring"><img src={profiles[row.profile_id]?.avatar_url || ''} alt=""/></span>
-            <span style={{minWidth:0,flex:1}}><span className="ws-status-name">{row.profile_id===profileId?'My Day':displayName(row.profile_id)}</span><span className="ws-status-time">{timeLabel(row.created_at)} · expires {timeLabel(row.expires_at)}</span></span>
+            <span style={{minWidth:0,flex:1}}><span className="ws-status-name">{row.profile_id===profileId?'My Day':displayName(row.profile_id)}</span><span className="ws-status-time">{timeLabel(row.created_at)} · expires {expiryLabel(row.expires_at)}</span></span>
             {row.profile_id===profileId && <span className="ws-status-seen">{seenBy(row.id).length} seen</span>}
           </button>
           {row.profile_id===profileId && <button type="button" className="ws-status-btn" onClick={()=>setSeenOpen(seenOpen===row.id?null:row.id)}>Seen list</button>}
         </div>)}
       </div>}
     </section>
-    {seenOpen && <section className="ws-status-card" aria-label="Status viewers"><strong>Seen by · {seenBy(seenOpen).length}</strong>{seenBy(seenOpen).length ? seenBy(seenOpen).map(view=><div key={view.viewer_id} style={{padding:'8px 0',borderBottom:'1px solid #E5E7EB',fontSize:14}}>{displayName(view.viewer_id)} <span style={{color:'#6B7280',fontSize:12}}>{timeLabel(view.viewed_at)}</span></div>) : <p style={{color:'#6B7280'}}>No one has seen this update yet.</p>}</section>}
+    {seenOpen && ownStatuses.some(row => row.id === seenOpen) && <section className="ws-status-card" aria-label="Status viewers"><strong>Seen by · {seenBy(seenOpen).length}</strong>{seenBy(seenOpen).length ? seenBy(seenOpen).map(view=><div key={view.viewer_id} style={{padding:'8px 0',borderBottom:'1px solid #E5E7EB',fontSize:14}}>{displayName(view.viewer_id)} <span style={{color:'#6B7280',fontSize:12}}>{timeLabel(view.viewed_at)}</span></div>) : <p style={{color:'#6B7280'}}>No one has seen this update yet.</p>}</section>}
     {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="View status" onClick={()=>setActive(null)}><div className="ws-status-viewer-card" onClick={event=>event.stopPropagation()}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:12}}><strong>{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><button className="ws-status-btn" type="button" onClick={()=>setActive(null)}>Close</button></div>
       {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
       {active.text_content && <p style={{fontSize:17,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{active.text_content}</p>}
-      <small style={{color:'#6B7280'}}>Posted {timeLabel(active.created_at)} · expires {timeLabel(active.expires_at)}</small>
-      {active.profile_id===profileId && <button className="ws-status-btn" type="button" style={{display:'block',marginTop:14,color:'#B91C1C',borderColor:'#FECACA',background:'#FEF2F2'}} onClick={()=>void deleteStatus(active)}>Delete update</button>}
+      <small style={{color:'#6B7280'}}>Posted {timeLabel(active.created_at)} · expires {expiryLabel(active.expires_at)}</small>
+      {active.profile_id===profileId && <button className="ws-status-btn" type="button" style={{display:'block',marginTop:14,color:'#B91C1C',borderColor:'#FECACA',background:'#FEF2F2'}} onClick={()=>setDeleteConfirm(active)}>Delete update</button>}
     </div></div>}
+    {deleteConfirm && <div role="dialog" aria-modal="true" aria-label="Confirm delete update" style={{position:'fixed',inset:0,zIndex:9500,display:'grid',placeItems:'center',padding:18,background:'rgba(0,0,0,.55)'}}><div style={{width:'min(360px,100%)',padding:20,borderRadius:18,background:'#fff',color:'#111827',boxShadow:'0 20px 60px rgba(0,0,0,.25)'}}><strong style={{fontSize:18}}>Delete this update?</strong><p style={{fontSize:14,color:'#6B7280',lineHeight:1.5}}>Are you sure you want to delete this My Day update? This cannot be undone.</p><div style={{display:'flex',justifyContent:'flex-end',gap:9,marginTop:18}}><button type="button" className="ws-status-btn" onClick={()=>setDeleteConfirm(null)}>No</button><button type="button" className="ws-status-btn" style={{background:'#DC2626',color:'#fff',borderColor:'#DC2626'}} onClick={()=>void deleteStatus(deleteConfirm)}>Yes, delete</button></div></div></div>}
   </main>;
 }
