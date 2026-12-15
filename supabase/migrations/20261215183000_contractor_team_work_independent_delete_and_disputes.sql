@@ -239,7 +239,7 @@ revoke all on function public.get_contractor_team_work_totals(bigint,timestamptz
 grant execute on function public.get_contractor_team_work_totals(bigint,timestamptz,timestamptz,timestamptz,timestamptz,timestamptz,timestamptz) to authenticated;
 
 create or replace function public.get_contractor_team_work_entries(p_team_number bigint)
-returns table(id uuid,item_name text,size text[],quantity numeric,rate numeric,total numeric,special_note text,occurred_at timestamptz,updated_at timestamptz,worker_profile_id uuid,worker_display_name text,worker_username text),worker_avatar_url text
+returns table(id uuid,item_name text,size text[],quantity numeric,rate numeric,total numeric,special_note text,occurred_at timestamptz,updated_at timestamptz,worker_profile_id uuid,worker_display_name text,worker_username text,worker_avatar_url text)
 language sql security definer stable set search_path='' as $$
   select e.id,e.item_name,e.size,e.quantity,e.rate,e.total,e.special_note,e.occurred_at,e.updated_at,e.worker_profile_id,p.display_name,p.username,p.avatar_url
   from public.worker_team_work_entries e
