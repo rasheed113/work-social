@@ -2,6 +2,7 @@ import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremi
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { SalaryDashboardPage } from './SalaryDashboardPage';
 import { WorkerOverviewPage } from './WorkerOverviewPage';
+import { SalaryOverviewPage } from './SalaryOverviewPage';
 import { WorkerWorkHouse } from '../components/WorkerWorkHouse';
 import { useCurrentWorkerProfileId } from '../hooks/useCurrentWorkerProfileId';
 import { useWorkerProfile } from '../hooks/useWorkerProfile';
@@ -41,5 +42,6 @@ export function WorkerWorkHousePage() {
     if (profile.workerProfile?.worker_type === 'salary_person') return <SalaryDashboardPage profileId={session.profileId} />;
     return <WorkerWorkHouse profileId={session.profileId} />;
   }
+  if (profile.workerProfile?.worker_type === 'salary_person') return <SalaryOverviewPage profileId={session.profileId} />;
   return <WorkerOverviewPage />;
 }
