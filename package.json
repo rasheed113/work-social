@@ -17,7 +17,8 @@
     "@wllama/wllama": "3.6.1",
     "@wllama/wllama-compat": "3.5.1",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "emoji-picker-react": "5.1.5"
   },
   "devDependencies": {
     "@types/node": "latest",
