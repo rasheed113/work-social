@@ -20,7 +20,7 @@ function readTab():Tab { const value=new URLSearchParams(window.location.search)
 
 export function ChatExperiencePage({profileId}:{profileId:string}){
  const [tab,setTab]=useState<Tab>(readTab);
- const accountMode=getLastAccountMode(profileId)??'contract';
+ const savedMode=getLastAccountMode(profileId); const accountMode=savedMode==='salary_person'||savedMode==='contractor'||savedMode==='contract'?savedMode:'contract';
  useEffect(()=>{
   const sync=()=>setTab(readTab());
   window.addEventListener('popstate',sync);
