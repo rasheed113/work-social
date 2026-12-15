@@ -5,6 +5,7 @@ const overview = readFileSync('src/features/worker/pages/WorkerOverviewPage.tsx'
 const navigation = readFileSync('src/features/worker/components/WorkerNavigation.tsx', 'utf8');
 const router = readFileSync('src/app/Router.tsx', 'utf8');
 const sharedNavigationCss = readFileSync('src/app/social-navigation-compact.css', 'utf8');
+const workerHouseAuditCss = readFileSync('src/features/worker/worker-workhouse-audit.css', 'utf8');
 const aiAssistantMode = readFileSync('src/features/ai/components/WorkSocialAiAssistantWithMode.tsx', 'utf8');
 
 assert.equal(
@@ -26,15 +27,15 @@ assert.ok(
 );
 assert.ok(
   navigation.includes("import '../worker-workhouse-audit.css'") &&
-    navigation.includes('.work-social-router-shell > nav[aria-label="Worker navigation"]') &&
-    navigation.includes('color: var(--work-house-ink) !important') &&
-    navigation.includes('background: #FFFFFF !important'),
+    workerHouseAuditCss.includes('.work-social-router-shell > nav[aria-label="Worker navigation"]') &&
+    workerHouseAuditCss.includes('color: var(--work-house-ink) !important') &&
+    workerHouseAuditCss.includes('background: #FFFFFF !important'),
   'Worker bottom navigation must use the light Uniform Design System with readable dark labels',
 );
 assert.ok(
-  navigation.includes('.wn-bottom-nav__item[aria-current="page"]') &&
-    navigation.includes('background: var(--work-house-blue) !important') &&
-    navigation.includes('-webkit-text-fill-color: #FFFFFF !important'),
+  workerHouseAuditCss.includes('.wn-bottom-nav__item[aria-current="page"]') &&
+    workerHouseAuditCss.includes('background: var(--work-house-blue) !important') &&
+    workerHouseAuditCss.includes('-webkit-text-fill-color: #FFFFFF !important'),
   'Worker navigation must show a blue active destination with high-contrast white text',
 );
 assert.ok(
