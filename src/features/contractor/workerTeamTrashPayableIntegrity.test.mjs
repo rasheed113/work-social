@@ -6,6 +6,7 @@ const migration = read('../../../supabase/migrations/20261215183000_contractor_t
 const contractorTrash = read('./components/ContractorTeamTrash.tsx');
 const workerTeamWork = read('../worker/pages/WorkerTeamDashboardWorkPageV2.tsx');
 const contractorFinance = read('./pages/ContractorTeamFinancePage.tsx');
+const contractorTeamPage = read('./pages/ContractorTeamPage.tsx');
 
 assert.match(migration, /add column if not exists contractor_deleted_at timestamptz/i);
 assert.match(migration, /add column if not exists contractor_permanently_deleted_at timestamptz/i);
@@ -53,6 +54,9 @@ assert.match(workerTeamWork, /Dispute Contractor Deletion/);
 
 assert.match(contractorTrash, /restore_contractor_team_work_entry/);
 assert.match(contractorTrash, /permanently_remove_contractor_team_work_entry/);
+assert.match(contractorTeamPage, /trash_contractor_team_work_entry/);
+assert.match(contractorTeamPage, /Move to Contractor Trash/);
+assert.match(contractorTeamPage, /removed from Contractor Finance immediately/);
 assert.match(contractorTrash, /get_contractor_team_work_entry_disputes/);
 assert.doesNotMatch(contractorTrash, /restore_worker_team_work_entry/);
 assert.doesNotMatch(contractorTrash, /delete_worker_team_work_entry_permanently/);
