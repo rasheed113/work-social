@@ -15,8 +15,9 @@ export async function saveSalaryPolicy(workerProfileId: string, input: SalaryPol
   return supabase.from('salary_policies').insert({ worker_profile_id: workerProfileId, ...input }).select('*').single<SalaryPolicy>();
 }
 
-export async function updateSalaryPolicy(workerProfileId: string, policyId: string, input: SalaryPolicyInput) {
-  return supabase.from('salary_policies').update({ ...input, updated_at: new Date().toISOString() }).eq('id', policyId).eq('worker_profile_id', workerProfileId).select('*').single<SalaryPolicy>();
+export async function updateSalaryPolicy(_workerProfileId: string, policyId: string, input: SalaryPolicyInput) {
+  const { data, error } = await supabase.rpc('revise_salary_policy', { p_policy_id: policyId, p_input: input });
+  return { data: (Array.isArray(data) ? data[0] : data) as SalaryPolicy | null, error };
 }
 
 export async function saveBonusPolicy(workerProfileId: string, input: { frequency: BonusFrequency; expected_month_count: number; amount_type: BonusAmountType; fixed_amount: number | null; effective_from: string }) {
@@ -30,6 +31,11 @@ export async function saveAttendance(workerProfileId: string, attendanceDate: st
 export async function saveOvertime(workerProfileId: string, workDate: string, hours: number, note?: string) {
   const { data, error } = await supabase.rpc('record_salary_overtime', { p_work_date: workDate, p_hours: hours, p_note: note ?? null });
   return { data: data?.[0] ?? null, error };
+}
+
+export async function getSalaryMonthAllowanceTotal(month: string) {
+  const { data, error } = await supabase.rpc('get_salary_person_month_allowance_total', { p_month: month });
+  return { data: Number(data ?? 0), error };
 }
 
 export async function getSalaryMonthSummary(month: string) {
