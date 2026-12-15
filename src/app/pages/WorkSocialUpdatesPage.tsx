@@ -33,11 +33,6 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     const profileResult = ids.length ? await supabase.from('profiles').select('id,display_name,username,avatar_url').in('id', ids) : { data: [], error: null };
     if (profileResult.error) { setError(profileResult.error.message); setLoading(false); return; }
     const profileMap = Object.fromEntries(((profileResult.data ?? []) as ProfileRow[]).map(p => [p.id, p]));
-    const paths = rows.filter(row => row.media_path).map(row => row.media_path as string);
-    const signed = paths.length ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 900) : { data: [], error: null };
-    const urlMap: Record<string,string> = {};
-    if (signed.error) setError(signed.error.message);
-    else paths.forEach((path, index) => { const url = signed.data?.[index]?.signedUrl; if (url) urlMap[path] = url; });
     const ownStatusIds = rows.filter(x => x.profile_id === profileId).map(x => x.id);
     const viewResult = ownStatusIds.length ? await supabase.from('work_social_status_views').select('status_id,viewer_id,viewed_at').in('status_id', ownStatusIds) : { data: [], error: null };
     if (viewResult.error) { setError(viewResult.error.message); setLoading(false); return; }
@@ -45,7 +40,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     const viewerProfiles = viewerIds.length ? await supabase.from('profiles').select('id,display_name,username,avatar_url').in('id', viewerIds) : { data: [], error: null };
     if (viewerProfiles.error) { setError(viewerProfiles.error.message); setLoading(false); return; }
     const completeProfiles = { ...profileMap, ...Object.fromEntries(((viewerProfiles.data ?? []) as ProfileRow[]).map(p => [p.id, p])) };
-    setStatuses(rows); setProfiles(completeProfiles); setUrls(urlMap); setViews((viewResult.data ?? []) as StatusView[]); setLoading(false);
+    setStatuses(rows); setProfiles(completeProfiles); setViews((viewResult.data ?? []) as StatusView[]); setLoading(false);
   }, [profileId]);
 
   useEffect(() => {
@@ -54,7 +49,11 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'work_social_statuses' }, () => void load())
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'work_social_status_views' }, () => void load())
       .subscribe();
-    const expiryTimer = window.setInterval(() => setStatuses(current => current.filter(row => new Date(row.expires_at).getTime() > Date.now())), 30000);
+    const expiryTimer = window.setInterval(() => {
+      const now = Date.now();
+      setStatuses(current => current.filter(row => new Date(row.expires_at).getTime() > now));
+      setActive(current => current && new Date(current.expires_at).getTime() <= now ? null : current);
+    }, 30000);
     return () => { window.clearInterval(expiryTimer); void supabase.removeChannel(channel); };
   }, [load, profileId]);
 
@@ -89,6 +88,16 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   };
 
   const openStatus = async (row: StatusRow) => {
+    setError(null);
+    if (new Date(row.expires_at).getTime() <= Date.now()) { await load(); return; }
+    if (row.media_path) {
+      // A signed media URL must expire no later than its Status row.
+      const remainingSeconds = Math.floor((new Date(row.expires_at).getTime() - Date.now()) / 1000) - 10;
+      if (remainingSeconds <= 0) { setError('This update has expired.'); await load(); return; }
+      const { data, error: mediaError } = await supabase.storage.from(BUCKET).createSignedUrl(row.media_path, remainingSeconds);
+      if (mediaError || !data?.signedUrl) { setError(mediaError?.message ?? 'Status media could not be opened.'); return; }
+      setUrls(current => ({ ...current, [row.media_path as string]: data.signedUrl }));
+    }
     setActive(row);
     if (row.profile_id !== profileId) {
       const { error: seenError } = await supabase.from('work_social_status_views').upsert(
