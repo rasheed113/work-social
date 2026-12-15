@@ -98,5 +98,10 @@ assert.match(inbox, /className="action-button delete-button" onPointerDown=\{e=>
 assert.match(inbox, /placeholder=\{editingId\?'Edit message…':'Write a message'\} style=\{\{flex:'1 1 140px'.*minWidth:110/s, 'Composer must reserve enough width to show the complete Write a message placeholder');
 assert.doesNotMatch(inbox, /onClickCapture=\{e=>e\.stopPropagation\(\)\}/, 'Popup must not suppress child button click handlers during capture');
 assert.match(inbox, /className="premium-message-actions"[^>]*onMouseDown=\{e=>e\.stopPropagation\(\)\}[^>]*onClick=\{e=>e\.stopPropagation\(\)\}/, 'Portal mouse and click events must stop bubbling to the message-row long-press handlers after child callbacks run');
+assert.match(inbox, /deleteId&&createPortal\(/, 'Delete confirmation must render in a document-level portal to escape clipped chat containers');
+assert.match(inbox, /role="alertdialog" aria-modal="true"/, 'Delete confirmation must be an accessible modal dialog');
+assert.match(inbox, /Delete for me <span[^>]*>Remove only from your chat/, 'Delete for me must clearly explain its scope');
+assert.match(inbox, /Delete for everyone <span[^>]*>Remove for all chat participants/, 'Delete for everyone must clearly explain its scope');
+assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions must stack vertically without overlapping on mobile');
 
 assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\\(\\)\\}/, 'Picker mouse-down callbacks must remain reachable');
