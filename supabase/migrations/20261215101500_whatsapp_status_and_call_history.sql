@@ -160,6 +160,7 @@ using (
     select 1 from public.work_social_statuses s
     where s.media_path = storage.objects.name
       and s.expires_at > now()
+      and private.can_view_work_social_status(s.profile_id)
   )
 );
 
