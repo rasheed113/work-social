@@ -201,7 +201,60 @@ export function ContractorTeamPage({ profileId, teamNumber }: Props) {
 .ctd-report-submit:disabled,.ctd-report-cancel:disabled{opacity:.5;cursor:not-allowed}
 .ctd-back:focus-visible,.ctd-action:focus-visible,.ctd-add:focus-visible,.ctd-summary-card:focus-visible,.ctd-trash-folder:focus-visible,.ctd-retry:focus-visible,.ctd-close:focus-visible,.ctd-panel-primary:focus-visible,.ctd-report-cancel:focus-visible,.ctd-report-submit:focus-visible,.ctd-edited-button:focus-visible,.ctd-report-button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 @media (max-width:560px){.ctd-hero-grid{align-items:flex-start}.ctd-actions{flex-direction:column}.ctd-add{padding:0 9px}.ctd-work-row{align-items:flex-start}.ctd-work-total{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.contractor-team-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}`}</style>
+@media(prefers-reduced-motion:reduce){.contractor-team-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Readable Team Dashboard cards and Premium Team History */
+.ctd-panel-backdrop:has(.ctd-history-modal){align-items:center;padding:16px 14px}
+.ctd-summary-card{min-height:112px;padding:13px 14px}
+.ctd-card-icon{width:32px;height:32px;font-size:15px}
+.ctd-card-label{font-size:10px;letter-spacing:.09em}
+.ctd-card-value{font-size:clamp(19px,4vw,23px);line-height:1.2;overflow-wrap:anywhere}
+.ctd-card-caption{font-size:10px;line-height:1.4}
+.ctd-card-open{font-size:9px;letter-spacing:.08em}
+.ctd-work-card{padding:14px}
+.ctd-work-name{font-size:15px;line-height:1.35;font-weight:900;overflow-wrap:anywhere}
+.ctd-work-worker{font-size:12px;line-height:1.35}
+.ctd-work-meta{font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.ctd-work-total{font-size:16px;line-height:1.3}
+.ctd-work-note{font-size:11px;line-height:1.5}
+.ctd-report-badge{font-size:9px}
+.ctd-edited-button,.ctd-report-button{min-height:34px;padding:0 11px;font-size:10px}
+.ctd-history-modal{width:min(680px,100%);max-height:88dvh;display:flex;flex-direction:column;box-sizing:border-box;padding:18px}
+.ctd-history-modal .ctd-panel-head{flex:0 0 auto;align-items:flex-start;margin-bottom:12px}
+.ctd-history-kicker{font-size:10px;letter-spacing:.13em}
+.ctd-history-title{font-size:clamp(20px,4vw,24px);line-height:1.25}
+.ctd-history-total{flex:0 0 auto;margin-bottom:12px;padding:10px 12px;font-size:12px;line-height:1.4}
+.ctd-history-list{flex:1 1 auto;min-height:0;max-height:none;gap:10px;padding:0 3px 2px 0;overscroll-behavior:contain}
+.ctd-history-card{padding:14px 15px;border-radius:10px}
+.ctd-history-row{align-items:flex-start;gap:12px}
+.ctd-history-name{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.ctd-history-worker{font-size:13px;line-height:1.4}
+.ctd-history-row strong{font-size:15px;line-height:1.35;white-space:normal;text-align:right}
+.ctd-history-meta{font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.ctd-history-note{font-size:12px;line-height:1.5;padding:8px 9px;overflow-wrap:anywhere}
+.ctd-history-tags{gap:7px;flex-wrap:wrap}
+.ctd-history-tags span{padding:5px 8px;font-size:10px;line-height:1.3;letter-spacing:.06em}
+.ctd-close{width:38px;height:38px;flex:0 0 38px;font-size:20px}
+@media(max-width:560px){
+ .ctd-panel-backdrop{padding:12px 10px;align-items:center}
+ .ctd-history-modal{width:100%;max-height:92dvh;padding:14px}
+ .ctd-history-card{padding:12px}
+ .ctd-history-name{font-size:15px}
+ .ctd-history-worker{font-size:12px}
+ .ctd-history-row strong{font-size:14px}
+ .ctd-history-meta,.ctd-history-note{font-size:11px}
+ .ctd-history-tags span{font-size:9px}
+ .ctd-summary-card{min-height:108px;padding:12px}
+ .ctd-card-value{font-size:19px}
+ .ctd-work-card{padding:12px}
+ .ctd-work-name{font-size:14px}
+ .ctd-work-total{font-size:14px}
+}
+@media(max-width:360px){
+ .ctd-history-row{flex-direction:column;gap:4px}
+ .ctd-history-row strong{text-align:left}
+ .ctd-summary-grid{grid-template-columns:1fr}
+}
+`}</style>
   <div className="ctd-shell">
     <div className="ctd-top"><button type="button" className="ctd-back" onClick={() => navigate('/work/contractor?view=overview')} aria-label="Back to Contractor Overview">‹</button><div style={{minWidth:0,flex:1}}><div className="ctd-kicker">TEAM WORKSPACE</div><h1 className="ctd-title">Team Dashboard</h1></div><button type="button" onClick={() => navigate('/work/contractor?view=overview')} style={{minHeight:38,padding:"0 10px",border:"1px solid #BFDBFE",borderRadius:8,background:"#EFF6FF",color:"#1D4ED8",fontSize:9,fontWeight:900}}>Personal Overview</button></div>
     {loading ? <div className="ctd-state"><WorkSocialPremiumLoader title="Contractor Team" message="Loading Team Workspace…" /><WorkSocialPremiumLoader title="Contractor Team" message="Loading your real team identity…" /></div> : error ? <div className="ctd-state"><div className="ctd-error">{error}</div><button type="button" className="ctd-retry" onClick={() => window.location.reload()}>Retry</button></div> : team ? <>
