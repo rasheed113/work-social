@@ -120,7 +120,9 @@ export function Router({ profileId, accountMode }: RouterProps) {
           ?<WorkerSettingsPage/>
           :pathname==='/work/contractor'
             ?<ContractorAccountPage/>
-            :pathname==='/work/history'
+            :pathname==='/work/trash' && accountMode==='contractor'
+              ?<ContractorAccountPage initialView="trash"/>
+              :pathname==='/work/history'
               ?<WorkerWorkHistoryPage/>
               :<WorkerWorkHousePage/>;
   const pages:Record<Route,ReactNode>={
