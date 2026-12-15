@@ -6,8 +6,8 @@ import { CallSpeakerEnhancer } from '../components/CallSpeakerEnhancer';
 import { NotificationsPage } from './NotificationsPage';
 import { WorkSocialUpdatesPage } from './WorkSocialUpdatesPage';
 import { WorkSocialCallsPage } from './WorkSocialCallsPage';
-import { WorkSocialAiAssistant } from '../../../features/ai/components/WorkSocialAiAssistantWithMode';
-import { getLastAccountMode } from '../../../features/account/accountModePersistence';
+import { WorkSocialAiAssistant } from '../../features/ai/components/WorkSocialAiAssistantWithMode';
+import { getLastAccountMode } from '../../features/account/accountModePersistence';
 
 type Tab = 'chats'|'updates'|'calls'|'ai-chat';
 const tabs: {id:Tab;label:string;icon:string}[] = [
