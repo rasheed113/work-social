@@ -167,3 +167,46 @@
   .work-social-router-shell .worker-summary *,
   .work-social-router-shell .worker-entry-list * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Align decorative Work House surfaces with the approved blue/neutral palette. */
+.work-social-router-shell .worker-home__hero,
+.work-social-router-shell .worker-home__section,
+.work-social-router-shell .worker-summary {
+  border-color: rgba(37,99,235,.16) !important;
+}
+.work-social-router-shell .worker-home__hero {
+  background: linear-gradient(145deg,#FFFFFF 0%,#F8FAFF 100%) !important;
+  box-shadow: 0 8px 22px rgba(17,24,39,.06), inset 0 1px 0 #FFFFFF !important;
+}
+.work-social-router-shell .worker-home__eyebrow,
+.work-social-router-shell .worker-home__eyebrow::before,
+.work-social-router-shell .worker-home__resource-icon { color: #2563EB !important; }
+.work-social-router-shell .worker-home__button--primary {
+  border-color: #2563EB !important;
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 12px rgba(37,99,235,.18) !important;
+}
+.work-social-router-shell .worker-home__resource--team,
+.work-social-router-shell .worker-home__resource--finance,
+.work-social-router-shell .worker-home__resource--diary {
+  --resource-accent: 37,99,235 !important;
+  border-color: rgba(37,99,235,.16) !important;
+  background: linear-gradient(145deg,#FFFFFF,#F8FAFF) !important;
+}
+.work-social-router-shell .worker-home__resource:hover {
+  border-color: rgba(37,99,235,.28) !important;
+}
+.work-social-router-shell .worker-summary {
+  background: linear-gradient(145deg,#FFFFFF,#F8FAFC) !important;
+  box-shadow: 0 8px 22px rgba(17,24,39,.06), inset 0 1px 0 #FFFFFF !important;
+}
+.work-social-router-shell .worker-summary__card,
+.work-social-router-shell .worker-summary__card--week,
+.work-social-router-shell .worker-summary__lifetime {
+  border-color: rgba(37,99,235,.16) !important;
+  background: linear-gradient(145deg,#FFFFFF,#F8FAFF) !important;
+  color: #111827 !important;
+}
+.work-social-router-shell .worker-summary__card--week { --accent: 37,99,235 !important; }
+.work-social-router-shell .worker-summary__card:focus-visible { outline-color: #2563EB !important; }
