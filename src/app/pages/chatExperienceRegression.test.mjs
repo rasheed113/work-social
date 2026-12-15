@@ -13,7 +13,7 @@ const [inbox, chat, updates, calls, pkg] = await Promise.all([
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
 assert.match(inbox, /gridTemplateRows:replyId\?'auto minmax\(0,1fr\) auto auto':'auto minmax\(0,1fr\) auto'/, 'Composer grid must reserve a row for Reply only when it is visible');
 assert.match(inbox, /onTouchMove=\{endPress\} onTouchEnd=\{endPress\} onTouchCancel=\{endPress\}/, 'Scrolling or cancelling a touch must cancel the long-press menu');
-assert.match(inbox, /onSelectStart=\{e=>e\.preventDefault\(\)\}/, 'Native text selection must be blocked on message long-press surfaces');
+assert.match(inbox, /\.ws-message-selection-guard,\.ws-message-selection-guard \*\{[^}]*user-select:none!important/s, 'Native text selection must be blocked on message long-press surfaces');
 assert.match(inbox, /zIndex:7000/, 'Message delete confirmation must render above the chat navigation');
 assert.match(inbox, /\.ws-chat-composer\{display:flex!important;visibility:visible!important/, 'Composer must be explicitly visible');
 assert.match(inbox, /ws-chat-conversation-row/, 'Conversation rows need a dedicated non-clipping layout');
