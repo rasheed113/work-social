@@ -5,6 +5,7 @@ const overview = readFileSync('src/features/worker/pages/WorkerOverviewPage.tsx'
 const navigation = readFileSync('src/features/worker/components/WorkerNavigation.tsx', 'utf8');
 const router = readFileSync('src/app/Router.tsx', 'utf8');
 const sharedNavigationCss = readFileSync('src/app/social-navigation-compact.css', 'utf8');
+const aiAssistantMode = readFileSync('src/features/ai/components/WorkSocialAiAssistantWithMode.tsx', 'utf8');
 
 assert.equal(
   overview.includes('nav[aria-label="Worker navigation"]{display:none!important}'),
@@ -117,8 +118,16 @@ assert.ok(
   workerHouse.includes("if (profile.workerProfile?.worker_type === 'salary_person') return <SalaryOverviewPage profileId={session.profileId} />") &&
     salaryOverview.includes("getSalaryMonthSummary(month)") &&
     salaryOverview.includes("getFinalizedSalaryTotals(profileId)") &&
-    salaryOverview.includes("listSalaryAllowances(profileId)"),
-  'Salary Person must render its own Overview backed by salary, attendance and allowance records',
+    salaryOverview.includes("listSalaryAllowances(profileId)") &&
+    !salaryOverview.includes("navigate('/work/team-work')") &&
+    !salaryOverview.includes('My Teams'),
+  'Salary Person must render its own salary Overview without Team navigation',
+);
+assert.ok(
+  aiAssistantMode.includes('mode="online"') &&
+    !/\boffline\b/i.test(aiAssistantMode) &&
+    !/\bauto\b/i.test(aiAssistantMode),
+  'Work Social AI must use the online provider only and expose no Offline or AUTO mode controls',
 );
 assert.ok(
   teamFinance.includes('.wtf-page{background:#F8F9FA!important;color:#111827!important}') &&
@@ -141,4 +150,4 @@ assert.ok(
   'Team pages must expose clear navigation back to Personal Overview and team workspace context',
 );
 
-console.log('Worker, Contractor, Salary Person, Team navigation and light finance regression tests passed.');
+console.log('Worker, Contractor, Salary Person, Team navigation, online-only AI and light finance regression tests passed.');

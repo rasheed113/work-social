@@ -1,91 +1,22 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { WorkSocialAiAssistant as BaseWorkSocialAiAssistant } from './WorkSocialAiAssistant';
-import { LocalAiDiagnosticCard } from './LocalAiDiagnosticCard';
-import { getDefaultAiRoutingMode, setDefaultAiRoutingMode, type AiRoutingMode } from '../providers/aiRouter';
-import { LocalAiProvider } from '../providers/localAiProvider';
-import { buildAiPremiumStatus } from '../premiumUxState';
-import { shouldOfferOfflineContinuation } from '../onlineLimit';
-import { diagnosticForError } from '../runtime/localAiDiagnostics';
-import { webLocalAi } from '../runtime/webLocalAi';
-import { PRIMARY_LOCAL_TEXT_MODEL } from '../model/primaryLocalTextModel';
-import type { AiProviderStatus } from '../providers/contracts';
-import type { ModelDownloadProgress } from '../model/modelContracts';
-interface Props { profileId: string; accountMode: 'salary_person' | 'contract' | 'contractor'; }
-const MODES: AiRoutingMode[] = ['auto', 'online', 'offline']; const localProvider = new LocalAiProvider();
-function currentConversationKey(): string { const active = document.querySelector<HTMLButtonElement>('.ws-ai-conversation.active'); if (active) return `conversation:${active.textContent?.trim() ?? ''}`; return 'conversation:new'; }
-function formatDownloadBytes(bytes: number): string { if (bytes < 1_000_000) return `${Math.round(bytes / 1_000)} KB`; return `${(bytes / 1_000_000).toFixed(bytes < 100_000_000 ? 1 : 0)} MB`; }
-export function WorkSocialAiAssistant({ profileId, accountMode }: Props) { const [mode, setMode] = useState<AiRoutingMode>(() => getDefaultAiRoutingMode()); return (<><BaseWorkSocialAiAssistant key={`${profileId}:${accountMode}`} profileId={profileId} mode={mode} accountMode={accountMode} /><AiChatModeBridge mode={mode} onModeChange={setMode} /></>); }
-function AiChatModeBridge({ mode, onModeChange }: { mode: AiRoutingMode; onModeChange: (mode: AiRoutingMode) => void }) {
-  const [header, setHeader] = useState<HTMLElement | null>(null); const [panel, setPanel] = useState<HTMLElement | null>(null); const [conversationKey, setConversationKey] = useState(() => currentConversationKey()); const [localStatus, setLocalStatus] = useState<AiProviderStatus>(() => localProvider.getStatus()); const [modesByConversation, setModesByConversation] = useState<Record<string, AiRoutingMode>>(() => ({ [currentConversationKey()]: getDefaultAiRoutingMode() })); const [importing, setImporting] = useState(false); const [importDiagnostic, setImportDiagnostic] = useState<ReturnType<typeof diagnosticForError> | undefined>(); const [prepareAttempt, setPrepareAttempt] = useState(0); const [downloadProgress, setDownloadProgress] = useState<ModelDownloadProgress | null>(null); const importInputRef = useRef<HTMLInputElement | null>(null);
-  useEffect(() => { let disposed = false; const findTargets = () => { if (disposed) return; const nextHeader = document.querySelector<HTMLElement>('.ws-ai-panel .ws-ai-header'); const nextPanel = document.querySelector<HTMLElement>('.ws-ai-panel'); setHeader((current) => current === nextHeader ? current : nextHeader); setPanel((current) => current === nextPanel ? current : nextPanel); }; findTargets(); const observer = new MutationObserver(findTargets); observer.observe(document.body, { childList: true, subtree: true }); const onConversationClick = (event: MouseEvent) => { const target = event.target instanceof Element ? event.target : null; if (!target?.closest('.ws-ai-conversation, .ws-ai-new')) return; queueMicrotask(() => { if (!disposed) setConversationKey(currentConversationKey()); }); }; document.addEventListener('click', onConversationClick); return () => { disposed = true; observer.disconnect(); document.removeEventListener('click', onConversationClick); }; }, []);
-  useEffect(() => { const nextMode = modesByConversation[conversationKey] ?? getDefaultAiRoutingMode(); onModeChange(nextMode); setDefaultAiRoutingMode(nextMode); }, [conversationKey, modesByConversation, onModeChange]);
-  useEffect(() => { let active = true; void localProvider.getRoutingStatus().then((status) => { if (active) setLocalStatus(status); }).catch(() => undefined); return () => { active = false; }; }, [mode]);
-  useEffect(() => {
-    if (mode !== 'offline') { setDownloadProgress(null); return; }
-    let active = true;
-    setDownloadProgress(null);
-    setLocalStatus({ state: 'unavailable', provider: 'local', mode: 'offline', reason: 'Preparing the verified local model…', reasonCode: 'MODEL_VERIFYING' });
-    void webLocalAi.prepare((progress) => { if (active) setDownloadProgress(progress); }).then(() => localProvider.getRoutingStatus()).then((status) => { if (active) setLocalStatus(status); }).catch((error: unknown) => {
-      if (!active) return; setDownloadProgress(null); const code = error && typeof error === 'object' && 'code' in error ? String((error as { code?: unknown }).code) : ''; const reason = error instanceof Error ? error.message : 'The local model could not be prepared.'; const diagnostic = diagnosticForError(error, code || 'MODEL_LOAD_FAILED', reason);
-      const knownCodes = new Set(['MODEL_NOT_INSTALLED', 'MODEL_INVALID', 'MODEL_INCOMPATIBLE', 'MODEL_DOWNLOAD_FAILED', 'WLLAMA_WASM_FETCH_FAILED', 'WLLAMA_COMPAT_WASM_FETCH_FAILED', 'WLLAMA_WORKER_ASSET_FAILED', 'MODEL_STORAGE_READ_FAILED', 'MODEL_STORAGE_WRITE_FAILED', 'MODEL_LOAD_FAILED', 'RUNTIME_INITIALIZATION_FAILED', 'RUNTIME_UNAVAILABLE', 'OFFLINE_TEXT_AI_UNAVAILABLE', 'INSUFFICIENT_RESOURCES', 'RUNTIME_INITIALIZING', 'MODEL_LOADING']);
-      setLocalStatus({ state: 'unavailable', provider: 'local', mode: 'offline', reason, diagnostic, reasonCode: (knownCodes.has(code) ? code : reason.includes('INELIGIBLE') ? 'MODEL_INCOMPATIBLE' : diagnostic.code === 'MODEL_CHECKSUM_FAILED' ? 'MODEL_INVALID' : 'MODEL_LOAD_FAILED') as AiProviderStatus['reasonCode'] });
-    }); return () => { active = false; };
-  }, [mode, prepareAttempt]);
-  const status = useMemo(() => { const localAvailable = localStatus.state === 'ready'; const provider = mode === 'online' ? 'gemini' : mode === 'offline' ? (localAvailable ? 'local' : null) : (localAvailable ? 'local' : 'gemini'); const routeMode = provider === 'local' ? 'offline' : provider === 'gemini' ? 'online' : null; const reasonCode = mode === 'offline' && !localAvailable ? localStatus.reasonCode : mode === 'online' ? 'ONLINE_EXPLICIT' : mode === 'auto' && provider === 'local' ? 'AUTO_LOCAL_SELECTED' : 'AUTO_ONLINE_SELECTED'; return buildAiPremiumStatus({ requestedMode: mode, provider, routeMode, reasonCode, reason: localStatus.reason, localAvailable }); }, [localStatus, mode]);
-  function choose(nextMode: AiRoutingMode) { setModesByConversation((current) => ({ ...current, [conversationKey]: nextMode })); setDefaultAiRoutingMode(nextMode); onModeChange(nextMode); }
-  useEffect(() => { const localAvailable = localStatus.state === 'ready'; const resolvedOnline = mode === 'online' || (mode === 'auto' && !localAvailable); if (!resolvedOnline || !localAvailable) return; const installContinuationAction = () => { const errorSurface = document.querySelector<HTMLElement>('.ws-ai-panel .ws-ai-error'); if (!errorSurface || !shouldOfferOfflineContinuation(errorSurface.textContent ?? '')) return; if (errorSurface.querySelector('[data-ws-ai-switch-offline]')) return; const action = document.createElement('button'); action.type = 'button'; action.dataset.wsAiSwitchOffline = 'true'; action.className = 'ws-ai-switch-offline'; action.setAttribute('aria-label', 'Switch to Offline AI'); action.textContent = 'Switch to Offline'; action.addEventListener('click', () => choose('offline'), { once: true }); errorSurface.appendChild(action); }; installContinuationAction(); const observer = new MutationObserver(installContinuationAction); observer.observe(document.body, { childList: true, subtree: true, characterData: true }); return () => observer.disconnect(); }, [mode, localStatus.state, conversationKey]);
-  const diagnostic = mode === 'offline' && localStatus.state === 'unavailable' ? localStatus.diagnostic : undefined;
-  const preparing = mode === 'offline' && localStatus.state === 'unavailable' && ['MODEL_DOWNLOADING', 'MODEL_VERIFYING', 'RUNTIME_INITIALIZING', 'MODEL_LOADING'].includes(localStatus.reasonCode ?? '');
-  const needsPreparation = mode === 'offline' && localStatus.state === 'unavailable' && localStatus.reasonCode === 'MODEL_NOT_INSTALLED';
-  const preparationFailed = mode === 'offline' && localStatus.state === 'unavailable' && !preparing && !needsPreparation;
-  const hasDownloadProgress = preparing && downloadProgress !== null;
-  const downloadComplete = hasDownloadProgress && downloadProgress.totalBytes !== null && downloadProgress.receivedBytes === downloadProgress.totalBytes;
-  const downloadPercent = hasDownloadProgress && downloadProgress.totalBytes !== null && downloadProgress.totalBytes > 0 ? Math.min(100, Math.max(0, (downloadProgress.receivedBytes / downloadProgress.totalBytes) * 100)) : null;
-  const offlineStatusCard = mode === 'offline' ? <section className="ws-ai-offline-status" aria-label="Offline AI status"><div className="ws-ai-offline-status-heading"><span className="ws-ai-offline-status-icon" aria-hidden="true">✦</span><div><div className="ws-ai-offline-status-title">Offline AI</div><div className="ws-ai-offline-status-state">{preparing ? 'Preparing Offline AI…' : localStatus.state === 'ready' ? 'Ready' : needsPreparation ? 'Needs preparation' : preparationFailed ? 'Preparation failed' : 'Needs preparation'}</div></div></div><p>{downloadComplete ? 'Download complete. Verifying model…' : hasDownloadProgress ? 'Downloading model…' : preparing ? 'This may take a little while.' : localStatus.state === 'ready' ? 'Your assistant is now available offline.' : needsPreparation ? 'Offline AI needs to be prepared on this device.' : 'Offline AI couldn’t be prepared automatically on this browser.'}</p>{hasDownloadProgress ? <div className="ws-ai-download-progress" aria-label="Offline AI model download progress"><div className="ws-ai-download-progress-meta"><span>{formatDownloadBytes(downloadProgress.receivedBytes)}{downloadProgress.totalBytes !== null ? ` / ${formatDownloadBytes(downloadProgress.totalBytes)}` : ' downloaded'}</span>{downloadPercent !== null ? <strong>{Math.round(downloadPercent)}%</strong> : <strong>Progress calculating…</strong>}</div>{downloadPercent !== null ? <div className="ws-ai-download-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(downloadPercent)} aria-label={`Downloaded ${Math.round(downloadPercent)} percent`}><div className="ws-ai-download-progress-fill" style={{ width: `${downloadPercent}%` }} /></div> : <div className="ws-ai-download-progress-track" aria-hidden="true"><div className="ws-ai-download-progress-fill ws-ai-download-progress-indeterminate" /></div>}</div> : null}{preparationFailed ? <p className="ws-ai-offline-status-recovery">You can try again or import an existing GGUF model.</p> : null}{localStatus.state !== 'ready' && !preparing ? <div className="ws-ai-offline-status-actions"><button type="button" onClick={() => setPrepareAttempt((current) => current + 1)}>{needsPreparation ? 'Prepare Offline AI' : 'Try Again'}</button></div> : null}</section> : null;
-  const importControl = mode === 'offline' && localStatus.state !== 'ready' ? <div className="ws-ai-local-import"><input ref={importInputRef} type="file" accept=".gguf" hidden onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (!file || importing) return; setImporting(true); setImportDiagnostic(undefined); const controller = new AbortController(); void webLocalAi.importLocalModel(file, controller.signal).then((result) => { if (result.status !== 'INSTALLED') { setImportDiagnostic(result.diagnostic ? diagnosticForError({ diagnostic: result.diagnostic }, result.diagnostic.code, result.diagnostic.message) : diagnosticForError(new Error('The local model import did not install the model.'), 'MODEL_IMPORT_FAILED')); return; } setImportDiagnostic(result.diagnostic ? diagnosticForError({ diagnostic: result.diagnostic }, result.diagnostic.code, result.diagnostic.message) : undefined); return webLocalAi.prepare(); }).then(() => localProvider.getRoutingStatus()).then((nextStatus) => setLocalStatus(nextStatus)).catch((error: unknown) => setImportDiagnostic(diagnosticForError(error, 'MODEL_IMPORT_FAILED', error instanceof Error ? error.message : 'The local model import failed.'))).finally(() => setImporting(false)); }} /><div className="ws-ai-local-import-row"><div><div className="ws-ai-local-import-title">Import existing model</div><div className="ws-ai-local-import-help">Use a GGUF model already stored on your device.</div></div><button type="button" disabled={importing} onClick={() => importInputRef.current?.click()}>{importing ? 'Validating model…' : 'Import GGUF model'}</button></div>{importDiagnostic ? <LocalAiDiagnosticCard diagnostic={importDiagnostic} /> : null}</div> : null;
-  const modePortal = header ? createPortal(<div className="ws-ai-header-mode" aria-label="AI processing mode"><div className="ws-ai-header-mode-status" role="status"><span>{status.modeLabel}</span><span aria-hidden="true">·</span><span>{status.processingLabel ?? status.routeLabel}</span></div><div className="ws-ai-header-mode-list" role="group" aria-label="AI processing mode">{MODES.map((item) => <button key={item} type="button" className={`ws-ai-header-mode-button${mode === item ? ' selected' : ''}`} aria-pressed={mode === item} onClick={() => choose(item)} title={item === 'offline' ? 'Use Local AI only. Never send this request online.' : item === 'online' ? 'Use Gemini online.' : 'Prefer local AI when executable; otherwise use Gemini.'}>{item.toUpperCase()}</button>)}</div>{mode === 'offline' && localStatus.state === 'unavailable' && !diagnostic && !preparing ? <span className="ws-ai-header-mode-detail">{needsPreparation ? 'Offline AI needs preparation.' : 'Offline AI could not be prepared automatically.'}</span> : null}<style>{`
-.ws-ai-header{min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
-.ws-ai-header-mode{flex:0 1 auto;min-width:0;max-width:62%;margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;box-sizing:border-box}
-.ws-ai-header-mode-status{min-width:0;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600;color:#6B7280}
-.ws-ai-header-mode-list{display:inline-flex;flex:0 0 auto;align-items:center;gap:3px;padding:3px;border:1px solid #E5E7EB;border-radius:8px;background:#F8F9FA}
-.ws-ai-header-mode-button{appearance:none;min-height:30px;border:1px solid transparent;border-radius:6px;padding:5px 8px;background:transparent;color:#4B5563;font:600 9px/1 var(--font,'Poppins',sans-serif);letter-spacing:.03em;cursor:pointer}
-.ws-ai-header-mode-button:hover{background:#E5E7EB;color:#111827}
-.ws-ai-header-mode-button:focus-visible{outline:2px solid #2563EB;outline-offset:1px}
-.ws-ai-header-mode-button.selected{background:#2563EB;color:#FFFFFF;border-color:#1D4ED8}
-.ws-ai-header-mode-detail{position:absolute;right:12px;top:100%;z-index:5;max-width:min(320px,calc(100% - 24px));padding:7px 9px;border:1px solid #FECACA;border-radius:8px;background:#FEF2F2;color:#991B1B;font-size:10px;line-height:1.4;box-sizing:border-box}
-.ws-ai-switch-offline{display:block;margin-top:8px;max-width:100%;padding:8px 11px;border:1px solid #BFDBFE;border-radius:8px;background:#EFF6FF;color:#1D4ED8;font:600 11px/1.2 var(--font,'Poppins',sans-serif);cursor:pointer}
-.ws-ai-switch-offline:hover{background:#DBEAFE}
-.ws-ai-switch-offline:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
-.ws-ai-offline-status{margin:10px 12px 0;padding:14px;border:1px solid #E5E7EB;border-radius:12px;background:#F8F9FA;box-shadow:0 1px 3px rgba(17,24,39,.06);box-sizing:border-box;color:#111827}
-.ws-ai-offline-status-heading{display:flex;align-items:center;gap:10px}
-.ws-ai-offline-status-icon{display:grid;place-items:center;width:32px;height:32px;border:1px solid #BFDBFE;border-radius:8px;background:#EFF6FF;color:#2563EB;font-size:15px}
-.ws-ai-offline-status-title{font-size:13px;font-weight:700;color:#111827}
-.ws-ai-offline-status-state{margin-top:2px;font-size:11px;font-weight:600;color:#4B5563}
-.ws-ai-offline-status p{margin:10px 0 0;font-size:11px;line-height:1.5;color:#4B5563}
-.ws-ai-offline-status-recovery{margin-top:3px!important;color:#6B7280!important}
-.ws-ai-download-progress{margin-top:11px}
-.ws-ai-download-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;line-height:1.3;color:#4B5563}
-.ws-ai-download-progress-meta strong{flex:0 0 auto;color:#1D4ED8;font-size:10px}
-.ws-ai-download-progress-track{position:relative;overflow:hidden;width:100%;height:7px;margin-top:7px;border:1px solid #DBEAFE;border-radius:999px;background:#E5E7EB;box-sizing:border-box}
-.ws-ai-download-progress-fill{height:100%;border-radius:inherit;background:#2563EB;transition:width 120ms linear}
-.ws-ai-download-progress-indeterminate{width:34%;animation:ws-ai-download-progress-slide 1.1s ease-in-out infinite}
-@keyframes ws-ai-download-progress-slide{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
-.ws-ai-offline-status-actions{display:flex;gap:8px;margin-top:11px}
-.ws-ai-offline-status-actions button{min-height:36px;border:1px solid #1D4ED8;border-radius:8px;padding:8px 11px;background:#2563EB;color:#FFFFFF;font:600 11px/1 var(--font,'Poppins',sans-serif);cursor:pointer}
-.ws-ai-offline-status-actions button:hover{background:#1D4ED8}
-.ws-ai-offline-status-actions button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
-.ws-ai-local-import{margin:8px 12px 0;padding:12px;border:1px solid #E5E7EB;border-radius:12px;background:#FFFFFF;box-sizing:border-box}
-.ws-ai-local-import-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ws-ai-local-import-title{font-size:11px;font-weight:700;color:#111827}
-.ws-ai-local-import-help{margin-top:2px;font-size:10px;line-height:1.4;color:#6B7280}
-.ws-ai-local-import-row button{flex:0 0 auto;min-height:34px;border:1px solid #BFDBFE;border-radius:8px;padding:7px 9px;background:#EFF6FF;color:#1D4ED8;font:600 10px/1 var(--font,'Poppins',sans-serif);cursor:pointer}
-.ws-ai-local-import-row button:hover{background:#DBEAFE}
-.ws-ai-local-import-row button:disabled{opacity:.55;cursor:wait}
-.ws-ai-local-import-row button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
-@media(max-width:680px){.ws-ai-header-mode{max-width:58%;gap:4px}.ws-ai-header-mode-status{display:none}.ws-ai-header-mode-list{gap:2px}.ws-ai-header-mode-button{padding:5px 6px;font-size:8px}}
-@media(max-width:520px){.ws-ai-local-import-row{align-items:flex-start;flex-direction:column}.ws-ai-local-import-row button{width:100%}}
-`}</style></div>, header) : null;
-  const diagnosticPortal = panel ? createPortal(<>{offlineStatusCard}{importControl}{diagnostic ? <LocalAiDiagnosticCard diagnostic={diagnostic} /> : null}</>, panel) : null;
-  return <>{modePortal}{diagnosticPortal}</>;
+
+interface Props {
+  profileId: string;
+  accountMode: 'salary_person' | 'contract' | 'contractor';
+}
+
+/**
+ * Work Social AI is online-only. Keep the established assistant, conversation
+ * history, account-mode isolation, voice controls and confirmation flow.
+ * Local-model selection/preparation and automatic fallback controls are retired.
+ */
+export function WorkSocialAiAssistant({ profileId, accountMode }: Props) {
+  return (
+    <BaseWorkSocialAiAssistant
+      key={`${profileId}:${accountMode}`}
+      profileId={profileId}
+      mode="online"
+      accountMode={accountMode}
+    />
+  );
 }

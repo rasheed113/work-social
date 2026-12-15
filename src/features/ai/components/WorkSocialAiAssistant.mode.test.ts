@@ -8,7 +8,8 @@ assert.match(assistant, /interface Props \{ profileId: string; mode: AiRoutingMo
 assert.match(assistant, /export function WorkSocialAiAssistant\(\{ profileId: _profileId, mode, accountMode \}: Props\)/);
 assert.match(assistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mode, undefined, onOfflineToken, accountMode\)/);
 assert.match(assistant, /confirmAiAction\(action\.id, accountMode\)/);
-assert.match(modeBridge, /BaseWorkSocialAiAssistant key=\{\x60\$\{profileId\}:\$\{accountMode\}\x60\} profileId=\{profileId\} mode=\{mode\} accountMode=\{accountMode\}/);
-assert.match(modeBridge, /AiChatModeBridge mode=\{mode\} onModeChange=\{setMode\}/);
+assert.match(modeBridge, /BaseWorkSocialAiAssistant[\s\S]*mode="online"[\s\S]*accountMode=\{accountMode\}/);
+assert.doesNotMatch(modeBridge, /AiChatModeBridge|\\bOFFLINE\\b|\\bAUTO\\b|Switch to Offline|\\boffline\\b/i);
+assert.match(modeBridge, /key=\{\x60\$\{profileId\}:\$\{accountMode\}\x60\}/);
 
-console.log('AI routing and Account / Work Mode propagation contract passed.');
+console.log('AI online-only routing and Account / Work Mode propagation contract passed.');
