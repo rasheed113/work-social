@@ -33,7 +33,8 @@ assert.match(inbox, /rpc\('edit_message',\{p_message_id:targetId,p_content:text\
 assert.match(inbox, /setMessages\(current=>current\.map\(message=>message\.id===targetId\?\{\.\.\.message,\.\.\.updated\}:message\)\)/, 'Edited message must update from the RPC result immediately');
 assert.match(inbox, /rpc\('delete_message_for_me',\{p_message_id:id\}\)/, 'Delete for me must call its database RPC');
 assert.match(inbox, /rpc\('delete_message_for_everyone',\{p_message_id:id\}\)/, 'Delete for everyone must call its database RPC');
-assert.match(inbox, /Are you sure you want to delete this message/, 'Message deletion must show a confirmation dialog');
+assert.match(inbox, /<h2 id="delete-message-title"[^>]*>Delete message\?<\/h2>/, 'Message deletion must show a clearly titled confirmation dialog');
+assert.match(inbox, /Choose where you want this message deleted/, 'Message deletion dialog must explain the choice before destructive actions');
 assert.match(inbox, /<small>Edited<\/small>/, 'Edited messages must display the Edited label');
 assert.match(inbox, /ws-message-selection-guard/,'Message text selection must be disabled on long press surfaces');
 assert.match(inbox, /maxHeight:'min\(70dvh,520px\)'/,'Message action popup must stay within the viewport');
