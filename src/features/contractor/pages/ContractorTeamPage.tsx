@@ -203,6 +203,7 @@ export function ContractorTeamPage({ profileId, teamNumber }: Props) {
 @media (max-width:560px){.ctd-hero-grid{align-items:flex-start}.ctd-actions{flex-direction:column}.ctd-add{padding:0 9px}.ctd-work-row{align-items:flex-start}.ctd-work-total{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.contractor-team-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 /* Readable Team Dashboard cards and Premium Team History */
+.ctd-panel-backdrop:has(.ctd-history-modal){align-items:center;padding:16px 14px}
 .ctd-summary-card{min-height:112px;padding:13px 14px}
 .ctd-card-icon{width:32px;height:32px;font-size:15px}
 .ctd-card-label{font-size:10px;letter-spacing:.09em}
