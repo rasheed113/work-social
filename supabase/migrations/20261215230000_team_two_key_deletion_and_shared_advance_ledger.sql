@@ -127,21 +127,36 @@ with scope as (
   select pm.worker_profile_id,sum(pm.amount)::numeric(24,4) paid
   from public.contractor_team_worker_payments pm join scope s on s.team_id=pm.team_id
   where pm.deleted_at is null group by pm.worker_profile_id
-), earned_by_worker as (
-  select e.worker_profile_id,sum(e.total)::numeric(24,4) earned
+), hidden_earnings as (
+  select e.worker_profile_id,sum(e.total)::numeric(24,4) hidden_earned
   from public.worker_team_work_entries e join scope s on s.team_id=e.team_id
-  where e.lifecycle_state='active' and e.worker_permanently_deleted_at is null
+  where e.lifecycle_state='active' and e.contractor_deleted_at is not null and e.worker_permanently_deleted_at is null
   group by e.worker_profile_id
-), advance as (
-  select coalesce(sum(greatest(pw.paid-coalesce(ew.earned,0),0)),0)::numeric(24,4) balance
-  from paid_by_worker pw left join earned_by_worker ew on ew.worker_profile_id=pw.worker_profile_id
+), visible_payables as (
+  select py.worker_profile_id,sum(py.payable_amount)::numeric(24,4) visible_payable
+  from public.contractor_team_worker_payables py join scope s on s.team_id=py.team_id
+  where py.contractor_deleted_at is null
+  group by py.worker_profile_id
+), worker_ids as (
+  select worker_profile_id from paid_by_worker
+  union select worker_profile_id from hidden_earnings
+  union select worker_profile_id from visible_payables
+), balances as (
+  select
+    coalesce(sum(greatest(greatest(coalesce(pb.paid,0)-coalesce(he.hidden_earned,0),0)-coalesce(vp.visible_payable,0),0)),0)::numeric(24,4) advance_balance,
+    coalesce(sum(greatest(coalesce(vp.visible_payable,0)-greatest(coalesce(pb.paid,0)-coalesce(he.hidden_earned,0),0),0)),0)::numeric(24,4) due_balance
+  from worker_ids ids
+  left join paid_by_worker pb on pb.worker_profile_id=ids.worker_profile_id
+  left join hidden_earnings he on he.worker_profile_id=ids.worker_profile_id
+  left join visible_payables vp on vp.worker_profile_id=ids.worker_profile_id
 )
-select p.payable,activity.total_paid,advance.balance,activity.total_paid,
-       greatest(p.payable-settled.applied,0)::numeric(24,4),
+select p.payable,activity.total_paid,balances.advance_balance,activity.total_paid,
+       balances.due_balance,
        case when p.payable=0 then 0::numeric else round((least(settled.applied,p.payable)/p.payable)*100,2) end
-from p,settled,activity,advance;
+from p,settled,activity,balances;
 $$;
 revoke all on function public.get_contractor_team_finance_summary(bigint,timestamptz,timestamptz) from public,anon;
+grant execute on function public.get_contractor_team_finance_summary(bigint,timestamptz,timestamptz) to authenticated;revoke all on function public.get_contractor_team_finance_summary(bigint,timestamptz,timestamptz) from public,anon;
 grant execute on function public.get_contractor_team_finance_summary(bigint,timestamptz,timestamptz) to authenticated;
 
 create or replace function public.get_contractor_team_worker_finance(p_team_number bigint,p_worker_profile_id uuid,p_start timestamptz,p_end timestamptz)
@@ -162,21 +177,29 @@ with scope as (
   select coalesce(sum(pm.amount),0)::numeric(24,4) total_paid
   from public.contractor_team_worker_payments pm join scope s on s.team_id=pm.team_id
   where pm.worker_profile_id=p_worker_profile_id and pm.paid_at>=p_start and pm.paid_at<p_end and pm.deleted_at is null
-), earned as (
+), hidden_earned as (
   select coalesce(sum(e.total),0)::numeric(24,4) total
   from public.worker_team_work_entries e join scope s on s.team_id=e.team_id
-  where e.worker_profile_id=p_worker_profile_id and e.lifecycle_state='active' and e.worker_permanently_deleted_at is null
+  where e.worker_profile_id=p_worker_profile_id and e.lifecycle_state='active'
+    and e.contractor_deleted_at is not null and e.worker_permanently_deleted_at is null
+), visible_payable as (
+  select coalesce(sum(py.payable_amount),0)::numeric(24,4) total
+  from public.contractor_team_worker_payables py join scope s on s.team_id=py.team_id
+  where py.worker_profile_id=p_worker_profile_id and py.contractor_deleted_at is null
 ), all_paid as (
   select coalesce(sum(pm.amount),0)::numeric(24,4) total
   from public.contractor_team_worker_payments pm join scope s on s.team_id=pm.team_id
   where pm.worker_profile_id=p_worker_profile_id and pm.deleted_at is null
-), advance as (
-  select greatest(all_paid.total-earned.total,0)::numeric(24,4) balance from all_paid cross join earned
+), balance as (
+  select greatest(greatest(all_paid.total-hidden_earned.total,0)-visible_payable.total,0)::numeric(24,4) advance,
+         greatest(visible_payable.total-greatest(all_paid.total-hidden_earned.total,0),0)::numeric(24,4) due
+  from all_paid cross join hidden_earned cross join visible_payable
 )
-select p.payable,activity.total_paid,advance.balance,activity.total_paid,
-       greatest(p.payable-settled.applied,0)::numeric(24,4),
+select p.payable,activity.total_paid,balance.advance,activity.total_paid,
+       balance.due,
        case when p.payable=0 then 0::numeric else round((least(settled.applied,p.payable)/p.payable)*100,2) end
-from p,settled,activity,advance;
+from p,settled,activity,balance;
 $$;
 revoke all on function public.get_contractor_team_worker_finance(bigint,uuid,timestamptz,timestamptz) from public,anon;
+grant execute on function public.get_contractor_team_worker_finance(bigint,uuid,timestamptz,timestamptz) to authenticated;revoke all on function public.get_contractor_team_worker_finance(bigint,uuid,timestamptz,timestamptz) from public,anon;
 grant execute on function public.get_contractor_team_worker_finance(bigint,uuid,timestamptz,timestamptz) to authenticated;
