@@ -151,3 +151,10 @@ assert.ok(
 );
 
 console.log('Worker, Contractor, Salary Person, Team navigation, online-only AI and light finance regression tests passed.');
+
+
+const globalRouter = readFileSync('src/app/Router.tsx', 'utf8');
+assert.ok(globalRouter.includes('className="ws-invite-trigger"') && globalRouter.includes('aria-label="Invite friends"'), 'Global header must expose an accessible Invite Friends action');
+assert.ok(globalRouter.includes('Copy Invite Link') && globalRouter.includes('shareOnWhatsApp') && globalRouter.includes('More Sharing Options'), 'Invite menu must provide copy, WhatsApp, and native share actions');
+assert.ok(globalRouter.includes('window.location.origin') && globalRouter.includes('navigator.share'), 'Invite actions must share the real deployed app origin and use the native share sheet when supported');
+assert.ok(globalRouter.includes('https://wa.me/?text=') && globalRouter.includes('navigator.clipboard?.writeText'), 'WhatsApp and clipboard sharing must use working platform APIs');
