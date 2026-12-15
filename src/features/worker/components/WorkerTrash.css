@@ -1,0 +1,184 @@
+/* Trash folder — responsive cards and readable text. Presentation only. */
+.worker-trash-page,
+.worker-trash-page * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.worker-trash-page {
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+.worker-trash-page h1,
+.worker-trash-page h2,
+.worker-trash-page h3,
+.worker-trash-page p,
+.worker-trash-page strong {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.worker-trash-header > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.worker-trash-header > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.worker-trash-entry-card {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  padding: clamp(14px, 3vw, 20px) !important;
+  border-color: #E5E7EB !important;
+  border-radius: 14px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, .05) !important;
+}
+
+.worker-trash-entry-heading {
+  width: 100%;
+  gap: 10px !important;
+}
+
+.worker-trash-entry-copy {
+  flex: 1 1 220px;
+}
+
+.worker-trash-entry-title {
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-weight: 700;
+  color: #111827;
+}
+
+.worker-trash-entry-meta {
+  line-height: 1.55;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #4B5563 !important;
+  font-size: 12px;
+}
+
+.worker-trash-status {
+  align-self: flex-start;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.worker-trash-actions {
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch;
+}
+
+.worker-trash-actions button,
+.worker-trash-confirm-actions button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 9px 10px;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.worker-trash-actions button:first-child {
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+  background: #EFF6FF;
+}
+
+.worker-trash-actions button:nth-child(2),
+.worker-trash-confirm-actions button:last-child {
+  color: #B91C1C;
+  border-color: #FECACA;
+  background: #FEF2F2;
+}
+
+.worker-trash-actions button:last-child {
+  color: #374151;
+  border-color: #D1D5DB;
+  background: #F9FAFB;
+}
+
+.worker-trash-confirm-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.worker-trash-history-list > div {
+  min-width: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.worker-trash-page [role="alertdialog"] {
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 560px) {
+  .worker-trash-page {
+    padding-inline: 12px !important;
+  }
+
+  .worker-trash-header {
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .worker-trash-header h1 {
+    font-size: clamp(26px, 8vw, 34px) !important;
+    line-height: 1.15;
+  }
+
+  .worker-trash-entry-heading {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .worker-trash-status {
+    align-self: flex-start;
+  }
+
+  .worker-trash-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .worker-trash-actions button:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .worker-trash-confirm-actions {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .worker-trash-header {
+    flex-direction: column;
+  }
+
+  .worker-trash-header > button {
+    align-self: flex-start;
+  }
+
+  .worker-trash-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .worker-trash-actions button:last-child {
+    grid-column: auto;
+  }
+}
