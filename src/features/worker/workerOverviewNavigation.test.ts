@@ -5,6 +5,7 @@ const overview = readFileSync('src/features/worker/pages/WorkerOverviewPage.tsx'
 const navigation = readFileSync('src/features/worker/components/WorkerNavigation.tsx', 'utf8');
 const router = readFileSync('src/app/Router.tsx', 'utf8');
 const sharedNavigationCss = readFileSync('src/app/social-navigation-compact.css', 'utf8');
+const workerHouseAuditCss = readFileSync('src/features/worker/worker-workhouse-audit.css', 'utf8');
 const aiAssistantMode = readFileSync('src/features/ai/components/WorkSocialAiAssistantWithMode.tsx', 'utf8');
 
 assert.equal(
@@ -25,12 +26,17 @@ assert.ok(
   'Finance and Settings must remain available in the Worker navigation',
 );
 assert.ok(
-  navigation.includes('.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item,.work-social-router-shell > nav.wn-bottom-nav .wn-bottom-nav__item span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}'),
-  'Worker bottom navigation labels must retain readable high-contrast text',
+  navigation.includes("import '../worker-workhouse-audit.css'") &&
+    workerHouseAuditCss.includes('.work-social-router-shell > nav[aria-label="Worker navigation"]') &&
+    workerHouseAuditCss.includes('color: var(--work-house-ink) !important') &&
+    workerHouseAuditCss.includes('background: #FFFFFF !important'),
+  'Worker bottom navigation must use the light Uniform Design System with readable dark labels',
 );
 assert.ok(
-  navigation.includes("background:active?'#1D4ED8':'#1F2937'") && navigation.includes("nav.wn-bottom-nav{background:#111827!important") && navigation.includes("[aria-current='page']{color:#FFFFFF!important"),
-  'Worker navigation must use visible dark surfaces and a distinct active state',
+  workerHouseAuditCss.includes('.wn-bottom-nav__item[aria-current="page"]') &&
+    workerHouseAuditCss.includes('background: var(--work-house-blue) !important') &&
+    workerHouseAuditCss.includes('-webkit-text-fill-color: #FFFFFF !important'),
+  'Worker navigation must show a blue active destination with high-contrast white text',
 );
 assert.ok(
   router.includes("route==='work'?<WorkerNavigation/>"),

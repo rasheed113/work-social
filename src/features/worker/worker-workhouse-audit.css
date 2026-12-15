@@ -1,0 +1,212 @@
+/* Work House visual consistency and responsive layout safeguards.
+   Scoped to the Worker navigation shell so Social and Contractor surfaces remain untouched. */
+.work-social-router-shell:has(> nav[aria-label="Worker navigation"]) {
+  --work-house-blue: #2563EB;
+  --work-house-ink: #111827;
+  --work-house-muted: #4B5563;
+  --work-house-border: #E5E7EB;
+}
+
+/* Uniform light navigation: keep every label legible on mobile. */
+.work-social-router-shell > nav[aria-label="Worker navigation"] {
+  background: #FFFFFF !important;
+  color: var(--work-house-ink) !important;
+  border: 1px solid var(--work-house-border) !important;
+  box-shadow: 0 -4px 18px rgba(17,24,39,.10) !important;
+  padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+}
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item,
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item span {
+  color: var(--work-house-ink) !important;
+  -webkit-text-fill-color: var(--work-house-ink) !important;
+}
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item {
+  background: #FFFFFF !important;
+  border-color: #E5E7EB !important;
+  min-height: 48px !important;
+  gap: 4px !important;
+}
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item[aria-current="page"] {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: var(--work-house-blue) !important;
+  border-color: var(--work-house-blue) !important;
+}
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item[aria-current="page"] span {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+.work-social-router-shell > nav[aria-label="Worker navigation"] .wn-bottom-nav__item span:not([aria-hidden="true"]) {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  overflow-wrap: anywhere;
+}
+
+/* Work House home: prevent the action row from squeezing Delete All into a narrow column. */
+.work-social-router-shell .worker-home { min-width: 0; }
+.work-social-router-shell .worker-home__hero,
+.work-social-router-shell .worker-home__section,
+.work-social-router-shell .worker-home__resource { min-width: 0; }
+.work-social-router-shell .worker-home__description,
+.work-social-router-shell .worker-home__section-copy { overflow-wrap: anywhere; }
+.work-social-router-shell .worker-home__private { font-size: 10px !important; }
+.work-social-router-shell .worker-home__actions { min-width: 0; }
+.work-social-router-shell .worker-home__button,
+.work-social-router-shell .worker-home__card-button { min-width: 0; white-space: normal; line-height: 1.25; }
+@media (max-width: 430px) {
+  .work-social-router-shell .worker-home__actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    max-width: 100% !important;
+  }
+  .work-social-router-shell .worker-home__actions > * { min-width: 0; width: 100%; }
+  .work-social-router-shell .worker-home__button { min-height: 42px !important; padding: 7px 8px !important; font-size: 11px !important; overflow-wrap: anywhere; }
+  .work-social-router-shell .worker-home__resource-grid { grid-template-columns: minmax(0,1fr) !important; }
+}
+
+/* Summary cards: resilient grid sizing and readable supporting metrics. */
+.work-social-router-shell .worker-summary,
+.work-social-router-shell .worker-summary__card,
+.work-social-router-shell .worker-summary__lifetime { min-width: 0; }
+.work-social-router-shell .worker-summary__label,
+.work-social-router-shell .worker-summary__period,
+.work-social-router-shell .worker-summary__mini-meta,
+.work-social-router-shell .worker-summary__metric,
+.work-social-router-shell .worker-summary__legend,
+.work-social-router-shell .worker-summary__week-caption,
+.work-social-router-shell .worker-summary__week-status,
+.work-social-router-shell .worker-summary__lifetime-copy { overflow-wrap: anywhere; }
+.work-social-router-shell .worker-summary__label,
+.work-social-router-shell .worker-summary__period,
+.work-social-router-shell .worker-summary__mini-meta,
+.work-social-router-shell .worker-summary__metric,
+.work-social-router-shell .worker-summary__legend,
+.work-social-router-shell .worker-summary__week-caption,
+.work-social-router-shell .worker-summary__week-status,
+.work-social-router-shell .worker-summary__lifetime-copy { font-size: 11px !important; line-height: 1.35 !important; }
+.work-social-router-shell .worker-summary__metric-copy { min-width: 0; }
+.work-social-router-shell .worker-summary__metric strong { flex: 0 0 auto; }
+@media (max-width: 560px) {
+  .work-social-router-shell .worker-summary { grid-template-columns: minmax(0,1fr) !important; gap: 9px !important; padding: 9px !important; border-radius: 18px !important; }
+  .work-social-router-shell .worker-summary__card--week,
+  .work-social-router-shell .worker-summary__card--today,
+  .work-social-router-shell .worker-summary__card--month,
+  .work-social-router-shell .worker-summary__lifetime { grid-column: 1 / -1 !important; min-width: 0 !important; }
+  .work-social-router-shell .worker-summary__card--week { min-height: 0 !important; padding: 13px !important; }
+  .work-social-router-shell .worker-summary__card--today,
+  .work-social-router-shell .worker-summary__card--month { padding: 12px !important; }
+  .work-social-router-shell .worker-summary__mini-meta { display: flex; flex-wrap: wrap; gap: 5px 10px; }
+  .work-social-router-shell .worker-summary__metrics { gap: 6px !important; }
+  .work-social-router-shell .worker-summary__metric { min-width: 0; }
+}
+
+/* Work entry history cards: keep long item names, sizes and dates from colliding. */
+.work-social-router-shell .worker-entry-list,
+.work-social-router-shell .worker-entry-list__card,
+.work-social-router-shell .worker-entry-list__main { min-width: 0; }
+.work-social-router-shell .worker-entry-list__group-label { font-size: 11px !important; line-height: 1.3; flex-wrap: wrap; }
+.work-social-router-shell .worker-entry-list__tag { font-size: 10px !important; }
+.work-social-router-shell .worker-entry-list__name { min-width: 0; }
+.work-social-router-shell .worker-entry-list__meta,
+.work-social-router-shell .worker-entry-list__team-meta { font-size: 11px !important; line-height: 1.4 !important; overflow-wrap: anywhere; }
+.work-social-router-shell .worker-entry-list__name-text { overflow-wrap: anywhere; }
+.work-social-router-shell .worker-entry-list__amount { max-width: min(42vw, 150px); overflow-wrap: anywhere; }
+@media (max-width: 390px) {
+  .work-social-router-shell .worker-entry-list__row { grid-template-columns: minmax(0,1fr) auto !important; gap: 7px !important; }
+  .work-social-router-shell .worker-entry-list__meta,
+  .work-social-router-shell .worker-entry-list__team-meta { font-size: 10.5px !important; }
+  .work-social-router-shell .worker-entry-list__amount { min-width: 0 !important; max-width: 34vw; padding: 6px !important; font-size: 14px !important; }
+}
+
+/* Dialogs remain inside the visible viewport and respect mobile safe areas. */
+.work-social-router-shell .worker-home [role="dialog"][aria-labelledby="new-work-entry-title"],
+.work-social-router-shell .worker-home [role="dialog"][aria-labelledby="work-entry-details-title"] {
+  width: min(100%, 560px) !important;
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+@media (max-width: 560px) {
+  .work-social-router-shell .worker-home [role="dialog"][aria-labelledby="new-work-entry-title"],
+  .work-social-router-shell .worker-home [role="dialog"][aria-labelledby="work-entry-details-title"] {
+    max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    padding: 13px !important;
+    border-radius: 18px !important;
+  }
+  .work-social-router-shell .worker-home [role="dialog"][aria-labelledby="work-entry-details-title"] dl {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+    gap: 10px !important;
+  }
+  .work-social-router-shell .worker-home [role="dialog"][aria-labelledby="work-entry-details-title"] dd {
+    overflow-wrap: anywhere;
+  }
+  .work-social-router-shell .work-size-picker-panel,
+  .work-social-router-shell [role="dialog"][aria-labelledby="edit-size-picker-title"] {
+    max-height: calc(82dvh - env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 370px) {
+  .work-social-router-shell .work-size-picker-panel > div > div[style*="repeat(4"],
+  .work-social-router-shell [role="dialog"][aria-labelledby="edit-size-picker-title"] > div > div[style*="repeat(4"] {
+    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  }
+}
+
+/* Clear keyboard focus and honor reduced-motion preferences. */
+.work-social-router-shell .worker-home button:focus-visible,
+.work-social-router-shell .worker-entry-list button:focus-visible,
+.work-social-router-shell .worker-summary button:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-social-router-shell .worker-home *,
+  .work-social-router-shell .worker-summary *,
+  .work-social-router-shell .worker-entry-list * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* Align decorative Work House surfaces with the approved blue/neutral palette. */
+.work-social-router-shell .worker-home__hero,
+.work-social-router-shell .worker-home__section,
+.work-social-router-shell .worker-summary {
+  border-color: rgba(37,99,235,.16) !important;
+}
+.work-social-router-shell .worker-home__hero {
+  background: linear-gradient(145deg,#FFFFFF 0%,#F8FAFF 100%) !important;
+  box-shadow: 0 8px 22px rgba(17,24,39,.06), inset 0 1px 0 #FFFFFF !important;
+}
+.work-social-router-shell .worker-home__eyebrow,
+.work-social-router-shell .worker-home__eyebrow::before,
+.work-social-router-shell .worker-home__resource-icon { color: #2563EB !important; }
+.work-social-router-shell .worker-home__button--primary {
+  border-color: #2563EB !important;
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 12px rgba(37,99,235,.18) !important;
+}
+.work-social-router-shell .worker-home__resource--team,
+.work-social-router-shell .worker-home__resource--finance,
+.work-social-router-shell .worker-home__resource--diary {
+  --resource-accent: 37,99,235 !important;
+  border-color: rgba(37,99,235,.16) !important;
+  background: linear-gradient(145deg,#FFFFFF,#F8FAFF) !important;
+}
+.work-social-router-shell .worker-home__resource:hover {
+  border-color: rgba(37,99,235,.28) !important;
+}
+.work-social-router-shell .worker-summary {
+  background: linear-gradient(145deg,#FFFFFF,#F8FAFC) !important;
+  box-shadow: 0 8px 22px rgba(17,24,39,.06), inset 0 1px 0 #FFFFFF !important;
+}
+.work-social-router-shell .worker-summary__card,
+.work-social-router-shell .worker-summary__card--week,
+.work-social-router-shell .worker-summary__lifetime {
+  border-color: rgba(37,99,235,.16) !important;
+  background: linear-gradient(145deg,#FFFFFF,#F8FAFF) !important;
+  color: #111827 !important;
+}
+.work-social-router-shell .worker-summary__card--week { --accent: 37,99,235 !important; }
+.work-social-router-shell .worker-summary__card:focus-visible { outline-color: #2563EB !important; }
