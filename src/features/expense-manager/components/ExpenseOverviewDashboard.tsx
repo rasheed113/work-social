@@ -151,6 +151,25 @@ export function ExpenseOverviewDashboard({ onNavigate }: ExpenseOverviewDashboar
         @keyframes expense-shimmer{to{background-position:-200% 0}}
         @media (min-width:700px){.expense-overview__metric{grid-column:span 4}.expense-overview__half{grid-column:span 6}.expense-overview__wide{grid-column:span 12}.expense-overview__balance{grid-column:span 12}}
         @media (max-width:460px){.expense-overview__toolbar{align-items:stretch}.expense-overview__period-label{min-width:112px;font-size:12px}.expense-overview__spending{gap:12px}.expense-overview__donut{width:108px;height:108px;flex-basis:108px}.expense-overview__donut::after{inset:24px}}
+
+        /* Overview cards: minimum readable type scale across desktop and mobile. */
+        .expense-overview__eyebrow{font-size:11px;color:#e5e7eb}
+        .expense-overview__balance-meta{font-size:12px;color:#e5e7eb}
+        .expense-overview__currency-pill{font-size:10px;color:#fff}
+        .expense-overview__metric-label,.expense-overview__budget-head{font-size:11px;color:#475569}
+        .expense-overview__metric-note,.expense-overview__budget-meta{font-size:11px;color:#64748b}
+        .expense-overview__card-action{font-size:11px}
+        .expense-overview__legend-name,.expense-overview__legend-value{font-size:11px}
+        .expense-overview__row-title{font-size:12px}
+        .expense-overview__row-sub{font-size:11px;color:#64748b}
+        .expense-overview__row-amount{font-size:12px}
+        .expense-overview__empty-mini,.expense-overview__empty-copy,.expense-overview__error{font-size:12px;line-height:1.55}
+        @media(max-width:460px){
+          .expense-overview__metric-label,.expense-overview__budget-head,.expense-overview__legend-name,.expense-overview__legend-value{font-size:10px}
+          .expense-overview__row-title,.expense-overview__row-amount{font-size:12px}
+          .expense-overview__row-sub,.expense-overview__metric-note,.expense-overview__budget-meta{font-size:11px}
+        }
+
       `}</style>
 
       <div className="expense-overview__toolbar">
