@@ -119,12 +119,13 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const deleteStatus = async (row: StatusRow) => {
     if (row.profile_id !== profileId) return;
     setError(null);
-    const { error: deleteError } = await supabase.from('work_social_statuses').delete().eq('id', row.id).eq('profile_id', profileId);
-    if (deleteError) { setError(deleteError.message); return; }
+    // Remove the private object first so any previously issued signed URL is revoked.
     if (row.media_path) {
       const { error: storageError } = await supabase.storage.from(BUCKET).remove([row.media_path]);
-      if (storageError) setError(`Update delete ho gaya, lekin media cleanup pending hai: ${storageError.message}`);
+      if (storageError) { setError(storageError.message); return; }
     }
+    const { error: deleteError } = await supabase.from('work_social_statuses').delete().eq('id', row.id).eq('profile_id', profileId);
+    if (deleteError) { setError(`Media removed, but the status row could not be deleted: ${deleteError.message}`); await load(); return; }
     setActive(null); await load();
   };
 
