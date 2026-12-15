@@ -1,0 +1,352 @@
+name: test-pr252-migration
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/pr252-migration-postgres
+    paths:
+      - .github/workflows/test-pr252-migration.yml
+      - supabase/migrations/20261216000000_consolidate_signup_trigger_and_restrict_anon_rpc_execute.sql
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-pr252-migration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres-migration-test:
+    name: Temporary PostgreSQL migration, signup and ACL test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pr252_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pr252_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pr252_test
+
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+
+      - name: Confirm temporary PostgreSQL service is ready
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "select version();"
+
+      - name: Create isolated Supabase-like schema, roles, old functions and both old triggers
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          \echo '=== Creating test-only roles and minimal schema ==='
+          do $$
+          begin
+            if not exists (select 1 from pg_roles where rolname = 'anon') then
+              create role anon nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+              create role authenticated nologin;
+            end if;
+          end
+          $$;
+
+          create schema auth;
+          create table auth.users (
+            id uuid primary key,
+            email text,
+            raw_user_meta_data jsonb not null default '{}'::jsonb
+          );
+
+          create table public.profiles (
+            id uuid primary key,
+            username text not null unique,
+            display_name text not null
+          );
+
+          create table public.user_settings (
+            profile_id uuid primary key references public.profiles(id)
+          );
+
+          \echo '=== Installing the historical handle_new_user() implementation ==='
+          create function public.handle_new_user()
+          returns trigger
+          language plpgsql
+          as $$
+          begin
+            insert into public.profiles (id, username, display_name)
+            values (
+              new.id,
+              coalesce(
+                nullif(split_part(new.email, '@', 1), ''),
+                'user_' || substr(new.id::text, 1, 8)
+              ),
+              coalesce(
+                nullif(new.raw_user_meta_data ->> 'display_name', ''),
+                coalesce(split_part(new.email, '@', 1), 'New User')
+              )
+            )
+            on conflict (id) do nothing;
+
+            insert into public.user_settings (profile_id)
+            values (new.id)
+            on conflict (profile_id) do nothing;
+
+            return new;
+          end;
+          $$;
+
+          \echo '=== Installing the historical handle_new_user_profile() implementation ==='
+          create function public.handle_new_user_profile()
+          returns trigger
+          language plpgsql
+          as $$
+          declare
+            base_username text;
+            final_username text;
+            base_display_name text;
+          begin
+            base_display_name := coalesce(
+              nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+              split_part(coalesce(new.email, 'user'), '@', 1)
+            );
+
+            base_username := lower(regexp_replace(
+              coalesce(
+                nullif(trim(new.raw_user_meta_data ->> 'user_name'), ''),
+                split_part(coalesce(new.email, 'user'), '@', 1)
+              ),
+              '[^a-zA-Z0-9_]+',
+              '_',
+              'g'
+            ));
+
+            base_username := left(nullif(trim(base_username, '_'), ''), 24);
+            if base_username is null then
+              base_username := 'user';
+            end if;
+
+            final_username := base_username;
+            if exists (
+              select 1 from public.profiles where username = final_username
+            ) then
+              final_username := left(base_username, 16) || '_' ||
+                substr(replace(new.id::text, '-', ''), 1, 8);
+            end if;
+
+            insert into public.profiles (id, username, display_name)
+            values (new.id, final_username, base_display_name)
+            on conflict (id) do nothing;
+
+            insert into public.user_settings (profile_id)
+            values (new.id)
+            on conflict (profile_id) do nothing;
+
+            return new;
+          end;
+          $$;
+
+          \echo '=== Creating stubs for the three RPCs and trigger-only function ==='
+          create function public.add_worker_team_finance_received(bigint, numeric, timestamp with time zone, text)
+          returns void language plpgsql as $$ begin return; end; $$;
+
+          create function public.create_direct_conversation(uuid)
+          returns void language plpgsql as $$ begin return; end; $$;
+
+          create function public.get_worker_team_finance_earnings_history(bigint, text)
+          returns void language plpgsql as $$ begin return; end; $$;
+
+          create function public.touch_conversation_on_message()
+          returns trigger language plpgsql as $$ begin return new; end; $$;
+
+          \echo '=== Attaching both historical signup triggers (pre-migration state) ==='
+          create trigger on_auth_user_created
+          after insert on auth.users
+          for each row execute function public.handle_new_user();
+
+          create trigger on_auth_user_created_profile
+          after insert on auth.users
+          for each row execute function public.handle_new_user_profile();
+
+          do $$
+          declare
+            trigger_count integer;
+          begin
+            select count(*) into trigger_count
+            from pg_trigger
+            where tgrelid = 'auth.users'::regclass
+              and not tgisinternal;
+
+            if trigger_count <> 2 then
+              raise exception 'Expected 2 historical signup triggers before migration; found %', trigger_count;
+            end if;
+            raise notice 'PASS: both historical signup triggers are present before migration';
+          end;
+          $$;
+          SQL
+
+      - name: Apply PR #252 migration to temporary PostgreSQL (stop immediately on SQL error)
+        run: |
+          set -euo pipefail
+          echo "=== Applying PR #252 migration to ephemeral PostgreSQL only ==="
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261216000000_consolidate_signup_trigger_and_restrict_anon_rpc_execute.sql
+          echo "PASS: migration SQL executed without errors."
+
+      - name: Simulate fake signups and verify profile plus settings rows
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          \echo '=== Verify exactly one signup trigger remains and targets merged function ==='
+          select t.tgname, p.proname as trigger_function
+          from pg_trigger t
+          join pg_proc p on p.oid = t.tgfoid
+          where t.tgrelid = 'auth.users'::regclass
+            and not t.tgisinternal
+          order by t.tgname;
+
+          do $$
+          declare
+            trigger_count integer;
+            correct_target_count integer;
+          begin
+            select count(*) into trigger_count
+            from pg_trigger
+            where tgrelid = 'auth.users'::regclass
+              and not tgisinternal;
+
+            select count(*) into correct_target_count
+            from pg_trigger
+            where tgrelid = 'auth.users'::regclass
+              and not tgisinternal
+              and tgfoid = 'public.handle_new_user_profile()'::regprocedure;
+
+            if trigger_count <> 1 or correct_target_count <> 1 then
+              raise exception 'Expected exactly one signup trigger targeting handle_new_user_profile(); found total %, target %',
+                trigger_count, correct_target_count;
+            end if;
+            raise notice 'PASS: exactly one signup trigger remains and targets handle_new_user_profile()';
+          end;
+          $$;
+
+          \echo '=== Insert fake users through auth.users signup trigger ==='
+          insert into auth.users (id, email, raw_user_meta_data)
+          values
+            (
+              '11111111-1111-4111-8111-111111111111',
+              'fake.signup@example.test',
+              '{"user_name":"Boss.Test_01","display_name":"Boss Display","full_name":"Full Name Should Lose"}'::jsonb
+            ),
+            (
+              '22222222-2222-4222-8222-222222222222',
+              'legacy.user@example.test',
+              '{"full_name":"Legacy Full Name"}'::jsonb
+            );
+
+          \echo '=== Actual rows created by signup trigger ==='
+          select id, username, display_name
+          from public.profiles
+          order by id;
+
+          select profile_id
+          from public.user_settings
+          order by profile_id;
+
+          do $$
+          begin
+            if not exists (
+              select 1 from public.profiles
+              where id = '11111111-1111-4111-8111-111111111111'
+                and username = 'boss_test_01'
+                and display_name = 'Boss Display'
+            ) then
+              raise exception 'Fake signup #1 profile mismatch: expected username boss_test_01 and display name Boss Display';
+            end if;
+
+            if not exists (
+              select 1 from public.profiles
+              where id = '22222222-2222-4222-8222-222222222222'
+                and username = 'legacy_user'
+                and display_name = 'Legacy Full Name'
+            ) then
+              raise exception 'Fake signup #2 profile mismatch: expected legacy username fallback and full_name display name';
+            end if;
+
+            if (select count(*) from public.user_settings
+                where profile_id in (
+                  '11111111-1111-4111-8111-111111111111',
+                  '22222222-2222-4222-8222-222222222222'
+                )) <> 2 then
+              raise exception 'Expected user_settings rows for both fake users';
+            end if;
+
+            raise notice 'PASS: fake signup profile username/display_name and user_settings rows verified';
+          end;
+          $$;
+          SQL
+
+      - name: Print and assert anon/authenticated EXECUTE permissions for all six functions
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          \echo '=== Permission query results (false/true expected for anon/authenticated) ==='
+          with functions(function_name, function_oid) as (
+            values
+              ('add_worker_team_finance_received', to_regprocedure('public.add_worker_team_finance_received(bigint,numeric,timestamp with time zone,text)')),
+              ('create_direct_conversation', to_regprocedure('public.create_direct_conversation(uuid)')),
+              ('get_worker_team_finance_earnings_history', to_regprocedure('public.get_worker_team_finance_earnings_history(bigint,text)')),
+              ('handle_new_user', to_regprocedure('public.handle_new_user()')),
+              ('handle_new_user_profile', to_regprocedure('public.handle_new_user_profile()')),
+              ('touch_conversation_on_message', to_regprocedure('public.touch_conversation_on_message()'))
+          )
+          select
+            function_name,
+            function_oid::regprocedure as signature,
+            has_function_privilege('anon', function_oid, 'EXECUTE') as anon_can_execute,
+            has_function_privilege('authenticated', function_oid, 'EXECUTE') as authenticated_can_execute
+          from functions
+          order by function_name;
+
+          do $$
+          declare
+            fn regprocedure;
+            fn_list regprocedure[] := array[
+              'public.add_worker_team_finance_received(bigint,numeric,timestamp with time zone,text)'::regprocedure,
+              'public.create_direct_conversation(uuid)'::regprocedure,
+              'public.get_worker_team_finance_earnings_history(bigint,text)'::regprocedure,
+              'public.handle_new_user()'::regprocedure,
+              'public.handle_new_user_profile()'::regprocedure,
+              'public.touch_conversation_on_message()'::regprocedure
+            ];
+          begin
+            foreach fn in array fn_list loop
+              if has_function_privilege('anon', fn, 'EXECUTE') then
+                raise exception 'FAIL: anon still has EXECUTE on %', fn;
+              end if;
+
+              if not has_function_privilege('authenticated', fn, 'EXECUTE') then
+                raise exception 'FAIL: authenticated is missing EXECUTE on %', fn;
+              end if;
+            end loop;
+
+            raise notice 'PASS: anon denied and authenticated allowed on all six functions';
+          end;
+          $$;
+          SQL
+
+      - name: Final isolated test result
+        run: |
+          echo "PASS: PR #252 migration, single signup trigger, fake signup rows, and six-function ACL checks all passed."
+          echo "This workflow used only its ephemeral GitHub Actions PostgreSQL service; no production credentials or services were configured."
