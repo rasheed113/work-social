@@ -39,6 +39,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     if (!signed.error) paths.forEach((path, index) => { const url = signed.data?.[index]?.signedUrl; if (url) urlMap[path] = url; });
     const ownStatusIds = rows.filter(x => x.profile_id === profileId).map(x => x.id);
     const viewResult = ownStatusIds.length ? await supabase.from('work_social_status_views').select('status_id,viewer_id,viewed_at').in('status_id', ownStatusIds) : { data: [], error: null };
+    if (viewResult.error) { setError(viewResult.error.message); setLoading(false); return; }
     const viewerIds = [...new Set(((viewResult.data ?? []) as StatusView[]).map(view => view.viewer_id))].filter(id => !profileMap[id]);
     const viewerProfiles = viewerIds.length ? await supabase.from('profiles').select('id,display_name,username,avatar_url').in('id', viewerIds) : { data: [], error: null };
     if (viewerProfiles.error) { setError(viewerProfiles.error.message); setLoading(false); return; }
