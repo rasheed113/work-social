@@ -1,4 +1,4 @@
-const TECHNICAL_ERROR_PATTERN = /(?:HTTP\\s*\\d{3}|sb-error-code|EDGE_FUNCTION_ERROR|GEMINI_HTTP_ERROR|FunctionsFetchError|FunctionsHttpError|FunctionsRelayError|PostgrestError|SQLSTATE|\\b(?:TypeError|ReferenceError|SyntaxError)\\b|\\bat\\s+.*\\.(?:ts|tsx|js):\\d+|failed to fetch|networkerror|\\"?code\\"?\\s*:)/i;
+const TECHNICAL_ERROR_PATTERN = /(?:HTTP\s*\d{3}|sb-error-code|EDGE_FUNCTION_ERROR|GEMINI_HTTP_ERROR|FunctionsFetchError|FunctionsHttpError|FunctionsRelayError|PostgrestError|SQLSTATE|\b(?:TypeError|ReferenceError|SyntaxError)\b|\bat\s+.*\.(?:ts|tsx|js):\d+|failed to fetch|networkerror|\"?code\"?\s*:)/i;
 
 type ErrorLike = { message?: unknown; status?: unknown; code?: unknown; context?: { status?: unknown; headers?: { get?: (name: string) => string | null } } };
 
