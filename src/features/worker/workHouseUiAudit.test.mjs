@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const navigation = readFileSync('src/features/worker/components/WorkerNavigation.tsx', 'utf8');
+const styles = readFileSync('src/features/worker/worker-workhouse-audit.css', 'utf8');
+const home = readFileSync('src/features/worker/components/WorkerHome.tsx', 'utf8');
+const entryList = readFileSync('src/features/worker/components/WorkerWorkEntryList.tsx', 'utf8');
+
+assert.match(navigation, /worker-workhouse-audit\.css/, 'Work House audit stylesheet must be loaded with Worker navigation');
+assert.match(styles, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'Mobile Work House actions must use two equal columns');
+assert.match(styles, /background:\s*#FFFFFF\s*!important/, 'Worker bottom navigation must use the approved light surface');
+assert.match(styles, /#2563EB/, 'Work House must retain the approved blue accent');
+assert.match(styles, /worker-summary__card--week/, 'Summary card responsive layout must be covered');
+assert.match(styles, /worker-entry-list__team-meta/, 'Personal and Team history metadata must be covered');
+assert.match(styles, /new-work-entry-title/, 'New Work Entry dialog must be viewport constrained');
+assert.match(styles, /work-entry-details-title/, 'Work Entry details dialog must be viewport constrained');
+assert.match(home, /Delete All \(Move to Trash\)/, 'Existing recoverable trash action must remain present');
+assert.match(entryList, /worker-entry-list__team-card/, 'Existing Team Work history grouping must remain present');
+
+console.log('Work House UI audit regression checks passed.');
