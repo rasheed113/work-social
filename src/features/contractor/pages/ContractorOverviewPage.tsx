@@ -100,4 +100,42 @@ const styles=`
 @media(max-width:700px){.co5-progress{grid-template-columns:92px 1fr;gap:9px}.co5-ring{width:88px;height:88px}.co5-ring>div{width:68px;height:68px}.co5-ring strong{font-size:19px}.co5-summary{grid-template-columns:1fr 1fr}.co5-summary article:last-child{grid-column:1/-1}}
 @media(max-width:520px){.co5-top{align-items:flex-start}.co5-top-actions{display:grid;grid-template-columns:1fr;min-width:112px}.co5-create-team,.co5-settings{width:100%;padding:0 9px}.co5-progress{grid-template-columns:92px 1fr;gap:8px;margin-top:8px;padding:7px}.co5-kpis{grid-template-columns:1fr 1fr;gap:6px}.co5-kpis>div:not(.co5-remaining){padding:7px}.co5-kpis strong{font-size:12px}.co5-remaining{grid-column:1/-1}.co5-summary{grid-template-columns:1fr}.co5-summary article:last-child{grid-column:auto}.co5-priority{align-items:stretch;flex-direction:column}.co5-priority button{width:100%}}
 @media(prefers-reduced-motion:reduce){.co5-skeleton,.co5-delete-success{animation:none}.co5-create-team{transition:none}.co5-ring{transition:none}}
+/* Readable mobile typography for the detailed Contractor Overview. */
+.co5-delete-success span{font-size:10px}
+.co5-context,.co5-section-head small{font-size:10px}
+.co5-create-team,.co5-settings{font-size:11px}
+.co5-kicker,.co5-section-head>span{font-size:10px}
+.co5-hero>p{font-size:12px}
+.co5-ring span{font-size:10px}
+.co5-kpis span,.co5-team-metrics span{font-size:9px}
+.co5-kpis small{font-size:10px}
+.co5-remaining>span{font-size:9px}
+.co5-remaining small{font-size:10px}
+.co5-remaining b{font-size:9px}
+.co5-remaining-empty{font-size:10px}
+.co5-summary span{font-size:9px}
+.co5-summary small{font-size:10px}
+.co5-priority b{font-size:9px}
+.co5-priority small{font-size:10px}
+.co5-priority button{font-size:10px}
+.co5-team-head small,.co5-team-head>span{font-size:10px}
+.co5-team>small{font-size:10px}
+.co5-actions button,.co5-retry{font-size:10px}
+.co5-empty p{font-size:11px}
+
+
+/* Final readable type scale: every card label/body/action stays legible on mobile. */
+.co5-context,.co5-section-head small,.co5-kicker,.co5-section-head>span,
+.co5-kpis span,.co5-team-metrics span,.co5-remaining>span,.co5-remaining b,
+.co5-summary span,.co5-priority b,.co5-team-head small,.co5-team-head>span{font-size:11px!important;line-height:1.35}
+.co5-hero>p,.co5-kpis small,.co5-remaining small,.co5-summary small,
+.co5-priority small,.co5-team>small,.co5-empty p,.co5-delete-success span{font-size:12px!important;line-height:1.5}
+.co5-create-team,.co5-settings,.co5-priority button,.co5-actions button,.co5-retry{font-size:12px!important}
+.co5-ring span{font-size:11px!important}
+.co5-kpis strong,.co5-team-metrics strong{font-size:14px!important}
+.co5-remaining strong{font-size:21px!important}
+.co5-team-head strong{font-size:16px!important}
+.co5-team-metrics span{letter-spacing:.02em!important}
+@media(max-width:520px){.co5-kpis span,.co5-team-metrics span,.co5-summary span,.co5-priority b{font-size:10px!important}.co5-kpis small,.co5-summary small,.co5-team>small,.co5-hero>p{font-size:12px!important}}
+
 `;
