@@ -37,8 +37,13 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     const signed = paths.length ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 900) : { data: [], error: null };
     const urlMap: Record<string,string> = {};
     if (!signed.error) paths.forEach((path, index) => { const url = signed.data?.[index]?.signedUrl; if (url) urlMap[path] = url; });
-    const viewResult = rows.length ? await supabase.from('work_social_status_views').select('status_id,viewer_id,viewed_at').in('status_id', rows.filter(x => x.profile_id === profileId).map(x => x.id)) : { data: [], error: null };
-    setStatuses(rows); setProfiles(profileMap); setUrls(urlMap); setViews((viewResult.data ?? []) as StatusView[]); setLoading(false);
+    const ownStatusIds = rows.filter(x => x.profile_id === profileId).map(x => x.id);
+    const viewResult = ownStatusIds.length ? await supabase.from('work_social_status_views').select('status_id,viewer_id,viewed_at').in('status_id', ownStatusIds) : { data: [], error: null };
+    const viewerIds = [...new Set(((viewResult.data ?? []) as StatusView[]).map(view => view.viewer_id))].filter(id => !profileMap[id]);
+    const viewerProfiles = viewerIds.length ? await supabase.from('profiles').select('id,display_name,username,avatar_url').in('id', viewerIds) : { data: [], error: null };
+    if (viewerProfiles.error) { setError(viewerProfiles.error.message); setLoading(false); return; }
+    const completeProfiles = { ...profileMap, ...Object.fromEntries(((viewerProfiles.data ?? []) as ProfileRow[]).map(p => [p.id, p])) };
+    setStatuses(rows); setProfiles(completeProfiles); setUrls(urlMap); setViews((viewResult.data ?? []) as StatusView[]); setLoading(false);
   }, [profileId]);
 
   useEffect(() => {
