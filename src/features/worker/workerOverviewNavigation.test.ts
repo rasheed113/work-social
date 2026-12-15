@@ -156,6 +156,25 @@ assert.ok(
   'Team pages must expose clear navigation back to Personal Overview and team workspace context',
 );
 
+const workerTrash = readFileSync('src/features/worker/components/WorkerTrash.tsx', 'utf8');
+const workerTrashCss = readFileSync('src/features/worker/components/WorkerTrash.css', 'utf8');
+assert.ok(
+  workerTrash.includes("import './WorkerTrash.css'") &&
+    workerTrash.includes('className="worker-trash-entry-card"') &&
+    workerTrash.includes('className="worker-trash-entry-title"') &&
+    workerTrash.includes('className="worker-trash-entry-meta"') &&
+    workerTrash.includes('className="worker-trash-actions"'),
+  'Trash entries must use the dedicated responsive card layout and semantic content classes',
+);
+assert.ok(
+  workerTrashCss.includes('overflow-wrap: anywhere') &&
+    workerTrashCss.includes('grid-template-columns: repeat(3, minmax(0, 1fr))') &&
+    workerTrashCss.includes('@media (max-width: 560px)') &&
+    workerTrashCss.includes('@media (max-width: 360px)') &&
+    workerTrashCss.includes('grid-template-columns: 1fr !important'),
+  'Trash cards must prevent text overlap and adapt action controls to narrow mobile screens',
+);
+
 console.log('Worker, Contractor, Salary Person, Team navigation, online-only AI and light finance regression tests passed.');
 
 
