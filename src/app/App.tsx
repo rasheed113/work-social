@@ -10,6 +10,7 @@ import { accountModePath, getLastAccountMode } from '../features/account/account
 type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
 import { Router, navigate } from './Router';
 import { WorkSocialPremiumLoader } from './components/WorkSocialPremiumLoader';
+import { getUserFacingErrorMessage } from '../lib/errors/userFacingError';
 
 const AUTH_INIT_TIMEOUT_MS = 8000;
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> { return Promise.race([promise, new Promise<T>((_, reject) => { window.setTimeout(() => reject(new Error(message)), timeoutMs); })]); }
@@ -35,16 +36,16 @@ export function App() {
       const url = new URL(window.location.href);
       const code = url.searchParams.get('code');
       const oauthError = url.searchParams.get('error_description') || url.searchParams.get('error');
-      if (oauthError) { url.search = ''; window.history.replaceState({}, '', `${url.pathname}${url.hash}`); if (active) setAuthError(oauthError); }
+      if (oauthError) { url.search = ''; window.history.replaceState({}, '', `${url.pathname}${url.hash}`); if (active) setAuthError(getUserFacingErrorMessage(oauthError, 'Sign-in could not be completed. Please try again.')); }
       try {
         if (code) {
           const { error } = await withTimeout(supabase.auth.exchangeCodeForSession(code), AUTH_INIT_TIMEOUT_MS, 'Authentication is taking too long. You can continue and retry without blocking the app.');
-          url.searchParams.delete('code'); url.searchParams.delete('state'); window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`); if (error && active) setAuthError(error.message);
+          url.searchParams.delete('code'); url.searchParams.delete('state'); window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`); if (error && active) setAuthError(getUserFacingErrorMessage(error, 'Sign-in could not be completed. Please try again.'));
         }
         const { data, error } = await withTimeout(getSession(), AUTH_INIT_TIMEOUT_MS, 'Authentication initialization timed out. The app will continue and retry in the background.');
-        if (!active) return; if (error) setAuthError(error.message); setSession(data.session);
+        if (!active) return; if (error) setAuthError(getUserFacingErrorMessage(error, 'We could not restore your session. Please sign in again.')); setSession(data.session);
         if (data.session) window.setTimeout(() => restoreLastAccountMode(data.session!.user.id), 0);
-      } catch (error) { if (active) setAuthError(error instanceof Error ? error.message : 'Authentication initialization failed.'); }
+      } catch (error) { if (active) setAuthError(getUserFacingErrorMessage(error, 'Authentication could not be initialized. Please try again.')); }
       finally { if (active) setInitializing(false); }
     }
     void initializeAuth();
