@@ -24,7 +24,7 @@ assert.match(chat, /body\.ws-call-fullscreen-active \.ws-chat-tabs/,'Bottom tabs
 assert.match(calls, /height:100dvh!important/,'Call stage and card must occupy the full screen');
 assert.match(calls, /z-index:100000!important/,'Call overlay must sit above application navigation');
 
-assert.match(updates, /new Date\(value\).*month: 'short', day: 'numeric'/,'Expiry label must show the expiry date as well as its clock time');
+assert.match(updates, /month: 'short', day: 'numeric'.*new Date\(value\)/,'Expiry label must show the expiry date as well as its clock time');
 assert.match(updates, /xhr\.upload\.onprogress/,'Media upload progress must come from actual transferred bytes');
 assert.match(updates, /capture="environment"/,'Photo/video action must prefer the device camera capture flow');
 assert.match(updates, /height:100dvh/,'Status viewer must use the full screen');
