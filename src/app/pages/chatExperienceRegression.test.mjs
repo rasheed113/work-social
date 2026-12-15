@@ -69,11 +69,11 @@ assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?
 assert.match(pkg, /chatExperienceRegression\.test\.mjs/,'Regression checks must run in npm test');
 console.log('WhatsApp chat and Updates regression checks passed.');
 
-assert.match(inbox, /aria-label="More reactions"/, 'Quick reactions must expose the full picker button');
-assert.match(inbox, /aria-label="Full emoji picker"/, 'More reactions must open the full emoji picker');
-assert.match(inbox, /aria-label="Search emojis"/, 'Full emoji picker must include search');
-assert.match(inbox, /aria-label="Emoji categories"/, 'Full emoji picker must expose emoji categories');
-assert.match(inbox, /FULL_REACTION_EMOJI\.filter/, 'Full emoji picker must filter emoji by category and search');
+assert.match(inbox, /import EmojiPicker from 'emoji-picker-react'/, 'Chat reactions must use the complete Unicode emoji picker');
+assert.match(inbox, /reactionsDefaultOpen/, 'Reaction picker must start with quick reactions');
+assert.match(inbox, /allowExpandReactions/, 'Quick reactions must expose the plus button to expand all emojis');
+assert.match(inbox, /onEmojiClick=\{emojiData=>\{void toggleReaction\(m\.id,emojiData\.emoji\)\}\}/, 'Every selected emoji must persist through the reaction RPC');
+assert.match(pkg, /"emoji-picker-react": "5\.1\.5"/, 'Full emoji picker dependency must be pinned');
 
 assert.match(reactionMigration, /drop constraint if exists message_reactions_reaction_check/i, 'Migration must widen the reaction constraint for Unicode emoji');
 assert.match(reactionMigration, /create or replace function public\.set_message_reaction/i, 'Migration must update the real reaction RPC');
