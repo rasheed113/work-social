@@ -61,7 +61,8 @@ for each row execute function public.set_work_social_status_viewed_at();
 alter table public.work_social_statuses enable row level security;
 alter table public.work_social_status_views enable row level security;
 
--- Preserve existing account privacy and block rules for Status visibility.
+-- Status audience: accepted friends and followers only. Private owners are friends-only.
+-- Block relationships in either direction always deny access.
 -- This helper reads another profile's privacy setting without exposing user_settings.
 create or replace function private.can_view_work_social_status(p_owner uuid)
 returns boolean
@@ -90,8 +91,15 @@ begin
     from public.user_settings us
    where us.profile_id = p_owner;
 
-  if not coalesce(v_private, false) then
-    return true;
+  -- Status is never public: a viewer must be an accepted friend or an
+  -- active follower of the status owner. Private owners are friends-only.
+  if coalesce(v_private, false) then
+    return exists (
+      select 1
+        from public.friends f
+       where (f.profile_a_id = v_viewer and f.profile_b_id = p_owner)
+          or (f.profile_b_id = v_viewer and f.profile_a_id = p_owner)
+    );
   end if;
 
   return exists (
@@ -99,6 +107,11 @@ begin
       from public.friends f
      where (f.profile_a_id = v_viewer and f.profile_b_id = p_owner)
         or (f.profile_b_id = v_viewer and f.profile_a_id = p_owner)
+  ) or exists (
+    select 1
+      from public.follows follow_edge
+     where follow_edge.follower_id = v_viewer
+       and follow_edge.following_id = p_owner
   );
 end;
 $status_visibility$;
