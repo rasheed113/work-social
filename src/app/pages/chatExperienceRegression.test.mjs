@@ -20,6 +20,7 @@ assert.match(inbox, /ws-chat-conversation-row/, 'Conversation rows need a dedica
 assert.match(inbox, /ws-chat-conversation-avatar/, 'Conversation avatar must not shrink');
 assert.match(inbox, /ws-chat-conversation-avatar-slot/, 'Avatar and fallback must occupy the same fixed-width slot');
 assert.match(inbox, /ws-chat-conversation-name/, 'Inbox names must use a dedicated single-line ellipsis element');
+assert.match(inbox, /\.ws-chat-conversation-copy\{[^}]*width:100%!important/s, 'Inbox name column must use the full grid column width');
 assert.match(inbox, /flex:0 0 40px!important;width:40px!important;min-width:40px!important/, 'Inbox avatar width must stay fixed at 40px');
 assert.match(inbox, /text-overflow:ellipsis!important;white-space:nowrap!important/, 'Inbox names must truncate only at the right edge');
 assert.match(inbox, /message_hidden_for/,'Delete-for-me rows must be excluded from the current user inbox');
