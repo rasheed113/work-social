@@ -11,6 +11,7 @@ const migration = read('../../../supabase/migrations/20261215160000_contractor_t
 assert.match(personal, /restore_contractor_work_entry_from_trash/);
 assert.match(personal, /permanently_delete_contractor_work_entry_from_trash/);
 assert.match(personal, /initialTrashOpen/);
+assert.match(personal, /if\(initialTrashOpen\)navigate\('\/work\/contractor\?view=dashboard'\)/);
 assert.match(personal, /trashTotal/);
 assert.match(personal, /Remove permanently/);
 assert.match(personal, /role="alertdialog"/);
