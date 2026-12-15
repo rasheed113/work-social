@@ -25,6 +25,14 @@ assert.match(inbox, /flex:0 0 40px!important;width:40px!important;min-width:40px
 assert.match(inbox, /text-overflow:ellipsis!important;white-space:nowrap!important/, 'Inbox names must truncate only at the right edge');
 assert.match(inbox, /message_hidden_for/,'Delete-for-me rows must be excluded from the current user inbox');
 assert.match(inbox, /setReactions\(current=>\[/,'Reaction changes must update the UI optimistically');
+assert.match(inbox, /rpc\('set_message_reaction',\{p_message_id:id,p_reaction:emoji\}\)/, 'Reaction must call the database RPC with the selected emoji');
+assert.match(inbox, /event\.preventDefault\(\);event\.stopPropagation\(\);void toggleReaction/, 'Reaction tap must not bubble into the composer or other message actions');
+assert.match(inbox, /rpc\('edit_message',\{p_message_id:targetId,p_content:text\}\)/, 'Edit must persist through the edit_message RPC');
+assert.match(inbox, /setMessages\(current=>current\.map\(message=>message\.id===targetId\?\{\.\.\.message,\.\.\.updated\}:message\)\)/, 'Edited message must update from the RPC result immediately');
+assert.match(inbox, /rpc\('delete_message_for_me',\{p_message_id:id\}\)/, 'Delete for me must call its database RPC');
+assert.match(inbox, /rpc\('delete_message_for_everyone',\{p_message_id:id\}\)/, 'Delete for everyone must call its database RPC');
+assert.match(inbox, /Are you sure you want to delete this message/, 'Message deletion must show a confirmation dialog');
+assert.match(inbox, /<small>Edited<\/small>/, 'Edited messages must display the Edited label');
 assert.match(inbox, /ws-message-selection-guard/,'Message text selection must be disabled on long press surfaces');
 assert.match(inbox, /maxHeight:'min\(70dvh,520px\)'/,'Message action popup must stay within the viewport');
 
@@ -43,6 +51,14 @@ assert.doesNotMatch(updates, /capture="environment"/,'Photo/video action must us
 assert.match(updates, /setSaving\(false\);\s*void load\(\);/,'Publishing must finish after the database insert without waiting for feed hydration');
 assert.match(updates, /object-fit:contain/,'Status media must fit the fullscreen viewer without cropping');
 assert.match(updates, /height:100dvh/,'Status viewer must use the full screen');
+assert.match(updates, /const statusGroups = useMemo/, 'Updates list must group all statuses into one row per user');
+assert.match(updates, /statusGroups\.map\(group => <button/, 'Each user must have one WhatsApp-style status circle');
+assert.match(updates, /const statusSequence = useMemo\(\(\) => statusGroups\.flatMap/, 'Viewer navigation must keep each user\'s updates together');
+assert.match(updates, /onTouchStart=\{event=>\{swipeStartX\.current/, 'Status viewer must capture swipe start position');
+assert.match(updates, /Math\.abs\(delta\)>55\)void navigateStatus/, 'Left/right swipe must navigate between updates without closing viewer');
+assert.match(updates, /Seen list for this update/, 'Seen list must appear inside the individual status viewer');
+assert.match(updates, /seenBy\(active\.id\)/, 'Viewer must show only the active update\'s viewers');
+assert.doesNotMatch(updates, /seenOpen && ownStatuses/, 'Global combined Seen List panel must not render');
 assert.match(updates, /setDeleteConfirm\(active\)/,'Delete must ask for confirmation before removing a status');
 assert.match(updates, /seenOpen && ownStatuses\.some/,'Orphaned Seen by panel must not render when no owned status exists');
 assert.equal((updates.match(/＋ Photo \/ Video/g) ?? []).length, 1,'Updates page must render one media action');
