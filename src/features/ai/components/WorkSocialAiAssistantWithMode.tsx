@@ -8,7 +8,7 @@ interface Props {
 /**
  * Work Social AI is online-only. Keep the established assistant, conversation
  * history, account-mode isolation, voice controls and confirmation flow.
- * Offline model selection/preparation and AUTO fallback controls are retired.
+ * Local-model selection/preparation and automatic fallback controls are retired.
  */
 export function WorkSocialAiAssistant({ profileId, accountMode }: Props) {
   return (
