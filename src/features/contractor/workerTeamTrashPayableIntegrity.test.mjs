@@ -28,7 +28,7 @@ assert.match(workerTrash, /payable_amount=0/i);
 
 const workerRestore = migration.match(/create or replace function public\.restore_worker_team_work_entry[\s\S]*?\$\$;/i)?.[0] ?? '';
 assert.match(workerRestore, /lifecycle_state='active'/i);
-assert.match(workerRestore, /contractor_deleted_at is null/i);
+assert.match(workerRestore, /v_contractor_deleted is null/i);
 assert.match(workerRestore, /recalculate_contractor_team_payable/i);
 
 const permanent = migration.match(/create or replace function public\.permanently_remove_contractor_team_work_entry[\s\S]*?\$\$;/i)?.[0] ?? '';
