@@ -72,7 +72,7 @@ console.log('WhatsApp chat and Updates regression checks passed, including outsi
 assert.match(inbox, /import EmojiPicker from 'emoji-picker-react'/, 'Chat reactions must use the complete Unicode emoji picker');
 assert.match(inbox, /reactionsDefaultOpen/, 'Reaction picker must start with quick reactions');
 assert.match(inbox, /allowExpandReactions/, 'Quick reactions must expose the plus button to expand all emojis');
-assert.match(inbox, /onEmojiClick=\{emojiData=>\{void toggleReaction\(m\.id,emojiData\.emoji\)\}\}/, 'Every selected emoji must persist through the reaction RPC');
+assert.match(inbox, /onEmojiClick=\{\(emojiData,event\)=>\{event\.stopPropagation\(\);void toggleReaction\(m\.id,emojiData\.emoji\)\}\}/, 'Every selected emoji must persist through the reaction RPC without triggering outside-click dismissal');
 assert.match(pkg, /"emoji-picker-react": "5\.1\.5"/, 'Full emoji picker dependency must be pinned');
 
 assert.match(reactionMigration, /drop constraint if exists message_reactions_reaction_check/i, 'Migration must widen the reaction constraint for Unicode emoji');
