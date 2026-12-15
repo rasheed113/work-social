@@ -46,7 +46,7 @@
 .worker-trash-entry-title { margin: 0; color: #111827; font-size: 15px !important; font-weight: 700; line-height: 1.3; white-space: normal; overflow: visible !important; text-overflow: clip !important; }
 .worker-trash-entry-meta { margin: 3px 0 0 !important; color: #6B7280 !important; font-size: 11px !important; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
 .worker-trash-status { align-self: flex-start; flex: 0 0 auto; padding: 4px 7px !important; border-radius: 999px; font-size: 9px !important; line-height: 1.2; white-space: nowrap; }
-.worker-trash-actions { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)) !important; align-items: stretch; gap: 6px !important; margin-top: 9px !important; }
+.worker-trash-actions { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; align-items: stretch; gap: 6px !important; margin-top: 9px !important; }
 .worker-trash-actions button,.worker-trash-confirm-actions button { width: 100%; min-width: 0; min-height: 34px !important; height: auto; padding: 6px 8px !important; border-radius: 8px !important; font-size: 11px !important; font-weight: 700; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 .worker-trash-actions button:first-child { color: #1D4ED8; border-color: #BFDBFE; background: #EFF6FF; }
 .worker-trash-actions button:nth-child(2),.worker-trash-confirm-actions button:last-child { color: #B91C1C; border-color: #FECACA; background: #FEF2F2; }
@@ -72,7 +72,7 @@
   .worker-trash-empty-confirm { flex: 1 1 100%; }
   .worker-trash-empty-confirm span { text-align: left; }
   .worker-trash-entry-heading { align-items: flex-start !important; }
-  .worker-trash-actions { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 5px !important; }
+  .worker-trash-actions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important; }
   .worker-trash-actions button { padding: 6px 4px !important; font-size: 10px !important; }
   .worker-trash-confirm-actions { grid-template-columns: 1fr !important; }
 }
