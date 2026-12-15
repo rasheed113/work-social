@@ -82,6 +82,10 @@ assert.match(reactionMigration, /public\.is_conversation_member\(m\.conversation
 assert.match(reactionMigration, /security definer/i, 'Reaction RPC must preserve its existing execution security mode');
 
 assert.match(inbox, /actionMenuRef\} className="premium-message-actions" onPointerDownCapture=\{e=>e\.stopPropagation\(\)\}/, 'Action popup must stop outside-close pointer events during capture');
+const reactionHandler = inbox.match(/const toggleReaction=async\(id:string,emoji:string\)=>\{[\s\S]*?(?=const deleteMe=async)/)?.[0];
+assert.ok(reactionHandler, 'Reaction handler must exist');
+assert.doesNotMatch(reactionHandler, /setActionId\(null\)|setActionPosition\(null\)/, 'Applying a reaction must not dismiss the Reaction/Edit/Delete/Reply popup before the user finishes the selection');
+
 assert.match(inbox, /onReactionClick=\{\(emojiData,event\)=>\{event\.stopPropagation\(\);void toggleReaction\(m\.id,emojiData\.emoji\)\}\}/, 'Quick emoji reactions must apply on the picker mouse-down callback and stop propagation');
 assert.match(inbox, /onEmojiClick=\{\(emojiData,event\)=>\{event\.stopPropagation\(\);void toggleReaction\(m\.id,emojiData\.emoji\)\}\}/, 'Full emoji selection must persist and stop event propagation');
 assert.match(inbox, /className="action-button" onPointerDown=\{e=>e\.stopPropagation\(\)\} onClick=\{e=>\{e\.stopPropagation\(\);setReplyId\(m\.id\)/, 'Reply action must stop pointer and click propagation');
