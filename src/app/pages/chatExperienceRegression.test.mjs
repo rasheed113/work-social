@@ -67,7 +67,7 @@ assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must
 assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?? []).length, 1,'Chat experience must mount one Updates page');
 
 assert.match(pkg, /chatExperienceRegression\.test\.mjs/,'Regression checks must run in npm test');
-console.log('WhatsApp chat and Updates regression checks passed.');
+console.log('WhatsApp chat and Updates regression checks passed, including outside-click regression coverage.');
 
 assert.match(inbox, /import EmojiPicker from 'emoji-picker-react'/, 'Chat reactions must use the complete Unicode emoji picker');
 assert.match(inbox, /reactionsDefaultOpen/, 'Reaction picker must start with quick reactions');
