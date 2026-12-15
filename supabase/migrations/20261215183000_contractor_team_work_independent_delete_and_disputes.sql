@@ -82,7 +82,7 @@ begin
      set contractor_deleted_at=null, payable_amount=case when v_worker_lifecycle='active' then v_total else 0 end
    where work_entry_id=p_entry_id
   returning id into v_payable_id;
-  if v_payable_id is not null then
+  if v_payable_id is not null and v_worker_lifecycle='active' then
     perform private.recalculate_contractor_team_payable(v_payable_id);
   end if;
   update public.contractor_team_work_entry_disputes
@@ -108,9 +108,11 @@ begin
      and (e.contractor_deleted_at is not null or e.lifecycle_state='trashed')
      and e.contractor_permanently_deleted_at is null
      and exists(select 1 from public.contractor_teams t where t.id=e.team_id and t.leader_profile_id=(select auth.uid()));
-  return found;
+  if not found then return false; end if;
+  update public.contractor_team_worker_payables set contractor_deleted_at=now(),payable_amount=0 where work_entry_id=p_entry_id;
+  return true;
 end;
-$$;
+$;
 revoke all on function public.permanently_remove_contractor_team_work_entry(uuid) from public,anon;
 grant execute on function public.permanently_remove_contractor_team_work_entry(uuid) to authenticated;
 
