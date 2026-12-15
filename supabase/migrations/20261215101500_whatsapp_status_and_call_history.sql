@@ -46,8 +46,8 @@ create index if not exists work_social_status_views_status_idx
 alter table public.work_social_statuses enable row level security;
 alter table public.work_social_status_views enable row level security;
 
-drop policy if exists "active statuses visible by account privacy" on public.work_social_statuses;
-create policy "active statuses visible by account privacy"
+drop policy if exists "active statuses visible to signed-in users" on public.work_social_statuses;
+create policy "active statuses visible to signed-in users"
 on public.work_social_statuses for select to authenticated
 using (expires_at > now());
 
