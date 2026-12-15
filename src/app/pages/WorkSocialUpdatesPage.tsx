@@ -120,7 +120,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .ws-status-card{padding:15px;border:1px solid #E5E7EB;border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(17,24,39,.05);margin-bottom:14px}
       .ws-status-create{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
       .ws-status-avatar{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#DBEAFE;border:2px solid #BFDBFE}
-      .ws-status-input{width:100%;min-height:72px;padding:12px;border:1px solid #D1D5DB;border-radius:14px;resize:vertical;font:500 15px/1.5 inherit;color:#111827}
+      .ws-status-input{width:100%;min-height:72px;padding:12px;border:1px solid #D1D5DB;border-radius:14px;resize:vertical;font-family:inherit;font-size:15px;font-weight:500;line-height:1.5;color:#111827}
       .ws-status-actions{display:flex;gap:9px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
       .ws-status-btn{min-height:44px;padding:0 16px;border:1px solid #BFDBFE;border-radius:999px;background:#EFF6FF;color:#1D4ED8;font-size:14px;font-weight:750}
       .ws-status-publish{background:#2563EB;border-color:#2563EB;color:#fff;min-width:116px}
