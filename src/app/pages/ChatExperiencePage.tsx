@@ -25,10 +25,9 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
   return()=>{window.removeEventListener('popstate',sync);document.body.classList.remove('ws-chat-experience-active')};
  },[]);
  const select=(next:Tab)=>{
+  // Chat tabs are local view state, not application routes. Keep Router's
+  // /inbox route stable so Updates can never resolve to /notifications.
   setTab(next);
-  const url=new URL(window.location.href);
-  if(next==='chats')url.searchParams.delete('tab');else url.searchParams.set('tab',next);
-  window.history.pushState({workSocial:true,kind:'chat-tab',tab:next},'',url.pathname+url.search);
  };
  return <div className="ws-chat-experience">
   <style>{`
@@ -82,7 +81,7 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
    @media(max-width:767px){.ws-chat-experience main.premium-chat-page>div{height:100%!important}.ws-chat-experience main.premium-chat-page aside>button:not(.ws-premium-group-trigger){min-height:78px!important}.ws-chat-experience main.premium-chat-page section>header{min-height:66px!important}.ws-chat-experience main.premium-chat-page section>div:last-child{padding:8px!important}}
    @media(min-width:768px){.ws-chat-tabs{left:50%;right:auto;width:min(620px,calc(100% - 32px));transform:translateX(-50%);border:1px solid #E5E7EB;border-bottom:0;border-radius:18px 18px 0 0}.ws-chat-experience__content{padding-bottom:88px}}
   `}</style>
-  <div className={`ws-chat-experience__content${tab==='chats'?' ws-chat-experience__content--chats':''}`}>
+  <div className={`ws-chat-experience__content${tab==='chats'?' ws-chat-experience__content--chats':''}`} data-active-chat-tab={tab}>
    {tab==='chats'&&<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/><CallSpeakerEnhancer/></>}
    {tab==='updates'&&<WorkSocialUpdatesPage profileId={profileId}/>}
    {tab==='calls'&&<WorkSocialCallsPage profileId={profileId}/>}
