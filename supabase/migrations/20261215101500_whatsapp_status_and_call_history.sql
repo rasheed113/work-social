@@ -240,5 +240,13 @@ begin
     '*/5 * * * *',
     $job$delete from public.work_social_statuses where expires_at <= now();$job$
   );
+  if exists (select 1 from cron.job where jobname = 'work-social-expire-unanswered-calls') then
+    perform cron.unschedule('work-social-expire-unanswered-calls');
+  end if;
+  perform cron.schedule(
+    'work-social-expire-unanswered-calls',
+    '* * * * *',
+    $calljob$update public.call_sessions set status = 'missed', ended_at = now() where status = 'ringing' and started_at <= now() - interval '45 seconds';$calljob$
+  );
 end;
 $$;
