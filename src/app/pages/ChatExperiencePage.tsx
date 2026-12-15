@@ -6,7 +6,6 @@ import { CallSpeakerEnhancer } from '../components/CallSpeakerEnhancer';
 import { WorkSocialUpdatesPage } from './WorkSocialUpdatesPage';
 import { WorkSocialCallsPage } from './WorkSocialCallsPage';
 import { WorkSocialAiAssistant } from '../../features/ai/components/WorkSocialAiAssistantWithMode';
-import { getLastAccountMode } from '../../features/account/accountModePersistence';
 
 type Tab = 'chats'|'updates'|'calls'|'ai-chat';
 const tabs: {id:Tab;label:string;icon:string}[] = [
@@ -17,9 +16,8 @@ const tabs: {id:Tab;label:string;icon:string}[] = [
 ];
 function readTab():Tab { const value=new URLSearchParams(window.location.search).get('tab');return value==='updates'||value==='calls'||value==='ai-chat'?value:'chats'; }
 
-export function ChatExperiencePage({profileId}:{profileId:string}){
+export function ChatExperiencePage({profileId,accountMode}:{profileId:string;accountMode:'salary_person'|'contract'|'contractor'}){
  const [tab,setTab]=useState<Tab>(readTab);
- const savedMode=getLastAccountMode(profileId); const accountMode=savedMode==='salary_person'||savedMode==='contractor'||savedMode==='contract'?savedMode:'contract';
  useEffect(()=>{
   const sync=()=>setTab(readTab());
   window.addEventListener('popstate',sync);
