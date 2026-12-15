@@ -10,6 +10,8 @@ const contractorTeamPage = read('./pages/ContractorTeamPage.tsx');
 
 assert.match(migration, /add column if not exists contractor_deleted_at timestamptz/i);
 assert.match(migration, /add column if not exists contractor_permanently_deleted_at timestamptz/i);
+assert.equal((migration.match(/\\$\\$/g) ?? []).length % 2, 0, 'Migration SQL dollar-quoted function bodies must be balanced');
+assert.doesNotMatch(migration, /as \\$\\s*\\n[\\s\\S]{0,10}select/i, 'SQL function bodies must use paired dollar quotes');
 
 const contractorDelete = migration.match(/create or replace function public\.trash_contractor_team_work_entry[\s\S]*?\$\$;/i)?.[0] ?? '';
 assert.ok(contractorDelete, 'Contractor-side trash RPC must exist');
