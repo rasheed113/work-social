@@ -43,6 +43,21 @@ create table if not exists public.work_social_status_views (
 create index if not exists work_social_status_views_status_idx
   on public.work_social_status_views (status_id, viewed_at desc);
 
+create or replace function public.set_work_social_status_viewed_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $status_viewed_at$
+begin
+  new.viewed_at := now();
+  return new;
+end;
+$status_viewed_at$;
+drop trigger if exists set_work_social_status_viewed_at on public.work_social_status_views;
+create trigger set_work_social_status_viewed_at
+before insert on public.work_social_status_views
+for each row execute function public.set_work_social_status_viewed_at();
+
 alter table public.work_social_statuses enable row level security;
 alter table public.work_social_status_views enable row level security;
 
