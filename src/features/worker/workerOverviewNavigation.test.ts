@@ -67,6 +67,10 @@ assert.ok(
 
 const workerHouse = readFileSync('src/features/worker/pages/WorkerWorkHousePage.tsx', 'utf8');
 const workerTeamDashboard = readFileSync('src/features/worker/pages/WorkerTeamDashboardPage.tsx', 'utf8');
+const salaryOverview = readFileSync('src/features/worker/pages/SalaryOverviewPage.tsx', 'utf8');
+const contractorOverview = readFileSync('src/features/contractor/pages/ContractorOverviewPage.tsx', 'utf8');
+const contractorTeamDetail = readFileSync('src/features/contractor/pages/ContractorTeamDetailPage.tsx', 'utf8');
+const teamFinance = readFileSync('src/features/worker/pages/WorkerTeamFinancePage.tsx', 'utf8');
 assert.ok(
   navigation.includes("label:'Dashboard'") && navigation.includes("label:'Overview'") &&
     navigation.includes("/work/team-work/${workerTeamNumber}/dashboard") &&
@@ -103,4 +107,35 @@ assert.ok(
   'Contractor Team Finance must resolve the selected team number to its authorized team ID before rendering',
 );
 
-console.log('Worker, Contractor, Personal and Team navigation regression tests passed.');
+assert.ok(
+  navigation.indexOf("{ path: '/work', label: 'Overview'") < navigation.indexOf("{ path: '/work/dashboard', label: 'Dashboard'") &&
+    navigation.indexOf("{ path: '/work/contractor?view=overview', label: 'Overview'") < navigation.indexOf("{ path: '/work/contractor?view=dashboard', label: 'Dashboard'"),
+  'Overview must occupy the left-most position before Dashboard in Worker and Contractor navigation',
+);
+assert.ok(
+  workerHouse.includes("if (profile.workerProfile?.worker_type === 'salary_person') return <SalaryOverviewPage profileId={session.profileId} />") &&
+    salaryOverview.includes("getSalaryMonthSummary(month)") &&
+    salaryOverview.includes("getFinalizedSalaryTotals(profileId)") &&
+    salaryOverview.includes("listSalaryAllowances(profileId)"),
+  'Salary Person must render its own Overview backed by salary, attendance and allowance records',
+);
+assert.ok(
+  teamFinance.includes('.wtf-page{background:#F8F9FA!important;color:#111827!important}') &&
+    teamFinance.includes('.wtf-card,.wtf-section,.wtf-history-item,.wtf-period-total,.wtf-modal{background:#FFFFFF!important'),
+  'Work per Job Team Finance cards and modals must use the light Uniform Design System',
+);
+assert.ok(
+  overview.includes('navigate(\'/work/team-work\')') &&
+    overview.includes('Personal Work') &&
+    contractorOverview.includes('contractor-team-operations') &&
+    contractorOverview.includes('My Teams'),
+  'Personal Overview pages must expose direct navigation to personal work and team workspaces',
+);
+assert.ok(
+  workerTeamDashboard.includes('Personal Overview') &&
+    workerTeamDashboard.includes('My Teams') &&
+    contractorTeamDetail.includes('Personal Overview'),
+  'Team pages must expose clear navigation back to Personal Overview and team workspace context',
+);
+
+console.log('Worker, Contractor, Salary Person, Team navigation and light finance regression tests passed.');
