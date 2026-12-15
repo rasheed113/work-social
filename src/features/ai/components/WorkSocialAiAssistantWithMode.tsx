@@ -3,6 +3,7 @@ import { WorkSocialAiAssistant as BaseWorkSocialAiAssistant } from './WorkSocial
 interface Props {
   profileId: string;
   accountMode: 'salary_person' | 'contract' | 'contractor';
+  embedded?: boolean;
 }
 
 /**
@@ -10,13 +11,14 @@ interface Props {
  * history, account-mode isolation, voice controls and confirmation flow.
  * Local-model selection/preparation and automatic fallback controls are retired.
  */
-export function WorkSocialAiAssistant({ profileId, accountMode }: Props) {
+export function WorkSocialAiAssistant({ profileId, accountMode, embedded = false }: Props) {
   return (
     <BaseWorkSocialAiAssistant
       key={`${profileId}:${accountMode}`}
       profileId={profileId}
       mode="online"
       accountMode={accountMode}
+      embedded={embedded}
     />
   );
 }
