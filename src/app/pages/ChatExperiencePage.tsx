@@ -89,7 +89,7 @@ export function ChatExperiencePage({profileId}:{profileId:string}){
    {tab==='chats'&&<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/><CallSpeakerEnhancer/></>}
    {tab==='updates'&&<><WorkSocialUpdatesPage profileId={profileId}/><div style={{maxWidth:760,margin:'0 auto',padding:'0 14px 20px'}}><NotificationsPage/></div></>}
    {tab==='calls'&&<WorkSocialCallsPage profileId={profileId}/>}
-   {tab==='ai-chat'&&<div style={{height:'100%',minHeight:0,display:'flex',flexDirection:'column'}}><WorkSocialAiAssistant profileId={profileId} accountMode={accountMode} embedded/></div>}
+   <div style={{display:tab==='ai-chat'?'flex':'none',height:'100%',minHeight:0,flexDirection:'column'}}><WorkSocialAiAssistant profileId={profileId} accountMode={accountMode} embedded active={tab==='ai-chat'}/></div>
   </div>
   <nav className="ws-chat-tabs" aria-label="Chat navigation">
    {tabs.map(item=><button key={item.id} type="button" className="ws-chat-tab" aria-current={tab===item.id?'page':undefined} onClick={()=>select(item.id)}><span className="ws-chat-tab-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span></button>)}
