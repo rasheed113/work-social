@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [inbox, chat, updates, calls, pkg] = await Promise.all([
+const [inbox, chat, updates, calls, pkg, reactionMigration] = await Promise.all([
   read('./InboxPage.tsx'),
   read('./ChatExperiencePage.tsx'),
   read('./WorkSocialUpdatesPage.tsx'),
   read('../components/StableInboxCallControls.tsx'),
   read('../../../package.json'),
+  read('../../../supabase/migrations/20261215124000_allow_full_emoji_message_reactions.sql'),
 ]);
 
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
@@ -73,3 +74,9 @@ assert.match(inbox, /aria-label="Full emoji picker"/, 'More reactions must open 
 assert.match(inbox, /aria-label="Search emojis"/, 'Full emoji picker must include search');
 assert.match(inbox, /aria-label="Emoji categories"/, 'Full emoji picker must expose emoji categories');
 assert.match(inbox, /FULL_REACTION_EMOJI\.filter/, 'Full emoji picker must filter emoji by category and search');
+
+assert.match(reactionMigration, /drop constraint if exists message_reactions_reaction_check/i, 'Migration must widen the reaction constraint for Unicode emoji');
+assert.match(reactionMigration, /create or replace function public\.set_message_reaction/i, 'Migration must update the real reaction RPC');
+assert.match(reactionMigration, /auth\.uid\(\) is null/i, 'Reaction RPC must preserve authenticated-user enforcement');
+assert.match(reactionMigration, /public\.is_conversation_member\(m\.conversation_id\)/, 'Reaction RPC must preserve conversation membership authorization');
+assert.match(reactionMigration, /security definer/i, 'Reaction RPC must preserve its existing execution security mode');
