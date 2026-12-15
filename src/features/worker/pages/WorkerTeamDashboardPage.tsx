@@ -156,7 +156,7 @@ export function WorkerTeamDashboardPage() {
           {!isFinance && !isSettings && <div className="td-empty">No personal My Work totals are shown here. Real Team Work assignments and Team totals will be attached to this Team Dashboard in the next data slice.</div>}
           {isFinance && <div className="td-empty">Team Finance foundation is ready for real team-level finance data. Nothing from Personal Finance is copied here.</div>}
           {isSettings && <div className="td-empty">Team Settings foundation is ready for team-specific controls without changing Personal Settings.</div>}
-          <button type="button" className="td-personal-back" onClick={() => navigate('/work')}>← Back to Personal Workspace</button>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:14}}><button type="button" className="td-personal-back" style={{marginTop:0}} onClick={() => navigate('/work')}>Personal Overview</button><button type="button" className="td-personal-back" style={{marginTop:0}} onClick={() => navigate('/work/team-work')}>My Teams</button></div>
         </section>
       </div>
 
