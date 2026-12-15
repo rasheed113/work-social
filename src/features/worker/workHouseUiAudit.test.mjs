@@ -7,7 +7,7 @@ const home = readFileSync('src/features/worker/components/WorkerHome.tsx', 'utf8
 const entryList = readFileSync('src/features/worker/components/WorkerWorkEntryList.tsx', 'utf8');
 
 assert.match(navigation, /worker-workhouse-audit\.css/, 'Work House audit stylesheet must be loaded with Worker navigation');
-assert.match(navigation, /nav\\.wn-bottom-nav:not\\(\\[aria-label='Worker navigation'\\]\\)/, 'Legacy dark navigation overrides must exclude Work House');
+assert.ok(navigation.includes("nav.wn-bottom-nav:not([aria-label='Worker navigation'])"), 'Legacy dark navigation overrides must exclude Work House');
 assert.match(styles, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'Mobile Work House actions must use two equal columns');
 assert.match(styles, /background:\s*#FFFFFF\s*!important/, 'Worker bottom navigation must use the approved light surface');
 assert.match(styles, /#2563EB/, 'Work House must retain the approved blue accent');
