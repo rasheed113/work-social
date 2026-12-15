@@ -3,34 +3,53 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const migration = read('../../../supabase/migrations/20261215183000_preserve_team_payables_on_work_purge.sql');
-const purgeFunction = read('../../../supabase/migrations/20260909115000_team_work_trash_owner_controls_v1.sql');
-const paymentSync = read('../../../supabase/migrations/20260910090617_contractor_team_finance_payment_edit_delete.sql');
-const financePage = read('./pages/ContractorTeamFinancePage.tsx');
-const teamTrash = read('./components/ContractorTeamTrash.tsx');
+const contractorTrash = read('./components/ContractorTeamTrash.tsx');
+const workerTeamWork = read('../worker/pages/WorkerTeamDashboardWorkPageV2.tsx');
+const contractorFinance = read('./pages/ContractorTeamFinancePage.tsx');
 
-// A permanently purged Work entry must remove its Contractor earning/payable.
-assert.match(migration, /foreign key \(work_entry_id\)[\s\S]*references public\.worker_team_work_entries\(id\)[\s\S]*on delete cascade/i);
-assert.match(migration, /drop constraint contractor_team_worker_payables_work_entry_id_fkey/i);
+// Contractor deletion is an independent state and never changes the Worker-owned lifecycle_state.
+assert.match(migration, /add column if not exists contractor_deleted_at timestamptz/i);
+assert.match(migration, /add column if not exists contractor_permanently_deleted_at timestamptz/i);
+const contractorDelete = migration.match(/create or replace function public\.trash_contractor_team_work_entry[\s\S]*?\$\$;/i)?.[0] ?? '';
+assert.ok(contractorDelete, 'Contractor-side trash RPC must exist');
+assert.match(contractorDelete, /contractor_deleted_at=now\(\)/i);
+assert.doesNotMatch(contractorDelete, /lifecycle_state\s*=/i);
+assert.match(contractorDelete, /payable_amount=0/i);
 
-// Preserve cash-payment audit rows, but mark them deleted and detach them from the removed payable.
-assert.match(migration, /alter column payable_id drop not null/i);
-assert.match(migration, /foreign key \(payable_id\)[\s\S]*references public\.contractor_team_worker_payables\(id\)[\s\S]*on delete set null/i);
-assert.match(migration, /soft_delete_contractor_payments_before_payable_delete/i);
-assert.match(migration, /set deleted_at = coalesce\(deleted_at, now\(\)\)/i);
-assert.match(migration, /before delete on public\.contractor_team_worker_payables/i);
+// Restore brings back the original amount from the preserved canonical Worker entry.
+const restore = migration.match(/create or replace function public\.restore_contractor_team_work_entry[\s\S]*?\$\$;/i)?.[0] ?? '';
+assert.match(restore, /contractor_deleted_at=null/i);
+assert.match(restore, /payable_amount=v_total/i);
+assert.match(restore, /recalculate_contractor_team_payable/i);
 
-// Existing payment sync trigger soft-deletes derived Worker Finance receipts when a payment is soft-deleted.
-assert.match(paymentSync, /if new\.deleted_at is not null then update public\.worker_finance_received set deleted_at=coalesce\(deleted_at,now\(\)\) where source_payment_id=new\.id/i);
+// Permanent Contractor removal is a tombstone, not a physical deletion of Worker data.
+const permanent = migration.match(/create or replace function public\.permanently_remove_contractor_team_work_entry[\s\S]*?\$\$;/i)?.[0] ?? '';
+assert.match(permanent, /contractor_permanently_deleted_at=now\(\)/i);
+assert.doesNotMatch(permanent, /delete\s+from\s+public\.worker_team_work_entries/i);
+assert.doesNotMatch(migration, /on delete cascade/i);
 
-// Owner-authorized permanent purge remains scoped to trashed entries owned by this Contractor.
-const purge = purgeFunction.match(/create or replace function public\.delete_worker_team_work_entry_permanently[\s\S]*?\$\$;/i)?.[0] ?? '';
-assert.ok(purge, 'Owner-authorized permanent Team Work purge RPC must remain present');
-assert.match(purge, /lifecycle_state='trashed'/i);
-assert.match(purge, /t\.leader_profile_id=\(select auth\.uid\(\)\)/i);
+// Worker can dispute their own Contractor-deleted entry; Contractor can read pending disputes.
+assert.match(migration, /submit_contractor_team_work_entry_dispute/i);
+assert.match(migration, /get_contractor_team_work_entry_disputes/i);
+assert.match(migration, /contractor_team_work_entry_disputes_pending_idx/i);
 
-// Existing UI action and finance queries remain connected to the protected database APIs.
-assert.match(teamTrash, /delete_worker_team_work_entry_permanently/);
-assert.match(financePage, /get_contractor_team_worker_payables_by_team_id/);
-assert.match(financePage, /get_contractor_team_worker_payment_history_by_team_id/);
+// Contractor active dashboard excludes Contractor-deleted entries while Worker history/totals remain independent.
+assert.match(migration, /e\.contractor_deleted_at is null/i);
+assert.match(workerTeamWork, /contractor_deleted_at/);
+assert.match(workerTeamWork, /submit_contractor_team_work_entry_dispute/);
+assert.match(workerTeamWork, /Dispute Contractor Deletion/);
+assert.match(workerTeamWork, /contractor_deleted_at\?\.is_team_owner/);
+assert.match(workerTeamWork, /contractor_deleted_at/);
 
-console.log('Permanent Team Work deletion removes Contractor earnings and soft-deletes linked Worker receipts while retaining payment audit rows.');
+// UI uses dedicated Contractor-side restore/permanent-remove controls, not Worker Trash RPCs.
+assert.match(contractorTrash, /restore_contractor_team_work_entry/);
+assert.match(contractorTrash, /permanently_remove_contractor_team_work_entry/);
+assert.match(contractorTrash, /get_contractor_team_work_entry_disputes/);
+assert.doesNotMatch(contractorTrash, /restore_worker_team_work_entry/);
+assert.doesNotMatch(contractorTrash, /delete_worker_team_work_entry_permanently/);
+
+// Finance still reads the real Team Finance database APIs; the payable amount is zeroed at Contractor delete.
+assert.match(contractorFinance, /get_contractor_team_worker_payables_by_team_id/);
+assert.match(contractorFinance, /get_contractor_team_finance_summary_by_team_id/);
+
+console.log('Contractor-side Team Work deletion preserves Worker records, removes Contractor payable amounts, supports disputes and restores.');
