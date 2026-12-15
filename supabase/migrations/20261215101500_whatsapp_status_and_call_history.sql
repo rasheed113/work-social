@@ -7,7 +7,7 @@ create table if not exists public.work_social_statuses (
   media_path text,
   media_type text not null default 'text' check (media_type in ('text','image','video')),
   created_at timestamptz not null default now(),
-  expires_at timestamptz generated always as (created_at + interval '24 hours') stored,
+  expires_at timestamptz not null,
   constraint work_social_statuses_content_check check (
     (media_type = 'text' and nullif(btrim(text_content), '') is not null and media_path is null)
     or (media_type in ('image','video') and media_path is not null)
@@ -25,6 +25,7 @@ set search_path = ''
 as $status_created_at$
 begin
   new.created_at := now();
+  new.expires_at := new.created_at + interval '24 hours';
   return new;
 end;
 $status_created_at$;
@@ -355,7 +356,7 @@ begin
 end;
 $status_publication$;
 
--- Expired statuses are immediately hidden by their generated expires_at and
+-- Expired statuses are immediately hidden by their server-stamped expires_at and
 -- the SELECT RLS policy. Keep their media rows intact rather than deleting
 -- Storage metadata directly (which would leave binary objects orphaned).
 -- Unanswered real call attempts are marked missed after the 45-second ring window.
