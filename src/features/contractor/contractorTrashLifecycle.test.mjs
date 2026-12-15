@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const personal = read('./components/ContractorPersonalDashboard.tsx');
 const teamTrash = read('./components/ContractorTeamTrash.tsx');
+const teamDashboard = read('./pages/ContractorTeamPage.tsx');
 const account = read('./pages/ContractorAccountPage.tsx');
 const router = read('../../app/Router.tsx');
 const migration = read('../../../supabase/migrations/20261215160000_contractor_trash_complete_lifecycle.sql');
@@ -39,4 +40,13 @@ assert.match(migration, /contractor_teams t[\s\S]*leader_profile_id = v_uid/);
 assert.match(migration, /revoke all on function public\.restore_contractor_work_entry_from_trash\(uuid\) from public, anon/i);
 assert.match(migration, /grant execute on function public\.restore_contractor_work_entry_from_trash\(uuid\) to authenticated/i);
 
-console.log('Contractor personal and team Trash lifecycle regression checks passed.');
+assert.match(teamDashboard, /ctd-history-name\\{font-size:16px/);
+assert.match(teamDashboard, /ctd-history-worker\\{font-size:13px/);
+assert.match(teamDashboard, /ctd-history-meta\\{font-size:12px/);
+assert.match(teamDashboard, /ctd-history-modal\\{width:min\\(680px,100%\\)/);
+assert.match(teamDashboard, /ctd-history-list\\{flex:1 1 auto;min-height:0/);
+assert.match(teamDashboard, /ctd-card-caption\\{font-size:10px/);
+assert.match(teamDashboard, /ctd-work-meta\\{font-size:11px/);
+assert.match(teamDashboard, /@media\\(max-width:360px\\)/);
+
+console.log('Contractor personal/team Trash and readable Team Dashboard history regression checks passed.');
