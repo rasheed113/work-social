@@ -76,9 +76,9 @@ export function ContractorDashboardPage() {
     <main style={{ minHeight: '100dvh', padding: '16px 12px 112px', background: '#F8F9FA', color: '#111827', boxSizing: 'border-box' }}>
       <div style={{ width: '100%', maxWidth: 900, margin: '0 auto', display: 'grid', gap: 14 }}>
         <header style={{ ...panel, padding: 18 }}>
-          <div style={{ color: '#2563EB', fontSize: 9, fontWeight: 950, letterSpacing: '.16em' }}>CONTRACTOR · DASHBOARD</div>
+          <div style={{ color: '#2563EB', fontSize: 10, fontWeight: 950, letterSpacing: '.16em' }}>CONTRACTOR · DASHBOARD</div>
           <h1 style={{ margin: '5px 0 0', fontSize: 'clamp(25px,6vw,34px)', lineHeight: 1.1, letterSpacing: '-.04em' }}>Operational Dashboard</h1>
-          <p style={{ margin: '7px 0 0', color: '#4B5563', fontSize: 11, lineHeight: 1.5 }}>A quick operational snapshot of your owned teams, production and outstanding work.</p>
+          <p style={{ margin: '7px 0 0', color: '#4B5563', fontSize: 12, lineHeight: 1.5 }}>A quick operational snapshot of your owned teams, production and outstanding work.</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
             <button type="button" onClick={() => navigate('/work/contractor?view=overview')} style={primaryAction}>Open detailed Overview</button>
             <button type="button" onClick={() => navigate('/work/contractor?view=finance')} style={secondaryAction}>Open Finance</button>
@@ -90,7 +90,7 @@ export function ContractorDashboardPage() {
         ) : error ? (
           <section style={{ ...panel, padding: 20 }} role="alert">
             <strong>Dashboard unavailable</strong>
-            <p style={{ color: '#4B5563', fontSize: 11 }}>{error}</p>
+            <p style={{ color: '#4B5563', fontSize: 12 }}>{error}</p>
             <button type="button" onClick={() => void load()} style={primaryAction}>Retry</button>
           </section>
         ) : (
@@ -116,7 +116,7 @@ export function ContractorDashboardPage() {
             <section style={{ display: 'grid', gap: 9 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 2px' }}>
                 <strong style={{ fontSize: 13 }}>Your Teams</strong>
-                <span style={{ color: '#6B7280', fontSize: 9, fontWeight: 800 }}>{payload?.teams.length ?? 0} TOTAL</span>
+                <span style={{ color: '#6B7280', fontSize: 10, fontWeight: 800 }}>{payload?.teams.length ?? 0} TOTAL</span>
               </div>
               {(payload?.teams.length ?? 0) > 0 ? payload!.teams.map(team => (
                 <article key={team.team_id} style={{ ...panel, padding: 14 }}>
@@ -125,7 +125,7 @@ export function ContractorDashboardPage() {
                       <strong style={{ fontSize: 13 }}>{team.team_name}</strong>
                       <div style={{ marginTop: 3, color: '#6B7280', fontSize: 9 }}>Team {team.team_number} · {pieces(team.active_workers)} active workers</div>
                     </div>
-                    <span style={{ padding: '4px 7px', borderRadius: 99, background: Number(team.remaining_pieces) > 0 ? '#FEF3C7' : '#ECFDF5', color: Number(team.remaining_pieces) > 0 ? '#92400E' : '#047857', fontSize: 8, fontWeight: 900 }}>
+                    <span style={{ padding: '4px 7px', borderRadius: 99, background: Number(team.remaining_pieces) > 0 ? '#FEF3C7' : '#ECFDF5', color: Number(team.remaining_pieces) > 0 ? '#92400E' : '#047857', fontSize: 10, fontWeight: 900 }}>
                       {Number(team.remaining_pieces) > 0 ? 'IN PROGRESS' : 'COMPLETE'}
                     </span>
                   </div>
@@ -149,16 +149,16 @@ export function ContractorDashboardPage() {
 
 function Metric({ label, value, detail }: { label: string; value: string; detail: string }) {
   return <article style={{ ...panel, padding: 14, minWidth: 0 }}>
-    <div style={{ color: '#6B7280', fontSize: 8, fontWeight: 900, letterSpacing: '.1em' }}>{label}</div>
+    <div style={{ color: '#6B7280', fontSize: 10, fontWeight: 900, letterSpacing: '.08em' }}>{label}</div>
     <strong style={{ display: 'block', marginTop: 6, fontSize: 'clamp(18px,4vw,25px)', lineHeight: 1.1 }}>{value}</strong>
-    <div style={{ marginTop: 4, color: '#6B7280', fontSize: 9 }}>{detail}</div>
+    <div style={{ marginTop: 4, color: '#6B7280', fontSize: 11 }}>{detail}</div>
   </article>;
 }
 function Mini({ label, value }: { label: string; value: string }) {
   return <div style={{ padding: 8, borderRadius: 9, background: '#F8F9FA', border: '1px solid #E5E7EB' }}>
-    <div style={{ color: '#6B7280', fontSize: 7, fontWeight: 900 }}>{label}</div>
-    <strong style={{ display: 'block', marginTop: 3, fontSize: 12 }}>{value}</strong>
+    <div style={{ color: '#6B7280', fontSize: 9, fontWeight: 900 }}>{label}</div>
+    <strong style={{ display: 'block', marginTop: 3, fontSize: 14 }}>{value}</strong>
   </div>;
 }
-const primaryAction: React.CSSProperties = { minHeight: 38, padding: '0 12px', border: '1px solid #2563EB', borderRadius: 9, background: '#2563EB', color: '#FFFFFF', fontSize: 9, fontWeight: 900, cursor: 'pointer' };
+const primaryAction: React.CSSProperties = { minHeight: 38, padding: '0 12px', border: '1px solid #2563EB', borderRadius: 9, background: '#2563EB', color: '#FFFFFF', fontSize: 11, fontWeight: 900, cursor: 'pointer' };
 const secondaryAction: React.CSSProperties = { minHeight: 38, padding: '0 12px', border: '1px solid #D1D5DB', borderRadius: 9, background: '#FFFFFF', color: '#1F2937', fontSize: 9, fontWeight: 900, cursor: 'pointer' };

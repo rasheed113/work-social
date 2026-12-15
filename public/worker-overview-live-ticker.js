@@ -5,6 +5,7 @@
   const ROTATE_MS = 7000;
   let active = 0;
   let lastSignature = '';
+  let lastTickerElement = null;
   let initialized = false;
   let frameId = 0;
   let lastFrameTime = 0;
@@ -52,10 +53,14 @@
     return JSON.stringify(groups);
   }
 
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>\"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' })[character]);
+  }
+
   function itemHtml(items) {
     const safeItems = items?.length ? items : ['Live Worker data is loading'];
     return safeItems
-      .map((item, i) => `<span class="ws-live-ticker-item ws-live-ticker-tone-${i % 6}">${item}</span>`)
+      .map((item, i) => `<span class="ws-live-ticker-item ws-live-ticker-tone-${i % 6}">${escapeHtml(item)}</span>`)
       .join('<i class="ws-live-ticker-separator">◆</i>');
   }
 
@@ -73,8 +78,9 @@
 
     const groups = buildItems(root);
     const sig = signature(groups);
-    if (!force && sig === lastSignature) return;
+    if (!force && sig === lastSignature && ticker === lastTickerElement) return;
     lastSignature = sig;
+    lastTickerElement = ticker;
 
     ticker.classList.add('ws-live-ticker');
     ticker.setAttribute('aria-label', 'Worker Overview live intelligence ticker');
