@@ -211,6 +211,24 @@ drop trigger if exists set_call_session_started_at on public.call_sessions;
 create trigger set_call_session_started_at
 before insert on public.call_sessions
 for each row execute function public.set_call_session_started_at();
+
+create or replace function public.guard_call_session_insert()
+returns trigger
+language plpgsql
+set search_path = ''
+as $call_insert$
+begin
+  if new.status <> 'ringing' or new.connected_at is not null or new.ended_at is not null then
+    raise exception 'A call session must begin as a ringing attempt';
+  end if;
+  return new;
+end;
+$call_insert$;
+drop trigger if exists guard_call_session_insert on public.call_sessions;
+create trigger guard_call_session_insert
+before insert on public.call_sessions
+for each row execute function public.guard_call_session_insert();
+
 alter table public.call_sessions enable row level security;
 
 drop policy if exists "call participants read call history" on public.call_sessions;
