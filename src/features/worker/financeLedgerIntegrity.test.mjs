@@ -37,7 +37,7 @@ assert.match(periodMigration, /join cohort c on c\.id=pm\.payable_id/,
   'outstanding due must follow the original payable cohort, not only same-period cash activity');
 assert.match(periodMigration, /revise_salary_policy/,
   'historical salary policies must be revised by effective date rather than overwritten');
-assert.match(periodMigration, /salary_start_date>=current_date/,
+assert.match(periodMigration, /v_old\\.salary_start_date >= current_date/,
   'same-day or future Salary policy edits must not be pushed into a later day');
 assert.match(periodMigration, /greatest\(sp\.salary_start_date,b\.s\)/,
   'monthly salary calculations must split the month by effective policy dates');
