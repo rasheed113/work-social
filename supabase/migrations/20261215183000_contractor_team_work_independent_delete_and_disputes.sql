@@ -275,7 +275,7 @@ for each row execute function private.sync_contractor_team_payable_after_work_up
 -- Hide zeroed invalid/trashed payables from the payment selector.
 create or replace function public.get_contractor_team_worker_payables(p_team_number bigint,p_worker_profile_id uuid)
 returns table(id uuid,payable_amount numeric(24,4),quantity numeric(18,4),worker_rate numeric(24,4),created_at timestamptz,work_entry_id uuid,remaining numeric(24,4))
-language sql security definer stable set search_path='' as $
+language sql security definer stable set search_path='' as $$
   select py.id,py.payable_amount,py.quantity,py.worker_rate,py.created_at,py.work_entry_id,
     greatest(py.payable_amount-coalesce((select sum(pm.payable_applied_amount) from public.contractor_team_worker_payments pm where pm.payable_id=py.id and pm.deleted_at is null),0),0)::numeric(24,4)
   from public.contractor_team_worker_payables py
