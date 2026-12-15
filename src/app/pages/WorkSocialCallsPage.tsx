@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 
-type CallRow = { id:string; call_id:string; conversation_id:string|null; caller_id:string; recipient_id:string; kind:'audio'|'video'; status:'ringing'|'connected'|'missed'|'rejected'|'ended'|'failed'; started_at:string; connected_at:string|null; ended_at:string|null; duration_seconds:number|null };
+type CallRow = { id:string; call_id:string; conversation_id:string; caller_id:string; recipient_id:string; kind:'audio'|'video'; status:'ringing'|'connected'|'missed'|'rejected'|'ended'|'failed'; started_at:string; connected_at:string|null; ended_at:string|null; duration_seconds:number|null };
 type Person = { id:string; display_name:string|null; username:string|null; avatar_url:string|null };
 
 function callTime(value:string){return new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(value))}
