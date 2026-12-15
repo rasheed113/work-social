@@ -10,6 +10,7 @@ import {
 } from '../api/workSocialAi';
 import type { AiProviderId, AiProviderMode, AiRoutingMode } from '../providers/contracts';
 import { offlineAiTrace } from '../runtime/localAiDiagnostics';
+import { getUserFacingErrorMessage } from '../../../lib/errors/userFacingError';
 
 interface Props { profileId: string; mode: AiRoutingMode; accountMode: 'salary_person' | 'contract' | 'contractor'; embedded?: boolean; active?: boolean; }
 type UiMessage = Pick<AiMessage, 'id' | 'role' | 'content'> & { provider?: AiProviderId; mode?: AiProviderMode };
@@ -237,7 +238,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
       setPendingActions(reply.pending_actions); pendingActionsRef.current = reply.pending_actions;
       setConversations((current) => { const existing = current.find((item) => item.id === reply.conversation_id); if (existing) return current.map((item) => item.id === existing.id ? { ...item, updated_at: new Date().toISOString() } : item); return [{ id: reply.conversation_id, title: trimmed.slice(0, 80), status: 'active', created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, ...current].slice(0, 30); });
       if (activeVoiceSession) speakVoiceResponse(reply.message, voiceSessionId!, assistantId);
-    } catch (reason) { if (requestId === requestRef.current) { if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; } setMessages((current) => current.filter((message) => message.id !== assistantId)); streamMessageIdRef.current = null; streamBufferRef.current = ''; setError(reason instanceof Error ? reason.message : 'Work Social AI could not complete the request.'); if (activeVoiceSession) stopVoiceMode(); } }
+    } catch (reason) { if (requestId === requestRef.current) { if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; } setMessages((current) => current.filter((message) => message.id !== assistantId)); streamMessageIdRef.current = null; streamBufferRef.current = ''; setError(getUserFacingErrorMessage(reason, 'Work Social AI could not complete the request.')); if (activeVoiceSession) stopVoiceMode(); } }
     finally { if (requestId === requestRef.current) { setSending(false); sendingRef.current = false; } }
   }
   async function submit() { const text = draft.trim(); if (!text || sending) return; setDraft(''); if (voiceActiveRef.current) { const sessionId = voiceSessionRef.current; clearRestartTimer(); clearVoiceSilenceTimer(); stopRecognition(); voiceTranscriptRef.current = ''; setVoice('PROCESSING'); await submitText(text, sessionId, true); return; } await submitText(text); }
@@ -248,7 +249,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
     if (isVoiceConfirmation(text)) {
       setVoice('PROCESSING');
       try { setConfirming(action.id); const result = await confirmAiAction(action.id, accountMode); if (!result.success) throw new Error('The action was not completed.'); setPendingActions((current) => current.filter((item) => item.id !== action.id)); pendingActionsRef.current = pendingActionsRef.current.filter((item) => item.id !== action.id); const message = 'Done — the confirmed Work Social action was completed successfully.'; const messageId = `confirmed-${action.id}`; setMessages((current) => [...current, { id: messageId, role: 'assistant', content: message }]); speakVoiceResponse(message, sessionId, messageId); }
-      catch (reason) { setError(reason instanceof Error ? reason.message : 'The action could not be confirmed.'); scheduleListening(sessionId, 400); } finally { setConfirming(null); }
+      catch (reason) { setError(getUserFacingErrorMessage(reason, 'The action could not be confirmed.')); scheduleListening(sessionId, 400); } finally { setConfirming(null); }
       return;
     }
     await submitText(text, sessionId, true);
@@ -314,7 +315,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
 .ws-ai-confirm{min-height:36px;border:1px solid #B45309;border-radius:8px;padding:7px 11px;background:#B45309;color:#FFFFFF;font:600 12px/1.2 var(--font,'Poppins',sans-serif);cursor:pointer}
 .ws-ai-confirm:hover:not(:disabled){background:#92400E}
 .ws-ai-confirm:disabled{opacity:.55;cursor:wait}
-.ws-ai-error{flex:0 0 auto;margin:0 16px 10px;padding:10px 12px;border:1px solid #FECACA;border-radius:8px;background:#FEF2F2;color:#991B1B;font-size:12px;line-height:1.5}
+.ws-ai-error{flex:0 0 auto;display:flex;align-items:flex-start;gap:8px;margin:0 16px 10px;padding:11px 13px;border:1px solid #FDE68A;border-radius:10px;background:#FFFBEB;color:#78350F;font-size:12px;line-height:1.55}
 .ws-ai-composer{display:flex;flex:0 0 auto;min-height:68px;width:100%;position:relative;z-index:2;gap:8px;padding:12px 14px;border-top:1px solid #E5E7EB;background:#FFFFFF}
 .ws-ai-input-wrap{display:flex;align-items:flex-end;min-width:0;flex:1 1 auto;gap:5px;padding:4px 6px;border:1px solid #D1D5DB;border-radius:8px;background:#FFFFFF}
 .ws-ai-input-wrap:focus-within{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
