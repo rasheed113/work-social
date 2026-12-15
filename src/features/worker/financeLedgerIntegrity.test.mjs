@@ -45,7 +45,6 @@ assert.match(periodMigration, /v_present>0 and v_absent=0/,
   'present-only monthly allowances must not be paid when absences exist');
 assert.ok(salaryPage.includes('setStartDate(policyResult.data?.salary_start_date)'),
   'Salary Setup must retain the effective date returned by the server');
-  'Salary Setup must retain the effective date returned by the server');
 assert.match(expenseTransactions, /order\('id',\{ascending:false\}\)/,
   'Expense Manager pagination must have a stable final tie-breaker');
 assert.match(periodMigration, /get_salary_person_month_allowance_total/,
