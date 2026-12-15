@@ -177,7 +177,8 @@ using (
 create table if not exists public.call_sessions (
   id uuid primary key default gen_random_uuid(),
   call_id uuid not null unique,
-  conversation_id uuid references public.conversations(id) on delete set null,
+  -- Keep the historical conversation identifier without cascading history deletion.
+  conversation_id uuid not null,
   caller_id uuid not null references public.profiles(id) on delete cascade,
   recipient_id uuid not null references public.profiles(id) on delete cascade,
   kind text not null check (kind in ('audio','video')),
@@ -241,7 +242,7 @@ set search_path = ''
 as $$
 begin
   if new.call_id is distinct from old.call_id
-    or (new.conversation_id is distinct from old.conversation_id and new.conversation_id is not null)
+    or new.conversation_id is distinct from old.conversation_id
     or new.caller_id is distinct from old.caller_id
     or new.recipient_id is distinct from old.recipient_id
     or new.kind is distinct from old.kind
