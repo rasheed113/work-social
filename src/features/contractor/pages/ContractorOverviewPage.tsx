@@ -123,4 +123,19 @@ const styles=`
 .co5-actions button,.co5-retry{font-size:10px}
 .co5-empty p{font-size:11px}
 
+
+/* Final readable type scale: every card label/body/action stays legible on mobile. */
+.co5-context,.co5-section-head small,.co5-kicker,.co5-section-head>span,
+.co5-kpis span,.co5-team-metrics span,.co5-remaining>span,.co5-remaining b,
+.co5-summary span,.co5-priority b,.co5-team-head small,.co5-team-head>span{font-size:11px!important;line-height:1.35}
+.co5-hero>p,.co5-kpis small,.co5-remaining small,.co5-summary small,
+.co5-priority small,.co5-team>small,.co5-empty p,.co5-delete-success span{font-size:12px!important;line-height:1.5}
+.co5-create-team,.co5-settings,.co5-priority button,.co5-actions button,.co5-retry{font-size:12px!important}
+.co5-ring span{font-size:11px!important}
+.co5-kpis strong,.co5-team-metrics strong{font-size:14px!important}
+.co5-remaining strong{font-size:21px!important}
+.co5-team-head strong{font-size:16px!important}
+.co5-team-metrics span{letter-spacing:.02em!important}
+@media(max-width:520px){.co5-kpis span,.co5-team-metrics span,.co5-summary span,.co5-priority b{font-size:10px!important}.co5-kpis small,.co5-summary small,.co5-team>small,.co5-hero>p{font-size:12px!important}}
+
 `;
