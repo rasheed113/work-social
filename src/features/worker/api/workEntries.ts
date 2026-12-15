@@ -53,3 +53,5 @@ export async function getWorkerWorkTotals(bounds: WorkPeriodBounds) { const resu
 
 /** Move every active Personal Work entry owned by the authenticated user to recoverable Trash. */
 export async function trashAllWorkerWorkEntries() { return supabase.rpc('trash_all_worker_work_entries'); }
+
+export async function countActiveWorkerWorkEntries() { return supabase.from('work_entries').select('id', { count: 'exact', head: true }).eq('lifecycle_state', 'active').eq('work_context', 'my_work'); }
