@@ -82,6 +82,7 @@ assert.match(reactionMigration, /public\.is_conversation_member\(m\.conversation
 assert.match(reactionMigration, /security definer/i, 'Reaction RPC must preserve its existing execution security mode');
 
 assert.match(inbox, /actionId===m\.id&&createPortal\(/, 'Message action popup must render in a body-level portal, outside chat message touch handlers');
+assert.match(inbox, /\.premium-message-actions\{z-index:2147483001!important;/, 'Action popup must stack above its full-screen backdrop so taps hit the intended emoji and action controls');
 assert.match(inbox, /className="premium-message-actions-backdrop" onPointerDown=\{e=>\{e\.stopPropagation\(\);if\(e\.target===e\.currentTarget\)\{setActionId\(null\);setActionPosition\(null\)\}\}\} onTouchStart=\{e=>e\.stopPropagation\(\)\} onTouchEnd=\{e=>e\.stopPropagation\(\)\} style=\{\{position:'fixed'.*pointerEvents:actionPosition\?'auto':'none'/, 'Backdrop must stay non-interactive until the popup is positioned and must isolate touch/pointer events');
 assert.match(inbox, /ref=\{actionMenuRef\} className="premium-message-actions" onPointerDown=\{e=>e\.stopPropagation\(\)\} onTouchStart=\{e=>e\.stopPropagation\(\)\} onTouchEnd=\{e=>e\.stopPropagation\(\)\}/, 'Touching inside the popup must not bubble into message long-press or backdrop dismissal handlers');
 assert.doesNotMatch(inbox, /document\.addEventListener\('pointerdown',onPointerDown\)/, 'Document-level outside-click listener must not dismiss the popup before picker callbacks run');
