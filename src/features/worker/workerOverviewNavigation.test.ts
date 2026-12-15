@@ -174,6 +174,20 @@ assert.ok(
     workerTrashCss.includes('grid-template-columns: 1fr !important'),
   'Trash cards must prevent text overlap and adapt action controls to narrow mobile screens',
 );
+assert.ok(
+  workerTrash.includes('className="worker-trash-hero"') &&
+    workerTrash.includes('className="worker-trash-total-card"') &&
+    workerTrash.includes('{entries.length}') &&
+    workerTrash.includes('className="worker-trash-empty-action"'),
+  'Trash must show a professional hero, live total entry count, and a dedicated Empty Trash action card',
+);
+assert.ok(
+  workerTrashCss.includes('.worker-trash-entry-card') &&
+    workerTrashCss.includes('padding: 12px 14px !important') &&
+    workerTrashCss.includes('min-height: 34px !important') &&
+    workerTrashCss.includes('.worker-trash-total-card'),
+  'Trash hero and entry cards must use compact professional sizing',
+);
 
 console.log('Worker, Contractor, Salary Person, Team navigation, online-only AI and light finance regression tests passed.');
 
