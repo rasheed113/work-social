@@ -11,7 +11,7 @@ import {
 import type { AiProviderId, AiProviderMode, AiRoutingMode } from '../providers/contracts';
 import { offlineAiTrace } from '../runtime/localAiDiagnostics';
 
-interface Props { profileId: string; mode: AiRoutingMode; accountMode: 'salary_person' | 'contract' | 'contractor'; embedded?: boolean; }
+interface Props { profileId: string; mode: AiRoutingMode; accountMode: 'salary_person' | 'contract' | 'contractor'; embedded?: boolean; active?: boolean; }
 type UiMessage = Pick<AiMessage, 'id' | 'role' | 'content'> & { provider?: AiProviderId; mode?: AiProviderMode };
 function readMessageProvenance(message: AiMessage): Pick<UiMessage, 'provider' | 'mode'> { const metadata = message.metadata ?? {}; const provider = metadata.provider === 'local' || metadata.provider === 'gemini' ? metadata.provider : undefined; const mode = metadata.mode === 'offline' || metadata.mode === 'online' ? metadata.mode : undefined; return { provider, mode }; }
 type VoiceState = 'IDLE' | 'LISTENING' | 'PROCESSING' | 'SPEAKING' | 'STOPPING';
@@ -41,8 +41,9 @@ function isVoiceCancellation(text: string) {
   return /^(?:nahi|nahin|no|nope|cancel|cancel it|don't|dont|mat karo|مت کرو|نہیں|منسوخ)\b/i.test(text.trim());
 }
 
-export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode, embedded = false }: Props) {
-  const [open, setOpen] = useState(embedded);
+export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode, embedded = false, active = true }: Props) {
+  const [open, setOpen] = useState(embedded && active);
+  useEffect(() => { if (embedded) setOpen(active); }, [embedded, active]);
   const [conversations, setConversations] = useState<AiConversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<UiMessage[]>([]);
