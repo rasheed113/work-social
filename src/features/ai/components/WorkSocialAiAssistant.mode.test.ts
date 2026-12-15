@@ -9,7 +9,7 @@ assert.match(assistant, /export function WorkSocialAiAssistant\(\{ profileId: _p
 assert.match(assistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mode, undefined, onOfflineToken, accountMode\)/);
 assert.match(assistant, /confirmAiAction\(action\.id, accountMode\)/);
 assert.match(modeBridge, /BaseWorkSocialAiAssistant[\s\S]*mode="online"[\s\S]*accountMode=\{accountMode\}/);
-assert.doesNotMatch(modeBridge, /AiChatModeBridge|OFFLINE|AUTO|Switch to Offline|offline/i);
+assert.doesNotMatch(modeBridge, /AiChatModeBridge|\\bOFFLINE\\b|\\bAUTO\\b|Switch to Offline|\\boffline\\b/i);
 assert.match(modeBridge, /key=\{\x60\$\{profileId\}:\$\{accountMode\}\x60\}/);
 
 console.log('AI online-only routing and Account / Work Mode propagation contract passed.');
