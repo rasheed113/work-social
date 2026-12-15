@@ -18,6 +18,21 @@ create index if not exists work_social_statuses_active_idx
 create index if not exists work_social_statuses_owner_idx
   on public.work_social_statuses (profile_id, created_at desc);
 
+create or replace function public.set_work_social_status_created_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.created_at := now();
+  return new;
+end;
+$;
+drop trigger if exists set_work_social_status_created_at on public.work_social_statuses;
+create trigger set_work_social_status_created_at
+before insert on public.work_social_statuses
+for each row execute function public.set_work_social_status_created_at();
+
 create table if not exists public.work_social_status_views (
   id uuid primary key default gen_random_uuid(),
   status_id uuid not null references public.work_social_statuses(id) on delete cascade,
