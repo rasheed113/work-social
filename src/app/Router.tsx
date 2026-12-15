@@ -179,7 +179,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
         </div>}
         {inviteFeedback&&<span className="ws-invite-feedback" role="status">{inviteFeedback}</span>}
       </div>
-      <button type="button" className="ws-main-header__chat" onClick={()=>navigate('/inbox')}>💬 Chat {chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>
+      {route==='inbox'?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick={()=>navigate('/')}>← Home</button>:<button type="button" className="ws-main-header__chat" onClick={()=>navigate('/inbox')}>💬 Chat {chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>}
       <GlobalModuleMenu onNavigate={navigate}/>
     </header>
     <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'?0:92,overflowX:'clip'}}>{pages[route]}</div>

@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const [inbox, chat, updates, calls, pkg, reactionMigration, router] = await Promise.all([
+  read('./InboxPage.tsx'),
+  read('./ChatExperiencePage.tsx'),
+  read('./WorkSocialUpdatesPage.tsx'),
+  read('../components/StableInboxCallControls.tsx'),
+  read('../../../package.json'),
+  read('../../../supabase/migrations/20261215124000_allow_full_emoji_message_reactions.sql'),
+  read('../Router.tsx'),
+]);
+
+assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
+assert.match(inbox, /gridTemplateRows:replyId\?'auto minmax\(0,1fr\) auto auto':'auto minmax\(0,1fr\) auto'/, 'Composer grid must reserve a row for Reply only when it is visible');
+assert.match(inbox, /onTouchMove=\{endPress\} onTouchEnd=\{endPress\} onTouchCancel=\{endPress\}/, 'Scrolling or cancelling a touch must cancel the long-press menu');
+assert.match(inbox, /\.ws-message-selection-guard,\.ws-message-selection-guard \*\{[^}]*user-select:none!important/s, 'Native text selection must be blocked on message long-press surfaces');
+assert.match(inbox, /deleteId&&createPortal\(/, 'Message delete confirmation must render in a body-level portal above chat navigation');
+assert.match(inbox, /zIndex:2147483600/, 'Message delete confirmation overlay must stack above all application navigation');
+assert.match(inbox, /\.ws-chat-composer\{display:flex!important;visibility:visible!important/, 'Composer must be explicitly visible');
+assert.match(inbox, /ws-chat-conversation-row/, 'Conversation rows need a dedicated non-clipping layout');
+assert.match(inbox, /ws-chat-conversation-avatar/, 'Conversation avatar must not shrink');
+assert.match(inbox, /ws-chat-conversation-avatar-slot/, 'Avatar and fallback must occupy the same fixed-width slot');
+assert.match(inbox, /ws-chat-conversation-name/, 'Inbox names must use a dedicated single-line ellipsis element');
+assert.match(inbox, /\.ws-chat-conversation-copy\{[^}]*width:100%!important/s, 'Inbox name column must use the full grid column width');
+assert.match(inbox, /flex:0 0 40px!important;width:40px!important;min-width:40px!important/, 'Inbox avatar width must stay fixed at 40px');
+assert.match(inbox, /text-overflow:ellipsis!important;white-space:nowrap!important/, 'Inbox names must truncate only at the right edge');
+assert.match(inbox, /message_hidden_for/,'Delete-for-me rows must be excluded from the current user inbox');
+assert.match(inbox, /setReactions\(current=>\[/,'Reaction changes must update the UI optimistically');
+assert.match(inbox, /rpc\('set_message_reaction',\{p_message_id:id,p_reaction:emoji\}\)/, 'Reaction must call the database RPC with the selected emoji');
+assert.match(inbox, /event\.preventDefault\(\);event\.stopPropagation\(\);void toggleReaction/, 'Reaction tap must not bubble into the composer or other message actions');
+assert.match(inbox, /rpc\('edit_message',\{p_message_id:targetId,p_content:text\}\)/, 'Edit must persist through the edit_message RPC');
+assert.match(inbox, /setMessages\(current=>current\.map\(message=>message\.id===targetId\?\{\.\.\.message,\.\.\.updated\}:message\)\)/, 'Edited message must update from the RPC result immediately');
+assert.match(inbox, /rpc\('delete_message_for_me',\{p_message_id:id\}\)/, 'Delete for me must call its database RPC');
+assert.match(inbox, /rpc\('delete_message_for_everyone',\{p_message_id:id\}\)/, 'Delete for everyone must call its database RPC');
+assert.match(inbox, /<h2 id="delete-message-title"[^>]*>Delete message\?<\/h2>/, 'Message deletion must show a clearly titled confirmation dialog');
+assert.match(inbox, /Choose where you want this message deleted/, 'Message deletion dialog must explain the choice before destructive actions');
+assert.match(inbox, /<small>Edited<\/small>/, 'Edited messages must display the Edited label');
+assert.match(inbox, /ws-message-selection-guard/,'Message text selection must be disabled on long press surfaces');
+assert.match(inbox, /maxHeight:'min\(70dvh,520px\)'/,'Message action popup must stay within the viewport');
+
+assert.doesNotMatch(chat, /CallSpeakerEnhancer/,'The injected duplicate speaker control must not mount');
+assert.match(chat, /body\.ws-call-fullscreen-active \.ws-chat-tabs/,'Bottom tabs must hide during calls');
+assert.match(calls, /height:100dvh!important/,'Call stage and card must occupy the full screen');
+assert.match(calls, /z-index:100000!important/,'Call overlay must sit above application navigation');
+assert.match(calls, /previousTracks\.forEach\(track => \{\s*track\.stop\(\);[\s\S]*?getUserMedia\(\{\s*audio: false,\s*video: \{ facingMode: \{ exact: nextFacing \} \}/, 'Camera switch must stop the old camera before requesting the opposite facing mode');
+assert.match(calls, /await sender\.replaceTrack\(replacement\)/, 'Camera switch must replace the sender track after acquiring the new camera');
+assert.match(calls, /sender\.replaceTrack\(replacement\)/, 'Camera switch must replace the active WebRTC video sender track');
+assert.match(calls, /aria-label="Switch camera"/, 'Video call controls must expose an accessible camera switch button');
+assert.match(calls, /cameraFacing === 'user' \? 'environment' : 'user'/, 'Camera switch must toggle between front and rear cameras');
+
+assert.match(updates, /month: 'short', day: 'numeric'.*new Date\(value\)/,'Expiry label must show the expiry date as well as its clock time');
+assert.match(updates, /xhr\.upload\.onprogress/,'Media upload progress must come from actual transferred bytes');
+assert.doesNotMatch(updates, /capture="environment"/,'Photo/video action must use the system media picker instead of forcing camera capture');
+assert.match(updates, /setSaving\(false\);\s*void load\(\);/,'Publishing must finish after the database insert without waiting for feed hydration');
+assert.match(updates, /object-fit:contain/,'Status media must fit the fullscreen viewer without cropping');
+assert.match(updates, /height:100dvh/,'Status viewer must use the full screen');
+assert.match(updates, /const statusGroups = useMemo/, 'Updates list must group all statuses into one row per user');
+assert.match(updates, /statusGroups\.map\(group => <button/, 'Each user must have one WhatsApp-style status circle');
+assert.match(updates, /const statusSequence = useMemo\(\(\) => statusGroups\.flatMap/, 'Viewer navigation must keep each user\'s updates together');
+assert.match(updates, /onTouchStart=\{event=>\{swipeStartX\.current/, 'Status viewer must capture swipe start position');
+assert.match(updates, /Math\.abs\(delta\)>55\)void navigateStatus/, 'Left/right swipe must navigate between updates without closing viewer');
+assert.match(updates, /Seen list for this update/, 'Seen list must appear inside the individual status viewer');
+assert.match(updates, /seenBy\(active\.id\)/, 'Viewer must show only the active update\'s viewers');
+assert.doesNotMatch(updates, /seenOpen && ownStatuses/, 'Global combined Seen List panel must not render');
+assert.match(updates, /setDeleteConfirm\(active\)/,'Delete must ask for confirmation before removing a status');
+assert.equal((updates.match(/＋ Photo \/ Video/g) ?? []).length, 1,'Updates page must render one media action');
+assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must render one publish action');
+assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?? []).length, 1,'Chat experience must mount one Updates page');
+
+assert.match(pkg, /chatExperienceRegression\.test\.mjs/,'Regression checks must run in npm test');
+console.log('WhatsApp chat and Updates regression checks passed, including outside-click regression coverage.');
+
+assert.match(inbox, /import EmojiPicker from 'emoji-picker-react'/, 'Chat reactions must use the complete Unicode emoji picker');
+assert.match(inbox, /reactionsDefaultOpen/, 'Reaction picker must start with quick reactions');
+assert.match(inbox, /allowExpandReactions/, 'Quick reactions must expose the plus button to expand all emojis');
+assert.match(inbox, /onEmojiClick=\{\(emojiData,event\)=>\{event\.stopPropagation\(\);void toggleReaction\(m\.id,emojiData\.emoji\)\}\}/, 'Every selected emoji must persist through the reaction RPC without triggering outside-click dismissal');
+assert.match(pkg, /"emoji-picker-react": "5\.1\.5"/, 'Full emoji picker dependency must be pinned');
+
+assert.match(reactionMigration, /drop constraint if exists message_reactions_reaction_check/i, 'Migration must widen the reaction constraint for Unicode emoji');
+assert.match(reactionMigration, /create or replace function public\.set_message_reaction/i, 'Migration must update the real reaction RPC');
+assert.match(reactionMigration, /auth\.uid\(\) is null/i, 'Reaction RPC must preserve authenticated-user enforcement');
+assert.match(reactionMigration, /public\.is_conversation_member\(m\.conversation_id\)/, 'Reaction RPC must preserve conversation membership authorization');
+assert.match(reactionMigration, /security definer/i, 'Reaction RPC must preserve its existing execution security mode');
+
+assert.match(inbox, /actionId===m\.id&&createPortal\(/, 'Message action popup must render in a body-level portal, outside chat message touch handlers');
+assert.match(inbox, /\.premium-message-actions\{z-index:2147483001!important;/, 'Action popup must stack above its full-screen backdrop so taps hit the intended emoji and action controls');
+assert.match(inbox, /className="premium-message-actions-backdrop" onPointerDown=\{e=>\{e\.stopPropagation\(\);if\(e\.target===e\.currentTarget\)\{setActionId\(null\);setActionPosition\(null\)\}\}\} onTouchStart=\{e=>e\.stopPropagation\(\)\} onTouchEnd=\{e=>e\.stopPropagation\(\)\} style=\{\{position:'fixed'.*pointerEvents:actionPosition\?'auto':'none'/, 'Backdrop must stay non-interactive until the popup is positioned and must isolate touch/pointer events');
+assert.match(inbox, /ref=\{actionMenuRef\} className="premium-message-actions"[^>]*onPointerDown=\{e=>e\.stopPropagation\(\)\}[^>]*onMouseDown=\{e=>e\.stopPropagation\(\)\}[^>]*onClick=\{e=>e\.stopPropagation\(\)\}[^>]*onTouchStart=\{e=>e\.stopPropagation\(\)\}[^>]*onTouchEnd=\{e=>e\.stopPropagation\(\)\}/, 'Portal popup must isolate pointer, mouse, click and touch events from message-row dismissal handlers');
+assert.doesNotMatch(inbox, /document\.addEventListener\('pointerdown',onPointerDown\)/, 'Document-level outside-click listener must not dismiss the popup before picker callbacks run');
+const reactionHandler = inbox.match(/const toggleReaction=async\(id:string,emoji:string\)=>\{[\s\S]*?(?=const deleteMe=async)/)?.[0];
+assert.ok(reactionHandler, 'Reaction handler must exist');
+assert.doesNotMatch(reactionHandler, /setActionId\(null\)|setActionPosition\(null\)/, 'Applying a reaction must not dismiss the Reaction/Edit/Delete/Reply popup before the user finishes the selection');
+
+assert.match(inbox, /onReactionClick=\{\(emojiData,event\)=>\{event\.stopPropagation\(\);void toggleReaction\(m\.id,emojiData\.emoji\)\}\}/, 'Quick emoji reactions must apply on the picker mouse-down callback and stop propagation');
+assert.match(inbox, /onEmojiClick=\{\(emojiData,event\)=>\{event\.stopPropagation\(\);void toggleReaction\(m\.id,emojiData\.emoji\)\}\}/, 'Full emoji selection must persist and stop event propagation');
+assert.match(inbox, /className="action-button" onPointerDown=\{e=>e\.stopPropagation\(\)\} onClick=\{e=>\{e\.stopPropagation\(\);setReplyId\(m\.id\)/, 'Reply action must stop pointer and click propagation');
+assert.match(inbox, /className="action-button" onPointerDown=\{e=>e\.stopPropagation\(\)\} onClick=\{e=>\{e\.stopPropagation\(\);setEditingId\(m\.id\)/, 'Edit action must stop pointer and click propagation');
+assert.match(inbox, /className="action-button delete-button" onPointerDown=\{e=>e\.stopPropagation\(\)\} onClick=\{e=>\{e\.stopPropagation\(\);setDeleteId\(m\.id\)/, 'Delete action must stop pointer and click propagation');
+assert.match(inbox, /placeholder=\{editingId\?'Edit message…':'Write a message'\} style=\{\{flex:'1 1 140px'.*minWidth:110/s, 'Composer must reserve enough width to show the complete Write a message placeholder');
+assert.doesNotMatch(inbox, /onClickCapture=\{e=>e\.stopPropagation\(\)\}/, 'Popup must not suppress child button click handlers during capture');
+assert.match(inbox, /className="premium-message-actions"[\s\S]*?onMouseDown=\{e=>e\.stopPropagation\(\)\}[\s\S]*?onClick=\{e=>e\.stopPropagation\(\)\}/, 'Portal mouse and click events must stop bubbling to the message-row long-press handlers after child callbacks run');
+assert.match(inbox, /deleteId&&createPortal\(/, 'Delete confirmation must render in a document-level portal to escape clipped chat containers');
+assert.match(inbox, /role="alertdialog" aria-modal="true"/, 'Delete confirmation must be an accessible modal dialog');
+assert.match(inbox, /Delete for me <span[^>]*>Remove only from your chat/, 'Delete for me must clearly explain its scope');
+assert.match(inbox, /Delete for everyone <span[^>]*>Remove for all chat participants/, 'Delete for everyone must clearly explain its scope');
+assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions must stack vertically without overlapping on mobile');
+
+assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\\(\\)\\}/, 'Picker mouse-down callbacks must remain reachable');
+
+assert.match(router, /route==='inbox'\?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick=\{\(\)=>navigate\('\/'\)\}>← Home<\/button>/, 'Inbox must expose a visible Home exit navigation instead of trapping users on the chat route');
