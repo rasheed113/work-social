@@ -11,6 +11,7 @@ import { WorkerTeamDashboardPage } from './WorkerTeamDashboardPage';
 import { WorkerTeamDashboardWorkPageV2 } from './WorkerTeamDashboardWorkPageV2';
 import { WorkerTeamFinancePage } from './WorkerTeamFinancePage';
 import { ContractorTeamFinancePage } from '../../contractor/pages/ContractorTeamFinancePage';
+import { WorkerTrash } from '../components/WorkerTrash';
 
 class TeamDashboardWorkBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -26,6 +27,7 @@ export function WorkerWorkHousePage() {
   if (session.error || !session.profileId) return <main style={{ width: '100%', maxWidth: 900, margin: '0 auto', padding: '24px 14px 112px', boxSizing: 'border-box' }}><p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{session.error ?? 'Authenticated profile is unavailable.'}</p></main>;
   if (profile.error) return <main style={{ width: '100%', maxWidth: 900, margin: '0 auto', padding: '24px 14px 112px', boxSizing: 'border-box' }}><p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{profile.error}</p></main>;
   const pathname = window.location.pathname;
+  if (pathname === '/work/trash' && profile.workerProfile?.worker_type !== 'salary_person') return <WorkerTrash />;
   const contractorFinanceMatch = pathname.match(/^\/work\/contractor\/team-finance\/(\d+)\/?$/);
   if (contractorFinanceMatch) return <ContractorTeamFinancePage teamNumber={contractorFinanceMatch[1]} />;
   const workerFinanceMatch = pathname.match(/^\/work\/team-work\/(\d+)\/finance\/?$/);
