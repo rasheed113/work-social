@@ -103,8 +103,8 @@ const workerReceivedHistory = sharedLedgerFix.match(/create or replace function 
 assert.match(workerReceivedHistory, /union all[\s\S]*public\.contractor_team_worker_payments/i, 'Worker received history must show Contractor payments');
 
 const contractorSummary = sharedLedgerFix.match(/create or replace function public\.get_contractor_team_finance_summary[\s\S]*?\$\$;/i)?.[0] ?? '';
-assert.match(contractorSummary, /paid_by_worker[\s\S]*earned_by_worker[\s\S]*greatest\(pw\.paid-coalesce\(ew\.earned,0\),0\)/i, 'Contractor advance balance is reconciled per worker, not offset across workers');
+assert.match(contractorSummary, /paid_by_worker[\\s\\S]*hidden_earnings[\\s\\S]*visible_payables[\\s\\S]*greatest\\(coalesce\\(pb\\.paid,0\\)-coalesce\\(he\\.hidden_earned,0\\),0\\)/i, 'Contractor advance and due are reconciled per worker without cross-worker offsets');
 const contractorWorkerSummary = sharedLedgerFix.match(/create or replace function public\.get_contractor_team_worker_finance[\s\S]*?\$\$;/i)?.[0] ?? '';
-assert.match(contractorWorkerSummary, /all_paid[\s\S]*earned[\s\S]*greatest\(all_paid\.total-earned\.total,0\)/i, 'Per-worker Contractor advance balance nets future earnings');
+assert.match(contractorWorkerSummary, /all_paid[\\s\\S]*hidden_earned[\\s\\S]*visible_payable[\\s\\S]*greatest\\(all_paid\\.total-hidden_earned\\.total,0\\)/i, 'Per-worker Contractor advance balance nets hidden earnings and future visible work');
 
 console.log('Two-key Team Work deletion, independent Worker/Contractor Trash, shared payment/advance ledger, per-worker reconciliation, and audit regressions passed.');
