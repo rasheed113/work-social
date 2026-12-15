@@ -40,7 +40,8 @@ assert.doesNotMatch(chat, /CallSpeakerEnhancer/,'The injected duplicate speaker 
 assert.match(chat, /body\.ws-call-fullscreen-active \.ws-chat-tabs/,'Bottom tabs must hide during calls');
 assert.match(calls, /height:100dvh!important/,'Call stage and card must occupy the full screen');
 assert.match(calls, /z-index:100000!important/,'Call overlay must sit above application navigation');
-assert.match(calls, /getUserMedia\(\{\s*audio: false,\s*video: \{ facingMode: \{ exact: nextFacing \} \}/, 'Camera switch must request the opposite front/back facing mode');
+assert.match(calls, /previousTracks\.forEach\(track => \{\s*track\.stop\(\);[\s\S]*?getUserMedia\(\{\s*audio: false,\s*video: \{ facingMode: \{ exact: nextFacing \} \}/, 'Camera switch must stop the old camera before requesting the opposite facing mode');
+assert.match(calls, /await sender\.replaceTrack\(replacement\)/, 'Camera switch must replace the sender track after acquiring the new camera');
 assert.match(calls, /sender\.replaceTrack\(replacement\)/, 'Camera switch must replace the active WebRTC video sender track');
 assert.match(calls, /aria-label="Switch camera"/, 'Video call controls must expose an accessible camera switch button');
 assert.match(calls, /cameraFacing === 'user' \? 'environment' : 'user'/, 'Camera switch must toggle between front and rear cameras');
@@ -66,3 +67,9 @@ assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?
 
 assert.match(pkg, /chatExperienceRegression\.test\.mjs/,'Regression checks must run in npm test');
 console.log('WhatsApp chat and Updates regression checks passed.');
+
+assert.match(inbox, /aria-label="More reactions"/, 'Quick reactions must expose the full picker button');
+assert.match(inbox, /aria-label="Full emoji picker"/, 'More reactions must open the full emoji picker');
+assert.match(inbox, /aria-label="Search emojis"/, 'Full emoji picker must include search');
+assert.match(inbox, /aria-label="Emoji categories"/, 'Full emoji picker must expose emoji categories');
+assert.match(inbox, /FULL_REACTION_EMOJI\.filter/, 'Full emoji picker must filter emoji by category and search');
