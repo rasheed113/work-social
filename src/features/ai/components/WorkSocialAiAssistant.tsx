@@ -11,7 +11,7 @@ import {
 import type { AiProviderId, AiProviderMode, AiRoutingMode } from '../providers/contracts';
 import { offlineAiTrace } from '../runtime/localAiDiagnostics';
 
-interface Props { profileId: string; mode: AiRoutingMode; accountMode: 'salary_person' | 'contract' | 'contractor'; }
+interface Props { profileId: string; mode: AiRoutingMode; accountMode: 'salary_person' | 'contract' | 'contractor'; embedded?: boolean; }
 type UiMessage = Pick<AiMessage, 'id' | 'role' | 'content'> & { provider?: AiProviderId; mode?: AiProviderMode };
 function readMessageProvenance(message: AiMessage): Pick<UiMessage, 'provider' | 'mode'> { const metadata = message.metadata ?? {}; const provider = metadata.provider === 'local' || metadata.provider === 'gemini' ? metadata.provider : undefined; const mode = metadata.mode === 'offline' || metadata.mode === 'online' ? metadata.mode : undefined; return { provider, mode }; }
 type VoiceState = 'IDLE' | 'LISTENING' | 'PROCESSING' | 'SPEAKING' | 'STOPPING';
@@ -41,8 +41,8 @@ function isVoiceCancellation(text: string) {
   return /^(?:nahi|nahin|no|nope|cancel|cancel it|don't|dont|mat karo|مت کرو|نہیں|منسوخ)\b/i.test(text.trim());
 }
 
-export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode }: Props) {
-  const [open, setOpen] = useState(false);
+export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode, embedded = false }: Props) {
+  const [open, setOpen] = useState(embedded);
   const [conversations, setConversations] = useState<AiConversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<UiMessage[]>([]);
@@ -273,7 +273,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
 .ws-ai-launcher{position:fixed;right:20px;bottom:84px;z-index:1500;width:44px;height:44px;display:grid;place-items:center;border:1px solid #1D4ED8;border-radius:12px;background:#2563EB;color:#fff;font:700 20px/1 var(--font,'Poppins',sans-serif);cursor:pointer;box-shadow:0 6px 18px rgba(37,99,235,.22);transition:transform .18s ease,box-shadow .18s ease}
 .ws-ai-launcher:hover{transform:translateY(-2px);background:#1D4ED8}
 .ws-ai-panel{position:fixed;right:20px;bottom:144px;z-index:1499;width:min(920px,calc(100vw - 40px));height:min(720px,calc(100dvh - 184px));display:grid;grid-template-columns:224px minmax(0,1fr);overflow:hidden;box-sizing:border-box;border:1px solid #E5E7EB;border-radius:12px;background:#FFFFFF;color:#111827;font-family:var(--font,'Poppins',sans-serif);box-shadow:0 18px 48px rgba(17,24,39,.16)}
-.ws-ai-panel *{box-sizing:border-box}
+.ws-ai-panel.embedded{position:relative;inset:auto;width:100%;height:100%;min-height:420px;max-height:none;z-index:1;border:0;border-radius:0;box-shadow:none}.ws-ai-panel *{box-sizing:border-box}
 .ws-ai-history{min-width:0;min-height:0;border-right:1px solid #E5E7EB;padding:16px 12px;overflow:auto;background:#F8F9FA}
 .ws-ai-history-title{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4B5563;margin:2px 8px 12px}
 .ws-ai-new{width:100%;min-height:40px;padding:9px 11px;margin-bottom:12px;border:1px solid #BFDBFE;border-radius:8px;background:#EFF6FF;color:#1D4ED8;font:600 12px/1.3 var(--font,'Poppins',sans-serif);cursor:pointer;text-align:left}
@@ -337,10 +337,10 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
 @media(max-width:380px){.ws-ai-header{gap:7px;padding:10px}.ws-ai-header-sub{font-size:10px}.ws-ai-messages{padding:12px 9px}.ws-ai-bubble,.ws-ai-bubble-text{font-size:13px}.ws-ai-composer{gap:6px;padding:8px}.ws-ai-voice{width:34px;flex-basis:34px}}
 @media(prefers-reduced-motion:reduce){.ws-ai-panel *,.ws-ai-panel *::before,.ws-ai-panel *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 `}</style>
-      <button className="ws-ai-launcher" type="button" aria-label={open ? 'Close Work Social AI' : 'Open Work Social AI'} onClick={() => setOpen((value) => !value)}>{open ? '×' : '✦'}</button>
-      {open && <section className="ws-ai-panel" aria-label="Work Social AI Assistant">
+      {!embedded && <button className="ws-ai-launcher" type="button" aria-label={open ? 'Close Work Social AI' : 'Open Work Social AI'} onClick={() => setOpen((value) => !value)}>{open ? '×' : '✦'}</button>}
+      {open && <section className={`ws-ai-panel${embedded ? ' embedded' : ''}`} aria-label="Work Social AI Assistant">
         <aside className="ws-ai-history"><div className="ws-ai-history-title">Conversations</div><button className="ws-ai-new" type="button" onClick={newConversation}>＋ New conversation</button>{loadingHistory ? <div style={{ fontSize: 11, color: '#64748b', padding: 8 }}>Loading history…</div> : null}{conversations.map((item) => <button key={item.id} className={`ws-ai-conversation${item.id === conversationId ? ' active' : ''}`} type="button" onClick={() => void selectConversation(item.id)}><span className="ws-ai-conversation-title">{item.title || 'Untitled conversation'}</span><span className="ws-ai-conversation-date">{formatDate(item.updated_at)}</span></button>)}</aside>
-        <div className="ws-ai-main"><header className="ws-ai-header"><div className="ws-ai-orb">✦</div><div className="ws-ai-header-copy"><div className="ws-ai-header-title">Work Social AI</div><div className="ws-ai-header-sub">Authenticated · private to your Work Social account</div></div><button className="ws-ai-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>×</button></header>
+        <div className="ws-ai-main"><header className="ws-ai-header"><div className="ws-ai-orb">✦</div><div className="ws-ai-header-copy"><div className="ws-ai-header-title">Work Social AI</div><div className="ws-ai-header-sub">Authenticated · private to your Work Social account</div></div>{!embedded && <button className="ws-ai-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>×</button>}</header>
           <div className="ws-ai-messages">
             {!messages.length && !sending ? <div className="ws-ai-welcome"><h2>Your work companion.</h2><p>Ask about your profile, posts, notifications, or Work Identity entries. AI can prepare consequential actions for your confirmation before anything is written.</p></div> : null}
             {messages.map((message) => message.role === 'assistant' ? <div className="ws-ai-message-row" key={message.id}><div className="ws-ai-bubble assistant" aria-label="Work Social AI reply"><span className="ws-ai-bubble-text">{message.content}</span></div>{message.provider && message.mode ? <span className="ws-ai-provenance" aria-label={`Generated by ${message.provider === 'local' ? 'Local Wllama' : 'WS AI'} in ${message.mode} mode`}>{message.provider === 'local' ? 'Local Wllama' : 'WS AI'} · {message.mode === 'offline' ? 'Offline' : 'Online'}</span> : null}<button className={`ws-ai-speaker${speakingId === message.id ? ' playing' : ''}`} type="button" onClick={() => toggleSpeak(message)} aria-label={speakingId === message.id ? 'Stop reading this reply' : 'Read this reply aloud'}>{speakingId === message.id ? '■' : '🔊'} <span>{speakingId === message.id ? 'Stop' : 'Listen'}</span></button></div> : <div key={message.id} className="ws-ai-bubble user">{message.content}</div>)}
