@@ -49,13 +49,21 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'work_social_statuses' }, () => void load())
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'work_social_status_views' }, () => void load())
       .subscribe();
-    const expiryTimer = window.setInterval(() => {
+    return () => { void supabase.removeChannel(channel); };
+  }, [load, profileId]);
+
+  useEffect(() => {
+    if (!statuses.length) return;
+    const nextExpiry = Math.min(...statuses.map(row => new Date(row.expires_at).getTime()));
+    const expiryTimer = window.setTimeout(() => {
       const now = Date.now();
+      const expiredPaths = new Set(statuses.filter(row => new Date(row.expires_at).getTime() <= now).map(row => row.media_path).filter((path): path is string => !!path));
       setStatuses(current => current.filter(row => new Date(row.expires_at).getTime() > now));
       setActive(current => current && new Date(current.expires_at).getTime() <= now ? null : current);
-    }, 30000);
-    return () => { window.clearInterval(expiryTimer); void supabase.removeChannel(channel); };
-  }, [load, profileId]);
+      setUrls(current => Object.fromEntries(Object.entries(current).filter(([path]) => !expiredPaths.has(path))));
+    }, Math.max(0, nextExpiry - Date.now() + 25));
+    return () => window.clearTimeout(expiryTimer);
+  }, [statuses]);
 
   const ownStatuses = useMemo(() => statuses.filter(row => row.profile_id === profileId), [statuses, profileId]);
   const createStatus = async () => {
