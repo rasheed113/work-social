@@ -279,8 +279,15 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     if (!pc || !currentStream || !sender) { setError('Camera is not ready to switch yet.'); return; }
     switchingCameraRef.current = true;
     const nextFacing: 'user' | 'environment' = cameraFacing === 'user' ? 'environment' : 'user';
+    const previousTracks = currentStream.getVideoTracks();
     let replacement: MediaStreamTrack | null = null;
     try {
+      // Android devices may not allow two cameras to be open concurrently.
+      // Stop and detach the old track before requesting the opposite camera.
+      previousTracks.forEach(track => {
+        track.stop();
+        currentStream.removeTrack(track);
+      });
       const cameraStream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: { exact: nextFacing } },
@@ -288,18 +295,32 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
       replacement = cameraStream.getVideoTracks()[0] ?? null;
       if (!replacement) throw new Error('The selected camera did not provide a video track.');
       await sender.replaceTrack(replacement);
-      const previous = currentStream.getVideoTracks();
       const nextStream = new MediaStream([...currentStream.getAudioTracks(), replacement]);
       localRef.current = nextStream;
       if (localVideoRef.current) {
         localVideoRef.current.srcObject = nextStream;
         await localVideoRef.current.play().catch(() => undefined);
       }
-      previous.forEach(track => { track.stop(); currentStream.removeTrack(track); });
       setCameraFacing(nextFacing);
       setError(null);
     } catch (e) {
       replacement?.stop();
+      // Best-effort recovery keeps local video available after a failed flip.
+      try {
+        const restoreStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: cameraFacing } },
+        });
+        const restoredTrack = restoreStream.getVideoTracks()[0];
+        if (restoredTrack) {
+          await sender.replaceTrack(restoredTrack);
+          const restored = new MediaStream([...currentStream.getAudioTracks(), restoredTrack]);
+          localRef.current = restored;
+          if (localVideoRef.current) localVideoRef.current.srcObject = restored;
+        }
+      } catch {
+        await sender.replaceTrack(null).catch(() => undefined);
+      }
       setError(e instanceof Error ? 'Could not switch camera: ' + e.message : 'Could not switch camera.');
     } finally {
       switchingCameraRef.current = false;
