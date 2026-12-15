@@ -137,8 +137,8 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
   const speakVoiceResponse = (text: string, sessionId: number, messageId: string) => {
     if (!voiceActiveRef.current || sessionId !== voiceSessionRef.current) return;
     const clean = text.trim();
-    if (!clean) { scheduleListening(sessionId, 150); return; }
-    if (!('speechSynthesis' in window)) { scheduleListening(sessionId, 150); return; }
+    if (!clean) { stopVoiceMode(); return; }
+    if (!('speechSynthesis' in window)) { stopVoiceMode(); return; }
     speechTokenRef.current += 1; const token = speechTokenRef.current; window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(clean); utterance.lang = speechLocale(clean); utterance.rate = 0.96; utterance.pitch = 1;
     speechRef.current = utterance; setSpeakingId(messageId); setVoice('SPEAKING');
