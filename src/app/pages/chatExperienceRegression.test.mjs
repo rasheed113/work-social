@@ -60,7 +60,6 @@ assert.match(updates, /Seen list for this update/, 'Seen list must appear inside
 assert.match(updates, /seenBy\(active\.id\)/, 'Viewer must show only the active update\'s viewers');
 assert.doesNotMatch(updates, /seenOpen && ownStatuses/, 'Global combined Seen List panel must not render');
 assert.match(updates, /setDeleteConfirm\(active\)/,'Delete must ask for confirmation before removing a status');
-assert.match(updates, /seenOpen && ownStatuses\.some/,'Orphaned Seen by panel must not render when no owned status exists');
 assert.equal((updates.match(/＋ Photo \/ Video/g) ?? []).length, 1,'Updates page must render one media action');
 assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must render one publish action');
 assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?? []).length, 1,'Chat experience must mount one Updates page');
