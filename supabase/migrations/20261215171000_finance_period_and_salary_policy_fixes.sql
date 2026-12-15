@@ -119,7 +119,22 @@ begin
   if not found then raise exception 'Salary policy not found or access denied'; end if;
   if v_old.effective_to is not null then raise exception 'A historical salary policy cannot be edited; create a new effective policy instead'; end if;
   v_new := jsonb_populate_record(null::public.salary_policies,p_input);
-  v_start := greatest(coalesce(v_new.salary_start_date,current_date),current_date,v_old.salary_start_date+1);
+  if v_old.salary_start_date >= current_date then
+    update public.salary_policies set
+      salary_amount=v_new.salary_amount,currency=v_new.currency,salary_type=v_new.salary_type,
+      working_hours=v_new.working_hours,overtime_multiplier=coalesce(v_new.overtime_multiplier,1),
+      sunday_paid=coalesce(v_new.sunday_paid,false),holidays_paid=coalesce(v_new.holidays_paid,false),
+      attendance_notification_time=v_new.attendance_notification_time,pay_date=v_new.pay_date,
+      total_salary=v_new.total_salary,basic_salary=v_new.basic_salary,
+      attendance_allowance=v_new.attendance_allowance,other_allowance=v_new.other_allowance,
+      absent_rule=v_new.absent_rule,salary_deduction_per_absent_day=v_new.salary_deduction_per_absent_day,
+      allowance_loss_rule=v_new.allowance_loss_rule,allowance_loss_after_absences=v_new.allowance_loss_after_absences,
+      leave_treatment=v_new.leave_treatment,custom_rule_note=v_new.custom_rule_note,updated_at=now()
+    where id=v_old.id returning * into v_new;
+    return next v_new;
+    return;
+  end if;
+  v_start := greatest(coalesce(v_new.salary_start_date,current_date),current_date);
   v_new.salary_start_date := v_start;
   update public.salary_policies set effective_to=v_start-1,updated_at=now() where id=v_old.id;
   insert into public.salary_policies(
