@@ -121,7 +121,7 @@ begin
   update public.contractor_team_worker_payables set contractor_deleted_at=now(),payable_amount=0 where work_entry_id=p_entry_id;
   return true;
 end;
-$;
+$$;
 revoke all on function public.permanently_remove_contractor_team_work_entry(uuid) from public,anon;
 grant execute on function public.permanently_remove_contractor_team_work_entry(uuid) to authenticated;
 
