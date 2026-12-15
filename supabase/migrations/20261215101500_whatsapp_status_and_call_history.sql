@@ -49,21 +49,7 @@ alter table public.work_social_status_views enable row level security;
 drop policy if exists "active statuses visible by account privacy" on public.work_social_statuses;
 create policy "active statuses visible by account privacy"
 on public.work_social_statuses for select to authenticated
-using (
-  expires_at > now()
-  and (
-    profile_id = (select auth.uid())
-    or not coalesce((
-      select us.is_private_account from public.user_settings us
-      where us.profile_id = work_social_statuses.profile_id
-    ), false)
-    or exists (
-      select 1 from public.friends f
-      where (f.profile_a_id = (select auth.uid()) and f.profile_b_id = work_social_statuses.profile_id)
-         or (f.profile_b_id = (select auth.uid()) and f.profile_a_id = work_social_statuses.profile_id)
-    )
-  )
-);
+using (expires_at > now());
 
 drop policy if exists "users create own statuses" on public.work_social_statuses;
 create policy "users create own statuses"
@@ -215,6 +201,17 @@ drop trigger if exists guard_call_session_lifecycle on public.call_sessions;
 create trigger guard_call_session_lifecycle
 before update on public.call_sessions
 for each row execute function public.guard_call_session_lifecycle();
+
+do $
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'work_social_statuses') then
+    alter publication supabase_realtime add table public.work_social_statuses;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'work_social_status_views') then
+    alter publication supabase_realtime add table public.work_social_status_views;
+  end if;
+end;
+$;
 
 -- Expired status rows disappear from queries immediately through RLS and are
 -- physically pruned every five minutes. Status-view rows cascade with deletion.
