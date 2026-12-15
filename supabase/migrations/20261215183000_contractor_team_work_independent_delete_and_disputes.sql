@@ -157,7 +157,7 @@ grant execute on function public.get_contractor_team_work_entry_disputes(bigint)
 
 -- Worker Trash remains worker-controlled. Contractor restoration/deletion uses separate RPCs.
 create or replace function public.restore_worker_team_work_entry(p_entry_id uuid)
-returns boolean language plpgsql security definer set search_path='' as $
+returns boolean language plpgsql security definer set search_path='' as $$
 declare v_total numeric(24,4); v_contractor_deleted timestamptz; v_permanent timestamptz; v_payable_id uuid;
 begin
   update public.worker_team_work_entries e
@@ -173,7 +173,7 @@ begin
   end if;
   return true;
 end;
-$;
+$$;
 revoke all on function public.restore_worker_team_work_entry(uuid) from public,anon;
 grant execute on function public.restore_worker_team_work_entry(uuid) to authenticated;
 
@@ -232,7 +232,7 @@ grant execute on function public.get_contractor_team_work_entries(bigint) to aut
 
 -- Worker-side Trash also removes the active Contractor payable until either side restores.
 create or replace function public.trash_worker_team_work_entry(p_entry_id uuid)
-returns boolean language plpgsql security definer set search_path='' as $
+returns boolean language plpgsql security definer set search_path='' as $$
 declare v_payable_id uuid;
 begin
   update public.worker_team_work_entries e
@@ -244,13 +244,13 @@ begin
   update public.contractor_team_worker_payables set payable_amount=0 where work_entry_id=p_entry_id returning id into v_payable_id;
   return true;
 end;
-$;
+$$;
 revoke all on function public.trash_worker_team_work_entry(uuid) from public,anon;
 grant execute on function public.trash_worker_team_work_entry(uuid) to authenticated;
 
 -- Do not let a Worker edit recreate a Contractor payable while either side has the entry in Trash.
 create or replace function private.sync_contractor_team_payable_after_work_update()
-returns trigger language plpgsql security definer set search_path='' as $
+returns trigger language plpgsql security definer set search_path='' as $$
 declare v_payable_id uuid;
 begin
   if new.quantity is not distinct from old.quantity and new.rate is not distinct from old.rate then return new; end if;
@@ -265,7 +265,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function private.sync_contractor_team_payable_after_work_update() from public,anon,authenticated;
 drop trigger if exists contractor_team_worker_payable_after_work_update on public.worker_team_work_entries;
 create trigger contractor_team_worker_payable_after_work_update
@@ -284,7 +284,7 @@ language sql security definer stable set search_path='' as $
     and py.worker_profile_id=p_worker_profile_id and py.payable_amount>0
     and exists(select 1 from public.worker_team_work_entries e where e.id=py.work_entry_id and e.lifecycle_state='active' and e.contractor_deleted_at is null and e.contractor_permanently_deleted_at is null)
   order by py.created_at desc;
-$;
+$$;
 revoke all on function public.get_contractor_team_worker_payables(bigint,uuid) from public,anon;
 grant execute on function public.get_contractor_team_worker_payables(bigint,uuid) to authenticated;
 
