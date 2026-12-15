@@ -24,7 +24,8 @@ export async function getWorkerFinanceSummary(profileId?: string): Promise<{ dat
   const workerResult = profileId ? await resolveWorkerProfileId(profileId) : { data: null, error: null };
   if (workerResult.error) return { data: null, error: workerResult.error };
   const receivedQuery = supabase.from('worker_finance_received').select('amount').is('deleted_at', null);
-  const personalReceivedQuery = receivedQuery.is('source_payment_id', null);\n  const scopedReceivedQuery = workerResult.data ? personalReceivedQuery.eq('worker_profile_id', workerResult.data) : personalReceivedQuery;
+  const personalReceivedQuery = receivedQuery.is('source_payment_id', null);
+  const scopedReceivedQuery = workerResult.data ? personalReceivedQuery.eq('worker_profile_id', workerResult.data) : personalReceivedQuery;
   const [summaryResult, receivedResult] = await Promise.all([supabase.rpc('get_worker_finance_summary'), scopedReceivedQuery.returns<{ amount: string | number }[]>()]);
   if (summaryResult.error) return { data: null, error: summaryResult.error };
   if (receivedResult.error) return { data: null, error: receivedResult.error };
