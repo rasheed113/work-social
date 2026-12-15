@@ -43,8 +43,10 @@ export async function getSalaryMonthSummary(month: string) {
   return { data: (data?.[0] ?? null) as SalaryMonthSummary | null, error };
 }
 
-export async function getFinalizedSalaryTotals(workerProfileId: string) {
-  return supabase.from('salary_periods').select('base_salary,overtime_amount,adjustments,bonus_amount,final_amount').eq('worker_profile_id', workerProfileId).eq('status', 'finalized');
+export async function getFinalizedSalaryTotals(workerProfileId: string, beforeDate?: string) {
+  let query = supabase.from('salary_periods').select('base_salary,overtime_amount,adjustments,bonus_amount,final_amount,period_start,period_end').eq('worker_profile_id', workerProfileId).eq('status', 'finalized');
+  if (beforeDate) query = query.lt('period_end', beforeDate);
+  return query;
 }
 
 export type SalaryFinanceRecordType = 'payment' | 'advance' | 'other';
