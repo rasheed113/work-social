@@ -966,3 +966,86 @@ body { font-family: var(--font); }
 .work-social-router-shell .wo .wo-team { position: relative; overflow: hidden; }
 
 /* Mobile uses the same low-amplitude CSS motion; no hover dependency or JS timers. */
+
+/* Boss-approved visual-only animation correction: stronger, unmistakable touch-visible motion. */
+/* Keep this correction isolated to the two Overview page roots. */
+@keyframes wsOverviewVisibleCardMotion {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 2px 8px rgba(17,24,39,.06);
+    border-color: #E5E7EB;
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) scale(1.006);
+    box-shadow: 0 14px 28px rgba(37,99,235,.16), 0 0 0 1px rgba(37,99,235,.12);
+    border-color: #93C5FD;
+  }
+}
+
+/* Contractor Overview: all primary metric, priority, team and intelligence cards. */
+.work-social-router-shell .co5-page .co5-hero,
+.work-social-router-shell .co5-page .co5-kpis > div:not(.co5-remaining),
+.work-social-router-shell .co5-page .co5-summary article,
+.work-social-router-shell .co5-page .co5-priority,
+.work-social-router-shell .co5-page .co5-team,
+.work-social-router-shell .co5-page .co5-card.co5-empty,
+.work-social-router-shell .co5-page .wsi,
+.work-social-router-shell .co5-page .ctwi,
+.work-social-router-shell .co5-page .cofi,
+.work-social-router-shell .co5-page .cosa,
+.work-social-router-shell .co5-page .codpr {
+  animation: wsOverviewVisibleCardMotion 4.2s ease-in-out infinite;
+}
+.work-social-router-shell .co5-page .co5-kpis > div:nth-child(2),
+.work-social-router-shell .co5-page .co5-summary article:nth-child(2),
+.work-social-router-shell .co5-page .co5-team:nth-child(2n),
+.work-social-router-shell .co5-page .ctwi,
+.work-social-router-shell .co5-page .cosa {
+  animation-delay: -1.4s;
+}
+.work-social-router-shell .co5-page .co5-kpis > div:nth-child(3),
+.work-social-router-shell .co5-page .co5-summary article:nth-child(3),
+.work-social-router-shell .co5-page .co5-team:nth-child(3n),
+.work-social-router-shell .co5-page .cofi,
+.work-social-router-shell .co5-page .codpr {
+  animation-delay: -2.8s;
+}
+
+/* Worker Overview: every actual card surface, including health, finance and team cards. */
+.work-social-router-shell .wo > .wo-shell > .wo-hero,
+.work-social-router-shell .wo > .wo-shell > .wo-card,
+.work-social-router-shell .wo .wo-stat,
+.work-social-router-shell .wo .wo-finbox,
+.work-social-router-shell .wo .wo-team,
+.work-social-router-shell .wo .wo-rem {
+  animation: wsOverviewVisibleCardMotion 4.6s ease-in-out infinite;
+}
+.work-social-router-shell .wo > .wo-shell > .wo-card:nth-of-type(2n),
+.work-social-router-shell .wo .wo-finbox:nth-child(2n),
+.work-social-router-shell .wo .wo-team:nth-child(2n),
+.work-social-router-shell .wo .wo-stat:nth-child(2n) {
+  animation-delay: -2.3s;
+}
+
+/* Touch layouts get the same continuous motion; no hover or pointer dependency. */
+@media (max-width: 767px) {
+  .work-social-router-shell .co5-page .co5-hero,
+  .work-social-router-shell .co5-page .co5-kpis > div:not(.co5-remaining),
+  .work-social-router-shell .co5-page .co5-summary article,
+  .work-social-router-shell .co5-page .co5-priority,
+  .work-social-router-shell .co5-page .co5-team,
+  .work-social-router-shell .co5-page .wsi,
+  .work-social-router-shell .co5-page .ctwi,
+  .work-social-router-shell .co5-page .cofi,
+  .work-social-router-shell .co5-page .cosa,
+  .work-social-router-shell .co5-page .codpr,
+  .work-social-router-shell .wo > .wo-shell > .wo-hero,
+  .work-social-router-shell .wo > .wo-shell > .wo-card,
+  .work-social-router-shell .wo .wo-stat,
+  .work-social-router-shell .wo .wo-finbox,
+  .work-social-router-shell .wo .wo-team,
+  .work-social-router-shell .wo .wo-rem {
+    animation-duration: 3.8s;
+  }
+}
+
