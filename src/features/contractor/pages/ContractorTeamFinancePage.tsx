@@ -51,8 +51,8 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
 .tf-orange{inset:29px!important;mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));transform:rotate(-90deg)}
 .tf-ring b{position:absolute;inset:43px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#f8f9fa;border:1px solid #e5e7eb;font-size:25px;color:#111827}
 .tf-ring b em{font-style:normal;font-size:12px}
-.tf-ring b span{margin-top:4px;color:#6b7280;font-size:6px;letter-spacing:.1em}
-.tf-ring.small{width:108px;height:108px}.tf-ring.small b{inset:31px;font-size:19px}.tf-ring.small b span{font-size:5px}
+.tf-ring b span{margin-top:4px;color:#4b5563;font-size:9px;letter-spacing:.1em}
+.tf-ring.small{width:108px;height:108px}.tf-ring.small b{inset:31px;font-size:19px}.tf-ring.small b span{font-size:8px}
 .tf-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tf-metric{padding:9px 7px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb}
 .tf-metric small{display:block;color:#374151;font-size:10px;font-weight:950;letter-spacing:.08em}
@@ -66,7 +66,7 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
 .tf-list{display:grid;gap:7px}
 .tf-worker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;box-shadow:0 1px 3px rgba(17,24,39,.04)}
 .tf-id{display:flex;gap:8px;align-items:center;min-width:0}
-.tf-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:950}
+.tf-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:950}
 .tf-avatar img{width:100%;height:100%;object-fit:cover}
 .tf-name{font-size:13px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111827}
 .tf-wid{margin-top:3px;color:#4b5563;font-size:10px}
