@@ -107,15 +107,15 @@ const styles=`
 .co5-kicker,.co5-section-head>span{font-size:10px}
 .co5-hero>p{font-size:12px}
 .co5-ring span{font-size:10px}
-.co5-kpis span,.co5-team-metrics span{font-size:9px}
+.co5-kpis span,.co5-team-metrics span{font-size:10px}
 .co5-kpis small{font-size:10px}
-.co5-remaining>span{font-size:9px}
+.co5-remaining>span{font-size:10px}
 .co5-remaining small{font-size:10px}
-.co5-remaining b{font-size:9px}
+.co5-remaining b{font-size:10px}
 .co5-remaining-empty{font-size:10px}
-.co5-summary span{font-size:9px}
+.co5-summary span{font-size:10px}
 .co5-summary small{font-size:10px}
-.co5-priority b{font-size:9px}
+.co5-priority b{font-size:10px}
 .co5-priority small{font-size:10px}
 .co5-priority button{font-size:10px}
 .co5-team-head small,.co5-team-head>span{font-size:10px}
