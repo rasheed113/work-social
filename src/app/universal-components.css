@@ -54,7 +54,7 @@ body,
 
 body { font-family: var(--font); }
 
-.work-social-router-shell {
+.work-social-page-content {
   --ws-ui-control-h: var(--height-control);
   --ws-ui-control-h-compact: var(--height-control);
   --ws-ui-radius-sm: var(--radius-btn);
@@ -80,17 +80,17 @@ body { font-family: var(--font); }
   font-family: var(--font);
 }
 
-.work-social-router-shell::before {
+.work-social-page-content::before {
   content: none !important;
   display: none !important;
 }
 
-.work-social-router-shell :where(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,em,li,td,th,a) {
+.work-social-page-content :where(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,em,li,td,th,a) {
   font-family: var(--font);
 }
 
 /* ---------- Shared material / geometry ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .ws-ui-card,
   .ws-ui-panel,
   .ws-ui-command-card,
@@ -118,23 +118,23 @@ body { font-family: var(--font); }
   -webkit-backdrop-filter: none !important;
 }
 
-.work-social-router-shell :where(.ws-ui-panel, [data-ws-component="panel"]) {
+.work-social-page-content :where(.ws-ui-panel, [data-ws-component="panel"]) {
   background: var(--bg) !important;
 }
 
-.work-social-router-shell :where(.ws-ui-command-card, [data-ws-variant="command"]) {
+.work-social-page-content :where(.ws-ui-command-card, [data-ws-variant="command"]) {
   box-shadow: 0 1px 3px rgba(17, 24, 39, .08) !important;
 }
 
-.work-social-router-shell :where(.ws-ui-data-card, [data-ws-variant="data"]) {
+.work-social-page-content :where(.ws-ui-data-card, [data-ws-variant="data"]) {
   background: var(--surface) !important;
 }
 
-.work-social-router-shell :where(.ws-ui-action-card, [data-ws-variant="action"]) {
+.work-social-page-content :where(.ws-ui-action-card, [data-ws-variant="action"]) {
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 
-.work-social-router-shell :where(.ws-ui-action-card, [data-ws-variant="action"]):hover {
+.work-social-page-content :where(.ws-ui-action-card, [data-ws-variant="action"]):hover {
   transform: translateY(-1px);
   border-color: var(--primary) !important;
   background: #F3F4F6 !important;
@@ -142,16 +142,16 @@ body { font-family: var(--font); }
 }
 
 /* Legacy UI surfaces: preserve selectors without forcing semantic content into cards. */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .card, .panel, .surface, .box, .container,
   [data-card], [data-panel]
 ) { color: inherit; }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .card, .panel, .surface, .box, .container,
   [data-card], [data-panel]
 )[style*="background: white"],
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .card, .panel, .surface, .box, .container,
   [data-card], [data-panel]
 )[style*="background-color: white"] {
@@ -160,7 +160,7 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Buttons / action controls ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button,
   [role="button"],
   input[type="button"],
@@ -178,7 +178,7 @@ body { font-family: var(--font); }
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease, filter .16s ease;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]
 ):hover {
   color: var(--text);
@@ -187,21 +187,21 @@ body { font-family: var(--font); }
   box-shadow: none;
 }
 
-.work-social-router-shell :where(button, [role="button"]):active {
+.work-social-page-content :where(button, [role="button"]):active {
   transform: translateY(1px);
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]
 ):disabled,
-.work-social-router-shell :where(input, select, textarea):disabled {
+.work-social-page-content :where(input, select, textarea):disabled {
   cursor: not-allowed;
   opacity: .55;
   filter: none;
   box-shadow: none;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]
 ):focus-visible {
   outline: none;
@@ -209,7 +209,7 @@ body { font-family: var(--font); }
   box-shadow: var(--ws-dna-focus) !important;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[data-ws-variant="primary"],
   [data-ws-component="button"][data-ws-variant="primary"],
   .ws-ui-button--primary,
@@ -221,7 +221,7 @@ body { font-family: var(--font); }
   box-shadow: none;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[data-ws-variant="primary"],
   [data-ws-component="button"][data-ws-variant="primary"],
   .ws-ui-button--primary,
@@ -232,7 +232,7 @@ body { font-family: var(--font); }
   background: #1D4ED8 !important;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[data-ws-variant="secondary"],
   [data-ws-component="button"][data-ws-variant="secondary"],
   .ws-ui-button--secondary
@@ -242,7 +242,7 @@ body { font-family: var(--font); }
   background: var(--bg) !important;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[data-ws-variant="ghost"],
   [data-ws-component="button"][data-ws-variant="ghost"],
   .ws-ui-button--ghost
@@ -252,7 +252,7 @@ body { font-family: var(--font); }
   background: transparent !important;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[data-ws-variant="tertiary"],
   [data-ws-component="button"][data-ws-variant="tertiary"],
   .ws-ui-button--tertiary
@@ -264,7 +264,7 @@ body { font-family: var(--font); }
   box-shadow: none;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[data-ws-variant="danger"],
   [data-ws-component="button"][data-ws-variant="danger"],
   .ws-ui-button--danger
@@ -274,7 +274,7 @@ body { font-family: var(--font); }
   background: #FEF2F2 !important;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[data-ws-variant="success"],
   [data-ws-component="button"][data-ws-variant="success"],
   .ws-ui-button--success
@@ -284,12 +284,12 @@ body { font-family: var(--font); }
   background: #ECFDF5 !important;
 }
 
-.work-social-router-shell :where(button[data-ws-size="compact"], .ws-ui-button--compact) {
+.work-social-page-content :where(button[data-ws-size="compact"], .ws-ui-button--compact) {
   min-height: var(--ws-ui-control-h-compact);
   padding-block: 6px;
 }
 
-.work-social-router-shell :where(button[data-ws-variant="icon"], .ws-ui-button--icon) {
+.work-social-page-content :where(button[data-ws-variant="icon"], .ws-ui-button--icon) {
   width: var(--ws-ui-control-h);
   min-width: var(--ws-ui-control-h);
   padding: 0;
@@ -297,7 +297,7 @@ body { font-family: var(--font); }
   place-items: center;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[aria-busy="true"], button[data-ws-loading="true"], .ws-ui-button--loading
 ) {
   cursor: progress;
@@ -305,7 +305,7 @@ body { font-family: var(--font); }
   color: transparent;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   button[aria-busy="true"], button[data-ws-loading="true"], .ws-ui-button--loading
 )::after {
   content: "";
@@ -320,7 +320,7 @@ body { font-family: var(--font); }
 @keyframes ws-ui-spin { to { transform: rotate(360deg); } }
 
 /* ---------- Form controls ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   textarea,
   select
@@ -337,25 +337,25 @@ body { font-family: var(--font); }
   transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
 }
 
-.work-social-router-shell :where(input, textarea, select):hover {
+.work-social-page-content :where(input, textarea, select):hover {
   color: var(--text) !important;
   border-color: #D1D5DB !important;
   background: var(--bg) !important;
 }
 
-.work-social-router-shell :where(input, textarea, select):focus-visible {
+.work-social-page-content :where(input, textarea, select):focus-visible {
   outline: none;
   border-color: var(--primary) !important;
   background: var(--bg) !important;
   box-shadow: var(--ws-dna-focus) !important;
 }
 
-.work-social-router-shell :where(input, textarea, select)::placeholder {
+.work-social-page-content :where(input, textarea, select)::placeholder {
   color: #6B7280 !important;
   opacity: 1;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   input[aria-invalid="true"],
   textarea[aria-invalid="true"],
   select[aria-invalid="true"],
@@ -367,7 +367,7 @@ body { font-family: var(--font); }
   box-shadow: 0 0 0 2px rgba(220, 38, 38, .10);
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   input[aria-invalid="false"],
   textarea[aria-invalid="false"],
   select[aria-invalid="false"],
@@ -378,45 +378,45 @@ body { font-family: var(--font); }
   border-color: #059669 !important;
 }
 
-.work-social-router-shell :where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+.work-social-page-content :where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
   accent-color: var(--primary) !important;
 }
 
-.work-social-router-shell :where(option) {
+.work-social-page-content :where(option) {
   color: var(--text);
   background: var(--bg);
 }
 
-.work-social-router-shell :where(label, .ws-ui-label) {
+.work-social-page-content :where(label, .ws-ui-label) {
   color: var(--text) !important;
   font-size: .82rem;
   font-weight: 600;
   letter-spacing: .015em;
 }
 
-.work-social-router-shell :where(.ws-ui-helper, .ws-ui-field-help, [data-ws-helper]) {
+.work-social-page-content :where(.ws-ui-helper, .ws-ui-field-help, [data-ws-helper]) {
   color: #4B5563 !important;
   font-size: .76rem;
   line-height: 1.45;
 }
 
-.work-social-router-shell :where(.ws-ui-error, [data-ws-error]) {
+.work-social-page-content :where(.ws-ui-error, [data-ws-error]) {
   color: #B91C1C !important;
   font-size: .76rem;
 }
 
-.work-social-router-shell :where(.ws-ui-success, [data-ws-success]) {
+.work-social-page-content :where(.ws-ui-success, [data-ws-success]) {
   color: #047857 !important;
   font-size: .76rem;
 }
 
-.work-social-router-shell :where(.ws-ui-required, [data-ws-required]) {
+.work-social-page-content :where(.ws-ui-required, [data-ws-required]) {
   color: var(--primary);
   margin-inline-start: 3px;
 }
 
 /* ---------- Tabs / segmented controls ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   [role="tab"], .ws-ui-tab, [data-ws-component="tab"]
 ) {
   min-height: 38px;
@@ -428,13 +428,13 @@ body { font-family: var(--font); }
   transition: color .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
 }
 
-.work-social-router-shell :where([role="tab"], .ws-ui-tab, [data-ws-component="tab"]):hover {
+.work-social-page-content :where([role="tab"], .ws-ui-tab, [data-ws-component="tab"]):hover {
   color: var(--text);
   border-color: #E5E7EB;
   background: #F3F4F6;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   [role="tab"][aria-selected="true"],
   .ws-ui-tab[aria-selected="true"],
   .ws-ui-tab.active,
@@ -447,7 +447,7 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Badges / status signals ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .ws-ui-badge, .ws-ui-status, [data-ws-component="badge"], [data-ws-status]
 ) {
   display: inline-flex;
@@ -464,19 +464,19 @@ body { font-family: var(--font); }
   letter-spacing: normal;
 }
 
-.work-social-router-shell :where(.ws-ui-badge[data-ws-status="live"], [data-ws-status="live"]) {
+.work-social-page-content :where(.ws-ui-badge[data-ws-status="live"], [data-ws-status="live"]) {
   color: var(--primary);
   border-color: #BFDBFE;
   background: #EFF6FF;
 }
 
-.work-social-router-shell :where(.ws-ui-badge[data-ws-status="success"], [data-ws-status="success"]) {
+.work-social-page-content :where(.ws-ui-badge[data-ws-status="success"], [data-ws-status="success"]) {
   color: #047857;
   border-color: #A7F3D0;
   background: #ECFDF5;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .ws-ui-badge[data-ws-status="warning"],
   [data-ws-status="warning"],
   .ws-ui-badge[data-ws-status="pending"],
@@ -487,14 +487,14 @@ body { font-family: var(--font); }
   background: #FFFBEB;
 }
 
-.work-social-router-shell :where(.ws-ui-badge[data-ws-status="error"], [data-ws-status="error"]) {
+.work-social-page-content :where(.ws-ui-badge[data-ws-status="error"], [data-ws-status="error"]) {
   color: #B91C1C;
   border-color: #FECACA;
   background: #FEF2F2;
 }
 
-.work-social-router-shell :where(.ws-ui-status)::before,
-.work-social-router-shell :where([data-ws-status])::before {
+.work-social-page-content :where(.ws-ui-status)::before,
+.work-social-page-content :where([data-ws-status])::before {
   content: "";
   width: 6px;
   height: 6px;
@@ -503,7 +503,7 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Tables / data console ---------- */
-.work-social-router-shell :where(table) {
+.work-social-page-content :where(table) {
   width: 100%;
   color: var(--text) !important;
   border: 1px solid var(--ws-ui-border) !important;
@@ -514,7 +514,7 @@ body { font-family: var(--font); }
   background: var(--bg) !important;
 }
 
-.work-social-router-shell :where(th) {
+.work-social-page-content :where(th) {
   padding: 10px 12px;
   color: var(--text) !important;
   background: var(--surface) !important;
@@ -526,21 +526,21 @@ body { font-family: var(--font); }
   text-align: left;
 }
 
-.work-social-router-shell :where(td) {
+.work-social-page-content :where(td) {
   padding: 10px 12px;
   color: #4B5563 !important;
   border-bottom: 1px solid #E5E7EB !important;
 }
 
-.work-social-router-shell :where(tbody tr:last-child td) {
+.work-social-page-content :where(tbody tr:last-child td) {
   border-bottom: 0 !important;
 }
 
-.work-social-router-shell :where(tbody tr:hover) {
+.work-social-page-content :where(tbody tr:hover) {
   background: #F8F9FA !important;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   tbody tr[aria-selected="true"], tbody tr[data-selected="true"]
 ) {
   background: #EFF6FF !important;
@@ -548,7 +548,7 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Search / filters ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   [role="search"],
   .ws-ui-search,
   .ws-ui-filter-bar,
@@ -556,7 +556,7 @@ body { font-family: var(--font); }
   [data-ws-component="filters"]
 ) { min-width: 0; }
 
-.work-social-router-shell :where(.ws-ui-search input, [data-ws-component="search"] input) {
+.work-social-page-content :where(.ws-ui-search input, [data-ws-component="search"] input) {
   padding-left: 40px !important;
   background-image:
     radial-gradient(circle at 17px 50%, transparent 0 6px, #2563EB 6.5px 7.5px, transparent 8px),
@@ -566,7 +566,7 @@ body { font-family: var(--font); }
   background-position: 8px center, 26px calc(50% + 6px);
 }
 
-.work-social-router-shell :where(.ws-ui-filter-chip, [data-ws-filter]) {
+.work-social-page-content :where(.ws-ui-filter-chip, [data-ws-filter]) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -578,7 +578,7 @@ body { font-family: var(--font); }
   background: var(--surface);
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .ws-ui-filter-chip[aria-pressed="true"], [data-ws-filter][data-active="true"]
 ) {
   color: var(--primary);
@@ -587,7 +587,7 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Floating menus, dropdowns, popovers, tooltips ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   [role="menu"], [role="listbox"], .ws-ui-menu, .ws-ui-dropdown, .ws-ui-popover,
   .popover, .dropdown-menu, .menu, .context-menu
 ) {
@@ -601,7 +601,7 @@ body { font-family: var(--font); }
   -webkit-backdrop-filter: none;
 }
 
-.work-social-router-shell :where([role="menuitem"], [role="option"], .ws-ui-menu-item) {
+.work-social-page-content :where([role="menuitem"], [role="option"], .ws-ui-menu-item) {
   min-height: 36px;
   padding: 7px 10px;
   color: #4B5563;
@@ -609,15 +609,15 @@ body { font-family: var(--font); }
   transition: color .14s ease, background .14s ease;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   [role="menuitem"], [role="option"], .ws-ui-menu-item
 ):hover,
-.work-social-router-shell :where([role="option"][aria-selected="true"]) {
+.work-social-page-content :where([role="option"][aria-selected="true"]) {
   color: var(--text);
   background: #F3F4F6;
 }
 
-.work-social-router-shell :where([role="tooltip"], .ws-ui-tooltip, .tooltip) {
+.work-social-page-content :where([role="tooltip"], .ws-ui-tooltip, .tooltip) {
   max-width: min(280px, calc(100vw - 24px));
   padding: 6px 9px;
   color: var(--text);
@@ -630,7 +630,7 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Dialogs / modals / drawers ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   [role="dialog"], [role="alertdialog"],
   .ws-ui-dialog, .ws-ui-modal, .ws-ui-drawer,
   .modal, .dialog, .drawer, .bottom-sheet
@@ -644,28 +644,28 @@ body { font-family: var(--font); }
   -webkit-backdrop-filter: none;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .ws-ui-dialog__header, .ws-ui-modal__header, .ws-ui-drawer__header, .modal-header, .dialog-header
 ) {
   padding: 14px 16px;
   border-bottom: 1px solid #E5E7EB;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .ws-ui-dialog__footer, .ws-ui-modal__footer, .ws-ui-drawer__footer, .modal-footer, .dialog-footer
 ) {
   padding: 12px 16px;
   border-top: 1px solid #E5E7EB;
 }
 
-.work-social-router-shell :where(.ws-ui-overlay, .modal-backdrop, .dialog-backdrop) {
+.work-social-page-content :where(.ws-ui-overlay, .modal-backdrop, .dialog-backdrop) {
   background: rgba(17, 24, 39, .38) !important;
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
 
 /* ---------- Toasts / notifications / system signals ---------- */
-.work-social-router-shell :where(
+.work-social-page-content :where(
   [role="alert"], [role="status"],
   .ws-ui-toast, .ws-ui-notification, .toast, .notification, .notice
 ) {
@@ -678,7 +678,7 @@ body { font-family: var(--font); }
   -webkit-backdrop-filter: none;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .ws-ui-toast[data-ws-type="error"], .ws-ui-notification[data-ws-type="error"]
 ) {
   color: #B91C1C;
@@ -686,7 +686,7 @@ body { font-family: var(--font); }
   background: #FEF2F2 !important;
 }
 
-.work-social-router-shell :where(
+.work-social-page-content :where(
   .ws-ui-toast[data-ws-type="success"], .ws-ui-notification[data-ws-type="success"]
 ) {
   color: #047857;
@@ -695,21 +695,21 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Loading / empty / error ---------- */
-.work-social-router-shell :where(.ws-ui-loading, [data-ws-loading-state]) {
+.work-social-page-content :where(.ws-ui-loading, [data-ws-loading-state]) {
   color: var(--text);
   border: 1px solid #E5E7EB;
   border-radius: var(--ws-ui-radius-lg);
   background: var(--surface);
 }
 
-.work-social-router-shell :where(.ws-ui-loading__signal, [data-ws-loading-signal]) {
+.work-social-page-content :where(.ws-ui-loading__signal, [data-ws-loading-signal]) {
   height: 2px;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: #E5E7EB;
 }
 
-.work-social-router-shell :where(.ws-ui-loading__signal, [data-ws-loading-signal])::after {
+.work-social-page-content :where(.ws-ui-loading__signal, [data-ws-loading-signal])::after {
   content: "";
   display: block;
   width: 34%;
@@ -723,7 +723,7 @@ body { font-family: var(--font); }
   100% { transform: translateX(430%); }
 }
 
-.work-social-router-shell :where(.ws-ui-empty, [data-ws-empty]) {
+.work-social-page-content :where(.ws-ui-empty, [data-ws-empty]) {
   padding: 22px;
   color: #4B5563;
   border: 1px dashed #D1D5DB;
@@ -732,7 +732,7 @@ body { font-family: var(--font); }
   text-align: center;
 }
 
-.work-social-router-shell :where(.ws-ui-error, [data-ws-error-state]) {
+.work-social-page-content :where(.ws-ui-error, [data-ws-error-state]) {
   padding: 16px;
   color: #B91C1C;
   border: 1px solid #FECACA;
@@ -741,18 +741,18 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Navigation and active states ---------- */
-.work-social-router-shell :where(nav a, nav button, .ws-bottom-nav a, .ws-bottom-nav button) {
+.work-social-page-content :where(nav a, nav button, .ws-bottom-nav a, .ws-bottom-nav button) {
   min-height: var(--height-control);
   color: var(--text);
   border-radius: var(--radius-btn) !important;
   font-family: var(--font) !important;
 }
 
-.work-social-router-shell nav :where(
+.work-social-page-content nav :where(
   a[aria-current="page"], button[aria-current="page"], .active,
   [data-active="true"], a[aria-selected="true"]
 ),
-.work-social-router-shell :where(
+.work-social-page-content :where(
   [role="tab"][aria-selected="true"],
   .ws-ui-tab.active,
   [data-ws-component="tab"][data-active="true"],
@@ -765,10 +765,10 @@ body { font-family: var(--font); }
 }
 
 /* Shared shell surfaces are light; page-specific component classes retain their layout. */
-.work-social-router-shell > header,
-.work-social-router-shell > nav,
-.work-social-router-shell .ws-main-header,
-.work-social-router-shell .ws-bottom-nav {
+.work-social-page-content > header,
+.work-social-page-content > nav,
+.work-social-page-content .ws-main-header,
+.work-social-page-content .ws-bottom-nav {
   color: var(--text) !important;
   background: var(--bg) !important;
   border-color: #E5E7EB !important;
@@ -778,35 +778,35 @@ body { font-family: var(--font); }
 }
 
 /* ---------- Geometry / density ---------- */
-.work-social-router-shell :where(.ws-ui-stack, [data-ws-stack]) {
+.work-social-page-content :where(.ws-ui-stack, [data-ws-stack]) {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.work-social-router-shell :where(.ws-ui-row, [data-ws-row]) {
+.work-social-page-content :where(.ws-ui-row, [data-ws-row]) {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-.work-social-router-shell :where(.ws-ui-section, [data-ws-section]) {
+.work-social-page-content :where(.ws-ui-section, [data-ws-section]) {
   margin-block: 14px;
 }
 
-.work-social-router-shell :where(.ws-ui-compact) {
+.work-social-page-content :where(.ws-ui-compact) {
   --ws-ui-control-h: 38px;
 }
 
 /* ---------- Responsive / accessibility ---------- */
 @media (max-width: 767px) {
-  .work-social-router-shell {
+  .work-social-page-content {
     --ws-ui-control-h: var(--height-control);
     --ws-ui-control-h-compact: 36px;
   }
 
-  .work-social-router-shell :where(
+  .work-social-page-content :where(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
     textarea,
     select
@@ -815,22 +815,22 @@ body { font-family: var(--font); }
     font-size: 16px;
   }
 
-  .work-social-router-shell :where(.ws-ui-row, [data-ws-row]) {
+  .work-social-page-content :where(.ws-ui-row, [data-ws-row]) {
     flex-wrap: wrap;
   }
 
-  .work-social-router-shell :where(table) {
+  .work-social-page-content :where(table) {
     display: block;
     overflow-x: auto;
   }
 
-  .work-social-router-shell :where(th, td) {
+  .work-social-page-content :where(th, td) {
     white-space: nowrap;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .work-social-router-shell :where(*, *::before, *::after) {
+  .work-social-page-content :where(*, *::before, *::after) {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
@@ -869,90 +869,90 @@ body { font-family: var(--font); }
 }
 
 /* Contractor: hero/progress, summary metrics, team cards and priority surface. */
-.work-social-router-shell .co5-page .co5-hero {
+.work-social-page-content .co5-page .co5-hero {
   animation: wsOverviewCardGlow 6.8s ease-in-out infinite;
 }
-.work-social-router-shell .co5-page .co5-ring {
+.work-social-page-content .co5-page .co5-ring {
   animation: wsOverviewRingBreath 4.8s ease-in-out infinite;
 }
-.work-social-router-shell .co5-page .co5-kpis > div {
+.work-social-page-content .co5-page .co5-kpis > div {
   animation: wsOverviewCardFloat 7.2s ease-in-out infinite;
 }
-.work-social-router-shell .co5-page .co5-kpis > div:nth-child(2) { animation-delay: -2.4s; }
-.work-social-router-shell .co5-page .co5-kpis > div:nth-child(3) { animation-delay: -4.8s; }
-.work-social-router-shell .co5-page .co5-card.co5-empty {
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(2) { animation-delay: -2.4s; }
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(3) { animation-delay: -4.8s; }
+.work-social-page-content .co5-page .co5-card.co5-empty {
   animation: wsOverviewCardGlow 7.4s ease-in-out infinite;
 }
-.work-social-router-shell .co5-page .co5-summary article,
-.work-social-router-shell .co5-page .co5-priority,
-.work-social-router-shell .co5-page .co5-team {
+.work-social-page-content .co5-page .co5-summary article,
+.work-social-page-content .co5-page .co5-priority,
+.work-social-page-content .co5-page .co5-team {
   animation: wsOverviewCardFloat 7.2s ease-in-out infinite;
 }
-.work-social-router-shell .co5-page .co5-summary article:nth-child(2),
-.work-social-router-shell .co5-page .co5-team:nth-child(2n) { animation-delay: -2.4s; }
-.work-social-router-shell .co5-page .co5-summary article:nth-child(3),
-.work-social-router-shell .co5-page .co5-team:nth-child(3n) { animation-delay: -4.8s; }
-.work-social-router-shell .co5-page .co5-summary article b,
-.work-social-router-shell .co5-page .co5-bar b,
-.work-social-router-shell .ctwi-output-track span {
+.work-social-page-content .co5-page .co5-summary article:nth-child(2),
+.work-social-page-content .co5-page .co5-team:nth-child(2n) { animation-delay: -2.4s; }
+.work-social-page-content .co5-page .co5-summary article:nth-child(3),
+.work-social-page-content .co5-page .co5-team:nth-child(3n) { animation-delay: -4.8s; }
+.work-social-page-content .co5-page .co5-summary article b,
+.work-social-page-content .co5-page .co5-bar b,
+.work-social-page-content .ctwi-output-track span {
   background-image: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.52) 48%, transparent 100%);
   background-size: 220% 100%;
   animation: wsOverviewBarSweep 4.6s ease-in-out infinite;
 }
-.work-social-router-shell .co5-page .co5-delete-success-icon,
-.work-social-router-shell .cosa-orb,
-.work-social-router-shell .codpr-live,
-.work-social-router-shell .coec-live {
+.work-social-page-content .co5-page .co5-delete-success-icon,
+.work-social-page-content .cosa-orb,
+.work-social-page-content .codpr-live,
+.work-social-page-content .coec-live {
   animation: wsOverviewDotPulse 2.8s ease-in-out infinite;
 }
 
 /* Contractor intelligence cards: distinct chart, team-output and finance motion. */
-.work-social-router-shell .wsi,
-.work-social-router-shell .ctwi,
-.work-social-router-shell .cofi,
-.work-social-router-shell .cosa {
+.work-social-page-content .wsi,
+.work-social-page-content .ctwi,
+.work-social-page-content .cofi,
+.work-social-page-content .cosa {
   animation: wsOverviewCardGlow 7.4s ease-in-out infinite;
 }
-.work-social-router-shell .wsi-point,
-.work-social-router-shell .wsi-sparse-point {
+.work-social-page-content .wsi-point,
+.work-social-page-content .wsi-sparse-point {
   transform-box: fill-box;
   transform-origin: center;
   animation: wsOverviewDotPulse 3.2s ease-in-out infinite;
 }
-.work-social-router-shell .wsi-point:nth-of-type(2n) { animation-delay: -1.6s; }
-.work-social-router-shell .ctwi-output-track span { animation-duration: 3.8s; }
-.work-social-router-shell .cofi-halo,
-.work-social-router-shell .cofi-ring { animation: wsOverviewRingBreath 5.2s ease-in-out infinite; }
+.work-social-page-content .wsi-point:nth-of-type(2n) { animation-delay: -1.6s; }
+.work-social-page-content .ctwi-output-track span { animation-duration: 3.8s; }
+.work-social-page-content .cofi-halo,
+.work-social-page-content .cofi-ring { animation: wsOverviewRingBreath 5.2s ease-in-out infinite; }
 
 /* Worker: living field/prism keep their existing artwork; every remaining
    finance, health, stats and team card now has a visible low-amplitude motion. */
-.work-social-router-shell .wo .wo-hero,
-.work-social-router-shell .wo .wo-card,
-.work-social-router-shell .wo .wo-finbox,
-.work-social-router-shell .wo .wo-team,
-.work-social-router-shell .wo .wo-stat {
+.work-social-page-content .wo .wo-hero,
+.work-social-page-content .wo .wo-card,
+.work-social-page-content .wo .wo-finbox,
+.work-social-page-content .wo .wo-team,
+.work-social-page-content .wo .wo-stat {
   animation: wsOverviewCardFloat 7.6s ease-in-out infinite;
 }
-.work-social-router-shell .wo .wo-card:nth-of-type(2n),
-.work-social-router-shell .wo .wo-finbox:nth-of-type(2n),
-.work-social-router-shell .wo .wo-team:nth-of-type(2n),
-.work-social-router-shell .wo .wo-stat:nth-of-type(2n) { animation-delay: -3.8s; }
-.work-social-router-shell .wo .wo-finbox {
+.work-social-page-content .wo .wo-card:nth-of-type(2n),
+.work-social-page-content .wo .wo-finbox:nth-of-type(2n),
+.work-social-page-content .wo .wo-team:nth-of-type(2n),
+.work-social-page-content .wo .wo-stat:nth-of-type(2n) { animation-delay: -3.8s; }
+.work-social-page-content .wo .wo-finbox {
   animation-name: wsOverviewCardGlow;
   animation-duration: 5.8s;
 }
-.work-social-router-shell .wo .wo-health-card {
+.work-social-page-content .wo .wo-health-card {
   animation: wsOverviewCardGlow 6.4s ease-in-out infinite;
 }
-.work-social-router-shell .wo .wo-mini,
-.work-social-router-shell .wo .wo-field-status {
+.work-social-page-content .wo .wo-mini,
+.work-social-page-content .wo .wo-field-status {
   animation: wsOverviewDotPulse 3.4s ease-in-out infinite;
 }
-.work-social-router-shell .wo .wo-rem {
+.work-social-page-content .wo .wo-rem {
   animation: wsOverviewCardGlow 5.6s ease-in-out infinite;
 }
-.work-social-router-shell .wo .wo-finbox::after,
-.work-social-router-shell .wo .wo-team::after {
+.work-social-page-content .wo .wo-finbox::after,
+.work-social-page-content .wo .wo-team::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -962,8 +962,8 @@ body { font-family: var(--font); }
   background-size: 220% 100%;
   animation: wsOverviewBarSweep 6.2s ease-in-out infinite;
 }
-.work-social-router-shell .wo .wo-finbox,
-.work-social-router-shell .wo .wo-team { position: relative; overflow: hidden; }
+.work-social-page-content .wo .wo-finbox,
+.work-social-page-content .wo .wo-team { position: relative; overflow: hidden; }
 
 /* Mobile uses the same low-amplitude CSS motion; no hover dependency or JS timers. */
 
@@ -983,68 +983,68 @@ body { font-family: var(--font); }
 }
 
 /* Contractor Overview: all primary metric, priority, team and intelligence cards. */
-.work-social-router-shell .co5-page .co5-hero,
-.work-social-router-shell .co5-page .co5-kpis > div:not(.co5-remaining),
-.work-social-router-shell .co5-page .co5-summary article,
-.work-social-router-shell .co5-page .co5-priority,
-.work-social-router-shell .co5-page .co5-team,
-.work-social-router-shell .co5-page .co5-card.co5-empty,
-.work-social-router-shell .co5-page .wsi,
-.work-social-router-shell .co5-page .ctwi,
-.work-social-router-shell .co5-page .cofi,
-.work-social-router-shell .co5-page .cosa,
-.work-social-router-shell .co5-page .codpr {
+.work-social-page-content .co5-page .co5-hero,
+.work-social-page-content .co5-page .co5-kpis > div:not(.co5-remaining),
+.work-social-page-content .co5-page .co5-summary article,
+.work-social-page-content .co5-page .co5-priority,
+.work-social-page-content .co5-page .co5-team,
+.work-social-page-content .co5-page .co5-card.co5-empty,
+.work-social-page-content .co5-page .wsi,
+.work-social-page-content .co5-page .ctwi,
+.work-social-page-content .co5-page .cofi,
+.work-social-page-content .co5-page .cosa,
+.work-social-page-content .co5-page .codpr {
   animation: wsOverviewVisibleCardMotion 4.2s ease-in-out infinite;
 }
-.work-social-router-shell .co5-page .co5-kpis > div:nth-child(2),
-.work-social-router-shell .co5-page .co5-summary article:nth-child(2),
-.work-social-router-shell .co5-page .co5-team:nth-child(2n),
-.work-social-router-shell .co5-page .ctwi,
-.work-social-router-shell .co5-page .cosa {
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(2),
+.work-social-page-content .co5-page .co5-summary article:nth-child(2),
+.work-social-page-content .co5-page .co5-team:nth-child(2n),
+.work-social-page-content .co5-page .ctwi,
+.work-social-page-content .co5-page .cosa {
   animation-delay: -1.4s;
 }
-.work-social-router-shell .co5-page .co5-kpis > div:nth-child(3),
-.work-social-router-shell .co5-page .co5-summary article:nth-child(3),
-.work-social-router-shell .co5-page .co5-team:nth-child(3n),
-.work-social-router-shell .co5-page .cofi,
-.work-social-router-shell .co5-page .codpr {
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(3),
+.work-social-page-content .co5-page .co5-summary article:nth-child(3),
+.work-social-page-content .co5-page .co5-team:nth-child(3n),
+.work-social-page-content .co5-page .cofi,
+.work-social-page-content .co5-page .codpr {
   animation-delay: -2.8s;
 }
 
 /* Worker Overview: every actual card surface, including health, finance and team cards. */
-.work-social-router-shell .wo > .wo-shell > .wo-hero,
-.work-social-router-shell .wo > .wo-shell > .wo-card,
-.work-social-router-shell .wo .wo-stat,
-.work-social-router-shell .wo .wo-finbox,
-.work-social-router-shell .wo .wo-team,
-.work-social-router-shell .wo .wo-rem {
+.work-social-page-content .wo > .wo-shell > .wo-hero,
+.work-social-page-content .wo > .wo-shell > .wo-card,
+.work-social-page-content .wo .wo-stat,
+.work-social-page-content .wo .wo-finbox,
+.work-social-page-content .wo .wo-team,
+.work-social-page-content .wo .wo-rem {
   animation: wsOverviewVisibleCardMotion 4.6s ease-in-out infinite;
 }
-.work-social-router-shell .wo > .wo-shell > .wo-card:nth-of-type(2n),
-.work-social-router-shell .wo .wo-finbox:nth-child(2n),
-.work-social-router-shell .wo .wo-team:nth-child(2n),
-.work-social-router-shell .wo .wo-stat:nth-child(2n) {
+.work-social-page-content .wo > .wo-shell > .wo-card:nth-of-type(2n),
+.work-social-page-content .wo .wo-finbox:nth-child(2n),
+.work-social-page-content .wo .wo-team:nth-child(2n),
+.work-social-page-content .wo .wo-stat:nth-child(2n) {
   animation-delay: -2.3s;
 }
 
 /* Touch layouts get the same continuous motion; no hover or pointer dependency. */
 @media (max-width: 767px) {
-  .work-social-router-shell .co5-page .co5-hero,
-  .work-social-router-shell .co5-page .co5-kpis > div:not(.co5-remaining),
-  .work-social-router-shell .co5-page .co5-summary article,
-  .work-social-router-shell .co5-page .co5-priority,
-  .work-social-router-shell .co5-page .co5-team,
-  .work-social-router-shell .co5-page .wsi,
-  .work-social-router-shell .co5-page .ctwi,
-  .work-social-router-shell .co5-page .cofi,
-  .work-social-router-shell .co5-page .cosa,
-  .work-social-router-shell .co5-page .codpr,
-  .work-social-router-shell .wo > .wo-shell > .wo-hero,
-  .work-social-router-shell .wo > .wo-shell > .wo-card,
-  .work-social-router-shell .wo .wo-stat,
-  .work-social-router-shell .wo .wo-finbox,
-  .work-social-router-shell .wo .wo-team,
-  .work-social-router-shell .wo .wo-rem {
+  .work-social-page-content .co5-page .co5-hero,
+  .work-social-page-content .co5-page .co5-kpis > div:not(.co5-remaining),
+  .work-social-page-content .co5-page .co5-summary article,
+  .work-social-page-content .co5-page .co5-priority,
+  .work-social-page-content .co5-page .co5-team,
+  .work-social-page-content .co5-page .wsi,
+  .work-social-page-content .co5-page .ctwi,
+  .work-social-page-content .co5-page .cofi,
+  .work-social-page-content .co5-page .cosa,
+  .work-social-page-content .co5-page .codpr,
+  .work-social-page-content .wo > .wo-shell > .wo-hero,
+  .work-social-page-content .wo > .wo-shell > .wo-card,
+  .work-social-page-content .wo .wo-stat,
+  .work-social-page-content .wo .wo-finbox,
+  .work-social-page-content .wo .wo-team,
+  .work-social-page-content .wo .wo-rem {
     animation-duration: 3.8s;
   }
 }
