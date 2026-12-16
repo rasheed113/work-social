@@ -837,3 +837,312 @@ body { font-family: var(--font); }
     transition-duration: .001ms !important;
   }
 }
+
+
+/* ---------- Worker + Contractor overview: always-visible card motion ---------- */
+/* Motion is deliberately CSS-only (transform/opacity/shadow); no data values are
+   animated and no React render loop is introduced. Effects remain touch-visible. */
+@keyframes wsOverviewCardFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); box-shadow: 0 2px 8px rgba(17,24,39,.045); }
+  50% { transform: translate3d(0, -2px, 0); box-shadow: 0 8px 18px rgba(37,99,235,.09); }
+}
+@keyframes wsOverviewCardGlow {
+  0%, 100% { box-shadow: 0 2px 8px rgba(17,24,39,.045), 0 0 0 rgba(37,99,235,0); }
+  50% { box-shadow: 0 5px 16px rgba(37,99,235,.11), 0 0 14px rgba(37,99,235,.055); }
+}
+@keyframes wsOverviewBarSweep {
+  0% { background-position: -160% 0; }
+  100% { background-position: 160% 0; }
+}
+@keyframes wsOverviewDotPulse {
+  0%, 100% { opacity: .72; transform: scale(.94); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes wsOverviewChartTrace {
+  0% { stroke-dashoffset: 36; opacity: .72; }
+  50% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -36; opacity: .72; }
+}
+@keyframes wsOverviewRingBreath {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(37,99,235,0)); }
+  50% { filter: drop-shadow(0 0 7px rgba(37,99,235,.22)); }
+}
+
+/* Contractor: hero/progress, summary metrics, team cards and priority surface. */
+.work-social-page-content .co5-page .co5-hero {
+  animation: wsOverviewCardGlow 6.8s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-ring {
+  animation: wsOverviewRingBreath 4.8s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-kpis > div {
+  animation: wsOverviewCardFloat 7.2s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(2) { animation-delay: -2.4s; }
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(3) { animation-delay: -4.8s; }
+.work-social-page-content .co5-page .co5-card.co5-empty {
+  animation: wsOverviewCardGlow 7.4s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-summary article,
+.work-social-page-content .co5-page .co5-priority,
+.work-social-page-content .co5-page .co5-team {
+  animation: wsOverviewCardFloat 7.2s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-summary article:nth-child(2),
+.work-social-page-content .co5-page .co5-team:nth-child(2n) { animation-delay: -2.4s; }
+.work-social-page-content .co5-page .co5-summary article:nth-child(3),
+.work-social-page-content .co5-page .co5-team:nth-child(3n) { animation-delay: -4.8s; }
+.work-social-page-content .co5-page .co5-summary article b,
+.work-social-page-content .co5-page .co5-bar b,
+.work-social-page-content .ctwi-output-track span {
+  background-image: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.52) 48%, transparent 100%);
+  background-size: 220% 100%;
+  animation: wsOverviewBarSweep 4.6s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-delete-success-icon,
+.work-social-page-content .cosa-orb,
+.work-social-page-content .codpr-live,
+.work-social-page-content .coec-live {
+  animation: wsOverviewDotPulse 2.8s ease-in-out infinite;
+}
+
+/* Contractor intelligence cards: distinct chart, team-output and finance motion. */
+.work-social-page-content .wsi,
+.work-social-page-content .ctwi,
+.work-social-page-content .cofi,
+.work-social-page-content .cosa {
+  animation: wsOverviewCardGlow 7.4s ease-in-out infinite;
+}
+.work-social-page-content .wsi-point,
+.work-social-page-content .wsi-sparse-point {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wsOverviewDotPulse 3.2s ease-in-out infinite;
+}
+.work-social-page-content .wsi-point:nth-of-type(2n) { animation-delay: -1.6s; }
+.work-social-page-content .ctwi-output-track span { animation-duration: 3.8s; }
+.work-social-page-content .cofi-halo,
+.work-social-page-content .cofi-ring { animation: wsOverviewRingBreath 5.2s ease-in-out infinite; }
+
+/* Worker: living field/prism keep their existing artwork; every remaining
+   finance, health, stats and team card now has a visible low-amplitude motion. */
+.work-social-page-content .wo .wo-hero,
+.work-social-page-content .wo .wo-card,
+.work-social-page-content .wo .wo-finbox,
+.work-social-page-content .wo .wo-team,
+.work-social-page-content .wo .wo-stat {
+  animation: wsOverviewCardFloat 7.6s ease-in-out infinite;
+}
+.work-social-page-content .wo .wo-card:nth-of-type(2n),
+.work-social-page-content .wo .wo-finbox:nth-of-type(2n),
+.work-social-page-content .wo .wo-team:nth-of-type(2n),
+.work-social-page-content .wo .wo-stat:nth-of-type(2n) { animation-delay: -3.8s; }
+.work-social-page-content .wo .wo-finbox {
+  animation-name: wsOverviewCardGlow;
+  animation-duration: 5.8s;
+}
+.work-social-page-content .wo .wo-health-card {
+  animation: wsOverviewCardGlow 6.4s ease-in-out infinite;
+}
+.work-social-page-content .wo .wo-mini,
+.work-social-page-content .wo .wo-field-status {
+  animation: wsOverviewDotPulse 3.4s ease-in-out infinite;
+}
+.work-social-page-content .wo .wo-rem {
+  animation: wsOverviewCardGlow 5.6s ease-in-out infinite;
+}
+.work-social-page-content .wo .wo-finbox::after,
+.work-social-page-content .wo .wo-team::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 0%, rgba(37,99,235,.055) 48%, transparent 72%);
+  background-size: 220% 100%;
+  animation: wsOverviewBarSweep 6.2s ease-in-out infinite;
+}
+.work-social-page-content .wo .wo-finbox,
+.work-social-page-content .wo .wo-team { position: relative; overflow: hidden; }
+
+/* Mobile uses the same low-amplitude CSS motion; no hover dependency or JS timers. */
+
+/* Boss-approved visual-only animation correction: stronger, unmistakable touch-visible motion. */
+/* Keep this correction isolated to the two Overview page roots. */
+@keyframes wsOverviewVisibleCardMotion {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 2px 8px rgba(17,24,39,.06);
+    border-color: #E5E7EB;
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) scale(1.006);
+    box-shadow: 0 14px 28px rgba(37,99,235,.16), 0 0 0 1px rgba(37,99,235,.12);
+    border-color: #93C5FD;
+  }
+}
+
+/* Contractor Overview: all primary metric, priority, team and intelligence cards. */
+.work-social-page-content .co5-page .co5-hero,
+.work-social-page-content .co5-page .co5-kpis > div:not(.co5-remaining),
+.work-social-page-content .co5-page .co5-summary article,
+.work-social-page-content .co5-page .co5-priority,
+.work-social-page-content .co5-page .co5-team,
+.work-social-page-content .co5-page .co5-card.co5-empty,
+.work-social-page-content .co5-page .wsi,
+.work-social-page-content .co5-page .ctwi,
+.work-social-page-content .co5-page .cofi,
+.work-social-page-content .co5-page .cosa,
+.work-social-page-content .co5-page .codpr {
+  animation: wsOverviewVisibleCardMotion 4.2s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(2),
+.work-social-page-content .co5-page .co5-summary article:nth-child(2),
+.work-social-page-content .co5-page .co5-team:nth-child(2n),
+.work-social-page-content .co5-page .ctwi,
+.work-social-page-content .co5-page .cosa {
+  animation-delay: -1.4s;
+}
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(3),
+.work-social-page-content .co5-page .co5-summary article:nth-child(3),
+.work-social-page-content .co5-page .co5-team:nth-child(3n),
+.work-social-page-content .co5-page .cofi,
+.work-social-page-content .co5-page .codpr {
+  animation-delay: -2.8s;
+}
+
+/* Worker Overview: every actual card surface, including health, finance and team cards. */
+.work-social-page-content .wo > .wo-shell > .wo-hero,
+.work-social-page-content .wo > .wo-shell > .wo-card,
+.work-social-page-content .wo .wo-stat,
+.work-social-page-content .wo .wo-finbox,
+.work-social-page-content .wo .wo-team,
+.work-social-page-content .wo .wo-rem {
+  animation: wsOverviewVisibleCardMotion 4.6s ease-in-out infinite;
+}
+.work-social-page-content .wo > .wo-shell > .wo-card:nth-of-type(2n),
+.work-social-page-content .wo .wo-finbox:nth-child(2n),
+.work-social-page-content .wo .wo-team:nth-child(2n),
+.work-social-page-content .wo .wo-stat:nth-child(2n) {
+  animation-delay: -2.3s;
+}
+
+/* Touch layouts get the same continuous motion; no hover or pointer dependency. */
+@media (max-width: 767px) {
+  .work-social-page-content .co5-page .co5-hero,
+  .work-social-page-content .co5-page .co5-kpis > div:not(.co5-remaining),
+  .work-social-page-content .co5-page .co5-summary article,
+  .work-social-page-content .co5-page .co5-priority,
+  .work-social-page-content .co5-page .co5-team,
+  .work-social-page-content .co5-page .wsi,
+  .work-social-page-content .co5-page .ctwi,
+  .work-social-page-content .co5-page .cofi,
+  .work-social-page-content .co5-page .cosa,
+  .work-social-page-content .co5-page .codpr,
+  .work-social-page-content .wo > .wo-shell > .wo-hero,
+  .work-social-page-content .wo > .wo-shell > .wo-card,
+  .work-social-page-content .wo .wo-stat,
+  .work-social-page-content .wo .wo-finbox,
+  .work-social-page-content .wo .wo-team,
+  .work-social-page-content .wo .wo-rem {
+    animation-duration: 3.8s;
+  }
+}
+
+
+
+/* ---------- Visibility pass: light-surface contrast for Overview motion ---------- */
+/* Use blue edge light + a moving inset highlight so motion reads on white cards,
+   without changing card backgrounds, text, dimensions, data, or interactions. */
+@keyframes wsOverviewContrastPulse {
+  0%, 100% {
+    box-shadow: 0 2px 9px rgba(17,24,39,.07), 0 0 0 1px rgba(37,99,235,.10), inset 0 0 0 0 rgba(37,99,235,0);
+    border-color: #D1D5DB;
+  }
+  50% {
+    box-shadow: 0 10px 26px rgba(37,99,235,.19), 0 0 0 2px rgba(37,99,235,.28), inset 0 0 22px rgba(37,99,235,.075);
+    border-color: #60A5FA;
+  }
+}
+@keyframes wsOverviewCardFourSignal {
+  0%, 100% {
+    box-shadow: 0 2px 10px rgba(17,24,39,.08), 0 0 0 1px rgba(37,99,235,.16), inset 0 0 0 0 rgba(37,99,235,0);
+    border-color: #BFDBFE;
+  }
+  50% {
+    box-shadow: 0 12px 30px rgba(37,99,235,.24), 0 0 0 3px rgba(37,99,235,.34), inset 0 0 28px rgba(37,99,235,.11);
+    border-color: #3B82F6;
+  }
+}
+
+/* Contractor: boost contrast consistently across all major visible card surfaces. */
+.work-social-page-content .co5-page .co5-hero,
+.work-social-page-content .co5-page .co5-kpis > div:not(.co5-remaining),
+.work-social-page-content .co5-page .co5-summary article,
+.work-social-page-content .co5-page .co5-priority,
+.work-social-page-content .co5-page .co5-team,
+.work-social-page-content .co5-page .co5-card.co5-empty,
+.work-social-page-content .co5-page .wsi,
+.work-social-page-content .co5-page .ctwi,
+.work-social-page-content .co5-page .cofi,
+.work-social-page-content .co5-page .cosa,
+.work-social-page-content .co5-page .codpr {
+  animation: wsOverviewContrastPulse 8.2s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(2),
+.work-social-page-content .co5-page .co5-summary article:nth-child(2),
+.work-social-page-content .co5-page .co5-team:nth-child(2n),
+.work-social-page-content .co5-page .ctwi,
+.work-social-page-content .co5-page .cosa { animation-delay: -2.7s; }
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(3),
+.work-social-page-content .co5-page .co5-summary article:nth-child(3),
+.work-social-page-content .co5-page .co5-team:nth-child(3n),
+.work-social-page-content .co5-page .cofi,
+.work-social-page-content .co5-page .codpr { animation-delay: -5.4s; }
+
+/* Worker: apply stronger edge-light to every primary card and supporting surface. */
+.work-social-page-content .wo > .wo-shell > .wo-hero,
+.work-social-page-content .wo > .wo-shell > .wo-card,
+.work-social-page-content .wo .wo-stat,
+.work-social-page-content .wo .wo-finbox,
+.work-social-page-content .wo .wo-team,
+.work-social-page-content .wo .wo-health-card,
+.work-social-page-content .wo .wo-rem {
+  animation: wsOverviewContrastPulse 8.4s ease-in-out infinite;
+}
+.work-social-page-content .wo > .wo-shell > .wo-card:nth-of-type(2n),
+.work-social-page-content .wo .wo-finbox:nth-child(2n),
+.work-social-page-content .wo .wo-team:nth-child(2n),
+.work-social-page-content .wo .wo-stat:nth-child(2n) { animation-delay: -4.2s; }
+
+/* Card 4 gets a deliberately clearer blue pulse instead of a barely visible lift. */
+.work-social-page-content .wo > .wo-shell > .wo-card:nth-of-type(4) {
+  animation: wsOverviewCardFourSignal 7.8s ease-in-out infinite;
+}
+
+/* Mobile/tablet: keep motion slow and readable; never speed it up on touch screens. */
+@media (max-width: 767px) {
+  .work-social-page-content .co5-page .co5-hero,
+  .work-social-page-content .co5-page .co5-kpis > div:not(.co5-remaining),
+  .work-social-page-content .co5-page .co5-summary article,
+  .work-social-page-content .co5-page .co5-priority,
+  .work-social-page-content .co5-page .co5-team,
+  .work-social-page-content .co5-page .co5-card.co5-empty,
+  .work-social-page-content .co5-page .wsi,
+  .work-social-page-content .co5-page .ctwi,
+  .work-social-page-content .co5-page .cofi,
+  .work-social-page-content .co5-page .cosa,
+  .work-social-page-content .co5-page .codpr,
+  .work-social-page-content .wo > .wo-shell > .wo-hero,
+  .work-social-page-content .wo > .wo-shell > .wo-card,
+  .work-social-page-content .wo .wo-stat,
+  .work-social-page-content .wo .wo-finbox,
+  .work-social-page-content .wo .wo-team,
+  .work-social-page-content .wo .wo-health-card,
+  .work-social-page-content .wo .wo-rem {
+    animation-duration: 8.2s;
+  }
+  .work-social-page-content .wo > .wo-shell > .wo-card:nth-of-type(4) {
+    animation-duration: 7.8s;
+  }
+}
