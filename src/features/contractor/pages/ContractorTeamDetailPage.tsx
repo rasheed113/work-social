@@ -24,14 +24,14 @@ export function ContractorTeamDetailPage({profileId,teamNumber}:Props){
 .ctd3top{display:flex;align-items:center;gap:9px;margin-bottom:11px}
 .ctd3back,.ctd3btn,.ctd3retry{font:inherit;cursor:pointer}
 .ctd3back{width:40px;height:40px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#111827;box-shadow:0 1px 2px rgba(17,24,39,.05);font-size:21px;font-weight:950}
-.ctd3k{font-size:8px;font-weight:950;letter-spacing:.18em;color:#2563eb}
-.ctd3r{margin-top:3px;font-size:9px;color:#6b7280;font-weight:800}
+.ctd3k{font-size:10px;font-weight:950;letter-spacing:.18em;color:#2563eb}
+.ctd3r{margin-top:3px;font-size:10px;color:#4B5563;font-weight:800}
 .ctd3hero,.ctd3worker,.ctd3state{border:1px solid #e5e7eb;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.04)}
 .ctd3hero{position:relative;overflow:hidden;padding:18px;border-radius:12px;background:#fff}
 .ctd3id{display:flex;justify-content:space-between;gap:12px}
 .ctd3name{margin:0;min-width:0;font-size:clamp(28px,7vw,42px);line-height:.98;font-weight:950;letter-spacing:-.055em;overflow-wrap:anywhere;color:#111827}
-.ctd3num{margin-top:7px;font-size:9px;color:#6b7280;font-weight:900;letter-spacing:.08em}
-.ctd3status{padding:7px 9px;height:max-content;border-radius:999px;font-size:8px;font-weight:950;white-space:nowrap}
+.ctd3num{margin-top:7px;font-size:10px;color:#4B5563;font-weight:900;letter-spacing:.08em}
+.ctd3status{padding:7px 9px;height:max-content;border-radius:999px;font-size:10px;font-weight:950;white-space:nowrap}
 .complete{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
 .progress{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
 .idle{background:#f8f9fa;color:#4b5563;border:1px solid #e5e7eb}
@@ -39,20 +39,20 @@ export function ContractorTeamDetailPage({profileId,teamNumber}:Props){
 .ctd3ring{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#2563eb calc(var(--p)*1%),#e5e7eb 0)}
 .ctd3ringin{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid #e5e7eb}
 .ctd3pct{font-size:28px;font-weight:950;color:#1d4ed8;text-align:center}
-.ctd3pcap{font-size:7px;color:#6b7280;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.ctd3pcap{font-size:10px;color:#4B5563;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
 .ctd3kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ctd3kpi{padding:11px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb;min-width:0}
-.ctd3lab{font-size:7px;color:#4b5563;font-weight:950;letter-spacing:.11em;text-transform:uppercase}
+.ctd3lab{font-size:10px;color:#4b5563;font-weight:950;letter-spacing:.11em;text-transform:uppercase}
 .ctd3val{margin-top:4px;font-size:15px;font-weight:950;overflow-wrap:anywhere;color:#111827}
-.ctd3sub{margin-top:2px;font-size:8px;color:#6b7280}
+.ctd3sub{margin-top:2px;font-size:10px;color:#4B5563}
 .ctd3actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
-.ctd3btn{min-height:42px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;color:#374151;font-size:9px;font-weight:950;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.ctd3btn{min-height:42px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;color:#374151;font-size:10px;font-weight:950;box-shadow:0 1px 2px rgba(17,24,39,.04)}
 .ctd3btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
 .ctd3btn.primary:hover,.ctd3retry:hover{background:#1d4ed8;border-color:#1d4ed8}
 .ctd3section{margin-top:16px}
 .ctd3head{display:flex;justify-content:space-between;align-items:end;margin:0 3px 9px}
 .ctd3title{font-size:11px;font-weight:950;letter-spacing:.15em;color:#374151}
-.ctd3count{font-size:8px;color:#6b7280;font-weight:900}
+.ctd3count{font-size:10px;color:#4B5563;font-weight:900}
 .ctd3list{display:grid;gap:8px}
 .ctd3worker{padding:12px;border-radius:12px}
 .ctd3wh{display:flex;align-items:center;gap:10px}
@@ -60,25 +60,25 @@ export function ContractorTeamDetailPage({profileId,teamNumber}:Props){
 .ctd3avatar img{width:100%;height:100%;object-fit:cover}
 .ctd3wn{min-width:0}
 .ctd3wname{font-size:13px;font-weight:950;overflow-wrap:anywhere;color:#111827}
-.ctd3wuser{font-size:8px;color:#6b7280;margin-top:2px;overflow-wrap:anywhere}
-.ctd3wid{margin-left:auto;max-width:42%;font-size:7px;color:#6b7280;text-align:right;overflow-wrap:anywhere}
+.ctd3wuser{font-size:10px;color:#4B5563;margin-top:2px;overflow-wrap:anywhere}
+.ctd3wid{margin-left:auto;max-width:42%;font-size:10px;color:#4B5563;text-align:right;overflow-wrap:anywhere}
 .ctd3wg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
 .ctd3wm{padding:8px 9px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb}
 .ctd3wm .ctd3val{font-size:12px}
 .ctd3bar{height:7px;margin-top:7px;border-radius:999px;background:#e5e7eb;overflow:hidden}
 .ctd3fill{height:100%;background:#2563eb;border-radius:inherit}
-.ctd3note{margin-top:7px;font-size:8px;color:#4b5563;line-height:1.4}
-.ctd3truth{margin-top:7px;padding:8px 9px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb;color:#4b5563;font-size:8px;line-height:1.35}
+.ctd3note{margin-top:7px;font-size:10px;color:#4b5563;line-height:1.4}
+.ctd3truth{margin-top:7px;padding:8px 9px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb;color:#4b5563;font-size:10px;line-height:1.35}
 .ctd3state{padding:24px 18px;border-radius:12px;text-align:center}
 .ctd3state strong{font-size:15px;color:#111827}
 .ctd3state p{max-width:460px;margin:6px auto 0;color:#4b5563;font-size:10px;line-height:1.5}
-.ctd3retry{margin-top:12px;min-height:40px;padding:0 15px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font-size:9px;font-weight:950}
+.ctd3retry{margin-top:12px;min-height:40px;padding:0 15px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font-size:10px;font-weight:950}
 .ctd3sk{height:350px;position:relative;overflow:hidden;background:#f8f9fa}
 .ctd3sk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation:sh 1.7s infinite}
 @keyframes sh{to{transform:translateX(100%)}}
 .ctd3btn:focus-visible,.ctd3back:focus-visible,.ctd3retry:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 @media(max-width:620px){.ctd3progress{grid-template-columns:108px minmax(0,1fr);gap:11px}.ctd3ring{width:108px;height:108px}.ctd3ringin{width:84px;height:84px}.ctd3pct{font-size:22px}.ctd3kpis{grid-template-columns:1fr}}
-@media(max-width:430px){.ctd3{padding-left:10px;padding-right:10px}.ctd3hero{padding:15px}.ctd3name{font-size:29px}.ctd3progress{grid-template-columns:96px minmax(0,1fr);gap:9px}.ctd3ring{width:96px;height:96px}.ctd3ringin{width:74px;height:74px}.ctd3actions{grid-template-columns:1fr 1fr}.ctd3wg{grid-template-columns:1fr}.ctd3wid{font-size:6px}}
+@media(max-width:430px){.ctd3{padding-left:10px;padding-right:10px}.ctd3hero{padding:15px}.ctd3name{font-size:29px}.ctd3progress{grid-template-columns:96px minmax(0,1fr);gap:9px}.ctd3ring{width:96px;height:96px}.ctd3ringin{width:74px;height:74px}.ctd3actions{grid-template-columns:1fr 1fr}.ctd3wg{grid-template-columns:1fr}.ctd3wid{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.ctd3sk:after{animation:none}}`}</style>
  <div className="ctd3s"><header className="ctd3top"><button className="ctd3back" type="button" onClick={()=>navigate('/work/contractor?view=overview')} aria-label="Back to Contractor Overview">‹</button><div><div className="ctd3k">TEAM DRILL-DOWN</div><div className="ctd3r">Contractor Overview · Operational Detail</div></div></header>
  {loading?<><section className="ctd3state ctd3sk" aria-label="Loading team detail"/><section className="ctd3section"><div className="ctd3state ctd3sk" style={{height:126}}/></section></>:error?<section className="ctd3state" role="alert"><strong>Team detail unavailable</strong><p>{error}</p><button className="ctd3retry" type="button" onClick={()=>void load()}>Retry</button></section>:!rows.length?<section className="ctd3state"><strong>Team not found</strong><p>This team is no longer available in your Contractor workspace.</p><button className="ctd3retry" type="button" onClick={()=>navigate('/work/contractor?view=overview')}>Back to Overview</button></section>:<>

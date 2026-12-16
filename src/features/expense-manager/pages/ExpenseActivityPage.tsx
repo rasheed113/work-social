@@ -52,7 +52,7 @@ export function ExpenseActivityPage({ onNavigate }: ExpenseActivityPageProps) {
     .expense-activity__back{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 10px;border:1px solid #E5E7EB;border-radius:8px;background:#F8F9FA;color:#4B5563;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
     .expense-activity__back:hover{border-color:#93C5FD;background:#EFF6FF;color:#1D4ED8}
     .expense-activity__hero{margin-bottom:16px}
-    .expense-activity__eyebrow{color:#2563EB;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .expense-activity__eyebrow{color:#1D4ED8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
     .expense-activity h1{margin:5px 0;color:#111827;font-size:26px;font-weight:800;letter-spacing:-.035em}
     .expense-activity__copy{margin:0;color:#4B5563;font-size:12px;font-weight:500;line-height:1.6}
     .expense-activity__periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
@@ -62,7 +62,7 @@ export function ExpenseActivityPage({ onNavigate }: ExpenseActivityPageProps) {
     .expense-activity__period span:last-child{font-size:14px;color:#2563EB}
     .expense-activity__summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
     .expense-activity__metric{padding:13px 14px;border:1px solid #E5E7EB;border-radius:12px;background:#FFFFFF}
-    .expense-activity__metric span{display:block;color:#6B7280;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.07em}
+    .expense-activity__metric span{display:block;color:#4B5563;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.07em}
     .expense-activity__metric strong{display:block;margin-top:5px;color:#111827;font-size:15px;font-weight:750;overflow-wrap:anywhere}
     .expense-activity__metric[data-type=income] strong{color:#15803D}
     .expense-activity__metric[data-type=expense] strong{color:#BE123C}
@@ -72,14 +72,14 @@ export function ExpenseActivityPage({ onNavigate }: ExpenseActivityPageProps) {
     .expense-activity__icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid #DBEAFE;border-radius:9px;background:#EFF6FF;color:#1D4ED8;font-size:13px;font-weight:700}
     .expense-activity__main{min-width:0}
     .expense-activity__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#111827;font-size:12px;font-weight:700}
-    .expense-activity__meta{margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6B7280;font-size:10px;font-weight:500}
-    .expense-activity__amount{white-space:nowrap;color:#4B5563;font-size:12px;font-weight:750}
+    .expense-activity__meta{margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4B5563;font-size:11px;font-weight:500}
+    .expense-activity__amount{white-space:nowrap;color:#374151;font-size:13px;font-weight:750}
     .expense-activity__amount[data-type=income]{color:#15803D}
     .expense-activity__amount[data-type=expense]{color:#BE123C}
     .expense-activity__amount[data-type=transfer]{color:#1D4ED8}
     .expense-activity__empty{padding:32px 16px;border:1px dashed #D1D5DB;border-radius:12px;background:#F8F9FA;text-align:center;color:#4B5563;font-size:12px;font-weight:500}
     .expense-activity__error{padding:16px;border:1px solid #FECDD3;border-radius:10px;background:#FFF1F2;color:#9F1239;font-size:12px;font-weight:600}
-    @media(max-width:560px){.expense-activity__periods{grid-template-columns:repeat(2,minmax(0,1fr))}.expense-activity__summary{grid-template-columns:1fr}.expense-activity__row{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:11px 10px}.expense-activity__icon{width:34px;height:34px}.expense-activity__amount{font-size:11px}}
+    @media(max-width:560px){.expense-activity__periods{grid-template-columns:repeat(2,minmax(0,1fr))}.expense-activity__summary{grid-template-columns:1fr}.expense-activity__row{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:11px 10px}.expense-activity__icon{width:34px;height:34px}.expense-activity__amount{font-size:12px}}
     @media(prefers-reduced-motion:reduce){.expense-activity__back,.expense-activity__period{transition:none}}
 `}</style>
     <button type="button" className="expense-activity__back" onClick={() => onNavigate('/expense-manager')}>‹ Overview</button>

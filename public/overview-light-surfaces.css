@@ -134,20 +134,20 @@
 .wo .wo-eyebrow,.wo .wo-k{font-size:10px!important}
 .wo .wo-stat small,.wo .wo-team small,.wo .wo-finbox small,
 .wo .wo-field-label,.wo .wo-field-status,.wo .wo-field-footer,
-.wo .wo-prism-meta span,.wo .wo-prism-facet b{font-size:9px!important;line-height:1.4!important}
+.wo .wo-prism-meta span,.wo .wo-prism-facet b{font-size:10px!important;line-height:1.4!important}
 .wo .wo-stat strong,.wo .wo-team b,.wo .wo-finbox strong{font-size:14px!important}
 .wo .wo-team em{color:#4338ca!important;font-size:10px!important}
 .wo .wo-mini{background:#eff6ff!important;color:#1d4ed8!important;border-color:#bfdbfe!important}
 .wo .wo-rem{background:#eff6ff!important;color:#374151!important;border-left-color:#2563eb!important;font-size:11px!important}
 .wo .wo-empty,.wo .wo-error{font-size:11px!important;line-height:1.5!important}
-.wo .wo-star-node small,.wo .wo-field-core small,.wo .wo-field-core em{font-size:8px!important;color:#4b5563!important}
+.wo .wo-star-node small,.wo .wo-field-core small,.wo .wo-field-core em{font-size:10px!important;color:#4b5563!important}
 .wo .wo-prism-facet b,.wo .wo-prism-value small,.wo .wo-prism-value em{color:#374151!important}
 .wo .wo-prism-meta b{color:#1d4ed8!important}
 @media(max-width:620px){
   .wo .wo-copy,.wo .wo-muted{font-size:12px!important}
-  .wo .wo-stat small,.wo .wo-team small,.wo .wo-finbox small{font-size:9px!important}
+  .wo .wo-stat small,.wo .wo-team small,.wo .wo-finbox small{font-size:10px!important}
   .co5-page .cosa,.co5-page .cofi,.co5-page .wsi,.co5-page .ctwi{padding:13px!important}
-  .co5-page .cosa-head p,.co5-page .cofi-head p,.co5-page .wsi-copy,.co5-page .ctwi-copy{font-size:11px!important;line-height:1.5!important}
+  .co5-page .cosa-head p,.co5-page .cofi-head p,.co5-page .wsi-copy,.co5-page .ctwi-copy{font-size:12px!important;line-height:1.5!important}
 }
 
 
@@ -204,10 +204,10 @@
 }
 @media(max-width:620px){
   .wo .wo-prism-facet{padding:8px!important}
-  .wo .wo-prism-facet b{font-size:8px!important;line-height:1.35!important}
+  .wo .wo-prism-facet b{font-size:10px!important;line-height:1.35!important}
   .wo .wo-prism-facet strong{font-size:10px!important}
   .wo .wo-finbox{padding:9px 6px!important}
-  .wo .wo-finbox small{font-size:8px!important}
+  .wo .wo-finbox small{font-size:10px!important}
   .wo .wo-finbox strong{font-size:10px!important}
   .wo .wo-live-map-health,.wo .wo-live-finance-orbit{padding:7px!important}
 }

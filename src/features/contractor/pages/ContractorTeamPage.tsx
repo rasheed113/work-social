@@ -107,7 +107,7 @@ export function ContractorTeamPage({ profileId, teamNumber }: Props) {
 .ctd-shell{width:min(760px,100%);margin:0 auto}
 .ctd-top{display:flex;align-items:center;gap:9px;margin-bottom:11px;padding:5px 3px}
 .ctd-back{width:38px;height:38px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;font-size:21px;font-weight:950;cursor:pointer}
-.ctd-kicker{display:inline-flex;padding:5px 9px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;font-size:8px;letter-spacing:.17em;font-weight:950;color:#1d4ed8;text-transform:uppercase}
+.ctd-kicker{display:inline-flex;padding:5px 9px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;font-size:10px;letter-spacing:.17em;font-weight:950;color:#1d4ed8;text-transform:uppercase}
 .ctd-title{margin:6px 0 0;font-size:clamp(24px,6.5vw,34px);line-height:.98;font-weight:950;letter-spacing:-.05em;color:#111827}
 .ctd-hero{position:relative;overflow:hidden;padding:17px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.04)}
 .ctd-hero-grid{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -115,57 +115,57 @@ export function ContractorTeamPage({ profileId, teamNumber }: Props) {
 .ctd-avatar{width:54px;height:54px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:#eff6ff;color:#1d4ed8;font-size:18px;font-weight:950}
 .ctd-avatar img{width:100%;height:100%;object-fit:cover}
 .ctd-name{margin:0;font-size:clamp(20px,5.5vw,28px);line-height:1.03;font-weight:950;letter-spacing:-.04em;overflow-wrap:anywhere;color:#111827}
-.ctd-id-line{margin-top:5px;color:#1d4ed8;font-size:9px;font-weight:950;letter-spacing:.06em}
-.ctd-purpose{margin:5px 0 0;color:#6b7280;font-size:10px;line-height:1.4}
+.ctd-id-line{margin-top:5px;color:#1d4ed8;font-size:10px;font-weight:950;letter-spacing:.06em}
+.ctd-purpose{margin:5px 0 0;color:#4B5563;font-size:10px;line-height:1.4}
 .ctd-actions{display:flex;gap:6px;flex:0 0 auto}
 .ctd-action{width:40px;height:40px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;color:#374151;font-size:18px;font-weight:950;cursor:pointer}
 .ctd-add{min-height:40px;padding:0 11px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font:inherit;font-size:10px;font-weight:950;cursor:pointer}
 .ctd-add:hover,.ctd-panel-primary:hover,.ctd-retry:hover,.ctd-report-submit:hover{background:#1d4ed8}
 .ctd-leader{margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;display:flex;gap:7px;color:#4b5563;font-size:10px;font-weight:800}
-.ctd-section-kicker{margin:15px 3px 7px;color:#4b5563;font-size:8px;font-weight:950;letter-spacing:.16em;text-transform:uppercase}
+.ctd-section-kicker{margin:15px 3px 7px;color:#4b5563;font-size:10px;font-weight:950;letter-spacing:.16em;text-transform:uppercase}
 .ctd-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ctd-summary-card{min-height:82px;box-sizing:border-box;padding:9px 10px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;box-shadow:0 1px 4px rgba(17,24,39,.04);text-align:left;cursor:pointer;color:#111827;transition:transform .16s ease,border-color .16s ease}
 .ctd-summary-card:hover{transform:translateY(-2px);border-color:#bfdbfe}
 .ctd-summary-card:active{transform:translateY(0)}
 .ctd-card-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:12px}
-.ctd-card-label{margin-top:8px;color:#4b5563;font-size:8px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
+.ctd-card-label{margin-top:8px;color:#4b5563;font-size:10px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
 .ctd-card-value{margin-top:2px;color:#111827;font-size:17px;font-weight:950}
-.ctd-card-caption{margin-top:2px;color:#6b7280;font-size:7px;font-weight:700;line-height:1.25}
-.ctd-card-open{display:block;margin-top:5px;color:#2563eb;font-size:6px;font-weight:950;letter-spacing:.12em}
-.ctd-work-error{margin-top:8px;padding:9px 11px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:9px}
+.ctd-card-caption{margin-top:2px;color:#4B5563;font-size:10px;font-weight:700;line-height:1.25}
+.ctd-card-open{display:block;margin-top:5px;color:#2563eb;font-size:10px;font-weight:950;letter-spacing:.12em}
+.ctd-work-error{margin-top:8px;padding:9px 11px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10px}
 .ctd-work-list{display:grid;gap:8px;margin-top:9px}
 .ctd-work-card{padding:11px 12px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;box-shadow:0 1px 4px rgba(17,24,39,.04)}
 .ctd-work-card.ctd-work-reported{border-color:#fecaca;background:#fffafa;box-shadow:0 2px 8px rgba(185,28,28,.06)}
 .ctd-work-row{display:flex;justify-content:space-between;gap:10px}
 .ctd-work-main{min-width:0}
 .ctd-work-name-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
-.ctd-work-worker{display:flex;align-items:center;gap:7px;margin-top:5px;color:#4b5563;font-size:8px;font-weight:850;min-width:0}
-.ctd-work-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:#eff6ff;border:1px solid #dbeafe;color:#1d4ed8;font-size:9px;font-weight:950}
+.ctd-work-worker{display:flex;align-items:center;gap:7px;margin-top:5px;color:#4b5563;font-size:10px;font-weight:850;min-width:0}
+.ctd-work-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:#eff6ff;border:1px solid #dbeafe;color:#1d4ed8;font-size:10px;font-weight:950}
 .ctd-work-avatar img{width:100%;height:100%;object-fit:cover}
 .ctd-work-worker-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ctd-work-meta{margin-top:7px;color:#6b7280;font-size:8px;line-height:1.45}
+.ctd-work-meta{margin-top:7px;color:#4B5563;font-size:10px;line-height:1.45}
 .ctd-work-total{font-size:14px;font-weight:950;white-space:nowrap;color:#111827}
-.ctd-work-note{margin-top:7px;padding:7px 8px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb;color:#4b5563;font-size:8px}
+.ctd-work-note{margin-top:7px;padding:7px 8px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb;color:#4b5563;font-size:10px}
 .ctd-edited-actions{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
-.ctd-edited-button,.ctd-report-button{min-height:28px;padding:0 9px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1d4ed8;font:inherit;font-size:8px;font-weight:950;cursor:pointer}
+.ctd-edited-button,.ctd-report-button{min-height:28px;padding:0 9px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1d4ed8;font:inherit;font-size:10px;font-weight:950;cursor:pointer}
 .ctd-report-button{border-color:#e5e7eb;color:#4b5563;background:#fff}
-.ctd-report-badge{display:inline-flex;align-items:center;gap:5px;min-height:25px;padding:0 9px;border-radius:999px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:8px;font-weight:950;letter-spacing:.1em;line-height:1;text-transform:uppercase;white-space:nowrap}
-.ctd-report-badge::before{content:'✓';width:13px;height:13px;display:grid;place-items:center;border-radius:50%;background:#dc2626;color:#fff;font-size:8px;font-weight:950}
-.ctd-report-badge small{font-size:7px;letter-spacing:.08em;color:#7f1d1d;opacity:.8}
+.ctd-report-badge{display:inline-flex;align-items:center;gap:5px;min-height:25px;padding:0 9px;border-radius:999px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:10px;font-weight:950;letter-spacing:.1em;line-height:1;text-transform:uppercase;white-space:nowrap}
+.ctd-report-badge::before{content:'✓';width:13px;height:13px;display:grid;place-items:center;border-radius:50%;background:#dc2626;color:#fff;font-size:10px;font-weight:950}
+.ctd-report-badge small{font-size:10px;letter-spacing:.08em;color:#7f1d1d;opacity:.8}
 .ctd-original{margin-top:9px;padding:9px;border-radius:8px;border:1px dashed #93c5fd;background:#eff6ff}
-.ctd-original-label{font-size:8px;font-weight:950;letter-spacing:.1em;text-transform:uppercase;color:#1d4ed8}
+.ctd-original-label{font-size:10px;font-weight:950;letter-spacing:.1em;text-transform:uppercase;color:#1d4ed8}
 .ctd-original-name{margin-top:4px;font-size:10px;font-weight:950;color:#111827}
-.ctd-original-meta{margin-top:4px;color:#6b7280;font-size:8px;line-height:1.45}
-.ctd-zero-state{margin-top:8px;padding:9px 11px;border-radius:8px;border:1px solid #e5e7eb;background:#f8f9fa;color:#6b7280;font-size:8px;text-align:center}
+.ctd-original-meta{margin-top:4px;color:#4B5563;font-size:10px;line-height:1.45}
+.ctd-zero-state{margin-top:8px;padding:9px 11px;border-radius:8px;border:1px solid #e5e7eb;background:#f8f9fa;color:#4B5563;font-size:10px;text-align:center}
 .ctd-trash-folder{width:100%;margin-top:9px;min-height:58px;padding:10px 12px;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(17,24,39,.04);color:#111827;cursor:pointer}
 .ctd-trash-folder span:first-child{font-size:21px}
 .ctd-trash-folder b{display:block;font-size:11px}
-.ctd-trash-folder small{display:block;margin-top:2px;color:#6b7280;font-size:8px}
+.ctd-trash-folder small{display:block;margin-top:2px;color:#4B5563;font-size:10px}
 .ctd-trash-alert{border-color:#fecaca;background:#fffafa;box-shadow:0 2px 8px rgba(185,28,28,.07)}
 .ctd-trash-alert .ctd-trash-count{background:#dc2626;color:#fff}
 .ctd-trash-pulse{animation:none}
-.ctd-trash-count{margin-left:auto;min-width:24px;height:24px;padding:0 7px;box-sizing:border-box;display:grid;place-items:center;border-radius:999px;background:#fef2f2;color:#b91c1c;font-size:9px;font-weight:950}
-.ctd-trash-new{display:block;margin-top:2px;color:#b91c1c;font-size:8px;font-weight:950}
+.ctd-trash-count{margin-left:auto;min-width:24px;height:24px;padding:0 7px;box-sizing:border-box;display:grid;place-items:center;border-radius:999px;background:#fef2f2;color:#b91c1c;font-size:10px;font-weight:950}
+.ctd-trash-new{display:block;margin-top:2px;color:#b91c1c;font-size:10px;font-weight:950}
 .ctd-state{padding:17px;border-radius:12px;background:#fff;border:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(17,24,39,.04)}
 .ctd-error{color:#b91c1c;font-size:11px}
 .ctd-retry{margin-top:9px;min-height:36px;padding:0 11px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font-size:10px;font-weight:900;cursor:pointer}
@@ -174,39 +174,39 @@ export function ContractorTeamPage({ profileId, teamNumber }: Props) {
 .ctd-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
 .ctd-panel-title{font-size:11px;font-weight:950;letter-spacing:.12em;color:#1d4ed8}
 .ctd-close{width:32px;height:32px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#475569;font-weight:950;cursor:pointer}
-.ctd-member-empty{padding:16px 11px;border-radius:8px;background:#f8f9fa;border:1px dashed #d1d5db;text-align:center;color:#6b7280;font-size:10px;line-height:1.5}
+.ctd-member-empty{padding:16px 11px;border-radius:8px;background:#f8f9fa;border:1px dashed #d1d5db;text-align:center;color:#4B5563;font-size:10px;line-height:1.5}
 .ctd-add-copy{color:#4b5563;font-size:10px;line-height:1.55;margin:0 0 12px}
 .ctd-panel-primary{width:100%;min-height:40px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font:inherit;font-size:10px;font-weight:950;cursor:pointer}
 .ctd-history-modal{width:min(560px,100%);max-height:min(78dvh,720px);overflow:hidden;padding:15px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(17,24,39,.14)}
-.ctd-history-kicker{color:#2563eb;font-size:7px;font-weight:950;letter-spacing:.15em}
+.ctd-history-kicker{color:#2563eb;font-size:10px;font-weight:950;letter-spacing:.15em}
 .ctd-history-title{margin-top:3px;color:#111827;font-size:18px;font-weight:950;letter-spacing:-.035em}
-.ctd-history-total{margin:0 0 9px;padding:7px 9px;border-radius:8px;background:#eff6ff;color:#4b5563;font-size:8px;font-weight:800}
+.ctd-history-total{margin:0 0 9px;padding:7px 9px;border-radius:8px;background:#eff6ff;color:#4b5563;font-size:10px;font-weight:800}
 .ctd-history-list{display:grid;gap:7px;max-height:58dvh;overflow:auto;padding-right:2px}
 .ctd-history-card{padding:9px 10px;border-radius:8px;border:1px solid #e5e7eb;background:#fff}
 .ctd-history-reported{border-color:#fecaca;background:#fffafa}
 .ctd-history-row{display:flex;justify-content:space-between;gap:8px}
 .ctd-history-name{font-size:10px;font-weight:950;color:#111827}
-.ctd-history-worker{margin-top:3px;color:#4b5563;font-size:7px;font-weight:850}
+.ctd-history-worker{margin-top:3px;color:#4b5563;font-size:10px;font-weight:850}
 .ctd-history-row strong{font-size:10px;white-space:nowrap;color:#111827}
-.ctd-history-meta{margin-top:5px;color:#6b7280;font-size:7px;line-height:1.4}
-.ctd-history-note{margin-top:5px;padding:6px 7px;border-radius:8px;background:#f8f9fa;color:#4b5563;font-size:7px}
+.ctd-history-meta{margin-top:5px;color:#4B5563;font-size:10px;line-height:1.4}
+.ctd-history-note{margin-top:5px;padding:6px 7px;border-radius:8px;background:#f8f9fa;color:#4b5563;font-size:10px}
 .ctd-history-tags{display:flex;gap:5px;margin-top:6px}
-.ctd-history-tags span{padding:4px 6px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:6px;font-weight:950;letter-spacing:.08em}
+.ctd-history-tags span{padding:4px 6px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:950;letter-spacing:.08em}
 .ctd-history-reported .ctd-history-tags span{background:#fef2f2;color:#b91c1c}
 .ctd-report-modal{width:min(430px,100%);padding:18px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(17,24,39,.14)}
-.ctd-report-kicker{display:inline-flex;padding:5px 9px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:8px;font-weight:950;letter-spacing:.14em}
+.ctd-report-kicker{display:inline-flex;padding:5px 9px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:950;letter-spacing:.14em}
 .ctd-report-title{margin:9px 0 0;font-size:21px;font-weight:950;letter-spacing:-.04em;color:#111827}
 .ctd-report-copy{margin:7px 0 0;color:#4b5563;font-size:10px;line-height:1.55}
 .ctd-report-entry{margin-top:12px;padding:10px 11px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb}
 .ctd-report-entry strong{display:block;font-size:11px;color:#111827}
-.ctd-report-entry small{display:block;margin-top:4px;color:#6b7280;font-size:8px}
-.ctd-report-label{display:block;margin-top:12px;color:#374151;font-size:9px;font-weight:950}
+.ctd-report-entry small{display:block;margin-top:4px;color:#4B5563;font-size:10px}
+.ctd-report-label{display:block;margin-top:12px;color:#374151;font-size:10px;font-weight:950}
 .ctd-report-textarea{width:100%;min-height:105px;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;font:inherit;font-size:10px;resize:vertical}
 .ctd-report-textarea:focus{outline:2px solid #93c5fd;outline-offset:1px;border-color:#2563eb}
-.ctd-report-error{margin-top:7px;color:#b91c1c;font-size:9px}
+.ctd-report-error{margin-top:7px;color:#b91c1c;font-size:10px}
 .ctd-report-success{margin-top:12px;padding:12px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:10px;font-weight:900}
 .ctd-report-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:11px}
-.ctd-report-cancel,.ctd-report-submit{min-height:36px;padding:0 12px;border-radius:8px;font:inherit;font-size:9px;font-weight:950;cursor:pointer}
+.ctd-report-cancel,.ctd-report-submit{min-height:36px;padding:0 12px;border-radius:8px;font:inherit;font-size:10px;font-weight:950;cursor:pointer}
 .ctd-report-cancel{border:1px solid #e5e7eb;background:#fff;color:#475569}
 .ctd-report-submit{border:1px solid #2563eb;background:#2563eb;color:#fff}
 .ctd-report-submit:disabled,.ctd-report-cancel:disabled{opacity:.5;cursor:not-allowed}
@@ -220,14 +220,14 @@ export function ContractorTeamPage({ profileId, teamNumber }: Props) {
 .ctd-card-label{font-size:10px;letter-spacing:.09em}
 .ctd-card-value{font-size:clamp(19px,4vw,23px);line-height:1.2;overflow-wrap:anywhere}
 .ctd-card-caption{font-size:10px;line-height:1.4}
-.ctd-card-open{font-size:9px;letter-spacing:.08em}
+.ctd-card-open{font-size:10px;letter-spacing:.08em}
 .ctd-work-card{padding:14px}
 .ctd-work-name{font-size:15px;line-height:1.35;font-weight:900;overflow-wrap:anywhere}
 .ctd-work-worker{font-size:12px;line-height:1.35}
 .ctd-work-meta{font-size:11px;line-height:1.55;overflow-wrap:anywhere}
 .ctd-work-total{font-size:16px;line-height:1.3}
 .ctd-work-note{font-size:11px;line-height:1.5}
-.ctd-report-badge{font-size:9px}
+.ctd-report-badge{font-size:10px}
 .ctd-edited-button,.ctd-report-button{min-height:34px;padding:0 11px;font-size:10px}
 .ctd-history-modal{width:min(680px,100%);max-height:88dvh;display:flex;flex-direction:column;box-sizing:border-box;padding:18px}
 .ctd-history-modal .ctd-panel-head{flex:0 0 auto;align-items:flex-start;margin-bottom:12px}
@@ -253,7 +253,7 @@ export function ContractorTeamPage({ profileId, teamNumber }: Props) {
  .ctd-history-worker{font-size:12px}
  .ctd-history-row strong{font-size:14px}
  .ctd-history-meta,.ctd-history-note{font-size:11px}
- .ctd-history-tags span{font-size:9px}
+ .ctd-history-tags span{font-size:10px}
  .ctd-summary-card{min-height:108px;padding:12px}
  .ctd-card-value{font-size:19px}
  .ctd-work-card{padding:12px}
@@ -267,7 +267,7 @@ export function ContractorTeamPage({ profileId, teamNumber }: Props) {
 }
 `}</style>
   <div className="ctd-shell">
-    <div className="ctd-top"><button type="button" className="ctd-back" onClick={() => navigate('/work/contractor?view=overview')} aria-label="Back to Contractor Overview">‹</button><div style={{minWidth:0,flex:1}}><div className="ctd-kicker">TEAM WORKSPACE</div><h1 className="ctd-title">Team Dashboard</h1></div><button type="button" onClick={() => navigate('/work/contractor?view=overview')} style={{minHeight:38,padding:"0 10px",border:"1px solid #BFDBFE",borderRadius:8,background:"#EFF6FF",color:"#1D4ED8",fontSize:9,fontWeight:900}}>Personal Overview</button></div>
+    <div className="ctd-top"><button type="button" className="ctd-back" onClick={() => navigate('/work/contractor?view=overview')} aria-label="Back to Contractor Overview">‹</button><div style={{minWidth:0,flex:1}}><div className="ctd-kicker">TEAM WORKSPACE</div><h1 className="ctd-title">Team Dashboard</h1></div><button type="button" onClick={() => navigate('/work/contractor?view=overview')} style={{minHeight:38,padding:"0 10px",border:"1px solid #BFDBFE",borderRadius:8,background:"#EFF6FF",color:"#1D4ED8",fontSize:11,fontWeight:900}}>Personal Overview</button></div>
     {loading ? <div className="ctd-state"><WorkSocialPremiumLoader title="Contractor Team" message="Loading Team Workspace…" /><WorkSocialPremiumLoader title="Contractor Team" message="Loading your real team identity…" /></div> : error ? <div className="ctd-state"><div className="ctd-error">{error}</div><button type="button" className="ctd-retry" onClick={() => window.location.reload()}>Retry</button></div> : team ? <>
       <section className="ctd-hero" aria-label="Team identity"><div className="ctd-hero-grid"><div className="ctd-identity"><div className="ctd-avatar">{leader?.avatar_url ? <img src={leader.avatar_url} alt="Team leader"/> : initials(team.name)}</div><div style={{minWidth:0}}><h2 className="ctd-name">{team.name}</h2><div className="ctd-id-line">Team ID · {team.team_number}</div><p className="ctd-purpose">{team.purpose}</p></div></div><div className="ctd-actions"><button type="button" className="ctd-add" onClick={() => setAddMembersOpen(true)}>＋ Add Members</button><button type="button" className="ctd-action" onClick={() => setMembersOpen(true)} aria-label="Open team members">⋮</button></div></div><div className="ctd-leader"><span aria-hidden="true">♛</span><span>Team Leader · <strong>{leader?.display_name || 'Current Contractor'}</strong></span></div></section>
       <button type="button" className={`ctd-trash-folder${trashAttention ? ' ctd-trash-alert ctd-trash-pulse' : trashCount ? ' ctd-trash-alert' : ''}`} onClick={openTrash} aria-label={`Open Team Work Trash${trashCount ? `, ${trashCount} deleted entries` : ''}`} aria-live="polite"><span aria-hidden="true">🗑️</span><span><b>Trash {trashCount ? `· ${trashCount}` : ''}</b><small>{trashAttention ? '⚠️ New deleted Team Work needs attention' : trashCount ? 'Deleted Team Work · Review' : 'Deleted Team Work'}</small>{trashAttention && <span className="ctd-trash-new">Worker deleted an entry</span>}</span>{trashCount > 0 && <span className="ctd-trash-count" aria-hidden="true">{trashCount}</span>}</button>

@@ -72,11 +72,11 @@ export function ExpenseManagerPage({ pathname, onNavigate }: ExpenseManagerPageP
       .expense-manager-page .expense-account-card__top{gap:8px}
       .expense-manager-page .expense-account-card__identity{gap:8px}
       .expense-manager-page .expense-account-card__icon{width:36px;height:36px;flex-basis:36px;border-radius:8px;font-size:18px}
-      .expense-manager-page .expense-account-card__name{font-size:12px;letter-spacing:-.01em;color:#111827}
-      .expense-manager-page .expense-account-card__type{margin-top:2px;font-size:8px;letter-spacing:.075em;color:#6B7280}
-      .expense-manager-page .expense-account-card__balance-label{margin-top:11px;font-size:8px;letter-spacing:.09em;color:#6B7280}
+      .expense-manager-page .expense-account-card__name{font-size:14px;letter-spacing:-.01em;color:#111827}
+      .expense-manager-page .expense-account-card__type{margin-top:3px;font-size:10px;letter-spacing:.075em;color:#4B5563}
+      .expense-manager-page .expense-account-card__balance-label{margin-top:12px;font-size:10px;letter-spacing:.09em;color:#4B5563}
       .expense-manager-page .expense-account-card__balance{margin-top:3px;font-size:clamp(20px,3vw,25px);letter-spacing:-.04em;color:#111827}
-      .expense-manager-page .expense-account-card__meta{margin-top:9px;padding-top:8px;border-top:1px solid #E5E7EB;font-size:9px;color:#4B5563}
+      .expense-manager-page .expense-account-card__meta{margin-top:10px;padding-top:9px;border-top:1px solid #E5E7EB;font-size:11px;color:#374151}
       .expense-manager-page .expense-accounts__grid{gap:9px}
       @media(min-width:980px){.expense-manager-page .expense-accounts__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
       @media(max-width:767px){.expense-manager-page .expense-account-card{padding:11px 12px}.expense-manager-page .expense-account-card__balance{font-size:21px}}

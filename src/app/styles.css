@@ -348,3 +348,15 @@ main.premium-chat-page aside > button:not(.ws-premium-group-trigger) > span:last
     height: 48px !important;
   }
 }
+
+/* Global modal contract: keep persistent bottom navigation out of the modal layer.
+   The floating AI launcher is intentionally not targeted by this rule. */
+body:has([aria-modal="true"]:not(.ws-ai-panel):not(.ws-ai-panel *)) .work-social-router-shell > nav.wn-bottom-nav,
+body:has([aria-modal="true"]:not(.ws-ai-panel):not(.ws-ai-panel *)) .work-social-router-shell > nav[aria-label="Main navigation"],
+body:has([aria-modal="true"]:not(.ws-ai-panel):not(.ws-ai-panel *)) .expense-manager-navigation,
+body:has([aria-modal="true"]:not(.ws-ai-panel):not(.ws-ai-panel *)) .ws-chat-tabs {
+  display: none !important;
+}
+
+
+

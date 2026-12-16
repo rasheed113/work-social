@@ -110,42 +110,42 @@ export function ExpenseOverviewDashboard({ onNavigate }: ExpenseOverviewDashboar
         .expense-overview__balance-value{margin:0;font-size:clamp(28px,7vw,42px);line-height:1.02;letter-spacing:-.055em;font-weight:950}
         .expense-overview__balance-meta{margin:8px 0 0;color:rgba(226,232,240,.7);font-size:11px;font-weight:650}
         .expense-overview__balance-currencies{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-        .expense-overview__currency-pill{padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.86);font-size:9px;font-weight:850}
+        .expense-overview__currency-pill{padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.07);color:#FFFFFF;font-size:10px;font-weight:850}
         .expense-overview__metric{grid-column:span 6}
-        .expense-overview__metric-label{margin:0;color:#64748b;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.09em}
+        .expense-overview__metric-label{margin:0;color:#374151;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.09em}
         .expense-overview__metric-value{margin:7px 0 0;color:#0f172a;font-size:21px;line-height:1.05;font-weight:950;letter-spacing:-.04em}
         .expense-overview__metric-value--income{color:#047857}.expense-overview__metric-value--expense{color:#be123c}
-        .expense-overview__metric-note{margin:6px 0 0;color:#94a3b8;font-size:10px;font-weight:650}
+        .expense-overview__metric-note{margin:6px 0 0;color:#4B5563;font-size:11px;font-weight:650}
         .expense-overview__wide{grid-column:span 12}
         .expense-overview__half{grid-column:span 12}
         .expense-overview__card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 13px}
         .expense-overview__card-title{margin:0;color:#172033;font-size:14px;font-weight:900;letter-spacing:-.02em}
-        .expense-overview__card-action{border:0;background:transparent;color:#2563eb;font:inherit;font-size:10px;font-weight:850;cursor:pointer;padding:5px}
+        .expense-overview__card-action{border:0;background:transparent;color:#1D4ED8;font:inherit;font-size:11px;font-weight:850;cursor:pointer;padding:5px}
         .expense-overview__spending{display:flex;align-items:center;gap:18px}
         .expense-overview__donut{position:relative;width:128px;height:128px;flex:0 0 128px;border-radius:50%;background:#e2e8f0;box-shadow:inset 0 0 0 1px rgba(15,23,42,.04)}
         .expense-overview__donut::after{content:'';position:absolute;inset:27px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.06)}
         .expense-overview__legend{min-width:0;display:grid;gap:8px;flex:1}
         .expense-overview__legend-row{display:flex;align-items:center;gap:7px;min-width:0}
         .expense-overview__dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:hsl(var(--hue) 72% 52%)}
-        .expense-overview__legend-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155;font-size:10px;font-weight:800}
-        .expense-overview__legend-value{margin-left:auto;color:#0f172a;font-size:10px;font-weight:900;white-space:nowrap}
-        .expense-overview__empty-mini{padding:18px 0 4px;color:#94a3b8;font-size:11px;font-weight:650;line-height:1.5}
+        .expense-overview__legend-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1F2937;font-size:11px;font-weight:800}
+        .expense-overview__legend-value{margin-left:auto;color:#111827;font-size:11px;font-weight:900;white-space:nowrap}
+        .expense-overview__empty-mini{padding:18px 0 4px;color:#4B5563;font-size:12px;font-weight:650;line-height:1.5}
         .expense-overview__list{display:grid;gap:7px}
         .expense-overview__row{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 0;border-bottom:1px solid rgba(148,163,184,.12)}
         .expense-overview__row:last-child{border-bottom:0}
         .expense-overview__row-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#f1f5f9;color:#334155;font-size:14px}
         .expense-overview__row-main{min-width:0;flex:1}
-        .expense-overview__row-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1e293b;font-size:11px;font-weight:850}
-        .expense-overview__row-sub{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#94a3b8;font-size:9px;font-weight:650}
+        .expense-overview__row-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#111827;font-size:12px;font-weight:850}
+        .expense-overview__row-sub{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4B5563;font-size:11px;font-weight:650}
         .expense-overview__row-amount{font-size:11px;font-weight:900;white-space:nowrap}
         .expense-overview__row-amount[data-type="income"]{color:#047857}.expense-overview__row-amount[data-type="expense"]{color:#be123c}.expense-overview__row-amount[data-type="transfer"]{color:#475569}
         .expense-overview__budget{display:grid;gap:8px;margin-bottom:15px}.expense-overview__budget:last-child{margin-bottom:0}
-        .expense-overview__budget-head{display:flex;justify-content:space-between;gap:8px;color:#334155;font-size:10px;font-weight:850}
+        .expense-overview__budget-head{display:flex;justify-content:space-between;gap:8px;color:#1F2937;font-size:11px;font-weight:850}
         .expense-overview__progress{height:8px;overflow:hidden;border-radius:999px;background:#e2e8f0}.expense-overview__progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#14b8a6)}
-        .expense-overview__budget-meta{display:flex;justify-content:space-between;gap:8px;color:#94a3b8;font-size:9px;font-weight:650}
+        .expense-overview__budget-meta{display:flex;justify-content:space-between;gap:8px;color:#4B5563;font-size:11px;font-weight:650}
         .expense-overview__empty{grid-column:span 12;padding:28px 20px;text-align:center}
         .expense-overview__empty-icon{width:52px;height:52px;margin:0 auto 12px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#dbeafe,#ede9fe);color:#4338ca;font-size:24px;font-weight:900}
-        .expense-overview__empty-title{margin:0;color:#0f172a;font-size:17px;font-weight:950;letter-spacing:-.03em}.expense-overview__empty-copy{max-width:430px;margin:7px auto 16px;color:#64748b;font-size:11px;line-height:1.55;font-weight:650}
+        .expense-overview__empty-title{margin:0;color:#0f172a;font-size:17px;font-weight:950;letter-spacing:-.03em}.expense-overview__empty-copy{max-width:430px;margin:7px auto 16px;color:#4B5563;font-size:12px;line-height:1.55;font-weight:650}
         .expense-overview__loading{grid-column:span 12;display:grid;gap:12px}.expense-overview__skeleton{height:126px;border-radius:20px;background:linear-gradient(90deg,#e2e8f0 25%,#f8fafc 50%,#e2e8f0 75%);background-size:200% 100%;animation:expense-shimmer 1.2s infinite}
         .expense-overview__error{grid-column:span 12;padding:16px;border-radius:18px;border:1px solid rgba(190,24,93,.14);background:rgba(190,24,93,.04);color:#9f1239;font-size:11px;font-weight:750}
         @keyframes expense-shimmer{to{background-position:-200% 0}}
