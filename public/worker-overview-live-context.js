@@ -2,7 +2,7 @@
   const PROGRESS_TICKER_SELECTOR = '.wo-ticker';
   const PORTAL_CLASS = 'wslc-context-portal';
   const SOURCE_CLOCK_CLASS = 'wslc-source-clock';
-  const SPEED_PX_PER_SECOND = 54;
+  const SPEED_PX_PER_SECOND = 24;
   const WEATHER_REFRESH_MS = 15 * 60 * 1000;
   let initialized = false;
   let frameId = 0;
