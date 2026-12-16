@@ -60,6 +60,7 @@ const styles=`
 .co5-create-team:hover{background:#1D4ED8;border-color:#1D4ED8;transform:translateY(-1px)}
 .co5-settings{min-height:38px;padding:0 13px;border-radius:8px;border:1px solid #E5E7EB;background:#FFFFFF;color:#374151;font-size:11px;font-weight:850;box-shadow:0 1px 3px rgba(17,24,39,.04)}
 .co5-settings:hover{background:#F8F9FA;border-color:#D1D5DB}
+.co5-top-actions .co5-settings{color:#2563EB}
 .co5-card,.co5-hero{border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(17,24,39,.045)}
 .co5-hero{position:relative;overflow:hidden;padding:12px 14px;border-radius:12px;background:#FFFFFF}
 .co5-kicker,.co5-section-head>span{font-size:10px;font-weight:900;letter-spacing:.12em;color:#2563EB}
