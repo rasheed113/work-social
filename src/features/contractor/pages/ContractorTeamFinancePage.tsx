@@ -39,9 +39,9 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
 .tf-top{display:flex;gap:8px;align-items:center}
 .tf-back,.tf-x,.tf-more{border:1px solid #e5e7eb;background:#fff;border-radius:8px;color:#374151;font-weight:950;cursor:pointer}
 .tf-back{width:38px;height:38px;font-size:20px}
-.tf-kicker{font-size:8px;font-weight:950;letter-spacing:.17em;color:#2563eb}
+.tf-kicker{font-size:10px;font-weight:950;letter-spacing:.17em;color:#2563eb}
 .tf-title{margin:4px 0 0;font-size:24px;line-height:1;font-weight:950;letter-spacing:-.04em;color:#111827}
-.tf-sub{margin:4px 0 0;color:#6b7280;font-size:9px}
+.tf-sub{margin:4px 0 0;color:#4b5563;font-size:11px}
 .tf-card{margin-top:11px;padding:13px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.04)}
 .tf-head{display:grid;grid-template-columns:165px 1fr;gap:12px;align-items:center}
 .tf-ring{position:relative;width:148px;height:148px;display:grid;place-items:center;margin:auto}
@@ -55,29 +55,29 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
 .tf-ring.small{width:108px;height:108px}.tf-ring.small b{inset:31px;font-size:19px}.tf-ring.small b span{font-size:5px}
 .tf-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tf-metric{padding:9px 7px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb}
-.tf-metric small{display:block;color:#4b5563;font-size:6px;font-weight:950;letter-spacing:.08em}
-.tf-metric strong{display:block;margin-top:3px;font-size:11px;white-space:nowrap;color:#111827}
+.tf-metric small{display:block;color:#374151;font-size:10px;font-weight:950;letter-spacing:.08em}
+.tf-metric strong{display:block;margin-top:4px;font-size:13px;white-space:nowrap;color:#111827}
 .red{color:#4b5563}.green{color:#15803d}.orange{color:#b45309}.due{color:#b45309}.purple{color:#1d4ed8}
-.tf-legend{display:flex;justify-content:center;gap:10px;margin-top:8px;color:#6b7280;font-size:7px;font-weight:900}
+.tf-legend{display:flex;justify-content:center;gap:10px;margin-top:8px;color:#4b5563;font-size:10px;font-weight:900}
 .tf-period{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
-.tf-period button{min-height:31px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#4b5563;font-size:8px;font-weight:950;cursor:pointer}
+.tf-period button{min-height:36px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;font-size:10px;font-weight:950;cursor:pointer}
 .tf-period button.active{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd}
-.tf-section{margin:14px 2px 7px;color:#4b5563;font-size:8px;font-weight:950;letter-spacing:.16em}
+.tf-section{margin:14px 2px 7px;color:#374151;font-size:10px;font-weight:950;letter-spacing:.16em}
 .tf-list{display:grid;gap:7px}
 .tf-worker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;box-shadow:0 1px 3px rgba(17,24,39,.04)}
 .tf-id{display:flex;gap:8px;align-items:center;min-width:0}
 .tf-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:950}
 .tf-avatar img{width:100%;height:100%;object-fit:cover}
-.tf-name{font-size:11px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111827}
-.tf-wid{margin-top:2px;color:#6b7280;font-size:7px}
+.tf-name{font-size:13px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111827}
+.tf-wid{margin-top:3px;color:#4b5563;font-size:10px}
 .tf-nums{display:grid;grid-template-columns:repeat(4,minmax(55px,auto));gap:6px;text-align:right}
-.tf-nums label{display:block;color:#6b7280;font-size:6px;font-weight:950}
-.tf-nums strong{display:block;margin-top:2px;font-size:9px;white-space:nowrap}
+.tf-nums label{display:block;color:#4b5563;font-size:9px;font-weight:950}
+.tf-nums strong{display:block;margin-top:3px;font-size:12px;white-space:nowrap}
 .tf-actions{grid-column:1/-1;display:flex;gap:6px}
-.tf-btn{flex:1;min-height:29px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:7px;font-weight:950;cursor:pointer}
+.tf-btn{flex:1;min-height:36px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:950;cursor:pointer}
 .tf-btn:hover{background:#eff6ff}
 .tf-btn.pay{background:#2563eb;color:#fff;border-color:#2563eb}.tf-btn.pay:hover{background:#1d4ed8}
-.tf-state{padding:15px;border-radius:12px;background:#f8f9fa;border:1px solid #e5e7eb;color:#4b5563;font-size:10px;text-align:center}
+.tf-state{padding:15px;border-radius:12px;background:#f8f9fa;border:1px solid #e5e7eb;color:#374151;font-size:12px;text-align:center}
 .tf-overlay{position:fixed;inset:0;z-index:1400;padding:40px 10px 20px;overflow:auto;background:rgba(17,24,39,.38);backdrop-filter:blur(3px)}
 .tf-modal{width:min(570px,100%);margin:auto;padding:13px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(17,24,39,.14)}
 .tf-modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -85,38 +85,38 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
 .tf-x{width:31px;height:31px}
 .tf-detail{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .tf-detail div{padding:8px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb}
-.tf-detail small{display:block;color:#4b5563;font-size:6px;font-weight:950}
-.tf-detail strong{display:block;margin-top:3px;font-size:9px}
+.tf-detail small{display:block;color:#374151;font-size:10px;font-weight:950}
+.tf-detail strong{display:block;margin-top:4px;font-size:12px}
 .tf-history{display:grid;gap:6px;margin-top:10px}
 .tf-row{position:relative;display:flex;justify-content:space-between;gap:8px;padding:9px 38px 9px 9px;border-radius:8px;background:#fff;border:1px solid #e5e7eb}
-.tf-row-title{font-size:9px;font-weight:950;color:#111827}
-.tf-row-meta{margin-top:2px;color:#6b7280;font-size:7px;line-height:1.45}
-.tf-split{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:7px;font-weight:950}
-.tf-row-amount{color:#15803d;font-size:10px;font-weight:950;white-space:nowrap}
+.tf-row-title{font-size:12px;font-weight:950;color:#111827}
+.tf-row-meta{margin-top:3px;color:#4b5563;font-size:10px;line-height:1.45}
+.tf-split{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:10px;font-weight:950}
+.tf-row-amount{color:#15803d;font-size:12px;font-weight:950;white-space:nowrap}
 .tf-more{position:absolute;right:7px;top:7px;width:28px;height:28px;border-radius:8px;font-size:17px;line-height:1}
 .tf-menu{position:absolute;right:7px;top:39px;z-index:5;width:145px;padding:5px;border-radius:8px;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 18px rgba(17,24,39,.12)}
-.tf-menu button{width:100%;padding:8px;border:0;border-radius:6px;background:#fff;color:#374151;text-align:left;font-size:8px;font-weight:950;cursor:pointer}
+.tf-menu button{width:100%;padding:10px;border:0;border-radius:6px;background:#fff;color:#374151;text-align:left;font-size:11px;font-weight:950;cursor:pointer}
 .tf-menu button:hover{background:#f8f9fa}
 .tf-menu .danger{color:#dc2626}
 .tf-form{margin-top:10px;padding:10px;border-radius:10px;background:#f8f9fa;border:1px solid #e5e7eb}
-.tf-form-title{font-size:8px;font-weight:950;color:#1d4ed8}
+.tf-form-title{font-size:10px;font-weight:950;color:#1d4ed8}
 .tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tf-input,.tf-select{width:100%;box-sizing:border-box;min-height:36px;margin-top:6px;padding:0 9px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;font:inherit;font-size:9px}
+.tf-input,.tf-select{width:100%;box-sizing:border-box;min-height:42px;margin-top:6px;padding:0 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;font:inherit;font-size:13px}
 .tf-input:focus,.tf-select:focus{outline:2px solid #93c5fd;outline-offset:1px;border-color:#2563eb}
 .tf-select[multiple]{height:90px;padding:6px}
-.tf-save{width:100%;min-height:35px;margin-top:7px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font-size:8px;font-weight:950;cursor:pointer}
+.tf-save{width:100%;min-height:42px;margin-top:7px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font-size:11px;font-weight:950;cursor:pointer}
 .tf-save:hover{background:#1d4ed8}.tf-save:disabled,.tf-confirm:disabled{opacity:.6;cursor:not-allowed}
-.tf-msg{margin-top:5px;font-size:7px;font-weight:850;color:#15803d}
+.tf-msg{margin-top:5px;font-size:10px;font-weight:850;color:#15803d}
 .tf-msg.err{color:#b91c1c}
-.tf-note{margin-top:5px;color:#6b7280;font-size:7px;line-height:1.4}
+.tf-note{margin-top:5px;color:#4b5563;font-size:10px;line-height:1.4}
 .tf-action{width:min(470px,100%);margin:8vh auto 0;padding:16px;border-radius:12px;background:#fff;border:1px solid #e5e7eb;box-shadow:0 12px 32px rgba(17,24,39,.14);text-align:center}
 .tf-action-icon{width:52px;height:52px;margin:0 auto 8px;display:grid;place-items:center;border-radius:12px;background:#eff6ff;color:#1d4ed8;font-size:24px}
 .tf-action.danger .tf-action-icon{background:#fef2f2;color:#dc2626}
 .tf-action h2{margin:0;font-size:17px;font-weight:950;color:#111827}
-.tf-action p{margin:6px 0;color:#4b5563;font-size:8px;line-height:1.5}
+.tf-action p{margin:6px 0;color:#374151;font-size:11px;line-height:1.5}
 .tf-action strong{color:#111827}
 .tf-action-buttons{display:flex;gap:7px;margin-top:12px}
-.tf-action-buttons button{flex:1;min-height:37px;border-radius:8px;font-size:8px;font-weight:950;cursor:pointer}
+.tf-action-buttons button{flex:1;min-height:42px;border-radius:8px;font-size:11px;font-weight:950;cursor:pointer}
 .tf-cancel{border:1px solid #e5e7eb;background:#fff;color:#374151}
 .tf-confirm{border:1px solid #2563eb;background:#2563eb;color:#fff}
 .tf-confirm:hover{background:#1d4ed8}
