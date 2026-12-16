@@ -875,6 +875,14 @@ body { font-family: var(--font); }
 .work-social-router-shell .co5-page .co5-ring {
   animation: wsOverviewRingBreath 4.8s ease-in-out infinite;
 }
+.work-social-router-shell .co5-page .co5-kpis > div {
+  animation: wsOverviewCardFloat 7.2s ease-in-out infinite;
+}
+.work-social-router-shell .co5-page .co5-kpis > div:nth-child(2) { animation-delay: -2.4s; }
+.work-social-router-shell .co5-page .co5-kpis > div:nth-child(3) { animation-delay: -4.8s; }
+.work-social-router-shell .co5-page .co5-card.co5-empty {
+  animation: wsOverviewCardGlow 7.4s ease-in-out infinite;
+}
 .work-social-router-shell .co5-page .co5-summary article,
 .work-social-router-shell .co5-page .co5-priority,
 .work-social-router-shell .co5-page .co5-team {
@@ -940,6 +948,9 @@ body { font-family: var(--font); }
 .work-social-router-shell .wo .wo-field-status {
   animation: wsOverviewDotPulse 3.4s ease-in-out infinite;
 }
+.work-social-router-shell .wo .wo-rem {
+  animation: wsOverviewCardGlow 5.6s ease-in-out infinite;
+}
 .work-social-router-shell .wo .wo-finbox::after,
 .work-social-router-shell .wo .wo-team::after {
   content: "";
@@ -954,20 +965,4 @@ body { font-family: var(--font); }
 .work-social-router-shell .wo .wo-finbox,
 .work-social-router-shell .wo .wo-team { position: relative; overflow: hidden; }
 
-/* Keep effects smooth on small screens; reduced-motion preferences remain respected
-   by the global accessibility rule below. */
-@media (max-width: 767px) {
-  .work-social-router-shell .co5-page .co5-hero,
-  .work-social-router-shell .co5-page .co5-summary article,
-  .work-social-router-shell .co5-page .co5-team,
-  .work-social-router-shell .wsi,
-  .work-social-router-shell .ctwi,
-  .work-social-router-shell .cofi,
-  .work-social-router-shell .cosa,
-  .work-social-router-shell .wo .wo-card,
-  .work-social-router-shell .wo .wo-finbox,
-  .work-social-router-shell .wo .wo-team,
-  .work-social-router-shell .wo .wo-stat {
-    will-change: transform, box-shadow;
-  }
-}
+/* Mobile uses the same low-amplitude CSS motion; no hover dependency or JS timers. */
