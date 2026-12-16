@@ -1049,3 +1049,100 @@ body { font-family: var(--font); }
   }
 }
 
+
+
+/* ---------- Visibility pass: light-surface contrast for Overview motion ---------- */
+/* Use blue edge light + a moving inset highlight so motion reads on white cards,
+   without changing card backgrounds, text, dimensions, data, or interactions. */
+@keyframes wsOverviewContrastPulse {
+  0%, 100% {
+    box-shadow: 0 2px 9px rgba(17,24,39,.07), 0 0 0 1px rgba(37,99,235,.10), inset 0 0 0 0 rgba(37,99,235,0);
+    border-color: #D1D5DB;
+  }
+  50% {
+    box-shadow: 0 10px 26px rgba(37,99,235,.19), 0 0 0 2px rgba(37,99,235,.28), inset 0 0 22px rgba(37,99,235,.075);
+    border-color: #60A5FA;
+  }
+}
+@keyframes wsOverviewCardFourSignal {
+  0%, 100% {
+    box-shadow: 0 2px 10px rgba(17,24,39,.08), 0 0 0 1px rgba(37,99,235,.16), inset 0 0 0 0 rgba(37,99,235,0);
+    border-color: #BFDBFE;
+  }
+  50% {
+    box-shadow: 0 12px 30px rgba(37,99,235,.24), 0 0 0 3px rgba(37,99,235,.34), inset 0 0 28px rgba(37,99,235,.11);
+    border-color: #3B82F6;
+  }
+}
+
+/* Contractor: boost contrast consistently across all major visible card surfaces. */
+.work-social-page-content .co5-page .co5-hero,
+.work-social-page-content .co5-page .co5-kpis > div:not(.co5-remaining),
+.work-social-page-content .co5-page .co5-summary article,
+.work-social-page-content .co5-page .co5-priority,
+.work-social-page-content .co5-page .co5-team,
+.work-social-page-content .co5-page .co5-card.co5-empty,
+.work-social-page-content .co5-page .wsi,
+.work-social-page-content .co5-page .ctwi,
+.work-social-page-content .co5-page .cofi,
+.work-social-page-content .co5-page .cosa,
+.work-social-page-content .co5-page .codpr {
+  animation: wsOverviewContrastPulse 8.2s ease-in-out infinite;
+}
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(2),
+.work-social-page-content .co5-page .co5-summary article:nth-child(2),
+.work-social-page-content .co5-page .co5-team:nth-child(2n),
+.work-social-page-content .co5-page .ctwi,
+.work-social-page-content .co5-page .cosa { animation-delay: -2.7s; }
+.work-social-page-content .co5-page .co5-kpis > div:nth-child(3),
+.work-social-page-content .co5-page .co5-summary article:nth-child(3),
+.work-social-page-content .co5-page .co5-team:nth-child(3n),
+.work-social-page-content .co5-page .cofi,
+.work-social-page-content .co5-page .codpr { animation-delay: -5.4s; }
+
+/* Worker: apply stronger edge-light to every primary card and supporting surface. */
+.work-social-page-content .wo > .wo-shell > .wo-hero,
+.work-social-page-content .wo > .wo-shell > .wo-card,
+.work-social-page-content .wo .wo-stat,
+.work-social-page-content .wo .wo-finbox,
+.work-social-page-content .wo .wo-team,
+.work-social-page-content .wo .wo-health-card,
+.work-social-page-content .wo .wo-rem {
+  animation: wsOverviewContrastPulse 8.4s ease-in-out infinite;
+}
+.work-social-page-content .wo > .wo-shell > .wo-card:nth-of-type(2n),
+.work-social-page-content .wo .wo-finbox:nth-child(2n),
+.work-social-page-content .wo .wo-team:nth-child(2n),
+.work-social-page-content .wo .wo-stat:nth-child(2n) { animation-delay: -4.2s; }
+
+/* Card 4 gets a deliberately clearer blue pulse instead of a barely visible lift. */
+.work-social-page-content .wo > .wo-shell > .wo-card:nth-of-type(4) {
+  animation: wsOverviewCardFourSignal 7.8s ease-in-out infinite;
+}
+
+/* Mobile/tablet: keep motion slow and readable; never speed it up on touch screens. */
+@media (max-width: 767px) {
+  .work-social-page-content .co5-page .co5-hero,
+  .work-social-page-content .co5-page .co5-kpis > div:not(.co5-remaining),
+  .work-social-page-content .co5-page .co5-summary article,
+  .work-social-page-content .co5-page .co5-priority,
+  .work-social-page-content .co5-page .co5-team,
+  .work-social-page-content .co5-page .co5-card.co5-empty,
+  .work-social-page-content .co5-page .wsi,
+  .work-social-page-content .co5-page .ctwi,
+  .work-social-page-content .co5-page .cofi,
+  .work-social-page-content .co5-page .cosa,
+  .work-social-page-content .co5-page .codpr,
+  .work-social-page-content .wo > .wo-shell > .wo-hero,
+  .work-social-page-content .wo > .wo-shell > .wo-card,
+  .work-social-page-content .wo .wo-stat,
+  .work-social-page-content .wo .wo-finbox,
+  .work-social-page-content .wo .wo-team,
+  .work-social-page-content .wo .wo-health-card,
+  .work-social-page-content .wo .wo-rem {
+    animation-duration: 8.2s;
+  }
+  .work-social-page-content .wo > .wo-shell > .wo-card:nth-of-type(4) {
+    animation-duration: 7.8s;
+  }
+}
