@@ -122,6 +122,20 @@ export function WorkerTeamFinancePage() {
         .wtf-input{background:#FFFFFF!important;color:#111827!important;border:1px solid #D1D5DB!important}
         .wtf-modal-backdrop{background:rgba(15,23,42,.38)!important}.wtf-empty{background:#F8FAFC!important;color:#6B7280!important;border-color:#CBD5E1!important}
         .wtf-back{background:#FFFFFF!important;color:#1F2937!important;border:1px solid #D1D5DB!important}
+        .wtf-card span{font-size:11px!important;color:#4B5563!important;letter-spacing:.08em!important}
+        .wtf-card small{font-size:11px!important;color:#4B5563!important;line-height:1.45!important}
+        .wtf-card strong{font-size:clamp(18px,4.5vw,22px)!important;line-height:1.25!important;overflow-wrap:anywhere}
+        .wtf-history-title{font-size:12px!important;color:#111827!important}
+        .wtf-history-detail{font-size:11px!important;color:#4B5563!important;line-height:1.45!important}
+        .wtf-history-date{font-size:10px!important;color:#6B7280!important}
+        .wtf-history-amount{font-size:12px!important;color:#111827!important}
+        .wtf-modal h3{font-size:20px!important;color:#111827!important}
+        .wtf-modal p{font-size:12px!important;color:#4B5563!important;line-height:1.5!important}
+        .wtf-tab{font-size:10px!important}
+        .wtf-period-total span{font-size:10px!important;color:#4B5563!important}
+        .wtf-period-total strong{font-size:clamp(22px,5vw,28px)!important;color:#111827!important}
+        .wtf-input{font-size:14px!important}
+        .wtf-empty{font-size:12px!important;color:#4B5563!important}
       `}</style>
       <div className="wtf-shell">
         <div className="wtf-top"><button className="wtf-back" onClick={() => navigate(`/work/team-work/${teamNumber ?? ''}`)}>‹</button><div><div className="wtf-kicker">TEAM FINANCE · {context.team_number}</div><h1 className="wtf-title">{context.team_name}</h1><div className="wtf-sub">Worker Team Finance · personal finance stays separate</div></div></div>
