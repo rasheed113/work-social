@@ -352,6 +352,8 @@ main.premium-chat-page aside > button:not(.ws-premium-group-trigger) > span:last
 /* Global modal contract: keep persistent bottom navigation out of the modal layer.
    The floating AI launcher is intentionally not targeted by this rule. */
 body:has([aria-modal="true"]) .work-social-router-shell > nav.wn-bottom-nav,
-body:has([aria-modal="true"]) .work-social-router-shell > nav[aria-label="Main navigation"] {
+body:has([aria-modal="true"]) .work-social-router-shell > nav[aria-label="Main navigation"],
+body:has([aria-modal="true"]) .expense-manager-navigation,
+body:has([aria-modal="true"]) .ws-chat-tabs {
   display: none !important;
 }
