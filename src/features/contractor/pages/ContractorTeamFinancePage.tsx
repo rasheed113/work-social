@@ -52,7 +52,7 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
 .tf-ring b{position:absolute;inset:43px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#f8f9fa;border:1px solid #e5e7eb;font-size:25px;color:#111827}
 .tf-ring b em{font-style:normal;font-size:12px}
 .tf-ring b span{margin-top:4px;color:#4b5563;font-size:9px;letter-spacing:.1em}
-.tf-ring.small{width:108px;height:108px}.tf-ring.small b{inset:31px;font-size:19px}.tf-ring.small b span{font-size:8px}
+.tf-ring.small{width:108px;height:108px}.tf-ring.small b{inset:31px;font-size:19px}.tf-ring.small b span{font-size:10px}
 .tf-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tf-metric{padding:9px 7px;border-radius:8px;background:#f8f9fa;border:1px solid #e5e7eb}
 .tf-metric small{display:block;color:#374151;font-size:10px;font-weight:950;letter-spacing:.08em}
@@ -71,7 +71,7 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
 .tf-name{font-size:13px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111827}
 .tf-wid{margin-top:3px;color:#4b5563;font-size:10px}
 .tf-nums{display:grid;grid-template-columns:repeat(4,minmax(55px,auto));gap:6px;text-align:right}
-.tf-nums label{display:block;color:#4b5563;font-size:9px;font-weight:950}
+.tf-nums label{display:block;color:#374151;font-size:10px;font-weight:950}
 .tf-nums strong{display:block;margin-top:3px;font-size:12px;white-space:nowrap}
 .tf-actions{grid-column:1/-1;display:flex;gap:6px}
 .tf-btn{flex:1;min-height:36px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:950;cursor:pointer}
