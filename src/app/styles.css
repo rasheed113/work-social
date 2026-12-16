@@ -359,11 +359,11 @@ body:has([aria-modal="true"]) .ws-chat-tabs {
 }
 
 
-/* Readability contract for dialogs across the app. Keep the AI launcher untouched. */
-body [role="dialog"] { color:#111827 !important; }
-body [role="dialog"] :is(p,li,dd,dt,label,small,span) { text-shadow:none; }
-body [role="dialog"] :is(p,li,dd,dt) { color:#374151; font-size:12px; line-height:1.55; }
-body [role="dialog"] :is(label,[data-field-label]) { color:#111827 !important; font-size:12px !important; font-weight:700 !important; }
-body [role="dialog"] :is(small,.text-xs,[class*="hint"],[class*="meta"],[class*="description"]) { color:#4B5563 !important; font-size:11px !important; line-height:1.45 !important; }
-body [role="dialog"] :is(input,select,textarea) { color:#111827 !important; font-size:14px !important; }
-@media(max-width:767px){body [role="dialog"]{max-height:calc(100dvh - 24px);overflow-y:auto;}}
+/* Mobile dialog viewport safety only. Text colors and typography stay component-owned
+   so dark dialogs, validation states, and the AI surface retain their own contrast. */
+@media(max-width:767px){
+  body [role="dialog"]:not(.ws-ai-panel) {
+    max-height:calc(100dvh - 24px);
+    overflow-y:auto;
+  }
+}
