@@ -110,7 +110,7 @@ export function ExpenseOverviewDashboard({ onNavigate }: ExpenseOverviewDashboar
         .expense-overview__balance-value{margin:0;font-size:clamp(28px,7vw,42px);line-height:1.02;letter-spacing:-.055em;font-weight:950}
         .expense-overview__balance-meta{margin:8px 0 0;color:rgba(226,232,240,.7);font-size:11px;font-weight:650}
         .expense-overview__balance-currencies{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-        .expense-overview__currency-pill{padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.86);font-size:9px;font-weight:850}
+        .expense-overview__currency-pill{padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.07);color:#FFFFFF;font-size:10px;font-weight:850}
         .expense-overview__metric{grid-column:span 6}
         .expense-overview__metric-label{margin:0;color:#374151;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.09em}
         .expense-overview__metric-value{margin:7px 0 0;color:#0f172a;font-size:21px;line-height:1.05;font-weight:950;letter-spacing:-.04em}
