@@ -32,6 +32,38 @@ export function WorkerFinance() {
   if (finance.loading) return <main className="worker-finance-page" style={{ width: '100%', maxWidth: 920, margin: '0 auto', padding: '24px 14px 112px' }}><p style={{ color: '#94a3b8' }}>Loading Worker Finance…</p></main>;
   if (finance.error) return <main className="worker-finance-page" style={{ width: '100%', maxWidth: 920, margin: '0 auto', padding: '24px 14px 112px' }}><button type="button" onClick={() => navigate('/work')} style={{ ...button, padding: '0 13px' }}>← Work House</button><p role="alert" style={{ ...lightCard, marginTop: 16, padding: 18, color: '#fca5a5' }}>{finance.error}</p></main>;
   return <main className="worker-finance-page" style={{ width: '100%', maxWidth: 920, margin: '0 auto', padding: '16px 14px 112px', boxSizing: 'border-box', color: '#e2e8f0' }}>
+
+    <style>{`
+      main.worker-finance-page{background:#F8F9FA!important;color:#111827!important}
+      main.worker-finance-page h1,main.worker-finance-page h2{color:#111827!important}
+      main.worker-finance-page [aria-label="Finance summary"]>section,
+      main.worker-finance-page>section[aria-labelledby="finance-history-heading"] article,
+      main.worker-finance-page>section[aria-labelledby="finance-history-heading"]>div[style*="textAlign"]{
+        background:#FFFFFF!important;color:#111827!important;border:1px solid #E5E7EB!important;
+        box-shadow:0 3px 12px rgba(17,24,39,.06)!important
+      }
+      main.worker-finance-page>section[aria-label="Finance summary"]+section{
+        background:#FFFFFF!important;color:#111827!important;border:1px solid #E5E7EB!important;
+        box-shadow:0 3px 12px rgba(17,24,39,.06)!important
+      }
+      main.worker-finance-page [aria-label="Finance summary"]>section :is(span,div){color:#111827!important}
+      main.worker-finance-page>section[aria-labelledby="finance-history-heading"] :is(h2,strong,div,span){color:#111827}
+      main.worker-finance-page>section[aria-labelledby="finance-history-heading"] article :is(div,span,strong){color:#1F2937!important}
+      main.worker-finance-page>section[aria-labelledby="finance-history-heading"] article :is(div:first-child){font-weight:700}
+      main.worker-finance-page>section[aria-label="Finance summary"]+section :is(div,span){color:#1F2937}
+      main.worker-finance-page>section[aria-label="Finance summary"]+section button:not([style*="linear-gradient"]){background:#FFFFFF!important;color:#1F2937!important;border:1px solid #D1D5DB!important}
+      main.worker-finance-page [role="dialog"]{
+        background:#FFFFFF!important;color:#111827!important;border:1px solid #E5E7EB!important;
+        box-shadow:0 18px 48px rgba(17,24,39,.18)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important
+      }
+      main.worker-finance-page [role="dialog"] :is(h2,p,label,strong,div,span){color:#1F2937!important;text-shadow:none!important}
+      main.worker-finance-page [role="dialog"] input{background:#FFFFFF!important;color:#111827!important;border:1px solid #D1D5DB!important}
+      main.worker-finance-page [role="dialog"] button{background:#FFFFFF!important;color:#1F2937!important;border:1px solid #D1D5DB!important}
+      main.worker-finance-page [role="dialog"] button:last-child{background:#2563EB!important;color:#FFFFFF!important;border-color:#2563EB!important}
+      main.worker-finance-page [role="dialog"] button[aria-label="Close"]{background:#FFFFFF!important;color:#1F2937!important}
+      @media(max-width:560px){main.worker-finance-page [role="dialog"]{width:100%!important;max-width:560px!important;border-radius:18px 18px 0 0!important}}
+    `}</style>
+
     <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 18 }}><div><button type="button" onClick={() => navigate('/work')} style={{ ...button, minHeight: 36, padding: '0 11px', fontSize: 12 }}>← Work House</button><div style={{ marginTop: 13, color: '#67e8f9', fontSize: 10, fontWeight: 950, letterSpacing: '.14em', textTransform: 'uppercase' }}>Worker · Personal Finance</div><h1 style={{ margin: '4px 0 0', fontSize: 'clamp(28px,7vw,42px)', lineHeight: .98, letterSpacing: '-.045em', fontWeight: 950, color: '#f8fafc' }}>Finance Command Center</h1></div><button type="button" onClick={openAdd} style={{ ...button, minHeight: 42, padding: '0 14px', borderColor: 'rgba(103,232,249,.3)', background: 'linear-gradient(135deg,#4f46e5,#0891b2)', color: '#fff', boxShadow: '0 10px 24px rgba(8,145,178,.22)' }}>+ Add</button></header>
     {notice && <div role="status" style={{ ...lightCard, marginBottom: 12, padding: '10px 13px', color: '#a7f3d0', fontSize: 12, fontWeight: 850, display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ flex: 1 }}>{notice}</span>{finance.lastDeletedId && <button type="button" onClick={() => void undoDelete()} disabled={finance.saving} style={{ ...button, minHeight: 34, padding: '0 10px', color: '#c4b5fd', borderColor: 'rgba(167,139,250,.28)' }}>Undo</button>}<button type="button" onClick={() => setNotice(null)} style={{ border: 0, background: 'transparent', color: '#64748b', fontSize: 16, cursor: 'pointer' }} aria-label="Dismiss message">×</button></div>}
     <section aria-label="Finance summary" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10, marginBottom: 14 }}><SummaryCard label="Total Earnings" value={amountLabel(finance.summary.total_earnings)} accent="cyan" /><SummaryCard label="Current Balance" value={amountLabel(finance.summary.current_balance)} accent="blue" /><SummaryCard label="Advance" value={amountLabel(finance.summary.advance)} accent="violet" /><SummaryCard label="Received Amount" value={amountLabel(finance.summary.received)} accent="emerald" clickable onClick={() => setView('received')} /></section>
