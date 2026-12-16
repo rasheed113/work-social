@@ -1,7 +1,7 @@
 (() => {
   const SELECTOR = '.wo-ticker';
   const categories = ['WORK', 'FINANCE', 'HEALTH', 'PROGRESS'];
-  const SPEED_PX_PER_SECOND = 72;
+  const SPEED_PX_PER_SECOND = 24;
   const ROTATE_MS = 7000;
   let active = 0;
   let lastSignature = '';
