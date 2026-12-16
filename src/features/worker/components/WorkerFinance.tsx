@@ -61,6 +61,7 @@ export function WorkerFinance() {
       main.worker-finance-page [role="dialog"] button{background:#FFFFFF!important;color:#1F2937!important;border:1px solid #D1D5DB!important}
       main.worker-finance-page [role="dialog"] button:last-child{background:#2563EB!important;color:#FFFFFF!important;border-color:#2563EB!important}
       main.worker-finance-page [role="dialog"] button[aria-label="Close"]{background:#FFFFFF!important;color:#1F2937!important}
+      main.worker-finance-page [role="dialog"][aria-labelledby="delete-title"] button:last-child{background:#B91C1C!important;color:#FFFFFF!important;border-color:#B91C1C!important}
       @media(max-width:560px){main.worker-finance-page [role="dialog"]{width:100%!important;max-width:560px!important;border-radius:18px 18px 0 0!important}}
     `}</style>
 
