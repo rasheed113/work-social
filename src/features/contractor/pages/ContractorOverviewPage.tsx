@@ -50,7 +50,7 @@ const styles=`
 .co5-shell>.co5-delete-success{order:0}.co5-shell>.co5-top{order:1}.co5-shell>.co5-hero{order:3}.co5-shell>.co5-section{order:4}.co5-shell>.co5-section:has(.codpr){display:contents}.co5-shell>.co5-section:has(.codpr)>.codpr{order:2}.co5-shell>.co5-section:has(.codpr)>.cosa{order:4}
 .co5-delete-success{position:relative;display:flex;align-items:center;gap:11px;margin:0 0 12px;padding:12px 42px 12px 12px;border:1px solid #A7F3D0;border-radius:12px;background:#ECFDF5;box-shadow:0 2px 8px rgba(17,24,39,.04);animation:co5-success-in .24s ease-out}
 .co5-delete-success-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:#059669;color:#FFFFFF;font-size:17px;font-weight:950}
-.co5-delete-success strong{display:block;font-size:11px;color:#065F46;font-weight:900}.co5-delete-success span{display:block;margin-top:2px;font-size:8px;color:#047857;font-size:11px;font-weight:700}
+.co5-delete-success strong{display:block;font-size:11px;color:#065F46;font-weight:900}.co5-delete-success span{display:block;margin-top:2px;font-size:10px;color:#047857;font-size:11px;font-weight:700}
 .co5-delete-success>button{position:absolute;right:9px;top:9px;width:25px;height:25px;border:0;border-radius:8px;background:#D1FAE5;color:#065F46;font-size:16px;line-height:1;cursor:pointer}
 @keyframes co5-success-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 .co5-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.co5-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
@@ -70,12 +70,12 @@ const styles=`
 .co5-ring>div{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;text-align:center;background:#FFFFFF;border:1px solid #E5E7EB}
 .co5-ring strong{font-size:21px;color:#111827}.co5-ring span{font-size:10px;color:#4B5563;font-weight:800}
 .co5-kpis{display:grid;grid-template-columns:1fr 1fr;gap:7px}.co5-kpis>div:not(.co5-remaining){padding:8px;border-radius:8px;background:#FFFFFF;border:1px solid #E5E7EB}
-.co5-kpis span,.co5-team-metrics span{display:block;font-size:9px;color:#4B5563;font-weight:900;letter-spacing:.08em}
+.co5-kpis span,.co5-team-metrics span{display:block;font-size:10px;color:#4B5563;font-weight:900;letter-spacing:.08em}
 .co5-kpis strong{display:block;margin-top:3px;font-size:13px;font-weight:900;color:#111827}.co5-kpis small{display:block;margin-top:2px;font-size:10px;color:#4B5563;font-weight:700}
 .co5-remaining{position:relative;grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 8px;min-height:46px;padding:7px 9px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;overflow:hidden}
-.co5-remaining:before{content:none}.co5-remaining>span{position:relative;grid-column:1/-1;font-size:9px;color:#78350F;font-weight:900;letter-spacing:.1em}
+.co5-remaining:before{content:none}.co5-remaining>span{position:relative;grid-column:1/-1;font-size:10px;color:#78350F;font-weight:900;letter-spacing:.1em}
 .co5-remaining strong{position:relative;margin:0;font-size:20px;line-height:1;color:#78350F;letter-spacing:-.03em}.co5-remaining small{position:relative;margin:0;font-size:10px;color:#78350F;font-weight:800}
-.co5-remaining b{position:relative;justify-self:end;padding:4px 6px;border-radius:999px;background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;font-size:9px;font-weight:900;letter-spacing:.08em}
+.co5-remaining b{position:relative;justify-self:end;padding:4px 6px;border-radius:999px;background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;font-size:10px;font-weight:900;letter-spacing:.08em}
 .co5-remaining-empty{grid-column:1/-1;color:#92400E;font-size:10px;font-weight:850;letter-spacing:0!important}
 .co5-section{margin-top:14px}.co5-section-head{display:flex;justify-content:space-between;align-items:end;gap:8px;margin:0 3px 9px}
 .co5-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.co5-summary article{padding:13px;border-radius:12px;background:#FFFFFF;border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(17,24,39,.04)}
