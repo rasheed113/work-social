@@ -158,7 +158,7 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
 .ws-name{display:block;font-size:13px;line-height:1.35;font-weight:750;color:#111827;overflow-wrap:anywhere}
 .ws-email{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;font-size:11px;line-height:1.35}
 .ws-arrow{color:#2563eb;font-size:22px;line-height:1}
-.ws-pill{flex:0 0 auto;padding:4px 7px;border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:9px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+.ws-pill{flex:0 0 auto;padding:4px 7px;border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
 .ws-close{width:32px;height:32px;display:grid;place-items:center;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#4b5563;font-size:19px;font-weight:700;cursor:pointer}
 .ws-close:hover{background:#f8fafc;color:#111827}
 .ws-switching{text-align:center;padding:18px 10px;color:#4b5563;font-size:12px;line-height:1.5}\n.ws-switch-error{margin:0 2px 9px;padding:10px 11px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#991b1b;font-size:11px;line-height:1.45;font-weight:650}
