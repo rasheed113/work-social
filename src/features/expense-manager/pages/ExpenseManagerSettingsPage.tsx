@@ -55,7 +55,7 @@ export function ExpenseManagerSettingsPage({ onNavigate }: ExpenseManagerSetting
       .expense-manager-settings__section-head p{margin:3px 0 0;color:#6B7280;font-size:11px;font-weight:500;line-height:1.45}
       .expense-manager-settings__count{padding:5px 8px;border:1px solid #BFDBFE;border-radius:999px;background:#EFF6FF;color:#1D4ED8;font-size:10px;font-weight:800;white-space:nowrap}
       .expense-manager-settings__swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-      .expense-manager-settings__swatch{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:7px 9px;border:1px solid #E5E7EB;border-radius:8px;background:#FFFFFF;color:#4B5563;font:inherit;font-size:9px;font-weight:750;text-align:left;cursor:pointer;box-shadow:0 1px 3px rgba(17,24,39,.035);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease}
+      .expense-manager-settings__swatch{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:7px 9px;border:1px solid #E5E7EB;border-radius:8px;background:#FFFFFF;color:#374151;font:inherit;font-size:11px;font-weight:750;text-align:left;cursor:pointer;box-shadow:0 1px 3px rgba(17,24,39,.035);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease}
       .expense-manager-settings__swatch:hover{transform:translateY(-1px);border-color:#93C5FD;background:#F8F9FA;box-shadow:0 3px 8px rgba(17,24,39,.06)}
       .expense-manager-settings__swatch:active{transform:translateY(0);box-shadow:0 1px 2px rgba(17,24,39,.05)}
       .expense-manager-settings__swatch[data-active=true]{border-color:#2563EB;background:#EFF6FF;color:#1D4ED8;box-shadow:0 0 0 1px rgba(37,99,235,.12)}
@@ -64,7 +64,7 @@ export function ExpenseManagerSettingsPage({ onNavigate }: ExpenseManagerSetting
       .expense-manager-settings__swatch[data-active=true] .expense-manager-settings__swatch-check{display:inline-flex}
       .expense-manager-settings__custom{display:flex;align-items:center;gap:8px;margin-top:10px}
       .expense-manager-settings__custom input{width:42px;height:32px;padding:2px;border:1px solid #E5E7EB;border-radius:8px;background:#FFFFFF}
-      .expense-manager-settings__custom label{color:#4B5563;font-size:9px;font-weight:650}
+      .expense-manager-settings__custom label{color:#374151;font-size:11px;font-weight:650}
       .expense-manager-settings__image{display:grid;gap:9px}
       .expense-manager-settings__upload{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px dashed #BFDBFE;border-radius:8px;background:#F8F9FA}
       .expense-manager-settings__upload label{color:#111827;font-size:12px;font-weight:750}
