@@ -357,3 +357,13 @@ body:has([aria-modal="true"]) .expense-manager-navigation,
 body:has([aria-modal="true"]) .ws-chat-tabs {
   display: none !important;
 }
+
+
+/* Readability contract for dialogs across the app. Keep the AI launcher untouched. */
+body [role="dialog"] { color:#111827 !important; }
+body [role="dialog"] :is(p,li,dd,dt,label,small,span) { text-shadow:none; }
+body [role="dialog"] :is(p,li,dd,dt) { color:#374151; font-size:12px; line-height:1.55; }
+body [role="dialog"] :is(label,[data-field-label]) { color:#111827 !important; font-size:12px !important; font-weight:700 !important; }
+body [role="dialog"] :is(small,.text-xs,[class*="hint"],[class*="meta"],[class*="description"]) { color:#4B5563 !important; font-size:11px !important; line-height:1.45 !important; }
+body [role="dialog"] :is(input,select,textarea) { color:#111827 !important; font-size:14px !important; }
+@media(max-width:767px){body [role="dialog"]{max-height:calc(100dvh - 24px);overflow-y:auto;}}
