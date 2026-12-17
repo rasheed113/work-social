@@ -18,10 +18,12 @@ async function compressImage(file:File):Promise<File>{
     const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
     const context=canvas.getContext('2d');if(!context)throw new Error('Image compression is unavailable in this browser.');
     context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Image compression failed.')),'image/jpeg',0.82));
+    const outputType=file.type==='image/png'?'image/webp':'image/jpeg';
+    const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Image compression failed.')),outputType,0.82));
     if(blob.size>=file.size&&scale===1)return file;
     const base=file.name.replace(/\.[^.]+$/,'')||'photo';
-    return new File([blob],base+'.jpg',{type:'image/jpeg',lastModified:file.lastModified});
+    const extension=blob.type==='image/webp'?'webp':'jpg';
+    return new File([blob],base+'.'+extension,{type:blob.type,lastModified:file.lastModified});
   }finally{bitmap.close();}
 }
 
