@@ -110,7 +110,7 @@ export function WorkerTrash() {
           <div className="worker-trash-total-card" aria-live="polite">
             <span className="worker-trash-total-label">TOTAL ENTRIES</span>
             <strong>{entries.length + financeEntries.length}</strong>
-            <span>{entries.length === 1 ? 'entry in Trash' : 'entries in Trash'}</span>
+            <span>{entries.length + financeEntries.length === 1 ? 'item in Trash' : 'items in Trash'}</span>
           </div>
           <button className="worker-trash-back" type="button" onClick={() => navigate('/work')}>← Back to Work</button>
         </div>
@@ -131,7 +131,7 @@ export function WorkerTrash() {
         </div> : <button className="worker-trash-empty-button" type="button" onClick={() => setConfirmEmpty(true)}>Empty Work Trash</button>}
       </section>}
 
-      {loading ? <section style={cardStyle}><p style={{ margin: 0, color: '#64748b' }}>Loading Trash…</p></section> : !entries.length ? <section style={cardStyle}><h2 style={{ margin: 0, fontSize: 18 }}>Work Entry Trash is empty</h2><p style={{ margin: '7px 0 0', color: '#64748b' }}>Deleted Personal Work entries will appear here and can be restored.</section> : <div style={{ display: 'grid', gap: 12 }}>
+      {loading ? <section style={cardStyle}><p style={{ margin: 0, color: '#64748b' }}>Loading Trash…</p></section> : !entries.length ? <section className="worker-trash-empty-state" style={cardStyle}><span className="worker-trash-empty-state-icon" aria-hidden="true">🗑️</span><div className="worker-trash-empty-state-copy"><h2 style={{ margin: 0 }}>Work Entry Trash is empty</h2><p style={{ margin: '7px 0 0' }}>Deleted Personal Work entries will appear here and can be restored.</p></div></section> : <div style={{ display: 'grid', gap: 12 }}>
         {entries.map((entry) => <article key={entry.id} className="worker-trash-entry-card" style={cardStyle}>
           <div className="worker-trash-entry-heading" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}><div className="worker-trash-entry-copy" style={{ minWidth: 0 }}><h2 className="worker-trash-entry-title" style={{ margin: 0, fontSize: 16, overflow: 'visible', textOverflow: 'clip' }}>{entry.item_name}</h2><p className="worker-trash-entry-meta" style={{ margin: '5px 0 0', color: '#64748b', fontSize: 12 }}>{formatDate(entry.occurred_at)} · {formatWorkEntrySizes(entry.size)} · {entry.quantity} × {formatWorkDecimal(entry.rate)} = {formatWorkDecimal(entry.total)}</p></div><span className="worker-trash-status" style={{ flex: '0 0 auto', padding: '5px 9px', borderRadius: 999, background: '#fef3c7', color: '#92400e', fontSize: 11, fontWeight: 900 }}>TRASHED</span></div>
           <div className="worker-trash-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 13 }}><button type="button" onClick={() => void restore(entry.id)} disabled={busyId === entry.id} style={{ minHeight: 42, borderRadius: 11, fontWeight: 800 }}>{busyId === entry.id ? 'Working…' : 'Restore'}</button><button type="button" className="ws-destructive-action" onClick={() => setConfirmRemoveId(entry.id)} disabled={busyId === entry.id} style={{ minHeight: 42, borderRadius: 11, fontWeight: 800 }}>Remove permanently</button><button type="button" onClick={() => void toggleHistory(entry.id)} style={{ minHeight: 42, borderRadius: 11, fontWeight: 800 }}>{expanded === entry.id ? 'Hide history' : 'History'}</button></div>
@@ -146,8 +146,8 @@ export function WorkerTrash() {
           <strong style={{ color: '#1d4ed8' }}>{financeEntries.length}</strong>
         </div>
         {financeEntries.length === 0 ? <section style={cardStyle}><p style={{ margin: 0, color: '#64748b' }}>No deleted Finance records.</p></section> : <div style={{ display: 'grid', gap: 9 }}>
-          {financeEntries.map((record) => <article key={record.id} style={cardStyle}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          {financeEntries.map((record) => <article key={record.id} className="worker-trash-entry-card" style={cardStyle}>
+            <div className="worker-trash-entry-heading" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <div><strong style={{ color: '#111827' }}>{record.entry_type === 'advance' ? 'Advance' : 'Received Payment'}</strong><div style={{ marginTop: 4, color: '#475569', fontSize: 12 }}>PKR {formatWorkDecimal(record.amount)} · {formatDate(record.received_at)}</div></div>
               <span style={{ padding: '5px 9px', borderRadius: 999, background: '#dbeafe', color: '#1d4ed8', fontSize: 11, fontWeight: 900 }}>FINANCE</span>
             </div>

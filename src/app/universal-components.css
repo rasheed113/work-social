@@ -1230,3 +1230,29 @@ html body #root button.worker-home__button.ws-destructive-action:hover:not(:disa
   background: #FEE2E2 !important;
   background-image: none !important;
 }
+
+
+/* Uniform destructive-action language across every app surface. */
+.ws-destructive-action,
+button[class*="delete" i]:not(.co5-delete-trigger):not(.ctt-delete),
+button[class*="remove" i],
+button[aria-label*="delete" i]:not(.co5-delete-trigger),
+button[aria-label*="remove" i],
+button[title*="delete" i],
+button[title*="remove" i] {
+  color: #B91C1C !important;
+  background: #FEF2F2 !important;
+  border-color: #FECACA !important;
+}
+.ws-destructive-action:hover:not(:disabled),
+button[class*="delete" i]:not(.co5-delete-trigger):not(.ctt-delete):hover:not(:disabled),
+button[class*="remove" i]:hover:not(:disabled),
+button[aria-label*="delete" i]:not(.co5-delete-trigger):hover:not(:disabled),
+button[aria-label*="remove" i]:hover:not(:disabled),
+button[title*="delete" i]:hover:not(:disabled),
+button[title*="remove" i]:hover:not(:disabled) {
+  color: #991B1B !important;
+  background: #FEE2E2 !important;
+  border-color: #FCA5A5 !important;
+}
+.ws-destructive-action:disabled { opacity: .55; cursor: not-allowed; }
