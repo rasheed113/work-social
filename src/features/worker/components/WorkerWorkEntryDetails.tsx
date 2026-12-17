@@ -32,9 +32,9 @@ export function WorkerWorkEntryDetails({ entry, versions, versionsLoading, actio
   const [saving, setSaving] = useState(false);
 
   useOverlayBack(Boolean(entry), () => { if (saving) return false; onClose(); return true; });
-  useOverlayBack(editing, () => { if (saving) return false; setEditing(false); return true; });
-  useOverlayBack(confirmDelete, () => { if (saving) return false; setConfirmDelete(false); return true; });
-  useOverlayBack(sizePickerOpen && editing, () => { setSizePickerOpen(false); return true; });
+  useOverlayBack(Boolean(entry) && editing, () => { if (saving) return false; setEditing(false); return true; });
+  useOverlayBack(Boolean(entry) && confirmDelete, () => { if (saving) return false; setConfirmDelete(false); return true; });
+  useOverlayBack(Boolean(entry) && sizePickerOpen && editing, () => { setSizePickerOpen(false); return true; });
 
   useEffect(() => {
     if (!entry) return;
