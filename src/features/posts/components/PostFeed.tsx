@@ -167,7 +167,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   };
 
   const getThreadRootId = (row: CommentRow, rows: CommentRow[]) => {
-    const byId = new Map(rows.map((item) => [item.id, item]));
+    const byId = new Map<string, CommentRow>(rows.map((item): [string, CommentRow] => [item.id, item]));
     let current = row;
     const visited = new Set<string>();
     while (current.parent_comment_id && !visited.has(current.id)) {
