@@ -16,9 +16,11 @@ export function navigate(path: string) {
   const target = new URL(path, window.location.origin);
   const next = `${target.pathname}${target.search}${target.hash}`;
   if (next === currentLocation()) return;
-  const currentIndex = Number(window.history.state?.__wsRouteIndex ?? 0);
+  const routeState = { ...(window.history.state ?? {}) };
+  delete routeState.__wsOverlayToken;
+  const currentIndex = Number(routeState.__wsRouteIndex ?? 0);
   window.history.pushState(
-    { ...(window.history.state ?? {}), __wsRouteIndex: currentIndex + 1, __wsRouteEntry: true },
+    { ...routeState, __wsRouteIndex: currentIndex + 1, __wsRouteEntry: true },
     '',
     next,
   );
