@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 
-type OverlayEntry = { token: string; onBack: () => void };
+type OverlayEntry = { token: string; onBack: () => void | boolean };
 const overlays: OverlayEntry[] = [];
 let suppressNextPop = false;
 
@@ -36,13 +36,21 @@ export function consumeOverlayBack(): boolean {
     suppressNextPop = false;
     return true;
   }
-  const top = overlays.pop();
+  const top = overlays[overlays.length - 1];
   if (!top) return false;
-  top.onBack();
+  if (top.onBack() === false) {
+    window.history.pushState(
+      { ...(window.history.state ?? {}), __wsOverlayToken: top.token },
+      '',
+      currentLocation(),
+    );
+    return true;
+  }
+  overlays.pop();
   return true;
 }
 
-function registerOverlay(token: string, onBack: () => void) {
+function registerOverlay(token: string, onBack: () => void | boolean) {
   if (overlays.some(entry => entry.token === token)) return () => undefined;
   overlays.push({ token, onBack });
   window.history.pushState(
@@ -63,7 +71,7 @@ function registerOverlay(token: string, onBack: () => void) {
 }
 
 /** Adds one browser-history layer for a real modal/preview/form, never for transient UI. */
-export function useOverlayBack(open: boolean, onBack: () => void) {
+export function useOverlayBack(open: boolean, onBack: () => void | boolean) {
   const token = useId();
   const callbackRef = useRef(onBack);
   callbackRef.current = onBack;
