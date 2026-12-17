@@ -28,12 +28,22 @@ export function navigate(path: string) {
 }
 
 export function goBack(fallbackPath: string) {
+  if (overlays.length > 0 || window.history.state?.__wsOverlayToken) {
+    window.history.back();
+    return;
+  }
   const index = Number(window.history.state?.__wsRouteIndex ?? 0);
   if (index > 0) {
     window.history.back();
     return;
   }
-  navigate(fallbackPath);
+  const target = new URL(fallbackPath, window.location.origin);
+  const next = `${target.pathname}${target.search}${target.hash}`;
+  if (next === currentLocation()) return;
+  const routeState = { ...(window.history.state ?? {}), __wsRouteIndex: 0, __wsRouteEntry: true };
+  delete routeState.__wsOverlayToken;
+  window.history.replaceState(routeState, '', next);
+  window.dispatchEvent(new CustomEvent('work-social:navigation'));
 }
 
 /** Remove closed overlay entries that have become the top of browser history. */
