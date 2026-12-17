@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { calculateWorkEntryTotal } from '../logic/workEntryCalculations';
 import { MAX_WORK_ENTRY_SIZE_LENGTH, WORK_ENTRY_SIZE_OPTIONS, normalizeWorkEntrySizes } from '../logic/workEntrySizes';
 
@@ -43,10 +44,8 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
     if (sizePickerOpen) customSizeInputRef.current?.focus();
   }, [sizePickerOpen]);
 
-  if (!open) return null;
-
   const resetAndClose = () => {
-    if (saving) return;
+    if (saving) return false;
     setItemName('');
     setSizes([]);
     setQuantity('');
@@ -57,6 +56,7 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
     setValidationError(null);
     setEntryId(crypto.randomUUID());
     onClose();
+    return true;
   };
 
   const closeSizePicker = () => {
@@ -97,6 +97,11 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
     const result = await onSave({ id: entryId, item_name: itemName, size: normalizedSizes.length ? normalizedSizes : null, quantity, rate, special_note: specialNote.trim() || null });
     if (!result.error) resetAndClose();
   };
+
+  useOverlayBack(open, resetAndClose);
+  useOverlayBack(sizePickerOpen, closeSizePicker);
+
+  if (!open) return null;
 
   const sizeSummary = sizes.length ? (sizes.length === 1 ? sizes[0] : `${sizes.length} sizes selected`) : 'Optional — Select sizes';
 
