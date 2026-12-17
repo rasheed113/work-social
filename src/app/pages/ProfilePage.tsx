@@ -48,7 +48,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         left: 50%;
         transform: translateX(-50%);
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(37,99,235,.18) 0%, rgba(34,193,220,.08) 42%, rgba(255,92,168,0) 72%);
+        background: radial-gradient(circle, rgba(37,99,235,.18) 0%, rgba(14,165,233,.08) 42%, rgba(96,165,250,0) 72%);
         pointer-events: none;
       }
       .premium-profile-page > section > section.foundation-card[style*="text-align:center"]::after {
