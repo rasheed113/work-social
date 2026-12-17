@@ -64,7 +64,7 @@ export function ExpenseManagerNavigation({ pathname, onNavigate }: ExpenseManage
       <style>{`
         .expense-manager-navigation{position:sticky;top:0;z-index:40;width:100%;box-sizing:border-box;padding:0 10px 7px}
         .expense-manager-navigation__shell{width:100%;box-sizing:border-box;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(255,255,255,.96);box-shadow:0 4px 12px rgba(15,23,42,.06),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-        .expense-manager-navigation__desktop{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:3px}
+        .expense-manager-navigation__desktop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px}
         .expense-manager-navigation__item{min-width:0;min-height:40px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 7px;border:1px solid transparent;border-radius:9px;background:transparent;color:#475569;font:inherit;font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
         .expense-manager-navigation__item:hover{background:rgba(59,130,246,.055);border-color:rgba(59,130,246,.1)}
         .expense-manager-navigation__item:focus-visible,.expense-manager-navigation__more-button:focus-visible,.expense-manager-navigation__quick-add:focus-visible{outline:2px solid rgba(37,99,235,.55);outline-offset:2px}
