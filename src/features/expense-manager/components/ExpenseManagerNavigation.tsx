@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 
 export type ExpenseManagerSection = 'overview' | 'transactions' | 'accounts' | 'categories' | 'budgets' | 'reports';
 
@@ -24,6 +25,7 @@ interface ExpenseManagerNavigationProps {
 
 export function ExpenseManagerNavigation({ pathname, onNavigate }: ExpenseManagerNavigationProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  useOverlayBack(moreOpen, () => { setMoreOpen(false); return true; });
   const moreRef = useRef<HTMLDivElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const activeSection = sectionFromPath(pathname);
