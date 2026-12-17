@@ -23,7 +23,7 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
   const [rate, setRate] = useState('');
   const [specialNote, setSpecialNote] = useState('');
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
-  const [uploadProgress, setUploadProgress] = useState<{fileIndex:number;fileCount:number;percent:number;status:'compressing'|'uploading'|'complete'}|null>(null);
+  const [uploadProgress, setUploadProgress] = useState<{fileIndex:number;fileCount:number;loaded:number;total:number;percent:number;status:'compressing'|'uploading'|'complete'}|null>(null);
   const [uploadError, setUploadError] = useState('');
   const [savedEntryId, setSavedEntryId] = useState<string|null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
