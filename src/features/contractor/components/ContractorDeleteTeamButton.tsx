@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 
 interface Props {
@@ -11,6 +12,8 @@ export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Prop
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
+
+  useOverlayBack(confirming, () => { if (deleting) return false; setConfirming(false); setError(''); return true; });
 
   const deleteTeam = async () => {
     setDeleting(true);
