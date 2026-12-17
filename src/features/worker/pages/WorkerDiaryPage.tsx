@@ -3,6 +3,7 @@ import { RecordPhotoThumbnail } from '../../../shared/attachments/RecordPhotoThu
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarDate, createCalendar, fromDate, getLocalTimeZone, parseZonedDateTime, startOfWeek, today, toCalendar } from '@internationalized/date';
 import { navigate } from '../../../app/Router';
+import { goBack, useOverlayBack } from '../../../app/navigationHistory';
 import { useCurrentWorkerProfileId } from '../hooks/useCurrentWorkerProfileId';
 import { useWorkerDiary } from '../hooks/useWorkerDiary';
 import { getWorkerDiaryPreferences, listWorkerDiaryCalendarEntries, removeWorkerDiaryPushSubscription, saveWorkerDiaryPushSubscription, updateWorkerDiaryPreferences } from '../api/diary';
@@ -63,6 +64,12 @@ export function WorkerDiaryPage() {
   const session = useCurrentWorkerProfileId(); const diary = useWorkerDiary(Boolean(session.profileId));
   const [preferences, setPreferences] = useState<WorkerDiaryPreferences | null>(null); const [view, setView] = useState<'timeline' | 'calendar'>('timeline'); const [calendarEntries, setCalendarEntries] = useState<WorkerDiaryEntry[]>([]); const [viewDate, setViewDate] = useState<CalendarDate>(() => today(getLocalTimeZone())); const [selectedDate, setSelectedDate] = useState<CalendarDate>(() => today(getLocalTimeZone()));
   const [captureOpen, setCaptureOpen] = useState(false); const [editing, setEditing] = useState<WorkerDiaryEntry | null>(null); const [viewing, setViewing] = useState<WorkerDiaryEntry | null>(null); const [deleteTarget, setDeleteTarget] = useState<WorkerDiaryEntry | null>(null); const [form, setForm] = useState<FormState>(() => makeDefaultForm()); const [message, setMessage] = useState<string | null>(null); const [notificationState, setNotificationState] = useState(() => getDiaryNotificationCapability()); const [savingNotifications, setSavingNotifications] = useState(false); const [photoFiles,setPhotoFiles]=useState<File[]>([]); const [attachments,setAttachments]=useState<RecordAttachment[]>([]); const [uploadProgress,setUploadProgress]=useState<{fileIndex:number;fileCount:number;loaded:number;total:number;percent:number;status:'compressing'|'uploading'|'complete'}|null>(null); const [uploadError,setUploadError]=useState(''); const [savedDiaryId,setSavedDiaryId]=useState<string|null>(null);
+  const activeOverlay = Boolean(captureOpen || viewing || deleteTarget);
+  useOverlayBack(activeOverlay, () => {
+    if (deleteTarget) { setDeleteTarget(null); return; }
+    if (captureOpen) { setCaptureOpen(false); setEditing(null); return; }
+    if (viewing) setViewing(null);
+  });
   useEffect(()=>{if(!viewing){setAttachments([]);return;}void listRecordAttachments('worker_diary',viewing.id).then(setAttachments).catch(()=>setAttachments([]));},[viewing?.id]);
   const timezone = preferences?.timezone ?? DEFAULT_TIMEZONE(); const calendar = preferences?.calendar_system ?? 'gregory'; const first = viewDate.set({ day: 1 }); const gridStart = startOfWeek(first, 'en-US'); const gridDates = Array.from({ length: VISIBLE_DAYS }, (_, i) => gridStart.add({ days: i })); const selectedKey = `${selectedDate.year}-${selectedDate.month}-${selectedDate.day}`;
 
@@ -81,7 +88,7 @@ export function WorkerDiaryPage() {
 
   if (session.loading) return <main style={pageStyle}><WorkSocialPremiumLoader title="Worker Diary" message="Loading your private diary…" /></main>; if (session.error || !session.profileId) return <main style={pageStyle}><p role="alert">{session.error ?? 'Authenticated Worker is unavailable.'}</p></main>;
   return <main style={pageStyle}>
-    <header style={headerStyle}><button type="button" onClick={() => navigate('/work')} style={backStyle}>← Work House</button><div style={{ flex: 1 }} /><span style={privacyStyle}>🔒 Private</span></header>
+    <header style={headerStyle}><button type="button" onClick={() => goBack('/work')} style={backStyle}>← Work House</button><div style={{ flex: 1 }} /><span style={privacyStyle}>🔒 Private</span></header>
     <section style={heroStyle}><div><div style={eyebrowStyle}>Personal organizer</div><h1 style={titleStyle}>Personal Diary</h1><p style={mutedStyle}>Private notes, tasks, ideas, journal entries and real events.</p></div></section>
     <section style={toolbarStyle}><input className="worker-diary-search" value={diary.search} onChange={e => diary.setSearch(e.target.value)} placeholder="Search your diary…" aria-label="Search your diary" style={searchStyle} /><div style={{ display: 'flex', gap: 8 }}><button type="button" onClick={() => setView('timeline')} style={view === 'timeline' ? activeTab : tabStyle}>Timeline</button><button type="button" onClick={() => setView('calendar')} style={view === 'calendar' ? activeTab : tabStyle}>Calendar</button><button type="button" onClick={() => openCreate()} style={primaryStyle}>+ Add</button></div></section>
     {message && <div role="status" style={messageStyle}>{message}<button type="button" onClick={() => setMessage(null)} style={messageClose}>×</button></div>}
