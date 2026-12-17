@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { calculateWorkEntryTotal, formatWorkDecimal } from '../logic/workEntryCalculations';
 import { MAX_WORK_ENTRY_SIZE_LENGTH, WORK_ENTRY_SIZE_OPTIONS, normalizeWorkEntrySizes, formatWorkEntrySizes } from '../logic/workEntrySizes';
 import type { WorkEntry, WorkEntryUpdateInput, WorkEntryVersion } from '../types/workEntry';
@@ -29,6 +30,11 @@ export function WorkerWorkEntryDetails({ entry, versions, versionsLoading, actio
   const [rate, setRate] = useState('');
   const [specialNote, setSpecialNote] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useOverlayBack(Boolean(entry), () => { if (saving) return false; onClose(); return true; });
+  useOverlayBack(editing, () => { if (saving) return false; setEditing(false); return true; });
+  useOverlayBack(confirmDelete, () => { if (saving) return false; setConfirmDelete(false); return true; });
+  useOverlayBack(sizePickerOpen && editing, () => { setSizePickerOpen(false); return true; });
 
   useEffect(() => {
     if (!entry) return;
