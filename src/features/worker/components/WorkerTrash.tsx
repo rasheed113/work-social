@@ -119,17 +119,41 @@ export function WorkerTrash() {
       {notice && <p role="status" style={{ ...cardStyle, margin: '0 0 14px', color: '#166534', background: '#f0fdf4' }}>{notice}</p>}
       {error && <p role="alert" style={{ ...cardStyle, margin: '0 0 14px', color: '#b91c1c' }}>{error}</p>}
 
-      {entries.length > 0 && <section className="worker-trash-empty-action">
-        <div className="worker-trash-empty-copy">
+      {entries.length > 0 && <section className="worker-trash-empty-action" aria-labelledby="worker-trash-empty-title">
+        <div className="worker-trash-empty-heading">
           <span className="worker-trash-empty-icon" aria-hidden="true">⌫</span>
-          <div><strong>Empty Work Trash</strong><p>Permanently remove all {entries.length} trashed Work Entries. This cannot be undone; audit history is retained.</p></div>
+          <div className="worker-trash-empty-title-copy">
+            <span className="worker-trash-empty-kicker">DESTRUCTIVE</span>
+            <h2 id="worker-trash-empty-title">Empty Work Trash</h2>
+            <p>Permanently remove all {entries.length} trashed Work Entries. This action cannot be undone.</p>
+          </div>
         </div>
-        {confirmEmpty ? <div className="worker-trash-empty-confirm" role="alertdialog" aria-modal="true" aria-label="Confirm empty Trash">
-          <span>Are you sure you want to permanently remove all {entries.length} entries?</span>
-          <button type="button" onClick={() => setConfirmEmpty(false)} disabled={emptying}>Cancel</button>
-          <button type="button" className="ws-destructive-action" onClick={() => void emptyTrash()} disabled={emptying}>{emptying ? 'Emptying…' : 'Confirm Empty'}</button>
-        </div> : <button className="worker-trash-empty-button" type="button" onClick={() => setConfirmEmpty(true)}>Empty Work Trash</button>}
+        <div className="worker-trash-empty-meta">
+          <div className="worker-trash-empty-count">
+            <strong>{String(entries.length).padStart(2, '0')}</strong>
+            <span>Work entries</span>
+          </div>
+          <div className="worker-trash-audit-note"><span aria-hidden="true">✓</span> Audit history retained</div>
+        </div>
+        <button className="worker-trash-empty-button" type="button" onClick={() => setConfirmEmpty(true)}>Empty Work Trash</button>
       </section>}
+      {confirmEmpty && <div className="worker-trash-confirm-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !emptying) setConfirmEmpty(false); }}>
+        <section className="worker-trash-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="worker-trash-confirm-title" aria-describedby="worker-trash-confirm-description">
+          <div className="worker-trash-confirm-icon" aria-hidden="true">!</div>
+          <span className="worker-trash-empty-kicker">PERMANENT ACTION</span>
+          <h2 id="worker-trash-confirm-title">Empty Work Trash?</h2>
+          <p id="worker-trash-confirm-description">You are about to permanently remove {entries.length} trashed Work {entries.length === 1 ? 'Entry' : 'Entries'}. This cannot be undone.</p>
+          <div className="worker-trash-confirm-summary">
+            <strong>{String(entries.length).padStart(2, '0')}</strong>
+            <span>Work entries</span>
+            <small>Audit history will be retained.</small>
+          </div>
+          <div className="worker-trash-confirm-actions">
+            <button type="button" onClick={() => setConfirmEmpty(false)} disabled={emptying}>Cancel</button>
+            <button type="button" className="ws-destructive-action" onClick={() => void emptyTrash()} disabled={emptying}>{emptying ? 'Emptying…' : 'Empty Work Trash'}</button>
+          </div>
+        </section>
+      </div>}
 
       {loading ? <section style={cardStyle}><p style={{ margin: 0, color: '#64748b' }}>Loading Trash…</p></section> : !entries.length ? <section className="worker-trash-empty-state" style={cardStyle}><span className="worker-trash-empty-state-icon" aria-hidden="true">🗑️</span><div className="worker-trash-empty-state-copy"><h2 style={{ margin: 0 }}>Work Entry Trash is empty</h2><p style={{ margin: '7px 0 0' }}>Deleted Personal Work entries will appear here and can be restored.</p></div></section> : <div style={{ display: 'grid', gap: 12 }}>
         {entries.map((entry) => <article key={entry.id} className="worker-trash-entry-card" style={cardStyle}>
