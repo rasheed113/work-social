@@ -99,7 +99,7 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
   };
 
   useOverlayBack(open, resetAndClose);
-  useOverlayBack(sizePickerOpen, closeSizePicker);
+  useOverlayBack(open && sizePickerOpen, closeSizePicker);
 
   if (!open) return null;
 
