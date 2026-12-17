@@ -16,7 +16,7 @@ export const EXPENSE_ACCOUNT_TYPES: Array<{ value: ExpenseAccountType; label: st
   { value: 'cash', label: 'Cash', icon: '💵' },
   { value: 'bank', label: 'Bank Account', icon: '🏦' },
   { value: 'wallet', label: 'Mobile Wallet', icon: '📱' },
-  { value: 'savings', label: 'Savings', icon: '🐷' },
+  { value: 'savings', label: 'Savings', icon: '💰' },
   { value: 'credit_card', label: 'Credit Card', icon: '💳' },
   { value: 'other', label: 'Other', icon: '◈' },
 ];
