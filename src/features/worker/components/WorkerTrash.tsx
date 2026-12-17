@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { emptyWorkerWorkTrash, getWorkerWorkEntryVersions, listWorkerTrash, removeWorkerWorkEntryPermanently, restoreWorkerWorkEntry } from '../api/workEntries';
+import { listWorkerFinanceTrash, restoreWorkerFinanceReceived } from '../api/finance';
+import type { FinanceReceivedRecord } from '../types/finance';
+import { useCurrentWorkerProfileId } from '../hooks/useCurrentWorkerProfileId';
 import type { WorkEntry, WorkEntryVersion } from '../types/workEntry';
 import { formatWorkDecimal } from '../logic/workEntryCalculations';
 import { formatWorkEntrySizes } from '../logic/workEntrySizes';
@@ -13,6 +16,8 @@ function formatDate(value: string) { return new Date(value).toLocaleString(undef
 
 export function WorkerTrash() {
   const [entries, setEntries] = useState<WorkEntry[]>([]);
+  const [financeEntries, setFinanceEntries] = useState<FinanceReceivedRecord[]>([]);
+  const workerSession = useCurrentWorkerProfileId();
   const [versions, setVersions] = useState<Record<string, WorkEntryVersion[]>>({});
   const [expanded, setExpanded] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -29,10 +34,11 @@ export function WorkerTrash() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const result = await listWorkerTrash();
-    if (result.error) setError(result.error.message); else setEntries(result.data);
+    const [result, financeResult] = await Promise.all([listWorkerTrash(), workerSession.profileId ? listWorkerFinanceTrash(workerSession.profileId) : Promise.resolve({ data: [] as FinanceReceivedRecord[], error: null })]);
+    if (result.error || financeResult.error) setError((result.error ?? financeResult.error)?.message ?? 'Unable to load Trash.');
+    else { setEntries(result.data); setFinanceEntries(financeResult.data); }
     setLoading(false);
-  }, []);
+  }, [workerSession.profileId]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -44,6 +50,17 @@ export function WorkerTrash() {
       setNotice('Restored to Active Work.');
       await load();
     }
+    setBusyId(null);
+  };
+
+
+  const restoreFinance = async (recordId: string) => {
+    if (!workerSession.profileId) return;
+    setBusyId(recordId);
+    setError(null);
+    const result = await restoreWorkerFinanceReceived(workerSession.profileId, recordId);
+    if (result.error) setError(result.error.message);
+    else { setNotice('Finance record restored to active Finance.'); await load(); }
     setBusyId(null);
   };
 
@@ -122,6 +139,22 @@ export function WorkerTrash() {
           {expanded === entry.id && <section style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #e2e8f0' }}><h3 style={{ margin: 0, fontSize: 14 }}>Audit History</h3>{versions[entry.id]?.length ? <div className="worker-trash-history-list" style={{ display: 'grid', gap: 7, marginTop: 8 }}>{versions[entry.id].map((version) => <div key={version.id} style={{ padding: 9, borderRadius: 10, background: '#f8fafc', fontSize: 12 }}><strong>Revision {version.revision_no}</strong> · Size: {formatWorkEntrySizes(version.size)} · {version.quantity} × {formatWorkDecimal(version.rate)} = {formatWorkDecimal(version.total)} · {formatDate(version.recorded_at)}</div>)}</div> : <p style={{ color: '#64748b', fontSize: 12 }}>No revision history is available.</p>}</section>}
         </article>)}
       </div>}
+
+      <section aria-labelledby="worker-finance-trash-heading" style={{ marginTop: 22 }}>
+        <div style={{ ...cardStyle, marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <div><h2 id="worker-finance-trash-heading" style={{ margin: 0, fontSize: 18 }}>Finance Trash</h2><p style={{ margin: '5px 0 0', color: '#64748b', fontSize: 12 }}>Deleted Received and Advance records. Restore returns them to active Finance.</p></div>
+          <strong style={{ color: '#1d4ed8' }}>{financeEntries.length}</strong>
+        </div>
+        {financeEntries.length === 0 ? <section style={cardStyle}><p style={{ margin: 0, color: '#64748b' }}>No deleted Finance records.</p></section> : <div style={{ display: 'grid', gap: 9 }}>
+          {financeEntries.map((record) => <article key={record.id} style={cardStyle}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <div><strong style={{ color: '#111827' }}>{record.entry_type === 'advance' ? 'Advance' : 'Received Payment'}</strong><div style={{ marginTop: 4, color: '#475569', fontSize: 12 }}>PKR {formatWorkDecimal(record.amount)} · {formatDate(record.received_at)}</div></div>
+              <span style={{ padding: '5px 9px', borderRadius: 999, background: '#dbeafe', color: '#1d4ed8', fontSize: 11, fontWeight: 900 }}>FINANCE</span>
+            </div>
+            <button type="button" onClick={() => void restoreFinance(record.id)} disabled={busyId === record.id} style={{ marginTop: 12, minHeight: 40, padding: '0 14px', borderRadius: 10, fontWeight: 800 }}>{busyId === record.id ? 'Restoring…' : 'Restore to Finance'}</button>
+          </article>)}
+        </div>}
+      </section>
     </main>
   );
 }
