@@ -41,11 +41,11 @@ function scheduleOverlayHistoryCleanup() {
   queueMicrotask(() => {
     cleanupScheduled = false;
     let count = 0;
-    while (overlayHistory.length && !overlayHistory[overlayHistory.length - 1].active) {
-      overlayHistory.pop();
+    while (overlayHistory.length > count && !overlayHistory[overlayHistory.length - 1 - count].active) {
       count += 1;
     }
-    if (count > 0) {
+    if (count > 0 && window.history.state?.__wsOverlayToken === overlayHistory[overlayHistory.length - 1].token) {
+      overlayHistory.splice(overlayHistory.length - count, count);
       suppressNextPop = true;
       window.history.go(-count);
     }
@@ -59,17 +59,25 @@ export function consumeOverlayBack(): boolean {
     return true;
   }
 
-  const historyEntry = overlayHistory.pop();
+  const historyEntry = overlayHistory[overlayHistory.length - 1];
   if (!historyEntry) return false;
 
   if (!historyEntry.active) {
-    scheduleOverlayHistoryCleanup();
-    return true;
+    let count = 0;
+    while (overlayHistory.length && !overlayHistory[overlayHistory.length - 1].active) {
+      overlayHistory.pop();
+      count += 1;
+    }
+    if (count > 0) {
+      suppressNextPop = true;
+      window.history.go(-count);
+    }
+    return false;
   }
 
+  overlayHistory.pop();
   const top = overlays[overlays.length - 1];
   if (!top || top.token !== historyEntry.token) {
-    historyEntry.active = false;
     if (top) {
       overlayHistory.push({ token: top.token, active: true });
       window.history.pushState(
@@ -78,7 +86,6 @@ export function consumeOverlayBack(): boolean {
         currentLocation(),
       );
     }
-    scheduleOverlayHistoryCleanup();
     return true;
   }
 
