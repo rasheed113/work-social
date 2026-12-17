@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { calculateWorkEntryTotal } from '../logic/workEntryCalculations';
 import { RecordPhotoAttachments } from '../../../shared/attachments/RecordPhotoAttachments';
 import { saveRecordAttachments } from '../../../shared/attachments/recordAttachments';
@@ -48,6 +49,9 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
   useEffect(() => {
     if (sizePickerOpen) customSizeInputRef.current?.focus();
   }, [sizePickerOpen]);
+
+  useOverlayBack(open, resetAndClose);
+  useOverlayBack(open && sizePickerOpen, closeSizePicker);
 
   if (!open) return null;
 
