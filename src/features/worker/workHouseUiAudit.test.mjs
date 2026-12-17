@@ -22,3 +22,13 @@ assert.match(entryList, /onPointerDown/, 'Work entries must support long-press s
 assert.match(entryList, /worker-entry-list__team-card/, 'Existing Team Work history grouping must remain present');
 
 console.log('Work House UI audit regression checks passed.');
+
+const financeApi = readFileSync('src/features/worker/api/finance.ts', 'utf8');
+const workApi = readFileSync('src/features/worker/api/workEntries.ts', 'utf8');
+assert.match(home, /countWorkerTrashRecords\(profileId\)/, 'Worker dashboard must load the combined Trash count for the current profile');
+assert.match(home, /worker-home__trash-badge/, 'Worker dashboard must show a dedicated Trash count badge');
+assert.match(home, /background:#DC2626/, 'Trash count badge must use the destructive red treatment');
+assert.match(financeApi, /countWorkerTrashRecords/, 'Combined Trash count API must be available');
+assert.match(financeApi, /source_payment_id.*deleted_at/s, 'Finance Trash count must include manually-created deleted Received and Advance records only');
+assert.match(workApi, /work-social:worker-trash-changed/, 'Work Trash mutations must refresh the dashboard count');
+assert.match(financeApi, /work-social:worker-trash-changed/, 'Finance Trash mutations must refresh the dashboard count');
