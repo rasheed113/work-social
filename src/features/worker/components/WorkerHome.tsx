@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { navigate } from '../../../app/Router';
 import { useWorkerWorkDashboard } from '../hooks/useWorkerWorkDashboard';
 import { listWorkerWorkEntries, trashWorkerWorkEntry } from '../api/workEntries';
+import { countWorkerTrashRecords } from '../api/finance';
 import type { WorkEntry } from '../types/workEntry';
 import { WorkerWorkEntryList } from './WorkerWorkEntryList';
 import { WorkerNewWorkEntryModal } from './WorkerNewWorkEntryModal';
@@ -25,9 +26,21 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
   const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
   const [confirmRecentTrash, setConfirmRecentTrash] = useState(false);
   const [recentTrashBusy, setRecentTrashBusy] = useState(false);
+  const [trashCount, setTrashCount] = useState(0);
   const dashboard = useWorkerWorkDashboard(profileId);
 
   const saveEntry = async (input: Parameters<typeof dashboard.createEntry>[0]) => dashboard.createEntry(input);
+
+  useEffect(() => {
+    let active = true;
+    const refreshTrashCount = async () => {
+      const result = await countWorkerTrashRecords(profileId);
+      if (active && !result.error) setTrashCount(result.count);
+    };
+    void refreshTrashCount();
+    window.addEventListener('work-social:worker-trash-changed', refreshTrashCount);
+    return () => { active = false; window.removeEventListener('work-social:worker-trash-changed', refreshTrashCount); };
+  }, [profileId]);
 
   useEffect(() => { let active = true; if (!dashboard.workerProfileId) { setRecentEntries([]); return () => { active = false; }; } void listWorkerWorkEntries(5, null, 'lifetime').then((result) => { if (active && !result.error) setRecentEntries(result.data); }); return () => { active = false; }; }, [dashboard.workerProfileId, dashboard.totals.lifetime_personal_total]);
   const toggleRecentSelection = (entryId: string) => setSelectedEntryIds((current) => current.includes(entryId) ? current.filter((id) => id !== entryId) : [...current, entryId]);
@@ -56,6 +69,8 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
         .worker-home__button--primary{border-color:rgba(79,70,229,.32);color:#fff;background:linear-gradient(145deg,#6b63e4 0%,#5148df 56%,#2563eb 100%);box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 9px 16px rgba(79,70,229,.20),0 2px 5px rgba(37,99,235,.12)}
         .worker-home__button--primary:hover{filter:brightness(1.035);box-shadow:inset 0 1px 1px rgba(255,255,255,.34),0 12px 20px rgba(79,70,229,.24),0 3px 7px rgba(37,99,235,.13)}
         .worker-home__button:disabled{opacity:.58;cursor:not-allowed;transform:none}
+        .worker-home__trash-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+        .worker-home__trash-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#DC2626;color:#fff;font-size:10px;line-height:1;font-weight:950;box-shadow:0 2px 5px rgba(220,38,38,.22)}
         .worker-home__section{position:relative;border:1px solid rgba(99,102,241,.14);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(248,250,252,.97));box-shadow:0 11px 22px rgba(15,23,42,.065),0 3px 7px rgba(15,23,42,.035),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(148,163,184,.07);isolation:isolate}
         .worker-home__section::after{content:'';position:absolute;top:0;left:14px;right:14px;height:1px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,1),rgba(99,102,241,.24),rgba(255,255,255,0));pointer-events:none}
         .worker-home__section--error{margin-bottom:14px;padding:14px;color:#b91c1c;font-size:12px;font-weight:750}
@@ -90,7 +105,7 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
         </div>
         <div className="worker-home__actions">
           <WorkerDashboardCustomize workerProfileId={dashboard.workerProfileId ?? ''} cards={defaultDashboardCards} onLayoutChange={(order, hidden) => { setDashboardOrder(order); setHiddenDashboardCards(hidden); }} />
-          <button className="worker-home__button" type="button" onClick={() => navigate('/work/trash')}>🗑️ Trash</button>
+          <button className="worker-home__button worker-home__trash-button" type="button" onClick={() => navigate('/work/trash')}>🗑️ Trash{trashCount > 0 && <span className="worker-home__trash-badge" aria-label={trashCount + ' items in Trash'}>{trashCount > 99 ? '99+' : trashCount}</span>}</button>
           <button className="worker-home__button worker-home__button--primary" type="button" onClick={() => setNewEntryOpen(true)} disabled={!dashboard.workerProfileId || dashboard.loading}>+ New Entry</button>
         </div>
       </header>
