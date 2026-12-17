@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { getWorkerDashboardPreference, saveWorkerDashboardPreference } from '../api/workerDashboardPreferences';
 
 export interface DashboardCardOption {
@@ -20,6 +21,7 @@ export function WorkerDashboardCustomize({ workerProfileId, cards, onLayoutChang
   const [draftHidden, setDraftHidden] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
+  useOverlayBack(open, () => { if (saving) return false; setOpen(false); return true; });
 
   useEffect(() => {
     if (!workerProfileId) return;
