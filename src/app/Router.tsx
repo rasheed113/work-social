@@ -20,6 +20,7 @@ import { WorkerNavigation } from '../features/worker/components/WorkerNavigation
 import { ContractorAccountPage } from '../features/contractor/pages/ContractorAccountPage';
 import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseManagerPage';
 import { consumeOverlayBack, navigate } from './navigationHistory';
+export { navigate } from './navigationHistory';
 
 type Route = 'home' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
 
