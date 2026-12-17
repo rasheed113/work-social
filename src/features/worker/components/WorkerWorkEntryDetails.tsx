@@ -4,6 +4,9 @@ import { useOverlayBack } from '../../../app/navigationHistory';
 import { calculateWorkEntryTotal, formatWorkDecimal } from '../logic/workEntryCalculations';
 import { MAX_WORK_ENTRY_SIZE_LENGTH, WORK_ENTRY_SIZE_OPTIONS, normalizeWorkEntrySizes, formatWorkEntrySizes } from '../logic/workEntrySizes';
 import type { WorkEntry, WorkEntryUpdateInput, WorkEntryVersion } from '../types/workEntry';
+import { RecordPhotoAttachments } from '../../../shared/attachments/RecordPhotoAttachments';
+import { listRecordAttachments, removeRecordAttachment, saveRecordAttachments } from '../../../shared/attachments/recordAttachments';
+import type { RecordAttachment } from '../../../shared/attachments/recordAttachments';
 
 interface WorkerWorkEntryDetailsProps {
   entry: WorkEntry | null;
@@ -30,6 +33,8 @@ export function WorkerWorkEntryDetails({ entry, versions, versionsLoading, actio
   const [rate, setRate] = useState('');
   const [specialNote, setSpecialNote] = useState('');
   const [saving, setSaving] = useState(false);
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [attachments, setAttachments] = useState<RecordAttachment[]>([]);
 
   useOverlayBack(Boolean(entry), () => { if (saving) return false; onClose(); return true; });
   useOverlayBack(Boolean(entry) && editing, () => { if (saving) return false; setEditing(false); return true; });
@@ -45,6 +50,8 @@ export function WorkerWorkEntryDetails({ entry, versions, versionsLoading, actio
     setQuantity(entry.quantity);
     setRate(entry.rate);
     setSpecialNote(entry.special_note ?? '');
+    setPhotoFiles([]);
+    void listRecordAttachments('work_entry', entry.id).then(setAttachments).catch(() => setAttachments([]));
     setEditing(false);
     setConfirmDelete(false);
   }, [entry]);
@@ -68,7 +75,7 @@ export function WorkerWorkEntryDetails({ entry, versions, versionsLoading, actio
     setSaving(true);
     const result = await onEdit(entry.id, { item_name: itemName, size: normalizedSizes.length ? normalizedSizes : null, quantity, rate, special_note: specialNote.trim() || null });
     setSaving(false);
-    if (!result.error) setEditing(false);
+    if (!result.error) { try { await saveRecordAttachments('work_entry', entry.id, photoFiles); setAttachments(await listRecordAttachments('work_entry', entry.id)); setPhotoFiles([]); setEditing(false); } catch (error) { window.alert('Entry updated, but photo upload failed: ' + (error instanceof Error ? error.message : 'Please retry.')); } }
   };
 
   const moveToTrash = async () => {
@@ -109,11 +116,13 @@ export function WorkerWorkEntryDetails({ entry, versions, versionsLoading, actio
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 700 }}>Quantity<input type="text" inputMode="decimal" value={quantity} onChange={(event) => setQuantity(event.target.value)} disabled={saving} /></label><label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 700 }}>Rate<input type="text" inputMode="decimal" value={rate} onChange={(event) => setRate(event.target.value)} disabled={saving} /></label></div>
             <div style={{ padding: 12, borderRadius: 13, background: '#f8fafc', border: '1px solid #e2e8f0' }}><strong>Live Total:</strong> {formatWorkDecimal(liveTotal)}</div>
+            <RecordPhotoAttachments files={photoFiles} onFilesChange={setPhotoFiles} existing={attachments} onRemoveExisting={async id => { const item=attachments.find(a=>a.id===id); if(item){await removeRecordAttachment(item);setAttachments(current=>current.filter(a=>a.id!==id));} }} disabled={saving} />
             <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 700 }}>Special Note<textarea value={specialNote} onChange={(event) => setSpecialNote(event.target.value)} maxLength={2000} rows={3} disabled={saving} /></label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><button type="button" onClick={() => setEditing(false)} disabled={saving} style={{ minHeight: 44, borderRadius: 12 }}>Cancel</button><button type="submit" disabled={saving} style={{ minHeight: 44, borderRadius: 12, fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Edit'}</button></div>
           </form>
         ) : (
           <>
+            <RecordPhotoAttachments files={[]} onFilesChange={() => undefined} existing={attachments} disabled />
             <dl style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, margin: '20px 0 0' }}><div><dt style={{ color: '#64748b', fontSize: 11, fontWeight: 800 }}>Size</dt><dd style={{ margin: '3px 0 0', fontWeight: 700 }}>{formatWorkEntrySizes(entry.size)}</dd></div><div><dt style={{ color: '#64748b', fontSize: 11, fontWeight: 800 }}>Quantity</dt><dd style={{ margin: '3px 0 0', fontWeight: 700 }}>{entry.quantity}</dd></div><div><dt style={{ color: '#64748b', fontSize: 11, fontWeight: 800 }}>Rate</dt><dd style={{ margin: '3px 0 0', fontWeight: 700 }}>{formatWorkDecimal(entry.rate)}</dd></div><div><dt style={{ color: '#64748b', fontSize: 11, fontWeight: 800 }}>Total</dt><dd style={{ margin: '3px 0 0', fontWeight: 900 }}>{formatWorkDecimal(entry.total)}</dd></div><div style={{ gridColumn: '1 / -1' }}><dt style={{ color: '#64748b', fontSize: 11, fontWeight: 800 }}>Date / time</dt><dd style={{ margin: '3px 0 0', fontWeight: 700 }}>{formatDate(entry.occurred_at)}</dd></div><div style={{ gridColumn: '1 / -1' }}><dt style={{ color: '#64748b', fontSize: 11, fontWeight: 800 }}>Work context</dt><dd style={{ margin: '3px 0 0', fontWeight: 700 }}>My Work</dd></div><div style={{ gridColumn: '1 / -1' }}><dt style={{ color: '#64748b', fontSize: 11, fontWeight: 800 }}>Special Note</dt><dd style={{ margin: '3px 0 0', whiteSpace: 'pre-wrap', color: entry.special_note ? '#0f172a' : '#94a3b8' }}>{entry.special_note || 'No special note.'}</dd></div></dl>
             <section style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid #e2e8f0' }} aria-labelledby="work-entry-history-title"><h3 id="work-entry-history-title" style={{ margin: 0, fontSize: 15 }}>Audit History</h3>{versionsLoading ? <p style={{ color: '#64748b', fontSize: 13 }}>Loading revision history…</p> : versions.length ? <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>{versions.map((version) => <div key={version.id} style={{ padding: 10, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0', fontSize: 12 }}><strong>Revision {version.revision_no}</strong> · Size: {formatWorkEntrySizes(version.size)} · {version.quantity} × {formatWorkDecimal(version.rate)} = {formatWorkDecimal(version.total)} · {formatDate(version.recorded_at)}</div>)}</div> : <p style={{ color: '#64748b', fontSize: 13 }}>No revision history is available.</p>}</section>
             {actionError && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, fontWeight: 700 }}>{actionError}</p>}
