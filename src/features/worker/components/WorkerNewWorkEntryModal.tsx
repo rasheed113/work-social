@@ -14,7 +14,7 @@ interface WorkerNewWorkEntryModalProps {
 }
 
 const DECIMAL_RE = /^(?:0|[1-9]\d*)(?:\.\d{1,4})?$/;
-const overlayStyle = { position: 'fixed' as const, inset: 0, zIndex: 1300, display: 'grid', placeItems: 'center', padding: 10, background: 'rgba(15,23,42,.48)', backdropFilter: 'blur(8px)' };
+const overlayStyle = { position: 'fixed' as const, top: 'var(--ws-visual-viewport-offset-top, 0px)', left: 0, right: 0, height: 'var(--ws-visual-viewport-height, 100dvh)', bottom: 'auto', zIndex: 1300, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflow: 'hidden', padding: '8px 10px', boxSizing: 'border-box' as const, background: 'rgba(15,23,42,.48)', backdropFilter: 'blur(8px)' };
 
 export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: WorkerNewWorkEntryModalProps) {
   const [entryId, setEntryId] = useState(() => crypto.randomUUID());
