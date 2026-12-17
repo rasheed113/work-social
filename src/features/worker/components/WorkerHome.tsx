@@ -33,9 +33,11 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
 
   useEffect(() => {
     let active = true;
+    let latestRequest = 0;
     const refreshTrashCount = async () => {
+      const requestId = ++latestRequest;
       const result = await countWorkerTrashRecords(profileId);
-      if (active && !result.error) setTrashCount(result.count);
+      if (active && requestId === latestRequest && !result.error) setTrashCount(result.count);
     };
     void refreshTrashCount();
     window.addEventListener('work-social:worker-trash-changed', refreshTrashCount);
