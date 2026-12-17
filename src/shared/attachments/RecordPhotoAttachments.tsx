@@ -3,6 +3,9 @@ import type { ChangeEvent } from 'react';
 import type { RecordAttachment } from './recordAttachments';
 
 type Props = {
+  uploadProgress?: { fileIndex: number; fileCount: number; percent: number; status: 'compressing' | 'uploading' | 'complete' } | null;
+  uploadError?: string;
+  onRetryUpload?: () => void;
   files: File[];
   onFilesChange: (files: File[]) => void;
   existing?: RecordAttachment[];
@@ -23,7 +26,7 @@ function Icon({ kind }: { kind: 'camera' | 'gallery' | 'plus' }) {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[kind]}</svg>;
 }
 
-export function RecordPhotoAttachments({ files, onFilesChange, existing = [], onRemoveExisting, disabled = false, maxFiles = 10 }: Props) {
+export function RecordPhotoAttachments({ files, onFilesChange, existing = [], onRemoveExisting, disabled = false, maxFiles = 10, uploadProgress = null, uploadError = '', onRetryUpload }: Props) {
   const [error, setError] = useState('');
   const [viewer, setViewer] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -107,6 +110,18 @@ export function RecordPhotoAttachments({ files, onFilesChange, existing = [], on
         </div>
       )}
 
+      {uploadProgress && <div role="status" style={{ display: 'grid', gap: 6 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#334155', fontSize: 12, fontWeight: 800 }}>
+          <span>{uploadProgress.status === 'compressing' ? 'Compressing photo…' : uploadProgress.status === 'complete' ? 'Photo uploaded' : 'Uploading photos…'}</span>
+          <span>{uploadProgress.fileIndex} of {uploadProgress.fileCount} · {uploadProgress.percent}%</span>
+        </div>
+        <div style={{ height: 8, overflow: 'hidden', borderRadius: 99, background: '#dbeafe' }}>
+          <div style={{ width: uploadProgress.percent + '%', height: '100%', borderRadius: 99, background: '#2563eb', transition: 'width 120ms linear' }} />
+        </div>
+      </div>}
+      {uploadError && <div role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 10, borderRadius: 11, background: '#fff1f2', color: '#be123c', fontSize: 12, fontWeight: 700 }}>
+        <span>{uploadError}</span>{onRetryUpload && <button type="button" onClick={onRetryUpload} style={{ border: 0, borderRadius: 8, padding: '7px 10px', background: '#be123c', color: '#fff', fontWeight: 850 }}>Retry upload</button>}
+      </div>}
       {error && (
         <p role="alert" style={{ margin: 0, padding: '10px 12px', border: '1px solid #fecaca', borderRadius: 11, background: '#fff1f2', color: '#be123c', fontSize: 12, fontWeight: 700 }}>
           {error}
