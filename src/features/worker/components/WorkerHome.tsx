@@ -1,7 +1,10 @@
-import { useState } from 'react';
-import { countActiveWorkerWorkEntries, trashAllWorkerWorkEntries } from '../api/workEntries';
+import { useEffect, useState } from 'react';
 import { navigate } from '../../../app/Router';
 import { useWorkerWorkDashboard } from '../hooks/useWorkerWorkDashboard';
+import { listWorkerWorkEntries, trashWorkerWorkEntry } from '../api/workEntries';
+import { countWorkerTrashRecords } from '../api/finance';
+import type { WorkEntry } from '../types/workEntry';
+import { WorkerWorkEntryList } from './WorkerWorkEntryList';
 import { WorkerNewWorkEntryModal } from './WorkerNewWorkEntryModal';
 import { WorkerWorkSummaryCards } from './WorkerWorkSummaryCards';
 import { WorkerDashboardCustomize } from './WorkerDashboardCustomize';
@@ -17,38 +20,34 @@ const defaultDashboardCards = [
 
 export function WorkerHome({ profileId }: WorkerHomeProps) {
   const [newEntryOpen, setNewEntryOpen] = useState(false);
-  const [confirmTrashAll, setConfirmTrashAll] = useState(false);
-  const [trashingAll, setTrashingAll] = useState(false);
-  const [trashAllMessage, setTrashAllMessage] = useState<string | null>(null);
-  const [trashAllError, setTrashAllError] = useState<string | null>(null);
-  const [activeEntryCount, setActiveEntryCount] = useState<number | null>(null);
   const [dashboardOrder, setDashboardOrder] = useState(defaultDashboardCards.map(card => card.id));
   const [hiddenDashboardCards, setHiddenDashboardCards] = useState<string[]>([]);
+  const [recentEntries, setRecentEntries] = useState<WorkEntry[]>([]);
+  const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
+  const [confirmRecentTrash, setConfirmRecentTrash] = useState(false);
+  const [recentTrashBusy, setRecentTrashBusy] = useState(false);
+  const [trashCount, setTrashCount] = useState(0);
   const dashboard = useWorkerWorkDashboard(profileId);
 
   const saveEntry = async (input: Parameters<typeof dashboard.createEntry>[0]) => dashboard.createEntry(input);
 
-  const openDeleteAllConfirmation = async () => {
-    setTrashAllError(null); setTrashAllMessage(null); setActiveEntryCount(null);
-    const result = await countActiveWorkerWorkEntries();
-    if (result.error) { setTrashAllError('Could not load your active Work Entry count. Please try again.'); return; }
-    setActiveEntryCount(result.count ?? 0); setConfirmTrashAll(true);
-  };
+  useEffect(() => {
+    let active = true;
+    let latestRequest = 0;
+    const refreshTrashCount = async () => {
+      const requestId = ++latestRequest;
+      const result = await countWorkerTrashRecords(profileId);
+      if (active && requestId === latestRequest && !result.error) setTrashCount(result.count);
+    };
+    void refreshTrashCount();
+    window.addEventListener('work-social:worker-trash-changed', refreshTrashCount);
+    return () => { active = false; window.removeEventListener('work-social:worker-trash-changed', refreshTrashCount); };
+  }, [profileId]);
 
-  const moveAllToTrash = async () => {
-    setTrashingAll(true); setTrashAllError(null); setTrashAllMessage(null);
-    try {
-      const result = await trashAllWorkerWorkEntries();
-      if (result.error) throw result.error;
-      const count = Number(result.data ?? 0);
-      setTrashAllMessage(count > 0 ? `${count} Work ${count === 1 ? 'entry has' : 'entries have'} been moved to Trash. You can restore ${count === 1 ? 'it' : 'them'} anytime from Trash.` : 'There are no active Work Entries to move to Trash.');
-      setConfirmTrashAll(false);
-      await dashboard.reload();
-    } catch (error) {
-      console.error('Move all Personal Work entries to Trash failed.', error);
-      setTrashAllError('Could not move your Work Entries to Trash. Please try again. Your entries have not been confirmed as moved.');
-    } finally { setTrashingAll(false); }
-  };
+  useEffect(() => { let active = true; if (!dashboard.workerProfileId) { setRecentEntries([]); return () => { active = false; }; } void listWorkerWorkEntries(5, null, 'lifetime').then((result) => { if (active && !result.error) setRecentEntries(result.data); }); return () => { active = false; }; }, [dashboard.workerProfileId, dashboard.totals.lifetime_personal_total]);
+  const toggleRecentSelection = (entryId: string) => setSelectedEntryIds((current) => current.includes(entryId) ? current.filter((id) => id !== entryId) : [...current, entryId]);
+  const moveRecentToTrash = async () => { if (!selectedEntryIds.length || recentTrashBusy) return; setRecentTrashBusy(true); let failed = 0; for (const id of selectedEntryIds) { const result = await trashWorkerWorkEntry(id); if (result.error) failed += 1; } setRecentTrashBusy(false); setConfirmRecentTrash(false); setSelectedEntryIds([]); const refreshed = await listWorkerWorkEntries(5, null, 'lifetime'); if (!refreshed.error) setRecentEntries(refreshed.data); await dashboard.reload(); if (failed) setSelectedEntryIds([]); };
+
 
   return (
     <main className="worker-home" style={{ width: '100%', maxWidth: 1080, margin: '0 auto', padding: 'clamp(16px, 3vw, 28px) clamp(10px, 2.5vw, 20px) 104px', boxSizing: 'border-box' }}>
@@ -72,6 +71,8 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
         .worker-home__button--primary{border-color:rgba(79,70,229,.32);color:#fff;background:linear-gradient(145deg,#6b63e4 0%,#5148df 56%,#2563eb 100%);box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 9px 16px rgba(79,70,229,.20),0 2px 5px rgba(37,99,235,.12)}
         .worker-home__button--primary:hover{filter:brightness(1.035);box-shadow:inset 0 1px 1px rgba(255,255,255,.34),0 12px 20px rgba(79,70,229,.24),0 3px 7px rgba(37,99,235,.13)}
         .worker-home__button:disabled{opacity:.58;cursor:not-allowed;transform:none}
+        .worker-home__trash-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+        .worker-home__trash-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#DC2626;color:#fff;font-size:10px;line-height:1;font-weight:950;box-shadow:0 2px 5px rgba(220,38,38,.22)}
         .worker-home__section{position:relative;border:1px solid rgba(99,102,241,.14);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(248,250,252,.97));box-shadow:0 11px 22px rgba(15,23,42,.065),0 3px 7px rgba(15,23,42,.035),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(148,163,184,.07);isolation:isolate}
         .worker-home__section::after{content:'';position:absolute;top:0;left:14px;right:14px;height:1px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,1),rgba(99,102,241,.24),rgba(255,255,255,0));pointer-events:none}
         .worker-home__section--error{margin-bottom:14px;padding:14px;color:#b91c1c;font-size:12px;font-weight:750}
@@ -106,16 +107,12 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
         </div>
         <div className="worker-home__actions">
           <WorkerDashboardCustomize workerProfileId={dashboard.workerProfileId ?? ''} cards={defaultDashboardCards} onLayoutChange={(order, hidden) => { setDashboardOrder(order); setHiddenDashboardCards(hidden); }} />
-          <button className="worker-home__button" type="button" onClick={() => navigate('/work/trash')}>🗑️ Trash</button>
-          <button className="worker-home__button ws-destructive-action" type="button" onClick={() => void openDeleteAllConfirmation()} disabled={!dashboard.workerProfileId || dashboard.loading || trashingAll}>Delete All (Move to Trash)</button>
+          <button className="worker-home__button worker-home__trash-button" type="button" onClick={() => navigate('/work/trash')}>🗑️ Trash{trashCount > 0 && <span className="worker-home__trash-badge" aria-label={trashCount + ' items in Trash'}>{trashCount > 99 ? '99+' : trashCount}</span>}</button>
           <button className="worker-home__button worker-home__button--primary" type="button" onClick={() => setNewEntryOpen(true)} disabled={!dashboard.workerProfileId || dashboard.loading}>+ New Entry</button>
         </div>
       </header>
 
       {dashboard.error && <p className="worker-home__section worker-home__section--error" role="alert">{dashboard.error}</p>}
-      {trashAllMessage && <p className="worker-home__section" role="status" style={{marginBottom:14,padding:14,color:'#166534',background:'#f0fdf4'}}>{trashAllMessage} <button type="button" className="worker-home__card-button" onClick={() => navigate('/work/trash')}>Open Trash</button></p>}
-      {trashAllError && <p className="worker-home__section worker-home__section--error" role="alert">{trashAllError}</p>}
-      {confirmTrashAll && <section className="worker-home__section" role="alertdialog" aria-modal="true" aria-labelledby="worker-delete-all-title" style={{marginBottom:14,padding:16,borderColor:'#fbbf24'}}><h2 id="worker-delete-all-title" style={{margin:0,fontSize:17}}>Move all active Personal Work entries to Trash?</h2><p className="worker-home__section-copy">This will move {activeEntryCount ?? 'all'} active Personal Work entries to recoverable Trash. It does not permanently delete them. You can restore entries later.</p><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}><button className="worker-home__button" type="button" onClick={() => setConfirmTrashAll(false)} disabled={trashingAll}>Cancel</button><button className="worker-home__button ws-destructive-action" type="button" onClick={() => void moveAllToTrash()} disabled={trashingAll}>{trashingAll ? 'Moving to Trash…' : 'Confirm Delete All'}</button></div></section>}
 
       {!dashboard.loading && !dashboard.workerProfileId && !dashboard.error ? (
         <section className="worker-home__section worker-home__setup">
@@ -126,6 +123,12 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
       ) : (
         <>
           <WorkerWorkSummaryCards totals={dashboard.totals} periodLabels={dashboard.periodLabels} onOpenHistory={(period) => navigate(period === 'lifetime' ? '/work/history' : `/work/history?period=${period}`)} cardOrder={dashboardOrder} hiddenCards={hiddenDashboardCards} />
+          <section className="worker-home__section" aria-labelledby="worker-home-recent-heading" style={{padding:15,marginTop:14}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:10}}><div><h2 id="worker-home-recent-heading" style={{margin:0,fontSize:16}}>Recent Personal Work Entries</h2><p className="worker-home__section-copy">Long-press an entry to select multiple records. Team Work is excluded from selection.</p></div><button className="worker-home__card-button" type="button" style={{marginTop:0}} onClick={() => navigate('/work/history')}>View All</button></div>
+            {selectedEntryIds.length > 0 && <div role="toolbar" aria-label="Selected dashboard Work Entries" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:9,marginBottom:9,border:'1px solid #bfdbfe',borderRadius:11,background:'#eff6ff'}}><strong style={{color:'#1d4ed8',fontSize:12}}>{selectedEntryIds.length} selected</strong><div style={{display:'flex',gap:7}}><button type="button" className="worker-home__button" onClick={() => setSelectedEntryIds([])}>Cancel</button><button type="button" className="worker-home__button ws-destructive-action" onClick={() => setConfirmRecentTrash(true)}>Move to Trash</button></div></div>}
+            {recentEntries.length ? <WorkerWorkEntryList entries={recentEntries} selectedIds={selectedEntryIds} onSelect={toggleRecentSelection} onOpen={() => navigate('/work/history')} /> : <p className="worker-home__section-copy">No active Personal Work entries yet.</p>}
+          </section>
+
 
           <div className="worker-home__resource-grid">
             <section className="worker-home__section worker-home__resource worker-home__resource--team" aria-labelledby="worker-home-team">
@@ -168,6 +171,7 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
         </>
       )}
 
+      {confirmRecentTrash && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !recentTrashBusy) setConfirmRecentTrash(false); }} style={{position:'fixed',inset:0,zIndex:1400,display:'grid',placeItems:'center',padding:18,background:'rgba(15,23,42,.48)'}}><section role="alertdialog" aria-modal="true" aria-labelledby="home-bulk-trash-title" style={{width:'100%',maxWidth:380,padding:18,borderRadius:16,background:'#fff',border:'1px solid #dbeafe',boxShadow:'0 20px 50px rgba(15,23,42,.2)'}}><h2 id="home-bulk-trash-title" style={{margin:0,fontSize:17,color:'#111827'}}>Move {selectedEntryIds.length} entries to Trash?</h2><p style={{color:'#475569',fontSize:13,lineHeight:1.5}}>Selected Personal Work entries can be restored later. Team Work is not affected.</p><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><button type="button" className="worker-home__button" onClick={() => setConfirmRecentTrash(false)} disabled={recentTrashBusy}>Cancel</button><button type="button" className="worker-home__button ws-destructive-action" onClick={() => void moveRecentToTrash()} disabled={recentTrashBusy}>{recentTrashBusy?'Moving…':'Move to Trash'}</button></div></section></div>}
       <WorkerNewWorkEntryModal open={newEntryOpen} saving={dashboard.saving} onClose={() => setNewEntryOpen(false)} onSave={saveEntry} />
     </main>
   );

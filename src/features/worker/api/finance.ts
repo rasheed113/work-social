@@ -56,5 +56,49 @@ export async function listWorkerFinanceHistoryBatch(profileId: string, filter: F
 export async function listWorkerFinanceReceived(profileId: string) { const workerResult = await resolveWorkerProfileId(profileId); if (workerResult.error || !workerResult.data) return { data: [], error: workerResult.error ?? new Error('Worker Identity is unavailable.') }; const result = await supabase.from('worker_finance_received').select(RECEIVED_COLUMNS).eq('worker_profile_id', workerResult.data).is('deleted_at', null).is('source_payment_id', null).order('received_at', { ascending: false }).order('id', { ascending: false }).returns<ReceivedRow[]>(); return { data: result.data?.map(normalizeReceived) ?? [], error: result.error }; }
 export async function createWorkerFinanceReceived(profileId: string, entryType: FinanceReceivedType, amount: string) { const workerResult = await resolveWorkerProfileId(profileId); if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') }; const result = await supabase.from('worker_finance_received').insert({ worker_profile_id: workerResult.data, entry_type: entryType, amount: canonicalizeWorkDecimal(amount) }).select(RECEIVED_COLUMNS).single<ReceivedRow>(); return { data: result.data ? normalizeReceived(result.data) : null, error: result.error }; }
 export async function updateWorkerFinanceReceived(profileId: string, id: string, entryType: FinanceReceivedType, amount: string) { const workerResult = await resolveWorkerProfileId(profileId); if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') }; const result = await supabase.from('worker_finance_received').update({ entry_type: entryType, amount: canonicalizeWorkDecimal(amount) }).eq('id', id).eq('worker_profile_id', workerResult.data).is('deleted_at', null).select(RECEIVED_COLUMNS).single<ReceivedRow>(); return { data: result.data ? normalizeReceived(result.data) : null, error: result.error }; }
-export async function softDeleteWorkerFinanceReceived(profileId: string, id: string) { const workerResult = await resolveWorkerProfileId(profileId); if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') }; const result = await supabase.from('worker_finance_received').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('worker_profile_id', workerResult.data).is('deleted_at', null).select(RECEIVED_COLUMNS).single<ReceivedRow>(); return { data: result.data ? normalizeReceived(result.data) : null, error: result.error }; }
-export async function restoreWorkerFinanceReceived(profileId: string, id: string) { const workerResult = await resolveWorkerProfileId(profileId); if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') }; const result = await supabase.from('worker_finance_received').update({ deleted_at: null }).eq('id', id).eq('worker_profile_id', workerResult.data).not('deleted_at', 'is', null).select(RECEIVED_COLUMNS).single<ReceivedRow>(); return { data: result.data ? normalizeReceived(result.data) : null, error: result.error }; }
+export async function softDeleteWorkerFinanceReceived(profileId: string, id: string) { const workerResult = await resolveWorkerProfileId(profileId); if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') }; const result = await supabase.from('worker_finance_received').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('worker_profile_id', workerResult.data).is('deleted_at', null).select(RECEIVED_COLUMNS).single<ReceivedRow>(); if (!result.error && typeof window !== 'undefined') window.dispatchEvent(new Event('work-social:worker-trash-changed')); return { data: result.data ? normalizeReceived(result.data) : null, error: result.error }; }
+export async function restoreWorkerFinanceReceived(profileId: string, id: string) { const workerResult = await resolveWorkerProfileId(profileId); if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') }; const result = await supabase.from('worker_finance_received').update({ deleted_at: null }).eq('id', id).eq('worker_profile_id', workerResult.data).not('deleted_at', 'is', null).select(RECEIVED_COLUMNS).single<ReceivedRow>(); if (!result.error && typeof window !== 'undefined') window.dispatchEvent(new Event('work-social:worker-trash-changed')); return { data: result.data ? normalizeReceived(result.data) : null, error: result.error }; }
+
+/** Finance Trash contains only this worker's manually-created payment/advance ledger rows. */
+export async function listWorkerFinanceTrash(profileId: string) {
+  const workerResult = await resolveWorkerProfileId(profileId);
+  if (workerResult.error || !workerResult.data) return { data: [] as FinanceReceivedRecord[], error: workerResult.error ?? new Error('Worker Identity is unavailable.') };
+  const result = await supabase.from('worker_finance_received').select(RECEIVED_COLUMNS).eq('worker_profile_id', workerResult.data).is('source_payment_id', null).not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).order('id', { ascending: false }).returns<ReceivedRow[]>();
+  return { data: result.data?.map(normalizeReceived) ?? [], error: result.error };
+}
+
+
+/** Exact combined count for the signed-in worker's recoverable Personal Work and Finance Trash. */
+export async function countWorkerTrashRecords(profileId: string): Promise<{ count: number; error: Error | null }> {
+  const workerResult = await resolveWorkerProfileId(profileId);
+  if (workerResult.error || !workerResult.data) return { count: 0, error: workerResult.error ?? new Error('Worker Identity is unavailable.') };
+  const workerProfileId = workerResult.data;
+  const [workResult, financeResult] = await Promise.all([
+    supabase.from('work_entries').select('id', { count: 'exact', head: true }).eq('worker_profile_id', workerProfileId).eq('work_context', 'my_work').eq('lifecycle_state', 'trashed'),
+    supabase.from('worker_finance_received').select('id', { count: 'exact', head: true }).eq('worker_profile_id', workerProfileId).is('source_payment_id', null).not('deleted_at', 'is', null),
+  ]);
+  const error = workResult.error ?? financeResult.error;
+  return { count: (workResult.count ?? 0) + (financeResult.count ?? 0), error };
+}
+
+
+/** Permanently delete only this worker's own manually-created Finance Trash record. */
+export async function removeWorkerFinanceReceivedPermanently(profileId: string, id: string) {
+  const workerResult = await resolveWorkerProfileId(profileId);
+  if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') };
+  const result = await supabase.rpc('permanently_delete_worker_finance_trash', { p_record_id: id });
+  if (result.error) return { data: null, error: result.error };
+  if (result.data !== 1) return { data: null, error: new Error('Finance record was not found in Trash or is no longer removable.') };
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('work-social:worker-trash-changed'));
+  return { data: { id }, error: null };
+}
+
+/** Permanently empty only this worker's manually-created Finance Trash records. */
+export async function emptyWorkerFinanceTrash(profileId: string) {
+  const workerResult = await resolveWorkerProfileId(profileId);
+  if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') };
+  const result = await supabase.rpc('permanently_delete_worker_finance_trash', { p_record_id: null });
+  if (result.error) return { data: null, error: result.error };
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('work-social:worker-trash-changed'));
+  return { data: { deletedCount: Number(result.data ?? 0) }, error: null };
+}

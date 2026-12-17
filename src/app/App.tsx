@@ -29,6 +29,41 @@ export function App() {
   const [initializing, setInitializing] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [accountMode, setAccountMode] = useState<WorkAccountMode>('contract');
+  // Keep CSS overlays aligned to the Android/iOS visual viewport when the keyboard opens.
+  useEffect(() => {
+    const root = document.documentElement;
+    const viewport = window.visualViewport;
+    const revealFocusedField = () => {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement)) return;
+      const modal = active.closest('.ws-keyboard-scroll-space');
+      if (!modal) return;
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (document.activeElement === active) active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        });
+      });
+    };
+    const syncViewport = () => {
+      const height = viewport?.height ?? window.innerHeight;
+      root.style.setProperty('--ws-visual-viewport-height', `${height}px`);
+      root.style.setProperty('--ws-visual-viewport-offset-top', `${viewport?.offsetTop ?? 0}px`);
+      if (height < window.innerHeight - 100) revealFocusedField();
+    };
+    syncViewport();
+    document.addEventListener('focusin', revealFocusedField, true);
+    viewport?.addEventListener('resize', syncViewport);
+    viewport?.addEventListener('scroll', syncViewport);
+    window.addEventListener('resize', syncViewport);
+    return () => {
+      document.removeEventListener('focusin', revealFocusedField, true);
+      viewport?.removeEventListener('resize', syncViewport);
+      viewport?.removeEventListener('scroll', syncViewport);
+      window.removeEventListener('resize', syncViewport);
+      root.style.removeProperty('--ws-visual-viewport-height');
+      root.style.removeProperty('--ws-visual-viewport-offset-top');
+    };
+  }, []);
   useEffect(() => { if (!session?.user.id) return; const profileId = session.user.id; let active = true; let modeSyncVersion = 0; const syncMode = async () => { const version = ++modeSyncVersion; const saved = getLastAccountMode(profileId); const [worker, contractor] = await Promise.all([supabase.from('worker_profiles').select('worker_type').eq('profile_id', profileId).maybeSingle<{ worker_type: 'salary_person' | 'contract' }>(), supabase.from('contractor_accounts').select('profile_id').eq('profile_id', profileId).maybeSingle<{ profile_id: string }>()]); if (!active || version !== modeSyncVersion) return; const available = new Set<string>(); if (worker.data?.worker_type) available.add(worker.data.worker_type); if (contractor.data) available.add('contractor'); const savedMode: WorkAccountMode | null = saved === 'salary_person' || saved === 'contract' || saved === 'contractor' ? saved : null; const routeMode: WorkAccountMode | null = window.location.pathname.startsWith('/work/contractor') ? 'contractor' : null; const selected: WorkAccountMode = savedMode && available.has(savedMode) ? savedMode : routeMode && available.has(routeMode) ? routeMode : worker.data?.worker_type ?? (contractor.data ? 'contractor' : 'contract'); setAccountMode(selected); }; void syncMode(); const onModeChange = (event: Event) => { const detail = (event as CustomEvent<{ profileId?: string; mode?: WorkAccountMode }>).detail; if (!detail?.profileId || detail.profileId !== profileId) return; if (detail.mode === 'salary_person' || detail.mode === 'contract' || detail.mode === 'contractor') { modeSyncVersion += 1; setAccountMode(detail.mode); return; } void syncMode(); }; window.addEventListener('work-social:account-mode-changed', onModeChange); return () => { active = false; window.removeEventListener('work-social:account-mode-changed', onModeChange); }; }, [session?.user.id]);
   useEffect(() => {
     let active = true;

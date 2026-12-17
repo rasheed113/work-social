@@ -9,10 +9,14 @@ const edge = read('../../../supabase/functions/work-social-ai-smart/index.ts');
 const migration = read('../../../supabase/migrations/20261215150000_trash_all_worker_work_entries.sql');
 
 assert.match(api, /trashAllWorkerWorkEntries\(\)\s*\{\s*return supabase\.rpc\('trash_all_worker_work_entries'\)/);
-assert.match(api, /trashWorkerWorkEntry\(entryId: string\)\s*\{\s*return supabase\.rpc\('trash_worker_work_entry'/);
-assert.match(home, /Delete All \(Move to Trash\)/);
-assert.match(home, /countActiveWorkerWorkEntries/);
-assert.match(home, /recoverable Trash/);
+assert.match(api, /trashWorkerWorkEntry\(entryId: string\)\s*\{\s*const result = await supabase\.rpc\('trash_worker_work_entry'[\s\S]*?if \(!result\.error\) notifyWorkerTrashChanged\(\);\s*return result;/);
+assert.doesNotMatch(home, /Delete All \(Move to Trash\)/);
+assert.match(home, /selectedEntryIds/);
+assert.match(home, /moveRecentToTrash/);
+assert.match(home, /trashWorkerWorkEntry/);
+
+assert.match(home, /Selected Personal Work entries can be restored later/);
+assert.match(home, /confirmRecentTrash/);
 assert.match(details, /onTrash\(entry\.id\)/);
 assert.match(migration, /security definer/i);
 assert.match(migration, /auth\.uid\(\)/);
@@ -23,5 +27,5 @@ assert.match(edge, /delete_all_my_work_entries/);
 assert.match(edge, /trash_all_worker_work_entries/);
 assert.match(edge, /directDeleteConfirm/);
 assert.match(edge, /attempt<3/);
-assert.match(edge, /AI busy hai, Delete All button se try karein/);
+assert.match(edge, /AI busy hai\. Work House ya Work History mein entries ko long-press karke select karein, phir Move to Trash use karein\./);
 console.log('Work deletion independent-of-Gemini regression checks passed.');
