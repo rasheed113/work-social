@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
 
@@ -106,6 +107,7 @@ export function ContractorTeamListMenu({ profileId }: Props) {
     };
   }, [open, profileId]);
 
+  useOverlayBack(open && Boolean(anchor), () => { setOpen(false); return true; });
   if (!open || !anchor) return null;
 
   const panel = (
