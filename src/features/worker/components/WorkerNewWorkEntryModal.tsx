@@ -173,7 +173,7 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
         @media (min-width: 700px) { .work-size-picker-backdrop { align-items: center; padding: 18px; } .work-size-picker-panel { max-width: 460px; border-radius: 24px; padding: 12px 18px 18px; box-shadow: 0 24px 70px rgba(15,23,42,.24); } }\
         @media (prefers-reduced-motion: reduce) { .work-size-picker-backdrop, .work-size-picker-panel, .work-size-option { animation: none; transition: none; } }\
       `}</style>
-      <section className="new-entry-surface" role="dialog" aria-modal="true" aria-labelledby="new-work-entry-title">
+      <section className="new-entry-surface ws-keyboard-scroll-space" role="dialog" aria-modal="true" aria-labelledby="new-work-entry-title">
         <header className="new-entry-header"><div><div className="new-entry-kicker">My Work</div><h2 id="new-work-entry-title" className="new-entry-title">New Entry</h2></div><button type="button" onClick={resetAndClose} disabled={saving} aria-label="Close New Entry" className="new-entry-close">×</button></header>
         <form onSubmit={submit} style={{ display: 'grid' }}>
           <label className="new-entry-field"><span className="new-entry-field-label">Work context</span><div className="new-entry-context">My Work</div></label>
