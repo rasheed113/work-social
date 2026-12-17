@@ -88,8 +88,9 @@ export function WorkerTrash() {
       workerSession.profileId ? emptyWorkerFinanceTrash(workerSession.profileId) : Promise.resolve({ data: null, error: null }),
     ]);
     if (workResult.error || financeResult.error) {
-      setError([workResult.error?.message, financeResult.error?.message].filter(Boolean).join(' Finance/Work Trash may have been partially emptied. Refreshing the list…'));
+      const failureMessage = [workResult.error?.message, financeResult.error?.message].filter(Boolean).join(' | ');
       await load();
+      setError('Some Trash records could not be removed. The list has been refreshed; check which records remain. ' + failureMessage);
     } else {
       setNotice('All Work and Finance Trash records were permanently removed. Work audit history was retained.');
       setConfirmEmpty(false);
