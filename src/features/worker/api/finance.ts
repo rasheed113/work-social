@@ -80,3 +80,35 @@ export async function countWorkerTrashRecords(profileId: string): Promise<{ coun
   const error = workResult.error ?? financeResult.error;
   return { count: (workResult.count ?? 0) + (financeResult.count ?? 0), error };
 }
+
+
+/** Permanently delete one manually-created Finance Trash record owned by this worker. */
+export async function removeWorkerFinanceReceivedPermanently(profileId: string, id: string) {
+  const workerResult = await resolveWorkerProfileId(profileId);
+  if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') };
+  const result = await supabase.from('worker_finance_received')
+    .delete()
+    .eq('id', id)
+    .eq('worker_profile_id', workerResult.data)
+    .is('source_payment_id', null)
+    .not('deleted_at', 'is', null)
+    .select('id')
+    .maybeSingle<{ id: string }>();
+  if (!result.error && !result.data) return { data: null, error: new Error('Finance record was not found in Trash or is no longer removable.') };
+  if (!result.error && typeof window !== 'undefined') window.dispatchEvent(new Event('work-social:worker-trash-changed'));
+  return { data: result.data, error: result.error };
+}
+
+/** Permanently empty only this worker's manually-created Finance Trash records. */
+export async function emptyWorkerFinanceTrash(profileId: string) {
+  const workerResult = await resolveWorkerProfileId(profileId);
+  if (workerResult.error || !workerResult.data) return { data: null, error: workerResult.error ?? new Error('Worker Identity is unavailable.') };
+  const result = await supabase.from('worker_finance_received')
+    .delete()
+    .eq('worker_profile_id', workerResult.data)
+    .is('source_payment_id', null)
+    .not('deleted_at', 'is', null)
+    .select('id');
+  if (!result.error && typeof window !== 'undefined') window.dispatchEvent(new Event('work-social:worker-trash-changed'));
+  return { data: result.data, error: result.error };
+}
