@@ -1,6 +1,7 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../../app/Router';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 
 type Period='today'|'week'|'month'|'all';
@@ -22,6 +23,11 @@ export function ContractorTeamFinancePage({teamNumber}:{teamNumber:string}){
  const [selected,setSelected]=useState<Worker|null>(null),[mode,setMode]=useState<'payment'|'work'|null>(null),[detailPeriod,setDetailPeriod]=useState<Period>('all'),[detail,setDetail]=useState(zero),[payments,setPayments]=useState<Payment[]>([]),[works,setWorks]=useState<Work[]>([]),[payables,setPayables]=useState<Payable[]>([]),[message,setMessage]=useState(''),[saving,setSaving]=useState(false);
  const [menu,setMenu]=useState<string|null>(null),[editPayment,setEditPayment]=useState<Payment|null>(null),[deletePayment,setDeletePayment]=useState<Payment|null>(null),[editAmount,setEditAmount]=useState(''),[editNote,setEditNote]=useState(''),[actionBusy,setActionBusy]=useState(false),[actionMessage,setActionMessage]=useState('');
  const [payableId,setPayableId]=useState(''),[amount,setAmount]=useState(''),[note,setNote]=useState('');
+ useOverlayBack(Boolean(selected && mode), () => { if (saving) return false; setSelected(null); setMode(null); return true; });
+ useOverlayBack(Boolean(menu), () => { setMenu(null); return true; });
+ useOverlayBack(Boolean(editPayment), () => { if (actionBusy) return false; setEditPayment(null); return true; });
+ useOverlayBack(Boolean(deletePayment), () => { if (actionBusy) return false; setDeletePayment(null); return true; });
+ useOverlayBack(Boolean(actionMessage && !editPayment && !deletePayment), () => { setActionMessage(''); return true; });
  const range=useMemo(()=>bounds(period),[period]);
  const load=async()=>{setLoading(true);setError('');const contextResult=await supabase.rpc('get_contractor_team_finance_context',{p_team_id:Number(teamNumber)});if(contextResult.error||!contextResult.data?.[0]){setTeamId(null);setTeamContext(null);setError(contextResult.error?.message||'This Team Finance workspace is unavailable or unauthorized.');setLoading(false);return}const context=contextResult.data[0] as TeamContext;setTeamId(context.team_id);setTeamContext(context);const [s,w]=await Promise.all([supabase.rpc('get_contractor_team_finance_summary_by_team_id',{p_team_id:context.team_id,p_start:range.start,p_end:range.end}),supabase.rpc('get_contractor_team_finance_workers_by_team_id',{p_team_id:context.team_id,p_start:range.start,p_end:range.end})]);if(s.error||w.error){setError(s.error?.message||w.error?.message||'Unable to load Team Finance.');setLoading(false);return}setSummary((s.data?.[0] as Finance)||zero);setWorkers((w.data||[]) as Worker[]);setLoading(false)};
  useEffect(()=>{void load()},[range.start,range.end,teamNumber]);
