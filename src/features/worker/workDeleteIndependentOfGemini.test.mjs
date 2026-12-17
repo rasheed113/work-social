@@ -15,7 +15,8 @@ assert.match(home, /selectedEntryIds/);
 assert.match(home, /moveRecentToTrash/);
 assert.match(home, /trashWorkerWorkEntry/);
 
-assert.match(home, /recoverable Trash/);
+assert.match(home, /Selected Personal Work entries can be restored later/);
+assert.match(home, /confirmRecentTrash/);
 assert.match(details, /onTrash\(entry\.id\)/);
 assert.match(migration, /security definer/i);
 assert.match(migration, /auth\.uid\(\)/);
