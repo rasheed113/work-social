@@ -127,7 +127,7 @@
   border:1px solid #FECACA!important;
   border-radius:16px!important;
   background:linear-gradient(115deg,#FFF1F2 0%,#FFFFFF 72%,#FFFAFA 100%)!important;
-  box-shadow:0 6px 18px rgba(37,99,235,.07)!important;
+  box-shadow:0 6px 18px rgba(185,28,28,.07)!important;
 }
 .worker-trash-empty-icon{
   width:40px!important;height:40px!important;flex-basis:40px!important;
@@ -141,7 +141,7 @@
   border:1px solid #FECACA!important;border-radius:10px!important;
   background:#FEF2F2!important;color:#B91C1C!important;
   font-size:13px!important;font-weight:800!important;
-  box-shadow:0 4px 10px rgba(37,99,235,.16)!important;
+  box-shadow:0 4px 10px rgba(185,28,28,.14)!important;
 }
 .worker-trash-empty-button:hover{background:#FEE2E2!important}
 .worker-trash-empty-button:disabled{opacity:.6;cursor:not-allowed}
