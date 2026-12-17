@@ -17,6 +17,8 @@ const sectionCopy: Record<ExpenseManagerSection, { title: string; description: s
   categories: { title: 'Categories', description: 'Organize expense and income transactions with your categories.' },
   budgets: { title: 'Budgets', description: 'Set monthly limits and track real spending against each budget.' },
   reports: { title: 'Reports', description: 'Review spending, income, activity, trends, and budget performance.' },
+  activity: { title: 'Activity', description: 'Review real persisted financial activity across flexible periods.' },
+  settings: { title: 'Overview Settings', description: 'Personalize your Expense Manager dashboard.' },
 };
 
 function sectionFromPath(pathname: string): ExpenseManagerSection {
@@ -26,6 +28,8 @@ function sectionFromPath(pathname: string): ExpenseManagerSection {
   if (pathname === '/expense-manager/categories') return 'categories';
   if (pathname === '/expense-manager/budgets') return 'budgets';
   if (pathname === '/expense-manager/reports') return 'reports';
+  if (pathname === '/expense-manager/activity') return 'activity';
+  if (pathname === '/expense-manager/settings') return 'settings';
   return 'overview';
 }
 
