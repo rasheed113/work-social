@@ -69,6 +69,15 @@ export function consumeOverlayBack(): boolean {
 
   const top = overlays[overlays.length - 1];
   if (!top || top.token !== historyEntry.token) {
+    historyEntry.active = false;
+    if (top) {
+      overlayHistory.push({ token: top.token, active: true });
+      window.history.pushState(
+        { ...(window.history.state ?? {}), __wsOverlayToken: top.token },
+        '',
+        currentLocation(),
+      );
+    }
     scheduleOverlayHistoryCleanup();
     return true;
   }
