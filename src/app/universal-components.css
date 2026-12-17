@@ -1192,19 +1192,19 @@ body :where(div, section, aside):has(> .ws-keyboard-scroll-space) {
 
 
 /* Destructive actions: consistent red treatment, including Trash and confirmation flows. */
-.work-social-router-shell .ws-destructive-action,
-.work-social-router-shell button.ws-destructive-action,
-.work-social-router-shell [role="button"].ws-destructive-action {
+.ws-destructive-action,
+button.ws-destructive-action,
+[role="button"].ws-destructive-action {
   color: #B91C1C !important;
   border-color: #FECACA !important;
   background: #FEF2F2 !important;
 }
-.work-social-router-shell .ws-destructive-action:hover:not(:disabled) {
+.ws-destructive-action:hover:not(:disabled) {
   color: #991B1B !important;
   border-color: #FCA5A5 !important;
   background: #FEE2E2 !important;
 }
-.work-social-router-shell .ws-destructive-action:disabled {
+.ws-destructive-action:disabled {
   opacity: .55;
   cursor: not-allowed;
 }
