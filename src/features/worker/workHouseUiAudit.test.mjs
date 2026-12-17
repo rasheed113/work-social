@@ -34,6 +34,7 @@ assert.match(workApi, /work-social:worker-trash-changed/, 'Work Trash mutations 
 assert.match(financeApi, /work-social:worker-trash-changed/, 'Finance Trash mutations must refresh the dashboard count');
 
 const trashPage = readFileSync('src/features/worker/components/WorkerTrash.tsx', 'utf8');
+const financeTrashMigration = readFileSync('supabase/migrations/20261217170000_permanently_delete_worker_finance_trash_rpc.sql', 'utf8');
 assert.match(financeApi, /removeWorkerFinanceReceivedPermanently/, 'Finance Trash must support permanent deletion of a single record');
 assert.match(financeApi, /emptyWorkerFinanceTrash/, 'Finance Trash must support permanent bulk emptying');
 assert.match(financeApi, /\.is\('source_payment_id', null\)[\s\S]*\.not\('deleted_at', 'is', null\)/, 'Permanent Finance deletion must be restricted to manually-created trashed records');
