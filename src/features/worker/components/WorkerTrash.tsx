@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { emptyWorkerWorkTrash, getWorkerWorkEntryVersions, listWorkerTrash, removeWorkerWorkEntryPermanently, restoreWorkerWorkEntry } from '../api/workEntries';
-import { listWorkerFinanceTrash, restoreWorkerFinanceReceived } from '../api/finance';
+import { emptyWorkerFinanceTrash, listWorkerFinanceTrash, removeWorkerFinanceReceivedPermanently, restoreWorkerFinanceReceived } from '../api/finance';
 import type { FinanceReceivedRecord } from '../types/finance';
 import { useCurrentWorkerProfileId } from '../hooks/useCurrentWorkerProfileId';
 import type { WorkEntry, WorkEntryVersion } from '../types/workEntry';
@@ -24,12 +24,14 @@ export function WorkerTrash() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [emptying, setEmptying] = useState(false);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [confirmRemoveFinanceId, setConfirmRemoveFinanceId] = useState<string | null>(null);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   useOverlayBack(confirmEmpty, () => { if (emptying) return false; setConfirmEmpty(false); return true; });
   useOverlayBack(Boolean(confirmRemoveId), () => { if (busyId) return false; setConfirmRemoveId(null); return true; });
+  useOverlayBack(Boolean(confirmRemoveFinanceId), () => { if (busyId) return false; setConfirmRemoveFinanceId(null); return true; });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -78,16 +80,38 @@ export function WorkerTrash() {
   };
 
   const emptyTrash = async () => {
+    if (emptying) return;
     setEmptying(true);
     setError(null);
-    const result = await emptyWorkerWorkTrash();
-    if (result.error) setError(result.error.message); else {
-      setNotice('Trash emptied. Immutable audit history was retained.');
+    const [workResult, financeResult] = await Promise.all([
+      emptyWorkerWorkTrash(),
+      workerSession.profileId ? emptyWorkerFinanceTrash(workerSession.profileId) : Promise.resolve({ data: null, error: null }),
+    ]);
+    if (workResult.error || financeResult.error) {
+      setError([workResult.error?.message, financeResult.error?.message].filter(Boolean).join(' Finance/Work Trash may have been partially emptied. Refreshing the list…'));
+      await load();
+    } else {
+      setNotice('All Work and Finance Trash records were permanently removed. Work audit history was retained.');
       setConfirmEmpty(false);
       setExpanded(null);
+      setConfirmRemoveFinanceId(null);
       await load();
     }
     setEmptying(false);
+  };
+
+  const removeFinancePermanently = async (recordId: string) => {
+    if (!workerSession.profileId || busyId) return;
+    setBusyId(recordId);
+    setError(null);
+    const result = await removeWorkerFinanceReceivedPermanently(workerSession.profileId, recordId);
+    if (result.error) setError(result.error.message);
+    else {
+      setNotice('Finance record permanently removed.');
+      setConfirmRemoveFinanceId(null);
+      await load();
+    }
+    setBusyId(null);
   };
 
   const toggleHistory = async (entryId: string) => {
@@ -119,38 +143,38 @@ export function WorkerTrash() {
       {notice && <p role="status" style={{ ...cardStyle, margin: '0 0 14px', color: '#166534', background: '#f0fdf4' }}>{notice}</p>}
       {error && <p role="alert" style={{ ...cardStyle, margin: '0 0 14px', color: '#b91c1c' }}>{error}</p>}
 
-      {entries.length > 0 && <section className="worker-trash-empty-action" aria-labelledby="worker-trash-empty-title">
+      {(entries.length + financeEntries.length) > 0 && <section className="worker-trash-empty-action" aria-labelledby="worker-trash-empty-title">
         <div className="worker-trash-empty-heading">
           <span className="worker-trash-empty-icon" aria-hidden="true">⌫</span>
           <div className="worker-trash-empty-title-copy">
             <span className="worker-trash-empty-kicker">DESTRUCTIVE</span>
-            <h2 id="worker-trash-empty-title">Empty Work Trash</h2>
-            <p>Permanently remove all {entries.length} trashed Work Entries. This action cannot be undone.</p>
+            <h2 id="worker-trash-empty-title">Empty Trash</h2>
+            <p>Permanently remove all {entries.length} Work Entries and {financeEntries.length} Finance records. This action cannot be undone.</p>
           </div>
         </div>
         <div className="worker-trash-empty-meta">
           <div className="worker-trash-empty-count">
-            <strong>{String(entries.length).padStart(2, '0')}</strong>
-            <span>Work entries</span>
+            <strong>{String(entries.length + financeEntries.length).padStart(2, '0')}</strong>
+            <span>Total records</span>
           </div>
-          <div className="worker-trash-audit-note"><span aria-hidden="true">✓</span> Audit history retained</div>
+          <div className="worker-trash-audit-note"><span aria-hidden="true">✓</span> Work audit history retained</div>
         </div>
-        <button className="worker-trash-empty-button" type="button" onClick={() => setConfirmEmpty(true)}>Empty Work Trash</button>
+        <button className="worker-trash-empty-button" type="button" onClick={() => setConfirmEmpty(true)}>Empty All Trash</button>
       </section>}
       {confirmEmpty && <div className="worker-trash-confirm-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !emptying) setConfirmEmpty(false); }}>
         <section className="worker-trash-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="worker-trash-confirm-title" aria-describedby="worker-trash-confirm-description">
           <div className="worker-trash-confirm-icon" aria-hidden="true">!</div>
           <span className="worker-trash-empty-kicker">PERMANENT ACTION</span>
-          <h2 id="worker-trash-confirm-title">Empty Work Trash?</h2>
-          <p id="worker-trash-confirm-description">You are about to permanently remove {entries.length} trashed Work {entries.length === 1 ? 'Entry' : 'Entries'}. This cannot be undone.</p>
+          <h2 id="worker-trash-confirm-title">Empty All Trash?</h2>
+          <p id="worker-trash-confirm-description">You are about to permanently remove {entries.length} Work Entries and {financeEntries.length} Finance records. This cannot be undone.</p>
           <div className="worker-trash-confirm-summary">
-            <strong>{String(entries.length).padStart(2, '0')}</strong>
-            <span>Work entries</span>
-            <small>Audit history will be retained.</small>
+            <strong>{String(entries.length + financeEntries.length).padStart(2, '0')}</strong>
+            <span>Total records</span>
+            <small>Work audit history will be retained. Active Finance records are not affected.</small>
           </div>
           <div className="worker-trash-confirm-actions">
             <button type="button" onClick={() => setConfirmEmpty(false)} disabled={emptying}>Cancel</button>
-            <button type="button" className="ws-destructive-action" onClick={() => void emptyTrash()} disabled={emptying}>{emptying ? 'Emptying…' : 'Empty Work Trash'}</button>
+            <button type="button" className="ws-destructive-action" onClick={() => void emptyTrash()} disabled={emptying}>{emptying ? 'Emptying…' : 'Empty All Trash'}</button>
           </div>
         </section>
       </div>}
@@ -175,7 +199,18 @@ export function WorkerTrash() {
               <div><strong style={{ color: '#111827' }}>{record.entry_type === 'advance' ? 'Advance' : 'Received Payment'}</strong><div style={{ marginTop: 4, color: '#475569', fontSize: 12 }}>PKR {formatWorkDecimal(record.amount)} · {formatDate(record.received_at)}</div></div>
               <span style={{ padding: '5px 9px', borderRadius: 999, background: '#dbeafe', color: '#1d4ed8', fontSize: 11, fontWeight: 900 }}>FINANCE</span>
             </div>
-            <button type="button" onClick={() => void restoreFinance(record.id)} disabled={busyId === record.id} style={{ marginTop: 12, minHeight: 40, padding: '0 14px', borderRadius: 10, fontWeight: 800 }}>{busyId === record.id ? 'Restoring…' : 'Restore to Finance'}</button>
+            <div className="worker-trash-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
+              <button type="button" onClick={() => void restoreFinance(record.id)} disabled={busyId === record.id} style={{ minHeight: 40, borderRadius: 10, fontWeight: 800 }}>{busyId === record.id ? 'Working…' : 'Restore to Finance'}</button>
+              <button type="button" className="ws-destructive-action" onClick={() => setConfirmRemoveFinanceId(record.id)} disabled={busyId === record.id} style={{ minHeight: 40, borderRadius: 10, fontWeight: 800 }}>Remove permanently</button>
+            </div>
+            {confirmRemoveFinanceId === record.id && <div role="alertdialog" aria-modal="true" aria-labelledby={'remove-finance-' + record.id} style={{ marginTop: 12, padding: 13, borderRadius: 13, background: '#fef2f2', border: '1px solid #fecaca' }}>
+              <strong id={'remove-finance-' + record.id}>Remove Finance record permanently?</strong>
+              <p style={{ margin: '6px 0 12px', color: '#7f1d1d', fontSize: 12 }}>This {record.entry_type === 'advance' ? 'Advance' : 'Received Payment'} record will be permanently deleted and cannot be restored. Active Finance records will not be affected.</p>
+              <div className="worker-trash-confirm-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <button type="button" onClick={() => setConfirmRemoveFinanceId(null)} disabled={busyId === record.id} style={{ minHeight: 42, borderRadius: 11 }}>Cancel</button>
+                <button type="button" className="ws-destructive-action" onClick={() => void removeFinancePermanently(record.id)} disabled={busyId === record.id} style={{ minHeight: 42, borderRadius: 11, fontWeight: 900 }}>{busyId === record.id ? 'Removing…' : 'Remove permanently'}</button>
+              </div>
+            </div>}
           </article>)}
         </div>}
       </section>
