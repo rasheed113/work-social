@@ -241,3 +241,7 @@
   text-shadow:none!important;
   font-weight:700!important;
 }
+
+
+/* Readability floor for Worker Overview micro-labels; visual-only, no data or layout behavior changes. */
+.wo :where(small,.wo-live,.wo-field-label,.wo-field-status,.wo-field-footer,.wo-prism-meta span,.wo-prism-facet b,.wo-prism-value small,.wo-prism-value em,.wo-star-node small,.wo-team small,.wo-team em,.wo-stat small,.wo-finbox small,.wo-ticker,.wo-ticker div){font-size:11px!important;line-height:1.4!important;letter-spacing:normal!important}

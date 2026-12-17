@@ -100,11 +100,11 @@ export function HomePage({ profileId }: HomePageProps) {
           font-weight: 900;
           letter-spacing: -.035em;
           color: transparent;
-          background: linear-gradient(135deg, #6d5dfc 0%, #22c1dc 48%, #ff5ca8 100%);
+          background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 48%, #1d4ed8 100%);
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
-          text-shadow: 0 3px 0 rgba(255,255,255,.8), 0 7px 18px rgba(79,70,229,.16);
+          text-shadow: 0 3px 0 rgba(255,255,255,.8), 0 7px 18px rgba(37,99,235,.14);
         }
         .home-post-feed > section > h2 {
           position: relative;
@@ -115,7 +115,7 @@ export function HomePage({ profileId }: HomePageProps) {
           padding: 10px 13px;
           min-height: 42px;
           box-sizing: border-box;
-          border: 1px solid rgba(99,102,241,.14);
+          border: 1px solid rgba(37,99,235,.14);
           border-radius: 15px;
           background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(241,245,255,.94));
           color: #17202a;
@@ -133,8 +133,8 @@ export function HomePage({ profileId }: HomePageProps) {
           height: 27px;
           flex: 0 0 7px;
           border-radius: 999px;
-          background: linear-gradient(180deg, #22c1dc, #6d5dfc, #ff5ca8);
-          box-shadow: 0 4px 10px rgba(109,93,252,.24);
+          background: linear-gradient(180deg, #0ea5e9, #2563eb, #1d4ed8);
+          box-shadow: 0 4px 10px rgba(37,99,235,.22);
         }
         .home-post-feed > section > h2::after {
           content: '';
@@ -144,7 +144,7 @@ export function HomePage({ profileId }: HomePageProps) {
           right: -55px;
           top: -48px;
           border-radius: 50%;
-          background: radial-gradient(circle, rgba(109,93,252,.13), rgba(34,193,220,0));
+          background: radial-gradient(circle, rgba(37,99,235,.13), rgba(14,165,233,0));
           pointer-events: none;
         }
         @media (max-width: 767px) {

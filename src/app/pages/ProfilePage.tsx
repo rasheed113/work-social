@@ -18,21 +18,21 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         font-weight: 950;
         letter-spacing: -.04em;
         color: transparent;
-        background: linear-gradient(135deg, #5b4de8 0%, #6d5dfc 38%, #22b8d4 72%, #ff5ca8 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #2563eb 38%, #0ea5e9 72%, #60a5fa 100%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
-        filter: drop-shadow(0 7px 16px rgba(79,70,229,.14));
+        filter: drop-shadow(0 7px 16px rgba(37,99,235,.14));
       }
       .premium-profile-page .foundation-card {
         position: relative;
         min-width: 0;
         box-sizing: border-box;
         overflow: hidden;
-        border: 1px solid rgba(99,102,241,.15);
+        border: 1px solid rgba(37,99,235,.15);
         border-radius: 22px;
         background: linear-gradient(145deg, rgba(255,255,255,.985), rgba(241,245,255,.94) 58%, rgba(248,250,252,.96));
-        box-shadow: 0 14px 34px rgba(15,23,42,.075), 0 2px 7px rgba(79,70,229,.045), inset 0 1px 0 rgba(255,255,255,.98);
+        box-shadow: 0 14px 34px rgba(15,23,42,.075), 0 2px 7px rgba(37,99,235,.045), inset 0 1px 0 rgba(255,255,255,.98);
       }
       .premium-profile-page > section > section.foundation-card[style*="text-align:center"] {
         padding: 26px 20px 22px;
@@ -48,7 +48,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         left: 50%;
         transform: translateX(-50%);
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(109,93,252,.18) 0%, rgba(34,193,220,.08) 42%, rgba(255,92,168,0) 72%);
+        background: radial-gradient(circle, rgba(37,99,235,.18) 0%, rgba(34,193,220,.08) 42%, rgba(255,92,168,0) 72%);
         pointer-events: none;
       }
       .premium-profile-page > section > section.foundation-card[style*="text-align:center"]::after {
@@ -63,8 +63,8 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         position: relative;
         z-index: 1;
         border: 4px solid rgba(255,255,255,.98);
-        outline: 1px solid rgba(109,93,252,.16);
-        box-shadow: 0 11px 28px rgba(79,70,229,.22), 0 0 0 7px rgba(109,93,252,.055);
+        outline: 1px solid rgba(37,99,235,.16);
+        box-shadow: 0 11px 28px rgba(37,99,235,.22), 0 0 0 7px rgba(37,99,235,.055);
       }
       .premium-profile-page > section > section.foundation-card[style*="text-align:center"] > h2 {
         position: relative;
@@ -97,7 +97,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
       }
       .premium-profile-page button {
         min-height: 38px;
-        border: 1px solid rgba(99,102,241,.12);
+        border: 1px solid rgba(37,99,235,.12);
         border-radius: 999px;
         padding: 8px 14px;
         background: rgba(255,255,255,.86);
@@ -110,19 +110,19 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
       }
       .premium-profile-page button:hover:not(:disabled) {
         transform: translateY(-1px);
-        border-color: rgba(109,93,252,.28);
-        box-shadow: 0 9px 20px rgba(79,70,229,.11), inset 0 1px 0 rgba(255,255,255,.98);
+        border-color: rgba(37,99,235,.28);
+        box-shadow: 0 9px 20px rgba(37,99,235,.11), inset 0 1px 0 rgba(255,255,255,.98);
       }
       .premium-profile-page button:active:not(:disabled) { transform: translateY(0); }
       .premium-profile-page button:disabled { opacity: .58; cursor: default; }
       .premium-profile-page > section > section.foundation-card[style*="text-align:center"] > div[style*="display:flex"] button:first-child {
-        background: linear-gradient(135deg, #6d5dfc, #22b8d4);
+        background: linear-gradient(135deg, #2563eb, #0ea5e9);
         border-color: transparent;
         color: #fff;
-        box-shadow: 0 8px 19px rgba(79,70,229,.20), inset 0 1px 0 rgba(255,255,255,.24);
+        box-shadow: 0 8px 19px rgba(37,99,235,.20), inset 0 1px 0 rgba(255,255,255,.24);
       }
       .premium-profile-page > section > section.foundation-card[style*="text-align:center"] > div[style*="display:flex"] button:first-child:hover:not(:disabled) {
-        box-shadow: 0 11px 24px rgba(79,70,229,.25), inset 0 1px 0 rgba(255,255,255,.28);
+        box-shadow: 0 11px 24px rgba(37,99,235,.25), inset 0 1px 0 rgba(255,255,255,.28);
       }
       .premium-profile-page > section > section:not(.foundation-card) {
         min-width: 0;
@@ -161,7 +161,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         margin-right: 9px;
         vertical-align: middle;
         border-radius: 10px;
-        background: linear-gradient(135deg, rgba(109,93,252,.14), rgba(34,193,220,.12));
+        background: linear-gradient(135deg, rgba(37,99,235,.14), rgba(34,193,220,.12));
         box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
         font-size: 14px;
       }
