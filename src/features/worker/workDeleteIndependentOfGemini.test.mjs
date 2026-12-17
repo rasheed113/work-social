@@ -9,7 +9,7 @@ const edge = read('../../../supabase/functions/work-social-ai-smart/index.ts');
 const migration = read('../../../supabase/migrations/20261215150000_trash_all_worker_work_entries.sql');
 
 assert.match(api, /trashAllWorkerWorkEntries\(\)\s*\{\s*return supabase\.rpc\('trash_all_worker_work_entries'\)/);
-assert.match(api, /trashWorkerWorkEntry\(entryId: string\)\s*\{\s*return supabase\.rpc\('trash_worker_work_entry'/);
+assert.match(api, /trashWorkerWorkEntry\(entryId: string\)\s*\{\s*const result = await supabase\.rpc\('trash_worker_work_entry'[\s\S]*?if \(!result\.error\) notifyWorkerTrashChanged\(\);\s*return result;/);
 assert.doesNotMatch(home, /Delete All \(Move to Trash\)/);
 assert.match(home, /selectedEntryIds/);
 assert.match(home, /moveRecentToTrash/);
