@@ -124,26 +124,26 @@
 /* PR #259 follow-up: both Trash empty-state surfaces use the same light-blue system. */
 .worker-trash-empty-action{
   padding:16px 18px!important;
-  border:1px solid #DBEAFE!important;
+  border:1px solid #FECACA!important;
   border-radius:16px!important;
-  background:linear-gradient(115deg,#EFF6FF 0%,#FFFFFF 72%,#F8FBFF 100%)!important;
+  background:linear-gradient(115deg,#FFF1F2 0%,#FFFFFF 72%,#FFFAFA 100%)!important;
   box-shadow:0 6px 18px rgba(37,99,235,.07)!important;
 }
 .worker-trash-empty-icon{
   width:40px!important;height:40px!important;flex-basis:40px!important;
-  border:1px solid #DBEAFE!important;border-radius:12px!important;
-  background:#FFFFFF!important;color:#2563EB!important;
+  border:1px solid #FECACA!important;border-radius:12px!important;
+  background:#FFFFFF!important;color:#B91C1C!important;
 }
 .worker-trash-empty-copy strong{font-size:16px!important;color:#111827!important}
 .worker-trash-empty-copy p{font-size:13px!important;line-height:1.5!important;color:#475569!important}
 .worker-trash-empty-button{
   min-height:44px!important;padding:9px 16px!important;
-  border:1px solid #BFDBFE!important;border-radius:10px!important;
-  background:#2563EB!important;color:#FFFFFF!important;
+  border:1px solid #FECACA!important;border-radius:10px!important;
+  background:#FEF2F2!important;color:#B91C1C!important;
   font-size:13px!important;font-weight:800!important;
   box-shadow:0 4px 10px rgba(37,99,235,.16)!important;
 }
-.worker-trash-empty-button:hover{background:#1D4ED8!important}
+.worker-trash-empty-button:hover{background:#FEE2E2!important}
 .worker-trash-empty-button:disabled{opacity:.6;cursor:not-allowed}
 .worker-trash-empty-confirm{color:#334155!important;font-size:13px!important;line-height:1.5!important}
 .worker-trash-empty-confirm button{
@@ -152,7 +152,7 @@
   background:#FFFFFF!important;color:#334155!important;font-size:13px!important;
 }
 .worker-trash-empty-confirm button:last-child{
-  border-color:#2563EB!important;background:#2563EB!important;color:#FFFFFF!important;
+  border-color:#FECACA!important;background:#DC2626!important;color:#FFFFFF!important;
 }
 .worker-trash-empty-state{
   display:flex;align-items:center;gap:15px;
