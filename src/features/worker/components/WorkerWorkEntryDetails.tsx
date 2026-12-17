@@ -104,7 +104,7 @@ export function WorkerWorkEntryDetails({ entry, versions, versionsLoading, actio
 
   return (
     <div style={overlayStyle} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="work-entry-details-title" style={{ width: '100%', maxWidth: 620, maxHeight: 'calc(100dvh - 28px)', overflowY: 'auto', borderRadius: 22, background: '#fff', boxShadow: '0 24px 70px rgba(15,23,42,.3)', padding: 18, boxSizing: 'border-box' }}>
+      <section className="ws-keyboard-scroll-space" role="dialog" aria-modal="true" aria-labelledby="work-entry-details-title" style={{ width: '100%', maxWidth: 620, maxHeight: 'calc(100dvh - 28px)', overflowY: 'auto', borderRadius: 22, background: '#fff', boxShadow: '0 24px 70px rgba(15,23,42,.3)', padding: 18, boxSizing: 'border-box' }}>
         <header style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}><div><div style={{ color: '#64748b', fontSize: 11, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase' }}>My Work · Details</div><h2 id="work-entry-details-title" style={{ margin: '5px 0 0', fontSize: 24, letterSpacing: '-.035em' }}>{entry.item_name}</h2>{versions.length > 1 && <div style={{ marginTop: 5, display: 'inline-flex', padding: '4px 8px', borderRadius: 999, background: '#fef3c7', color: '#92400e', fontSize: 11, fontWeight: 800 }}>Edited</div>}</div><button type="button" onClick={onClose} disabled={saving} aria-label="Close details" style={{ minWidth: 40, minHeight: 40, borderRadius: 12 }}>×</button></header>
         {editing ? (
           <form onSubmit={saveEdit} style={{ display: 'grid', gap: 11, marginTop: 18 }}>
