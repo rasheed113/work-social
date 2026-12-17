@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useOverlayBack } from '../../../app/navigationHistory';
 
 export interface ExpenseEntityAction {
   label: string;
@@ -19,6 +20,7 @@ type MenuOpenDetail = { id: symbol };
 
 export function ExpenseEntityActionMenu({ label, actions }: Props) {
   const [open, setOpen] = useState(false);
+  useOverlayBack(open, () => { setOpen(false); return true; });
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);

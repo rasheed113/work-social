@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { calculateWorkEntryTotal } from '../logic/workEntryCalculations';
 import { RecordPhotoAttachments } from '../../../shared/attachments/RecordPhotoAttachments';
 import { saveRecordAttachments } from '../../../shared/attachments/recordAttachments';
@@ -49,10 +50,8 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
     if (sizePickerOpen) customSizeInputRef.current?.focus();
   }, [sizePickerOpen]);
 
-  if (!open) return null;
-
   const resetAndClose = () => {
-    if (saving) return;
+    if (saving) return false;
     setItemName('');
     setSizes([]);
     setQuantity('');
@@ -65,12 +64,18 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
     setValidationError(null);
     setEntryId(crypto.randomUUID());
     onClose();
+    return true;
   };
 
   const closeSizePicker = () => {
     setSizePickerOpen(false);
     requestAnimationFrame(() => sizeTriggerRef.current?.focus());
+    return true;
   };
+
+  useOverlayBack(open, resetAndClose);
+  useOverlayBack(open && sizePickerOpen, closeSizePicker);
+  if (!open) return null;
 
   const toggleSize = (value: string) => {
     setSizes((current) => current.includes(value) ? current.filter((size) => size !== value) : [...current, value]);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 
 interface Props { profileId: string; }
@@ -63,6 +64,7 @@ export function ContractorCreateTeamWorkflow({ profileId }: Props) {
   };
 
   const copyTeamId = async () => { if (createdId !== null) await navigator.clipboard.writeText(String(createdId)); };
+  useOverlayBack(open, () => { if (creating) return false; reset(); return true; });
   if (!open) return null;
 
   return (

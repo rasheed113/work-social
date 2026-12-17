@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 
 type Props = { teamNumber: number; teamName?: string; onClose: () => void };
@@ -13,6 +14,10 @@ const workerName=(entry:TrashEntry)=>entry.worker_display_name||entry.worker_use
 
 export function ContractorTeamTrash({teamNumber,teamName,onClose}:Props){
  const [entries,setEntries]=useState<TrashEntry[]>([]),[disputes,setDisputes]=useState<Dispute[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState<string|null>(null),[confirmId,setConfirmId]=useState<string|null>(null),[menuId,setMenuId]=useState<string|null>(null),[detailsId,setDetailsId]=useState<string|null>(null),[menuPosition,setMenuPosition]=useState<{top:number;right:number}|null>(null),[confirmError,setConfirmError]=useState('');
+ useOverlayBack(true, onClose);
+ useOverlayBack(Boolean(detailsId), () => { setDetailsId(null); return true; });
+ useOverlayBack(Boolean(confirmId), () => { if (busy) return false; setConfirmId(null); setConfirmError(''); return true; });
+ useOverlayBack(Boolean(menuId && menuPosition), () => { setMenuId(null); setMenuPosition(null); return true; });
  const load=async()=>{setLoading(true);setError('');const r=await supabase.rpc('get_worker_team_work_trash',{p_team_number:teamNumber});if(r.error){setError(r.error.message);setLoading(false);return}setEntries((r.data??[]) as TrashEntry[]);const d=await supabase.rpc('get_contractor_team_work_entry_disputes',{p_team_number:teamNumber});if(!d.error)setDisputes((d.data??[]) as Dispute[]);setLoading(false)};
  useEffect(()=>{void load()},[teamNumber]);
  const restore=async(id:string)=>{setBusy(id);setMenuId(null);setMenuPosition(null);setError('');const r=await supabase.rpc('restore_contractor_team_work_entry',{p_entry_id:id});setBusy(null);if(r.error)setError(r.error.message);else if(r.data!==true)setError('This entry could not be restored. It may already have changed.');else await load()};

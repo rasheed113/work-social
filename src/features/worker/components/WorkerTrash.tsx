@@ -4,6 +4,7 @@ import type { WorkEntry, WorkEntryVersion } from '../types/workEntry';
 import { formatWorkDecimal } from '../logic/workEntryCalculations';
 import { formatWorkEntrySizes } from '../logic/workEntrySizes';
 import { navigate } from '../../../app/Router';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import './WorkerTrash.css';
 
 const cardStyle = { padding: 18, border: '1px solid rgba(99,102,241,.14)', borderRadius: 18, background: 'rgba(255,255,255,.94)', boxShadow: '0 10px 28px rgba(15,23,42,.07)' };
@@ -21,6 +22,9 @@ export function WorkerTrash() {
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useOverlayBack(confirmEmpty, () => { if (emptying) return false; setConfirmEmpty(false); return true; });
+  useOverlayBack(Boolean(confirmRemoveId), () => { if (busyId) return false; setConfirmRemoveId(null); return true; });
 
   const load = useCallback(async () => {
     setLoading(true);

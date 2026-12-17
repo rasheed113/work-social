@@ -1,4 +1,5 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase/client';
 import { deleteExpenseAccountRecord, createExpenseAccountRecord, loadExpenseAccounts, updateExpenseAccountRecord } from '../data/expenseManagerAccounts';
@@ -43,6 +44,8 @@ export function ExpenseAccountsPage({ onNavigate: _onNavigate }: ExpenseAccounts
     return () => { active = false; };
   }, []);
   useEffect(() => { if (userId) void load(); }, [userId]);
+
+  useOverlayBack(formOpen, () => { if (saving) return false; setFormOpen(false); setEditing(null); return true; });
 
   const openAdd = () => { setEditing(null); setForm(emptyForm); setFormError(''); setFormOpen(true); };
   const openEdit = (account: ExpenseAccountRecord) => { setEditing(account); setForm(formFromAccount(account)); setFormError(''); setFormOpen(true); };

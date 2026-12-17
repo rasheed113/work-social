@@ -1,6 +1,7 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
 import { RecordPhotoThumbnail } from '../../../shared/attachments/RecordPhotoThumbnail';
 import { useEffect, useMemo, useState } from 'react';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 import type { ExpenseAccountOption, ExpenseCategoryOption, ExpenseTransactionInput, ExpenseTransactionRecord } from '../domain/transactions';
 import { formatTransactionAmount, monthBounds, transactionSign } from '../domain/transactions';
@@ -32,6 +33,7 @@ export function ExpenseTransactionsPage({ onNavigate: _onNavigate }: ExpenseTran
   const [subcategoryFilter, setSubcategoryFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [showAllDates, setShowAllDates] = useState(false);
+  useOverlayBack(Boolean(selected), () => { if (deletePending) return false; setSelected(null); return true; });
 
   const load = async () => {
     if (!userId) return;
