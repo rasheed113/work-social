@@ -32,3 +32,11 @@ assert.match(financeApi, /countWorkerTrashRecords/, 'Combined Trash count API mu
 assert.match(financeApi, /source_payment_id.*deleted_at/s, 'Finance Trash count must include manually-created deleted Received and Advance records only');
 assert.match(workApi, /work-social:worker-trash-changed/, 'Work Trash mutations must refresh the dashboard count');
 assert.match(financeApi, /work-social:worker-trash-changed/, 'Finance Trash mutations must refresh the dashboard count');
+
+const trashPage = readFileSync('src/features/worker/components/WorkerTrash.tsx', 'utf8');
+assert.match(financeApi, /removeWorkerFinanceReceivedPermanently/, 'Finance Trash must support permanent deletion of a single record');
+assert.match(financeApi, /emptyWorkerFinanceTrash/, 'Finance Trash must support permanent bulk emptying');
+assert.match(financeApi, /\.is\('source_payment_id', null\)[\s\S]*\.not\('deleted_at', 'is', null\)/, 'Permanent Finance deletion must be restricted to manually-created trashed records');
+assert.match(trashPage, /Remove permanently/, 'Finance Trash rows must expose permanent removal');
+assert.match(trashPage, /Empty All Trash/, 'The Empty Trash action must cover Work and Finance records');
+assert.match(trashPage, /emptyWorkerFinanceTrash\(workerSession\.profileId\)/, 'Empty All Trash must permanently clear Finance Trash too');
