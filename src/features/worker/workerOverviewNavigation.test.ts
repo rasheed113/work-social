@@ -203,3 +203,12 @@ assert.ok(globalRouter.includes('className="ws-invite-trigger"') && globalRouter
 assert.ok(globalRouter.includes('Copy Invite Link') && globalRouter.includes('shareOnWhatsApp') && globalRouter.includes('More Sharing Options'), 'Invite menu must provide copy, WhatsApp, and native share actions');
 assert.ok(globalRouter.includes('window.location.origin') && globalRouter.includes('navigator.share'), 'Invite actions must share the real deployed app origin and use the native share sheet when supported');
 assert.ok(globalRouter.includes('https://wa.me/?text=') && globalRouter.includes('navigator.clipboard?.writeText'), 'WhatsApp and clipboard sharing must use working platform APIs');
+
+
+assert.ok(
+  router.includes('const [, setLocationVersion] = useState(() => `${window.location.pathname}${window.location.search}${window.location.hash}`)') &&
+    router.includes("window.addEventListener('popstate',sync)") &&
+    router.includes("window.addEventListener('work-social:navigation',syncNavigation)") &&
+    (router.match(/setLocationVersion\(`/g) ?? []).length === 2,
+  'Both browser Back/Forward and app navigation must trigger a render when the URL changes within the shared work route',
+);
