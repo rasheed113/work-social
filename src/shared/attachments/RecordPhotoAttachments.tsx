@@ -3,7 +3,7 @@ import type { ChangeEvent } from 'react';
 import type { RecordAttachment } from './recordAttachments';
 
 type Props = {
-  uploadProgress?: { fileIndex: number; fileCount: number; percent: number; status: 'compressing' | 'uploading' | 'complete' } | null;
+  uploadProgress?: { fileIndex: number; fileCount: number; loaded: number; total: number; percent: number; status: 'compressing' | 'uploading' | 'complete' } | null;
   uploadError?: string;
   onRetryUpload?: () => void;
   files: File[];
@@ -113,7 +113,7 @@ export function RecordPhotoAttachments({ files, onFilesChange, existing = [], on
       {uploadProgress && <div role="status" style={{ display: 'grid', gap: 6 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', color: '#334155', fontSize: 12, fontWeight: 800 }}>
           <span>{uploadProgress.status === 'compressing' ? 'Compressing photo…' : uploadProgress.status === 'complete' ? 'Photo uploaded' : 'Uploading photos…'}</span>
-          <span>{uploadProgress.fileIndex} of {uploadProgress.fileCount} · {uploadProgress.percent}%</span>
+          <span>{uploadProgress.fileIndex} of {uploadProgress.fileCount} · {uploadProgress.percent}% · {(uploadProgress.loaded / 1048576).toFixed(2)} / {(uploadProgress.total / 1048576).toFixed(2)} MB</span>
         </div>
         <div style={{ height: 8, overflow: 'hidden', borderRadius: 99, background: '#dbeafe' }}>
           <div style={{ width: uploadProgress.percent + '%', height: '100%', borderRadius: 99, background: '#2563eb', transition: 'width 120ms linear' }} />
