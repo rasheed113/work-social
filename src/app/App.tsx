@@ -33,16 +33,30 @@ export function App() {
   useEffect(() => {
     const root = document.documentElement;
     const viewport = window.visualViewport;
+    const revealFocusedField = () => {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement)) return;
+      const modal = active.closest('.ws-keyboard-scroll-space');
+      if (!modal) return;
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (document.activeElement === active) active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        });
+      });
+    };
     const syncViewport = () => {
       const height = viewport?.height ?? window.innerHeight;
       root.style.setProperty('--ws-visual-viewport-height', `${height}px`);
       root.style.setProperty('--ws-visual-viewport-offset-top', `${viewport?.offsetTop ?? 0}px`);
+      if (height < window.innerHeight - 100) revealFocusedField();
     };
     syncViewport();
+    document.addEventListener('focusin', revealFocusedField, true);
     viewport?.addEventListener('resize', syncViewport);
     viewport?.addEventListener('scroll', syncViewport);
     window.addEventListener('resize', syncViewport);
     return () => {
+      document.removeEventListener('focusin', revealFocusedField, true);
       viewport?.removeEventListener('resize', syncViewport);
       viewport?.removeEventListener('scroll', syncViewport);
       window.removeEventListener('resize', syncViewport);
