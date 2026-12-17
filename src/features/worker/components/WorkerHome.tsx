@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { navigate } from '../../../app/Router';
 import { useWorkerWorkDashboard } from '../hooks/useWorkerWorkDashboard';
+import { listWorkerWorkEntries, trashWorkerWorkEntry } from '../api/workEntries';
+import type { WorkEntry } from '../types/workEntry';
+import { WorkerWorkEntryList } from './WorkerWorkEntryList';
 import { WorkerNewWorkEntryModal } from './WorkerNewWorkEntryModal';
 import { WorkerWorkSummaryCards } from './WorkerWorkSummaryCards';
 import { WorkerDashboardCustomize } from './WorkerDashboardCustomize';
@@ -18,9 +21,17 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
   const [newEntryOpen, setNewEntryOpen] = useState(false);
   const [dashboardOrder, setDashboardOrder] = useState(defaultDashboardCards.map(card => card.id));
   const [hiddenDashboardCards, setHiddenDashboardCards] = useState<string[]>([]);
+  const [recentEntries, setRecentEntries] = useState<WorkEntry[]>([]);
+  const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
+  const [confirmRecentTrash, setConfirmRecentTrash] = useState(false);
+  const [recentTrashBusy, setRecentTrashBusy] = useState(false);
   const dashboard = useWorkerWorkDashboard(profileId);
 
   const saveEntry = async (input: Parameters<typeof dashboard.createEntry>[0]) => dashboard.createEntry(input);
+
+  useEffect(() => { let active = true; if (!dashboard.workerProfileId) { setRecentEntries([]); return () => { active = false; }; } void listWorkerWorkEntries(5, null, 'lifetime').then((result) => { if (active && !result.error) setRecentEntries(result.data); }); return () => { active = false; }; }, [dashboard.workerProfileId, dashboard.totals.lifetime_personal_total]);
+  const toggleRecentSelection = (entryId: string) => setSelectedEntryIds((current) => current.includes(entryId) ? current.filter((id) => id !== entryId) : [...current, entryId]);
+  const moveRecentToTrash = async () => { if (!selectedEntryIds.length || recentTrashBusy) return; setRecentTrashBusy(true); let failed = 0; for (const id of selectedEntryIds) { const result = await trashWorkerWorkEntry(id); if (result.error) failed += 1; } setRecentTrashBusy(false); setConfirmRecentTrash(false); setSelectedEntryIds([]); const refreshed = await listWorkerWorkEntries(5, null, 'lifetime'); if (!refreshed.error) setRecentEntries(refreshed.data); await dashboard.reload(); if (failed) setSelectedEntryIds([]); };
 
 
   return (
@@ -95,6 +106,12 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
       ) : (
         <>
           <WorkerWorkSummaryCards totals={dashboard.totals} periodLabels={dashboard.periodLabels} onOpenHistory={(period) => navigate(period === 'lifetime' ? '/work/history' : `/work/history?period=${period}`)} cardOrder={dashboardOrder} hiddenCards={hiddenDashboardCards} />
+          <section className="worker-home__section" aria-labelledby="worker-home-recent-heading" style={{padding:15,marginTop:14}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:10}}><div><h2 id="worker-home-recent-heading" style={{margin:0,fontSize:16}}>Recent Personal Work Entries</h2><p className="worker-home__section-copy">Long-press an entry to select multiple records. Team Work is excluded from selection.</p></div><button className="worker-home__card-button" type="button" style={{marginTop:0}} onClick={() => navigate('/work/history')}>View All</button></div>
+            {selectedEntryIds.length > 0 && <div role="toolbar" aria-label="Selected dashboard Work Entries" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:9,marginBottom:9,border:'1px solid #bfdbfe',borderRadius:11,background:'#eff6ff'}}><strong style={{color:'#1d4ed8',fontSize:12}}>{selectedEntryIds.length} selected</strong><div style={{display:'flex',gap:7}}><button type="button" className="worker-home__button" onClick={() => setSelectedEntryIds([])}>Cancel</button><button type="button" className="worker-home__button" style={{background:'#2563eb',color:'#fff'}} onClick={() => setConfirmRecentTrash(true)}>Move to Trash</button></div></div>}
+            {recentEntries.length ? <WorkerWorkEntryList entries={recentEntries} selectedIds={selectedEntryIds} onSelect={toggleRecentSelection} onOpen={() => navigate('/work/history')} /> : <p className="worker-home__section-copy">No active Personal Work entries yet.</p>}
+          </section>
+
 
           <div className="worker-home__resource-grid">
             <section className="worker-home__section worker-home__resource worker-home__resource--team" aria-labelledby="worker-home-team">
@@ -137,6 +154,7 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
         </>
       )}
 
+      {confirmRecentTrash && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !recentTrashBusy) setConfirmRecentTrash(false); }} style={{position:'fixed',inset:0,zIndex:1400,display:'grid',placeItems:'center',padding:18,background:'rgba(15,23,42,.48)'}}><section role="alertdialog" aria-modal="true" aria-labelledby="home-bulk-trash-title" style={{width:'100%',maxWidth:380,padding:18,borderRadius:16,background:'#fff',border:'1px solid #dbeafe',boxShadow:'0 20px 50px rgba(15,23,42,.2)'}}><h2 id="home-bulk-trash-title" style={{margin:0,fontSize:17,color:'#111827'}}>Move {selectedEntryIds.length} entries to Trash?</h2><p style={{color:'#475569',fontSize:13,lineHeight:1.5}}>Selected Personal Work entries can be restored later. Team Work is not affected.</p><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><button type="button" className="worker-home__button" onClick={() => setConfirmRecentTrash(false)} disabled={recentTrashBusy}>Cancel</button><button type="button" className="worker-home__button" style={{background:'#2563eb',color:'#fff'}} onClick={() => void moveRecentToTrash()} disabled={recentTrashBusy}>{recentTrashBusy?'Moving…':'Move to Trash'}</button></div></section></div>}
       <WorkerNewWorkEntryModal open={newEntryOpen} saving={dashboard.saving} onClose={() => setNewEntryOpen(false)} onSave={saveEntry} />
     </main>
   );
