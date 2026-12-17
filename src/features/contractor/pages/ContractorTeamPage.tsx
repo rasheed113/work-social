@@ -1,6 +1,7 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../../app/Router';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 import { ContractorTeamTrash } from '../components/ContractorTeamTrash';
 
@@ -22,6 +23,10 @@ function SummaryCard({ label, value, caption, icon, onClick }: SummaryCardProps)
 
 export function ContractorTeamPage({ profileId, teamNumber }: Props) {
   const [team, setTeam] = useState<Team | null>(null), [leader, setLeader] = useState<Profile | null>(null), [entries, setEntries] = useState<TeamWorkEntry[]>([]), [totals, setTotals] = useState<TeamWorkTotals | null>(null), [trashCount, setTrashCount] = useState(0), [trashAttention, setTrashAttention] = useState(false), [loading, setLoading] = useState(true), [workLoading, setWorkLoading] = useState(true), [error, setError] = useState(''), [workError, setWorkError] = useState(''), [membersOpen, setMembersOpen] = useState(false), [addMembersOpen, setAddMembersOpen] = useState(false), [trashOpen, setTrashOpen] = useState(false), [originalEntryId, setOriginalEntryId] = useState<string | null>(null), [originalEntry, setOriginalEntry] = useState<EntryVersion | null>(null), [originalLoading, setOriginalLoading] = useState(false), [reportEntry, setReportEntry] = useState<TeamWorkEntry | null>(null), [reportNote, setReportNote] = useState(''), [reportSubmitting, setReportSubmitting] = useState(false), [reportSuccess, setReportSuccess] = useState(false), [reportError, setReportError] = useState(''), [historyPeriod, setHistoryPeriod] = useState<HistoryPeriod | null>(null);
+  useOverlayBack(membersOpen, () => { setMembersOpen(false); return true; });
+  useOverlayBack(addMembersOpen, () => { setAddMembersOpen(false); return true; });
+  useOverlayBack(Boolean(historyPeriod), () => { setHistoryPeriod(null); return true; });
+  useOverlayBack(Boolean(reportEntry), () => { if (reportSubmitting) return false; setReportEntry(null); setReportNote(''); setReportError(''); setReportSuccess(false); return true; });
   const parsedTeamNumber = useMemo(() => Number(teamNumber), [teamNumber]);
 
   const loadTrashCount = async (markAttention = true) => {
