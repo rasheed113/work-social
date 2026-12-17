@@ -1148,22 +1148,9 @@ body { font-family: var(--font); }
 }
 
 
-/* Keyboard-safe entry forms: keep actions in normal flow and provide manual scroll room. */
-.work-social-router-shell .ws-keyboard-scroll-space {
-  box-sizing: border-box;
-  max-height: calc(100dvh - 16px) !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(42vh + env(safe-area-inset-bottom, 0px)) !important;
-  scroll-padding-bottom: calc(42vh + env(safe-area-inset-bottom, 0px));
-}
-
-
-/* Real visual-viewport sizing: the app shell can remain full-height while the
-   on-screen keyboard reduces the usable viewport on mobile browsers. */
-.work-social-router-shell .ws-keyboard-scroll-space {
+/* Keyboard-safe forms: apply globally because fixed overlays may sit outside
+   the router shell. The modal itself owns scrolling; actions remain in normal flow. */
+.ws-keyboard-scroll-space {
   box-sizing: border-box !important;
   max-height: calc(var(--ws-visual-viewport-height, 100dvh) - 16px) !important;
   min-height: 0 !important;
@@ -1171,8 +1158,15 @@ body { font-family: var(--font); }
   overflow-y: auto !important;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-padding-block: 12px 20px;
-  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
+  scroll-padding-block: 16px 24px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)) !important;
   align-self: start !important;
-  margin-top: 8px !important;
+  margin-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+}
+
+@media (min-width: 700px) {
+  .ws-keyboard-scroll-space {
+    align-self: center !important;
+    margin-top: 0 !important;
+  }
 }
