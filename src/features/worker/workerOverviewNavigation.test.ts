@@ -212,3 +212,11 @@ assert.ok(
     (router.match(/setLocationVersion\(`/g) ?? []).length === 2,
   'Both browser Back/Forward and app navigation must trigger a render when the URL changes within the shared work route',
 );
+
+
+assert.ok(
+  router.includes("import { flushSync } from 'react-dom';") &&
+    router.includes('flushSync(()=>{setLocationVersion') &&
+    (router.match(/flushSync\(\(\)=>\{/g) ?? []).length === 2,
+  'Native navigation and Android/browser Back events must synchronously flush route state before the event returns',
+);
