@@ -5,6 +5,7 @@ import type { ExpenseAccountOption, ExpenseCategoryOption, ExpenseTransactionInp
 import { formatTransactionAmount, monthBounds, transactionSign } from '../domain/transactions';
 import { createExpenseAccount, createExpenseCategory, createExpenseTransaction, deleteExpenseTransaction, loadExpenseTransactionData, updateExpenseTransaction } from '../data/expenseManagerTransactions';
 import { ExpenseTransactionEntry } from '../components/ExpenseTransactionEntry';
+import { useOverlayBack } from '../../../app/navigationHistory';
 
 interface ExpenseTransactionsPageProps { onNavigate: (path: string) => void }
 type FilterType = 'all' | 'expense' | 'income' | 'transfer';
@@ -31,6 +32,8 @@ export function ExpenseTransactionsPage({ onNavigate: _onNavigate }: ExpenseTran
   const [subcategoryFilter, setSubcategoryFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [showAllDates, setShowAllDates] = useState(false);
+
+  useOverlayBack(Boolean(selected), () => { if (deletePending) return false; setSelected(null); return true; });
 
   const load = async () => {
     if (!userId) return;
