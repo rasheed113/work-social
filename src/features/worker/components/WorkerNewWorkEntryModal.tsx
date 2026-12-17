@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useOverlayBack } from '../../../app/navigationHistory';
 import { calculateWorkEntryTotal } from '../logic/workEntryCalculations';
+import { RecordPhotoAttachments } from '../../../shared/attachments/RecordPhotoAttachments';
+import { saveRecordAttachments } from '../../../shared/attachments/recordAttachments';
 import { MAX_WORK_ENTRY_SIZE_LENGTH, WORK_ENTRY_SIZE_OPTIONS, normalizeWorkEntrySizes } from '../logic/workEntrySizes';
 
 interface WorkerNewWorkEntryModalProps {
@@ -21,6 +23,10 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
   const [quantity, setQuantity] = useState('');
   const [rate, setRate] = useState('');
   const [specialNote, setSpecialNote] = useState('');
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [uploadProgress, setUploadProgress] = useState<{fileIndex:number;fileCount:number;loaded:number;total:number;percent:number;status:'compressing'|'uploading'|'complete'}|null>(null);
+  const [uploadError, setUploadError] = useState('');
+  const [savedEntryId, setSavedEntryId] = useState<string|null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [sizePickerOpen, setSizePickerOpen] = useState(false);
   const [customSize, setCustomSize] = useState('');
@@ -44,19 +50,25 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
     if (sizePickerOpen) customSizeInputRef.current?.focus();
   }, [sizePickerOpen]);
 
+  useOverlayBack(open, resetAndClose);
+  useOverlayBack(open && sizePickerOpen, closeSizePicker);
+
+  if (!open) return null;
+
   const resetAndClose = () => {
-    if (saving) return false;
+    if (saving) return;
     setItemName('');
     setSizes([]);
     setQuantity('');
     setRate('');
     setSpecialNote('');
+    setPhotoFiles([]);
+    setUploadProgress(null); setUploadError(''); setSavedEntryId(null);
     setCustomSize('');
     setSizePickerOpen(false);
     setValidationError(null);
     setEntryId(crypto.randomUUID());
     onClose();
-    return true;
   };
 
   const closeSizePicker = () => {
@@ -95,14 +107,14 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
     const normalizedSizes = normalizeWorkEntrySizes(sizes);
     setValidationError(null);
     const result = await onSave({ id: entryId, item_name: itemName, size: normalizedSizes.length ? normalizedSizes : null, quantity, rate, special_note: specialNote.trim() || null });
-    if (!result.error) resetAndClose();
+    if (result.error) return;
+    setSavedEntryId(entryId); await uploadPhotos(entryId);
   };
 
-  useOverlayBack(open, resetAndClose);
-  useOverlayBack(open && sizePickerOpen, closeSizePicker);
-
-  if (!open) return null;
-
+  const uploadPhotos = async (recordId: string) => {
+    try { await saveRecordAttachments('work_entry', recordId, photoFiles, setUploadProgress); setUploadError(''); setSavedEntryId(null); resetAndClose(); }
+    catch (error) { setUploadError(error instanceof Error ? error.message : 'Photo upload failed. Retry when connection is stable.'); }
+  };
   const sizeSummary = sizes.length ? (sizes.length === 1 ? sizes[0] : `${sizes.length} sizes selected`) : 'Optional — Select sizes';
 
   return (
@@ -175,6 +187,7 @@ export function WorkerNewWorkEntryModal({ open, saving, onClose, onSave }: Worke
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}><label className="new-entry-field"><span className="new-entry-field-label">Pieces / Quantity</span><input className="new-entry-control" type="text" inputMode="decimal" value={quantity} onChange={(event) => setQuantity(event.target.value)} disabled={saving} /></label><label className="new-entry-field"><span className="new-entry-field-label">Rate</span><input className="new-entry-control" type="text" inputMode="decimal" value={rate} onChange={(event) => setRate(event.target.value)} disabled={saving} /></label></div>
           <div className="new-entry-total"><div style={{ color: '#527083', fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em' }}>Live Total</div><div className="new-entry-total-value">{total}</div><div style={{ marginTop: 1, color: '#64748b', fontSize: 10 }}>Quantity × Rate · exact decimal</div></div>
+          <RecordPhotoAttachments files={photoFiles} onFilesChange={setPhotoFiles} disabled={saving || Boolean(uploadProgress && uploadProgress.status !== 'complete')} uploadProgress={uploadProgress} uploadError={uploadError} onRetryUpload={savedEntryId ? () => void uploadPhotos(savedEntryId) : undefined} />
           <label className="new-entry-field"><span className="new-entry-field-label">Special Note <span style={{ color: '#94a3b8', fontWeight: 500 }}>(optional)</span></span><textarea className="new-entry-note" value={specialNote} onChange={(event) => setSpecialNote(event.target.value)} maxLength={2000} rows={3} disabled={saving} /></label>
           {validationError && <p role="alert" className="new-entry-error">{validationError}</p>}
           <div className="new-entry-actions"><button type="button" onClick={resetAndClose} disabled={saving} className="new-entry-action new-entry-cancel">Cancel</button><button type="submit" disabled={saving} className="new-entry-action new-entry-save">{saving ? 'Saving…' : 'Save Entry'}</button></div>
