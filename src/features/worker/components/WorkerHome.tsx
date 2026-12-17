@@ -32,7 +32,14 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
     setTrashAllError(null); setTrashAllMessage(null); setActiveEntryCount(null);
     const result = await countActiveWorkerWorkEntries();
     if (result.error) { setTrashAllError('Could not load your active Work Entry count. Please try again.'); return; }
-    setActiveEntryCount(result.count ?? 0); setConfirmTrashAll(true);
+    const count = result.count ?? 0;
+    setActiveEntryCount(count);
+    if (count === 0) {
+      setTrashAllMessage('There are no active Personal Work entries to move to Trash.');
+      setConfirmTrashAll(false);
+      return;
+    }
+    setConfirmTrashAll(true);
   };
 
   const moveAllToTrash = async () => {
@@ -46,6 +53,8 @@ export function WorkerHome({ profileId }: WorkerHomeProps) {
       await dashboard.reload();
     } catch (error) {
       console.error('Move all Personal Work entries to Trash failed.', error);
+      setConfirmTrashAll(false);
+      setActiveEntryCount(null);
       setTrashAllError('Could not move your Work Entries to Trash. Please try again. Your entries have not been confirmed as moved.');
     } finally { setTrashingAll(false); }
   };
