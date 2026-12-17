@@ -128,7 +128,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   const addComment = async (postId: string, parentCommentId: string | null = null) => {
     const content = (parentCommentId ? replyText : commentText[postId] ?? '').trim();
     if (!content) return;
-    const { data, error: e } = await supabase.from('post_comments').insert({ post_id: postId, profile_id: profileId, parent_comment_id: parentCommentId, content }).select('id, post_id, profile_id, parent_comment_id, content, created_at, updated_at, profiles(display_name, avatar_url)').single();
+    const { data, error: e } = await supabase.from('post_comments').insert({ post_id: postId, profile_id: profileId, parent_comment_id: parentCommentId, content }).select('id, post_id, profile_id, parent_comment_id, content, created_at, updated_at, profiles(id, username, display_name, avatar_url)').single();
     if (e) return setError(e.message);
     if (parentCommentId) { setReplyText(''); setReplyToCommentId(null); } else setCommentText((current) => ({ ...current, [postId]: '' }));
     if (data) setComments((current) => ({ ...current, [postId]: [...(current[postId] ?? []), data as CommentRow] }));
@@ -136,7 +136,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
 
   const saveCommentEdit = async (commentId: string) => {
     const content = editingCommentText.trim(); if (!content) return;
-    const { data, error: e } = await supabase.from('post_comments').update({ content }).eq('id', commentId).select('id, post_id, profile_id, parent_comment_id, content, created_at, updated_at, profiles(display_name, avatar_url)').single();
+    const { data, error: e } = await supabase.from('post_comments').update({ content }).eq('id', commentId).select('id, post_id, profile_id, parent_comment_id, content, created_at, updated_at, profiles(id, username, display_name, avatar_url)').single();
     if (e) return setError(e.message);
     if (data) setComments((current) => Object.fromEntries(Object.entries(current).map(([postId, rows]) => [postId, rows.map((row) => row.id === commentId ? data as CommentRow : row)])));
     setEditingCommentId(null); setEditingCommentText(''); setOpenCommentMenuId(null);
