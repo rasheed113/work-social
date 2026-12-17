@@ -15,7 +15,10 @@ assert.match(styles, /worker-summary__card--week/, 'Summary card responsive layo
 assert.match(styles, /worker-entry-list__team-meta/, 'Personal and Team history metadata must be covered');
 assert.match(styles, /new-work-entry-title/, 'New Work Entry dialog must be viewport constrained');
 assert.match(styles, /work-entry-details-title/, 'Work Entry details dialog must be viewport constrained');
-assert.match(home, /Delete All \(Move to Trash\)/, 'Existing recoverable trash action must remain present');
+assert.doesNotMatch(home, /Delete All \(Move to Trash\)/, 'Legacy Delete All button must stay removed');
+assert.match(home, /selectedEntryIds/, 'Worker dashboard must support multi-select entries');
+assert.match(home, /moveRecentToTrash/, 'Selected Worker entries must move to recoverable Trash');
+assert.match(entryList, /onPointerDown/, 'Work entries must support long-press selection');
 assert.match(entryList, /worker-entry-list__team-card/, 'Existing Team Work history grouping must remain present');
 
 console.log('Work House UI audit regression checks passed.');
