@@ -119,3 +119,62 @@
  .worker-trash-actions{grid-template-columns:1fr!important}
  .worker-trash-actions button:last-child{grid-column:auto}
 }
+
+
+/* PR #259 follow-up: both Trash empty-state surfaces use the same light-blue system. */
+.worker-trash-empty-action{
+  padding:16px 18px!important;
+  border:1px solid #DBEAFE!important;
+  border-radius:16px!important;
+  background:linear-gradient(115deg,#EFF6FF 0%,#FFFFFF 72%,#F8FBFF 100%)!important;
+  box-shadow:0 6px 18px rgba(37,99,235,.07)!important;
+}
+.worker-trash-empty-icon{
+  width:40px!important;height:40px!important;flex-basis:40px!important;
+  border:1px solid #DBEAFE!important;border-radius:12px!important;
+  background:#FFFFFF!important;color:#2563EB!important;
+}
+.worker-trash-empty-copy strong{font-size:16px!important;color:#111827!important}
+.worker-trash-empty-copy p{font-size:13px!important;line-height:1.5!important;color:#475569!important}
+.worker-trash-empty-button{
+  min-height:44px!important;padding:9px 16px!important;
+  border:1px solid #BFDBFE!important;border-radius:10px!important;
+  background:#2563EB!important;color:#FFFFFF!important;
+  font-size:13px!important;font-weight:800!important;
+  box-shadow:0 4px 10px rgba(37,99,235,.16)!important;
+}
+.worker-trash-empty-button:hover{background:#1D4ED8!important}
+.worker-trash-empty-button:disabled{opacity:.6;cursor:not-allowed}
+.worker-trash-empty-confirm{color:#334155!important;font-size:13px!important;line-height:1.5!important}
+.worker-trash-empty-confirm button{
+  min-height:42px!important;padding:8px 14px!important;
+  border:1px solid #DBEAFE!important;border-radius:10px!important;
+  background:#FFFFFF!important;color:#334155!important;font-size:13px!important;
+}
+.worker-trash-empty-confirm button:last-child{
+  border-color:#2563EB!important;background:#2563EB!important;color:#FFFFFF!important;
+}
+.worker-trash-empty-state{
+  display:flex;align-items:center;gap:15px;
+  min-height:112px;padding:22px!important;
+  border:1px solid #DBEAFE!important;border-radius:18px!important;
+  background:linear-gradient(120deg,#EFF6FF 0%,#FFFFFF 70%,#F8FBFF 100%)!important;
+  box-shadow:0 6px 18px rgba(37,99,235,.07)!important;
+}
+.worker-trash-empty-state-icon{
+  display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;
+  border:1px solid #DBEAFE;border-radius:14px;background:#FFFFFF;
+  color:#2563EB;font-size:22px;
+}
+.worker-trash-empty-state-copy{min-width:0}
+.worker-trash-empty-state h2{color:#111827!important;font-size:19px!important;line-height:1.35!important;font-weight:800!important}
+.worker-trash-empty-state p{color:#475569!important;font-size:14px!important;line-height:1.55!important}
+@media(max-width:560px){
+ .worker-trash-empty-action{padding:14px!important;gap:12px!important}
+ .worker-trash-empty-copy{flex:1 1 100%;align-items:flex-start}
+ .worker-trash-empty-button{width:100%}
+ .worker-trash-empty-state{align-items:flex-start;gap:12px;min-height:0;padding:17px!important}
+ .worker-trash-empty-state-icon{flex-basis:40px;width:40px;height:40px;font-size:19px}
+ .worker-trash-empty-state h2{font-size:17px!important}
+ .worker-trash-empty-state p{font-size:13px!important}
+}
