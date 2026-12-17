@@ -37,7 +37,12 @@ const trashPage = readFileSync('src/features/worker/components/WorkerTrash.tsx',
 const financeTrashMigration = readFileSync('supabase/migrations/20261217170000_permanently_delete_worker_finance_trash_rpc.sql', 'utf8');
 assert.match(financeApi, /removeWorkerFinanceReceivedPermanently/, 'Finance Trash must support permanent deletion of a single record');
 assert.match(financeApi, /emptyWorkerFinanceTrash/, 'Finance Trash must support permanent bulk emptying');
-assert.match(financeApi, /\.is\('source_payment_id', null\)[\s\S]*\.not\('deleted_at', 'is', null\)/, 'Permanent Finance deletion must be restricted to manually-created trashed records');
+assert.match(financeApi, /rpc\('permanently_delete_worker_finance_trash'/, 'Permanent Finance deletion must use the scoped database RPC');
+assert.match(financeTrashMigration, /SECURITY DEFINER/i, 'Finance Trash deletion RPC must enforce ownership inside the database');
+assert.match(financeTrashMigration, /worker\.profile_id = \(SELECT auth\.uid\(\)\)/, 'Finance Trash deletion RPC must scope records to the authenticated owner');
+assert.match(financeTrashMigration, /finance\.source_payment_id IS NULL[\s\S]*finance\.deleted_at IS NOT NULL/, 'Finance Trash deletion RPC must exclude linked payments and active Finance records');
+assert.match(financeTrashMigration, /REVOKE ALL ON FUNCTION[\s\S]*FROM PUBLIC, anon, authenticated/i, 'Finance Trash deletion RPC must not be executable by public or anon');
+assert.match(financeTrashMigration, /GRANT EXECUTE ON FUNCTION[\s\S]*TO authenticated/i, 'Only authenticated users may execute the scoped Finance Trash RPC');
 assert.match(trashPage, /Remove permanently/, 'Finance Trash rows must expose permanent removal');
 assert.match(trashPage, /Empty All Trash/, 'The Empty Trash action must cover Work and Finance records');
 assert.match(trashPage, /emptyWorkerFinanceTrash\(workerSession\.profileId\)/, 'Empty All Trash must permanently clear Finance Trash too');
