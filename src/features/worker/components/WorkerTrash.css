@@ -82,3 +82,40 @@
   .worker-trash-total-card { align-items: flex-start; }
   .worker-trash-actions { grid-template-columns: 1fr !important; }
 }
+
+
+/* PR #259 Trash polish — consistent light surfaces and accessible mobile controls. */
+.worker-trash-eyebrow{font-size:11px!important;letter-spacing:.09em}
+.worker-trash-total-label{font-size:11px!important}
+.worker-trash-total-card>span:last-child{font-size:12px!important}
+.worker-trash-back{min-height:42px!important;padding:0 14px!important;font-size:13px!important;border-color:#BFDBFE!important;color:#1D4ED8!important}
+.worker-trash-empty-copy strong{font-size:15px!important}
+.worker-trash-empty-copy p{font-size:13px!important;line-height:1.5!important}
+.worker-trash-empty-button,.worker-trash-empty-confirm button{min-height:42px!important;padding:8px 14px!important;font-size:13px!important}
+.worker-trash-empty-confirm{font-size:13px!important}
+.worker-trash-entry-card{padding:16px!important;border-color:#DBEAFE!important;box-shadow:0 5px 16px rgba(37,99,235,.07)!important}
+.worker-trash-entry-title{font-size:17px!important;line-height:1.35!important}
+.worker-trash-entry-meta{font-size:13px!important;line-height:1.55!important;color:#475569!important}
+.worker-trash-status{padding:6px 10px!important;font-size:11px!important;letter-spacing:.04em}
+.worker-trash-actions{gap:8px!important;margin-top:14px!important}
+.worker-trash-actions button,.worker-trash-confirm-actions button{min-height:44px!important;padding:8px 10px!important;border-radius:10px!important;font-size:13px!important;line-height:1.3!important}
+.worker-trash-confirm-actions button{white-space:normal}
+.worker-trash-page [role=alertdialog] strong{font-size:15px}
+.worker-trash-page [role=alertdialog] p{font-size:13px!important;line-height:1.5}
+.worker-trash-history-list>div{padding:11px!important;font-size:13px!important;line-height:1.5!important}
+.worker-trash-page [role=alert],.worker-trash-page [role=status]{font-size:13px!important;line-height:1.5}
+@media(max-width:560px){
+ .worker-trash-hero{padding:16px!important}
+ .worker-trash-hero p{font-size:13px!important}
+ .worker-trash-total-label{font-size:10px!important}
+ .worker-trash-total-card>span:last-child{font-size:11px!important}
+ .worker-trash-back{font-size:12px!important}
+ .worker-trash-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .worker-trash-actions button:last-child{grid-column:1/-1}
+ .worker-trash-actions button{font-size:13px!important;padding:9px!important}
+ .worker-trash-empty-copy p{font-size:12px!important}
+}
+@media(max-width:360px){
+ .worker-trash-actions{grid-template-columns:1fr!important}
+ .worker-trash-actions button:last-child{grid-column:auto}
+}
