@@ -30,7 +30,7 @@ export function WorkerWorkHistoryPage() {
   const [selectedPeriod, setSelectedPeriod] = useState<SelectedPeriod>(() => readSelectedPeriod(readPeriod()));
   const [totals, setTotals] = useState<WorkerWorkTotals>(EMPTY_TOTALS);
   const [totalsLoading, setTotalsLoading] = useState(true);
-  const [trashNotice, setTrashNotice] = useState(false);
+  const [trashNotice, setTrashNotice] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [confirmBulkTrash, setConfirmBulkTrash] = useState(false);
   const [bulkTrashBusy, setBulkTrashBusy] = useState(false);
@@ -42,6 +42,8 @@ export function WorkerWorkHistoryPage() {
   const history = useWorkerWorkHistory(session.profileId ?? '', period, selectedBounds);
 
   useEffect(() => { if (!session.profileId) return; let active = true; setTotalsLoading(true); const bounds = getWorkerWorkPeriodBounds(selectedPeriod); if (isDay) { const selected = getWorkerWorkDayBounds(selectedPeriod); bounds.dayStart = selected.dayStart; bounds.dayEnd = selected.dayEnd; } if (isWeek) { const selected = getWorkerWorkWeekBounds(selectedPeriod); bounds.weekStart = selected.weekStart; bounds.weekEnd = selected.weekEnd; } if (isMonth) { const selected = getWorkerWorkMonthBounds(selectedPeriod); bounds.monthStart = selected.monthStart; bounds.monthEnd = selected.monthEnd; } void getWorkerWorkTotals(bounds).then((result) => { if (!active) return; if (!result.error) setTotals(result.data); setTotalsLoading(false); }); return () => { active = false; }; }, [session.profileId, isDay, isWeek, isMonth, selectedPeriod]);
+
+  useEffect(() => { setSelectedIds([]); }, [period, selectedPeriod]);
 
   const changePeriod = (next: WorkHistoryPeriod) => { setPeriod(next); const nextSelected = readSelectedPeriod(next); setSelectedPeriod(nextSelected); if (next === 'week') navigate(`/work/history?period=week&week=${dateKey(nextSelected)}`); else if (next === 'day') navigate(`/work/history?period=day&day=${dateKey(nextSelected)}`); else if (next === 'month') navigate(`/work/history?period=month&month=${monthKey(nextSelected)}`); else navigate('/work/history'); };
   const changeSelectedPeriod = (amount: number) => { const next = isDay ? shiftDay(selectedPeriod, amount) : isWeek ? shiftWeek(selectedPeriod, amount) : shiftMonth(selectedPeriod, amount); setSelectedPeriod(next); if (isDay) navigate(`/work/history?period=day&day=${dateKey(next)}`); else if (isWeek) navigate(`/work/history?period=week&week=${dateKey(next)}`); else navigate(`/work/history?period=month&month=${monthKey(next)}`); };
@@ -57,9 +59,9 @@ export function WorkerWorkHistoryPage() {
     setConfirmBulkTrash(false);
     setSelectedIds([]);
     await history.refresh();
-    if (failed) { setTrashNotice(false); } else setTrashNotice(true);
+    setTrashNotice(failed ? `${failed} entries could not be moved. Remaining entries were moved to Trash.` : 'Selected Personal Work entries moved to Trash. They can be restored from Work House Trash.');
   };
- const trashEntry = async (entryId: string) => { const result = await history.trashEntry(entryId); if (!result.error) setTrashNotice(true); return result; };
+ const trashEntry = async (entryId: string) => { const result = await history.trashEntry(entryId); if (!result.error) setTrashNotice('Work Entry Trash mein move ho gayi hai. Ye recoverable hai.'); return result; };
 
   if (session.loading) return <WorkSocialPremiumLoader title="Worker Work History" message="Loading Work History…" />;
   if (session.error || !session.profileId) return <main className="worker-history"><section className="worker-history__state worker-history__state--error"><span className="worker-history__state-mark" aria-hidden="true">!</span><p role="alert">{session.error ?? 'Authenticated profile is unavailable.'}</p></section></main>;
@@ -90,7 +92,7 @@ export function WorkerWorkHistoryPage() {
       @media (max-width:340px){.worker-history__segment{font-size:9px}.worker-history__nav-button{font-size:9px;padding:0 4px}.worker-history__daily{padding:7px 8px}.worker-history__daily strong{font-size:22px}.worker-history__back{font-size:9px;padding:0 9px}}
       @media (prefers-reduced-motion:reduce){.worker-history *{transition:none!important}}
     `}</style>
-    {trashNotice && <p role="status" className="worker-history__state" style={{color:"#166534",background:"#f0fdf4",borderColor:"#bbf7d0"}}>Work Entry Trash mein move ho gayi hai. Ye recoverable hai; Work House se Trash open karke restore kar sakte hain. <button type="button" className="worker-history__back" onClick={() => navigate("/work/trash")}>Open Trash</button></p>}<header className="worker-history__hero wh-surface"><button className="worker-history__back" type="button" onClick={() => navigate('/work')}>← Work House</button><h1 className="worker-history__title">Work History</h1><p className="worker-history__description">Real persisted Work Entries, newest first. The list loads five initially, then ten more per request.</p></header>
+    {trashNotice && <p role="status" className="worker-history__state" style={{color:"#166534",background:"#f0fdf4",borderColor:"#bbf7d0"}}>{trashNotice} <button type="button" className="worker-history__back" onClick={() => navigate("/work/trash")}>Open Trash</button></p>}<header className="worker-history__hero wh-surface"><button className="worker-history__back" type="button" onClick={() => navigate('/work')}>← Work House</button><h1 className="worker-history__title">Work History</h1><p className="worker-history__description">Real persisted Work Entries, newest first. The list loads five initially, then ten more per request.</p></header>
     <section className="worker-history__total wh-surface" aria-label="Lifetime Grand Total"><div className="worker-history__eyebrow">Lifetime / Grand Total</div><div className="worker-history__total-value" aria-live="polite">{totalsLoading ? 'Loading…' : formatWorkDecimal(totals.lifetime_total)}</div><p className="worker-history__total-copy">Authoritative persisted total; independent from the visible page size.</p></section>
     <nav className="worker-history__segments" aria-label="Work History shortcuts">{(['lifetime','day','week','month'] as const).map((item) => <button className="worker-history__segment" key={item} type="button" onClick={() => changePeriod(item)} aria-pressed={period === item}>{item === 'lifetime' ? 'All' : item[0].toUpperCase() + item.slice(1)}</button>)}</nav>
     {(isDay || isWeek || isMonth) && <section className="worker-history__selected wh-surface" aria-label={`Selected ${period}`}><div className="worker-history__selected-label">Selected {isDay ? 'Day' : isWeek ? 'Week' : 'Month'}</div><div className="worker-history__date">{periodLabel}</div><div className="worker-history__nav"><button className="worker-history__nav-button" type="button" onClick={() => changeSelectedPeriod(-1)}>{isDay ? '← Previous Day' : isWeek ? '← Previous Week' : '← Previous Month'}</button><button className="worker-history__nav-button" type="button" onClick={() => changeSelectedPeriod(1)} disabled={nextDisabled}>{isDay ? 'Next Day →' : isWeek ? 'Next Week →' : 'Next Month →'}</button></div><div className="worker-history__daily"><span>{isDay ? 'Daily Total' : isWeek ? 'Weekly Total' : 'Monthly Total'}</span><strong>{totalsLoading ? 'Loading…' : formatWorkDecimal(isDay ? totals.daily_total : isWeek ? totals.weekly_total : totals.monthly_total)}</strong></div></section>}
