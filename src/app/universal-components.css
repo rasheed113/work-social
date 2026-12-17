@@ -1208,3 +1208,25 @@ button.ws-destructive-action,
   opacity: .55;
   cursor: not-allowed;
 }
+
+
+/* Final precedence for destructive toolbar actions. Keep these red even when
+   page-specific button classes or inline presentation styles set a blue fill. */
+html body #root button.ws-destructive-action,
+html body #root .work-social-router-shell button.ws-destructive-action,
+html body #root button.worker-history__nav-button.ws-destructive-action,
+html body #root button.worker-home__button.ws-destructive-action {
+  color: #B91C1C !important;
+  border-color: #FECACA !important;
+  background: #FEF2F2 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html body #root button.ws-destructive-action:hover:not(:disabled),
+html body #root button.worker-history__nav-button.ws-destructive-action:hover:not(:disabled),
+html body #root button.worker-home__button.ws-destructive-action:hover:not(:disabled) {
+  color: #991B1B !important;
+  border-color: #FCA5A5 !important;
+  background: #FEE2E2 !important;
+  background-image: none !important;
+}
