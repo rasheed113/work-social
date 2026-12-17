@@ -1146,3 +1146,16 @@ body { font-family: var(--font); }
     animation-duration: 7.8s;
   }
 }
+
+
+/* Keyboard-safe entry forms: keep actions in normal flow and provide manual scroll room. */
+.work-social-router-shell .ws-keyboard-scroll-space {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 16px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(42vh + env(safe-area-inset-bottom, 0px)) !important;
+  scroll-padding-bottom: calc(42vh + env(safe-area-inset-bottom, 0px));
+}
