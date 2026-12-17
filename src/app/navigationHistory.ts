@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 type OverlayEntry = { token: string; onBack: () => void };
 const overlays: OverlayEntry[] = [];
@@ -64,13 +64,12 @@ function registerOverlay(token: string, onBack: () => void) {
 
 /** Adds one browser-history layer for a real modal/preview/form, never for transient UI. */
 export function useOverlayBack(open: boolean, onBack: () => void) {
-  const tokenRef = useRef<string | null>(null);
+  const token = useId();
   const callbackRef = useRef(onBack);
   callbackRef.current = onBack;
-  if (!tokenRef.current) tokenRef.current = `overlay-${Math.random().toString(36).slice(2)}`;
 
   useEffect(() => {
     if (!open) return;
-    return registerOverlay(tokenRef.current!, () => callbackRef.current());
-  }, [open]);
+    return registerOverlay(token, () => callbackRef.current());
+  }, [open, token]);
 }
