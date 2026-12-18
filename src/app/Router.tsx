@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { HomePage } from './pages/HomePage';
+import { MarketplacePage } from '../features/marketplace/pages/MarketplacePage';
 import { FriendsPage } from './pages/FriendsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -23,9 +24,10 @@ import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseMan
 import { consumeOverlayBack, navigate } from './navigationHistory';
 export { navigate };
 
-type Route = 'home' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
+type Route = 'home' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
 
 function routeFromPath(pathname: string): Route {
+  if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
   if (pathname === '/expense-manager' || pathname.startsWith('/expense-manager/')) return 'expenseManager';
   if (pathname === '/work' || pathname.startsWith('/work/')) return 'work';
   if (pathname === '/friends') return 'friends';
@@ -46,7 +48,7 @@ function viewedProfileId(pathname: string): string | null {
 
 type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
 interface RouterProps { profileId: string; accountMode: WorkAccountMode; }
-const notificationCopy: Record<string, string> = { message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', follow: 'Someone started following you.' };
+const notificationCopy: Record<string, string> = { marketplace_availability_check: 'Please confirm whether your Marketplace listing is still available.', message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', follow: 'Someone started following you.' };
 
 export function Router({ profileId, accountMode }: RouterProps) {
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname));
@@ -128,6 +130,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
               :<WorkerWorkHousePage/>;
   const pages:Record<Route,ReactNode>={
     home:<HomePage profileId={profileId}/>,
+    marketplace:<MarketplacePage profileId={profileId}/>,
     friends:<FriendsPage/>,
     notifications:<NotificationsPage/>,
     profile:<ProfilePage profileId={profileId}/>,
@@ -138,7 +141,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
     work:workPage,
     expenseManager:<ExpenseManagerPage pathname={pathname} onNavigate={navigate}/>,
   };
-  const navItems=[{route:'home' as Route,path:'/',icon:'⌂',label:'Home'},{route:'friends' as Route,path:'/friends',icon:'♧',label:'Friends'},{route:'notifications' as Route,path:'/notifications',icon:'♢',label:'Activity',count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'◉',label:'Profile'}];
+  const navItems=[{route:'home' as Route,path:'/',icon:'⌂',label:'Home'},{route:'marketplace' as Route,path:'/marketplace',icon:'▦',label:'Marketplace'},{route:'friends' as Route,path:'/friends',icon:'♧',label:'Friends'},{route:'notifications' as Route,path:'/notifications',icon:'♢',label:'Activity',count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'◉',label:'Profile'}];
 
   return <>
     <style>{`\
@@ -187,6 +190,6 @@ export function Router({ profileId, accountMode }: RouterProps) {
     </header>
     <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'?0:92,overflowX:'clip'}}>{pages[route]}</div>
     <StableInboxCallControls key={profileId} profileId={profileId}/>
-    {route==='work'?<WorkerNavigation/>:route==='expenseManager'||route==='inbox'?null:<nav aria-label="Main navigation" style={{position:'fixed',left:10,right:10,bottom:'0px',zIndex:1000,display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7,padding:8,paddingBottom:'max(8px, env(safe-area-inset-bottom))',background:'#FFFFFF',border:'1px solid #E5E7EB',borderRadius:'16px 16px 0 0',boxShadow:'0 -2px 10px rgba(17,24,39,.06)'}}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined} style={{position:'relative',minHeight:48,border:active?'1px solid #BFDBFE':'1px solid transparent',borderRadius:8,color:active?'#1D4ED8':'#4B5563',background:active?'#EFF6FF':'transparent',cursor:'pointer'}}><span style={{display:'block',fontSize:18}}>{item.icon}</span><span style={{fontSize:9,fontWeight:800}}>{item.label}</span>{!!item.count&&<b style={{position:'absolute',top:3,right:8,minWidth:18,borderRadius:999,background:'#db2777',color:'#fff',fontSize:9}}>{badge(item.count)}</b>}</button>})}</nav>}
+    {route==='work'?<WorkerNavigation/>:route==='expenseManager'||route==='inbox'?null:<nav className="ws-global-bottom-nav" aria-label="Main navigation" style={{position:'fixed',left:10,right:10,bottom:'0px',zIndex:1000,display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:7,paddingBottom:'max(8px, env(safe-area-inset-bottom))',background:'#FFFFFF',border:'1px solid #E5E7EB',borderRadius:'16px 16px 0 0',boxShadow:'0 -2px 10px rgba(17,24,39,.06)'}}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined} style={{position:'relative',minWidth:0,width:'100%',minHeight:48,padding:'4px 1px',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,overflow:'hidden',whiteSpace:'nowrap',border:active?'1px solid #BFDBFE':'1px solid transparent',borderRadius:8,color:active?'#1D4ED8':'#4B5563',background:active?'#EFF6FF':'transparent',cursor:'pointer'}}><span aria-hidden="true" style={{display:'block',fontSize:18,lineHeight:1.1,flex:'0 0 auto'}}>{item.icon}</span><span style={{display:'block',width:'100%',maxWidth:'100%',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:'clamp(7px,2.25vw,9px)',lineHeight:1.2,letterSpacing:'-.02em',fontWeight:800,textAlign:'center'}}>{item.label}</span>{!!item.count&&<b style={{position:'absolute',top:2,right:3,minWidth:16,padding:'1px 3px',boxSizing:'border-box',borderRadius:999,background:'#db2777',color:'#fff',fontSize:8,lineHeight:1.2}}>{badge(item.count)}</b>}</button>})}</nav>}
   </>;
 }
