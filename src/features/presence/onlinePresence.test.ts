@@ -11,7 +11,9 @@ assert.equal(formatLastSeen(new Date(now - 24 * 60 * 60_000).toISOString(), now)
 assert.equal(formatLastSeen(new Date(now - 7 * 24 * 60 * 60_000).toISOString(), now), '7 days ago');
 assert.equal(isPresenceOnline(new Date(now - 60_000).toISOString(), now), true);
 assert.equal(isPresenceOnline(new Date(now - 91_000).toISOString(), now), false);
-assert.equal(isPresenceOnline(new Date(now + 1_000).toISOString(), now), false);
+assert.equal(isPresenceOnline(new Date(now + 60_000).toISOString(), now), true);
+assert.equal(isPresenceOnline(new Date(now + 120_000).toISOString(), now), true);
+assert.equal(isPresenceOnline(new Date(now + 121_000).toISOString(), now), false);
 assert.equal(isPresenceOnline(null, now), false);
 
 async function verifyHeartbeatHandling() {
