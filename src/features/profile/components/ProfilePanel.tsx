@@ -6,6 +6,8 @@ import { AvatarUploader } from './AvatarUploader';
 import { PostFeed } from '../../posts/components/PostFeed';
 import { supabase } from '../../../lib/supabase/client';
 import { navigate } from '../../../app/Router';
+import { useOnlinePresence } from '../../presence/useOnlinePresence';
+import { OnlineStatusLabel } from '../../presence/OnlineStatusLabel';
 
 type Profile = { id:string; username:string; display_name:string; bio:string|null; avatar_url:string|null; date_of_birth:string|null; gender:string|null; location:string|null; website:string|null; created_at:string; updated_at:string; };
 interface ProfilePanelProps { profileId:string; viewerId?:string; }
@@ -61,6 +63,7 @@ const profilePremiumStyles = `
 
 export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  const isOwner=!viewerId||viewerId===profileId;
+ const presence=useOnlinePresence(viewerId??profileId,isOwner?[]:[profileId]);
  const [profile,setProfile]=useState<Profile|null>(null);
  const [form,setForm]=useState<ProfileUpdateInput>({display_name:'',bio:'',date_of_birth:'',gender:'',location:'',website:''});
  const [editing,setEditing]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState<string|null>(null); const [saved,setSaved]=useState(false);
@@ -135,7 +138,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
    <div className="edit-profile-actions"><button className="edit-save" type="button" onClick={()=>void handleSave()} disabled={saving}>{saving?'Saving…':'Save profile'}</button><button className="edit-cancel" type="button" onClick={()=>setEditing(false)} disabled={saving}>Cancel</button></div>
  </section>;
 
- return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-hero-card">{profile.avatar_url?<img className="profile-avatar" src={profile.avatar_url} alt={`${profile.display_name} profile`} width={112} height={112} style={{borderRadius:'50%',objectFit:'cover'}}/>:<div className="profile-fallback-avatar" aria-hidden="true">👤</div>}<h2 className="profile-name">{profile.display_name}</h2>{isOwner&&<p className="profile-handle">@{profile.username}</p>}{profile.bio&&<p className="profile-bio">{profile.bio}</p>} {profile.location&&<p className="profile-location">📍 {profile.location}</p>}
+ return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-hero-card">{profile.avatar_url?<img className="profile-avatar" src={profile.avatar_url} alt={`${profile.display_name} profile`} width={112} height={112} style={{borderRadius:'50%',objectFit:'cover'}}/>:<div className="profile-fallback-avatar" aria-hidden="true">👤</div>}<h2 className="profile-name">{profile.display_name}</h2>{!isOwner&&<div style={{display:'flex',justifyContent:'center',marginTop:5}}><OnlineStatusLabel status={presence[profileId]}/></div>}{isOwner&&<p className="profile-handle">@{profile.username}</p>}{profile.bio&&<p className="profile-bio">{profile.bio}</p>} {profile.location&&<p className="profile-location">📍 {profile.location}</p>}
  <div className="profile-actions">{isOwner?<><button className="profile-action-button" type="button" onClick={()=>navigate('/friends')}>Friends</button><button className="profile-action-button primary" type="button" onClick={openEditor}>Edit</button><button className="profile-action-button danger" type="button" onClick={()=>navigate('/blocked-users')}>🚫 Blocked Users</button></>:<><button className="profile-action-button primary" type="button" onClick={()=>void chatWithProfile()} disabled={busyAction}>💬 Chat with {profile.display_name}</button><button className="profile-action-button" type="button" onClick={()=>void toggleFollow()} disabled={busyAction}>{following?'Following':'Follow'}</button><button className="profile-action-button" type="button" onClick={()=>void sendFriendRequest()} disabled={busyAction||friend}>{friend?'Friends':friendPending?'Request sent':'Add as Friend'}</button><button className="profile-action-button danger" type="button" onClick={()=>void blockProfile()} disabled={busyAction}>🚫 Block</button></>}</div>{error&&<p className="profile-feedback" role="alert">{error}</p>}{saved&&<p className="profile-feedback" role="status">Profile saved.</p>}</section>
  <section className="profile-feed-wrap"><PostFeed refreshKey={0} profileId={profileId} feedProfileId={profileId} scope="profile"/></section><footer className="profile-joined-card"><p>Joined {formatJoinedDate(profile.created_at)}</p></footer></section>;
 }
