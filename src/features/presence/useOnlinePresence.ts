@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { isPresenceOnline } from './presenceTime';
+import { runPresenceHeartbeat } from './presenceHeartbeat';
 
 export type OnlinePresence = { lastSeenAt: string | null; online: boolean };
 type PresenceRow = { profile_id: string; last_seen_at: string | null };
@@ -12,19 +13,20 @@ export function useMyOnlinePresence(profileId: string) {
     let timer: ReturnType<typeof setInterval> | undefined;
     let channel: ReturnType<typeof supabase.channel> | undefined;
 
+    // The RPC owns the visibility check. A separate user_settings SELECT here
+    // could fail under RLS and silently prevent every heartbeat from running.
     const heartbeat = async () => {
-      const { data: setting, error } = await supabase
-        .from('user_settings')
-        .select('show_online_status')
-        .eq('profile_id', profileId)
-        .maybeSingle();
-      if (!active || error) return;
-      // Missing settings rows use the database default (visible).
-      if (setting?.show_online_status === false) {
-        await supabase.rpc('touch_my_presence');
-        return;
-      }
-      await supabase.rpc('touch_my_presence');
+      if (!active) return;
+      await runPresenceHeartbeat(
+        () => supabase.rpc('touch_my_presence'),
+        (error) => {
+          if (!active) return;
+          const detail = error && typeof error === 'object'
+            ? { code: 'code' in error ? error.code : undefined, message: 'message' in error ? error.message : String(error) }
+            : { message: String(error) };
+          console.error('[presence] touch_my_presence failed', detail);
+        },
+      );
     };
 
     channel = supabase
@@ -35,7 +37,11 @@ export function useMyOnlinePresence(profileId: string) {
         table: 'user_settings',
         filter: `profile_id=eq.${profileId}`,
       }, () => { void heartbeat(); })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          console.warn('[presence] settings realtime subscription status', status);
+        }
+      });
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') void heartbeat();
@@ -73,6 +79,10 @@ export function useOnlinePresence(viewerId: string | null | undefined, profileId
       });
       if (!active) return;
       if (error) {
+        console.error('[presence] get_visible_presence failed', {
+          code: error.code,
+          message: error.message,
+        });
         setStatuses({});
         return;
       }
@@ -101,6 +111,9 @@ export function useOnlinePresence(viewerId: string | null | undefined, profileId
       }, () => { void refresh(); })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') void refresh();
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          console.warn('[presence] visibility realtime subscription status', status);
+        }
       });
 
     void refresh();

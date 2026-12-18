@@ -14,5 +14,5 @@ export function formatLastSeen(value: string, now = Date.now()): string {
 export function isPresenceOnline(value: string | null, now = Date.now()): boolean {
   if (!value) return false;
   const timestamp = new Date(value).getTime();
-  return Number.isFinite(timestamp) && now - timestamp <= 90_000;
+  return Number.isFinite(timestamp) && timestamp <= now && now - timestamp <= 90_000;
 }
