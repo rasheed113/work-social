@@ -9,39 +9,43 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('push', event => {
-  let payload = {};
-  try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data?.text() ?? '' }; }
-  const isIncomingCall = payload.type === 'incoming_call';
-  if (isIncomingCall) {
-    const openClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (openClients.some(client => client.focused)) return;
-  }
-  const options = {
-    body: payload.body || 'You have a Work Social notification.',
-    icon: payload.icon || '/favicon.ico',
-    badge: payload.badge || '/favicon.ico',
-    image: isIncomingCall ? (payload.icon || undefined) : undefined,
-    tag: payload.tag || 'worker-diary-reminder',
-    renotify: isIncomingCall,
-    requireInteraction: isIncomingCall,
-    vibrate: isIncomingCall ? [500, 250, 500, 250, 900] : undefined,
-    actions: isIncomingCall ? [
-      { action: 'answer', title: 'Answer' },
-      { action: 'decline', title: 'Decline' },
-    ] : undefined,
-    data: isIncomingCall ? {
-      type: payload.type,
-      answerUrl: payload.answerUrl || '/inbox',
-      callId: payload.callId,
-      conversationId: payload.conversationId,
-      declineToken: payload.declineToken,
-      actionUrl: payload.actionUrl,
-    } : {
-      url: payload.url || '/work/diary',
-      reminderId: payload.reminderId || null,
-    },
-  };
-  event.waitUntil(self.registration.showNotification(payload.title || (isIncomingCall ? 'Incoming call' : 'Personal Diary'), options));
+  event.waitUntil((async () => {
+    let payload = {};
+    try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data?.text() ?? '' }; }
+    const isIncomingCall = payload.type === 'incoming_call';
+    if (isIncomingCall) {
+      const openClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (openClients.some(client => client.focused)) return;
+    }
+    const options = {
+      body: payload.body || 'You have a Work Social notification.',
+      icon: payload.icon || '/favicon.ico',
+      badge: payload.badge || '/favicon.ico',
+      image: isIncomingCall ? (payload.icon || undefined) : undefined,
+      tag: payload.tag || 'worker-diary-reminder',
+      renotify: isIncomingCall,
+      requireInteraction: isIncomingCall,
+      silent: false,
+      vibrate: isIncomingCall ? [500, 250, 500, 250, 900] : undefined,
+      actions: isIncomingCall ? [
+        { action: 'answer', title: 'Answer' },
+        { action: 'decline', title: 'Decline' },
+      ] : undefined,
+      data: isIncomingCall ? {
+        type: payload.type,
+        answerUrl: payload.answerUrl || '/inbox',
+        callId: payload.callId,
+        conversationId: payload.conversationId,
+        declineToken: payload.declineToken,
+        actionUrl: payload.actionUrl,
+        actionApiKey: payload.actionApiKey,
+      } : {
+        url: payload.url || '/work/diary',
+        reminderId: payload.reminderId || null,
+      },
+    };
+    await self.registration.showNotification(payload.title || (isIncomingCall ? 'Incoming call' : 'Personal Diary'), options);
+  })());
 });
 
 self.addEventListener('notificationclick', event => {
