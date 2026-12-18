@@ -40,6 +40,44 @@ alter table public.notifications add constraint notifications_type_check check (
   'contractor_work_entry_report','marketplace_availability_check','post_tag_request'
 ]));
 
+create or replace function public.get_tag_eligible_profiles()
+returns table(id uuid, display_name text, avatar_url text)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+set row_security = off
+as $function$
+  select p.id, p.display_name, p.avatar_url
+  from public.profiles p
+  left join public.user_settings s on s.profile_id = p.id
+  where p.id <> auth.uid()
+    and auth.uid() is not null
+    and coalesce(s.tag_privacy, 'everyone') <> 'off'
+    and (
+      coalesce(s.tag_privacy, 'everyone') = 'everyone'
+      or (
+        coalesce(s.tag_privacy, 'everyone') = 'friends'
+        and exists (
+          select 1 from public.friends f
+          where f.profile_a_id = least(auth.uid(), p.id)
+            and f.profile_b_id = greatest(auth.uid(), p.id)
+        )
+      )
+      or (
+        coalesce(s.tag_privacy, 'everyone') = 'followers'
+        and exists (
+          select 1 from public.follows f
+          where f.follower_id = auth.uid() and f.following_id = p.id
+        )
+      )
+    )
+  order by p.display_name nulls last, p.id;
+$function$;
+
+revoke all on function public.get_tag_eligible_profiles() from public, anon;
+grant execute on function public.get_tag_eligible_profiles() to authenticated;
+
 create or replace function public.request_post_tags(p_post_id uuid, p_tagged_profile_ids uuid[])
 returns uuid[]
 language plpgsql
