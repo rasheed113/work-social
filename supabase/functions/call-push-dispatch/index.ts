@@ -152,6 +152,7 @@ Deno.serve(async (req) => {
         answerUrl,
         declineToken,
         actionUrl: `${supabaseUrl}/functions/v1/call-push-action`,
+        actionApiKey: Deno.env.get('SUPABASE_ANON_KEY') || '',
         callerId: offer.sender_id,
         kind: offer.kind,
       });
