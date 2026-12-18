@@ -56,6 +56,7 @@ as $function$
   left join public.user_settings s on s.profile_id = p.id
   where p.id <> auth.uid()
     and auth.uid() is not null
+    and not public.is_blocked_between(auth.uid(), p.id)
     and coalesce(s.tag_privacy, 'everyone') <> 'off'
     and (
       coalesce(s.tag_privacy, 'everyone') = 'everyone'
@@ -102,6 +103,7 @@ begin
 
   foreach v_target in array coalesce(p_tagged_profile_ids, array[]::uuid[]) loop
     if v_target is null or v_target = v_actor then continue; end if;
+    if public.is_blocked_between(v_actor, v_target) then raise exception 'You cannot tag a blocked profile'; end if;
     select coalesce(s.tag_privacy, 'everyone') into v_privacy
     from public.user_settings s where s.profile_id = v_target;
     if not found then v_privacy := 'everyone'; end if;
