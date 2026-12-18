@@ -61,6 +61,7 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
   const pendingIceRef = useRef<RTCIceCandidateInit[]>([]);
   const timerRef = useRef<number | null>(null);
   const seenRef = useRef(new Set<string>());
+  const acceptingCallRef = useRef<string | null>(null);
   const expiredIncomingCallIdsRef = useRef(new Set<string>());
   const signalChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const outboundChannelsRef = useRef(new Map<string, ReturnType<typeof supabase.channel>>());
@@ -267,15 +268,73 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
   };
 
   const accept = async () => {
-    const s = incomingRef.current; const target = peerRef.current; if (!s || !target) return;
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = null;
-    incomingRef.current = null;
-    stopCallRingtone();
-    activeRef.current = { id: s.callId, kind: s.kind, outgoing: false };
-    setIncoming(null); setActive(activeRef.current);
-    try { await setup(s.kind, s.callId, s.conversationId, target, s.sdp); if (activeRef.current?.id !== s.callId || !pcRef.current) throw new Error('Incoming call is no longer active'); const pc = pcRef.current; const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); const local = pc.localDescription; if (!local) throw new Error('WebRTC local answer was not created'); if (activeRef.current?.id !== s.callId) throw new Error('Incoming call ended before answer was sent'); await send({ callId: s.callId, from: profileId, to: s.from, kind: s.kind, type: 'answer', sdp: { type: local.type, sdp: local.sdp || '' }, conversationId: s.conversationId }); timerRef.current = window.setTimeout(() => { if (activeRef.current?.id === s.callId && pcRef.current?.connectionState !== 'connected') { setError(`No connection established after ${CALL_TIMEOUT_MS / 1000} seconds.`); void updateCallSession(s.callId,'missed',{ended_at:new Date().toISOString()}); cleanup(); } }, CALL_TIMEOUT_MS); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not accept call'); void updateCallSession(s.callId,'failed',{ended_at:new Date().toISOString()}); pcRef.current?.close(); pcRef.current = null; stopMedia(); setConnected(false); activeRef.current = null; setActive(null); }
+    const s = incomingRef.current;
+    const target = peerRef.current;
+    if (!s || !target || acceptingCallRef.current === s.callId) return;
+
+    // Keep the incoming-call UI alive until media permission, WebRTC setup,
+    // and the answer signal all succeed. Notification-click auto-answer can
+    // lose browser media permission context; the user must still be able to
+    // tap Accept in the app instead of the call disappearing.
+    acceptingCallRef.current = s.callId;
+    setError(null);
+    try {
+      await setup(s.kind, s.callId, s.conversationId, target, s.sdp);
+      if (incomingRef.current?.callId !== s.callId || !pcRef.current) {
+        throw new Error('Incoming call is no longer active');
+      }
+
+      const pc = pcRef.current;
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      const local = pc.localDescription;
+      if (!local) throw new Error('WebRTC local answer was not created');
+      if (incomingRef.current?.callId !== s.callId) {
+        throw new Error('Incoming call ended before answer was sent');
+      }
+
+      await send({
+        callId: s.callId,
+        from: profileId,
+        to: s.from,
+        kind: s.kind,
+        type: 'answer',
+        sdp: { type: local.type, sdp: local.sdp || '' },
+        conversationId: s.conversationId,
+      });
+
+      if (incomingRef.current?.callId !== s.callId || !pcRef.current) {
+        throw new Error('Incoming call ended before answer completed');
+      }
+
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+      incomingRef.current = null;
+      activeRef.current = { id: s.callId, kind: s.kind, outgoing: false };
+      setIncoming(null);
+      setActive(activeRef.current);
+      timerRef.current = window.setTimeout(() => {
+        if (activeRef.current?.id === s.callId && pcRef.current?.connectionState !== 'connected') {
+          setError(`No connection established after ${CALL_TIMEOUT_MS / 1000} seconds.`);
+          void updateCallSession(s.callId, 'missed', { ended_at: new Date().toISOString() });
+          cleanup();
+        }
+      }, CALL_TIMEOUT_MS);
+    } catch (e) {
+      pcRef.current?.close();
+      pcRef.current = null;
+      stopMedia();
+      pendingIceRef.current = [];
+      setConnected(false);
+      if (incomingRef.current?.callId === s.callId) {
+        setError((e instanceof Error ? e.message : 'Could not accept call') + '. Incoming call is still available — allow microphone/camera access, then tap Accept again.');
+        startCallRingtone();
+      } else {
+        setError(e instanceof Error ? e.message : 'Could not accept call');
+      }
+    } finally {
+      if (acceptingCallRef.current === s.callId) acceptingCallRef.current = null;
+    }
   };
 
   useEffect(() => {

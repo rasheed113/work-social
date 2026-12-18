@@ -1,2 +1,7 @@
 [functions.call-push-action]
 verify_jwt = false
+
+# The handler validates the caller's bearer token with auth.getUser().
+# Disable gateway JWT verification so unauthenticated browser OPTIONS preflight reaches CORS handler.
+[functions.call-push-dispatch]
+verify_jwt = false
