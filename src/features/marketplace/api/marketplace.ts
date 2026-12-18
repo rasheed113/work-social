@@ -129,3 +129,40 @@ export async function listMyMarketplaceResponses(profileId: string) {
     .select('id,listing_id,response_type,message,status,created_at,marketplace_listings(title,kind,category,profile_id)')
     .eq('profile_id', profileId).order('created_at', { ascending: false }).limit(100);
 }
+
+
+export async function updateMarketplaceListing(listingId: string, profileId: string, input: ListingInput) {
+  const { error } = await supabase.from('marketplace_listings').update({ kind: input.kind, category: input.category, title: input.title.trim(), description: input.description?.trim() || '', location: input.location?.trim() || null, price_amount: input.priceAmount ?? null, price_period: input.pricePeriod || null, currency: input.currency || 'PKR', condition: input.condition?.trim() || null, contact_phone: input.contactPhone?.trim() || null, updated_at: new Date().toISOString(), availability_confirmed_at: new Date().toISOString(), availability_prompted_at: null }).eq('id', listingId).eq('profile_id', profileId);
+  if (error) return { error };
+  const uploaded: string[] = [];
+  try {
+    for (const file of input.images ?? []) {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error('Marketplace photos must be JPG, PNG or WebP and no larger than 10 MB each.');
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+      const path = profileId + '/' + listingId + '/' + crypto.randomUUID() + '-' + safeName;
+      const { error: uploadError } = await supabase.storage.from('marketplace-media').upload(path, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+      uploaded.push(path);
+    }
+    if (uploaded.length) {
+      const { error: mediaError } = await supabase.from('marketplace_listing_media').insert(uploaded.map((storage_path) => ({ listing_id: listingId, profile_id: profileId, storage_path })));
+      if (mediaError) throw mediaError;
+    }
+    return { error: null };
+  } catch (cause) {
+    if (uploaded.length) await supabase.storage.from('marketplace-media').remove(uploaded);
+    return { error: cause instanceof Error ? cause : new Error('Listing update failed.') };
+  }
+}
+
+export async function deleteMarketplaceListing(listingId: string, profileId: string) {
+  const { data: media, error: mediaError } = await supabase.from('marketplace_listing_media').select('storage_path').eq('listing_id', listingId).eq('profile_id', profileId);
+  if (mediaError) return { error: mediaError };
+  const paths = (media ?? []).map((item) => item.storage_path);
+  if (paths.length) {
+    const { error: storageError } = await supabase.storage.from('marketplace-media').remove(paths);
+    if (storageError) return { error: storageError };
+  }
+  const { error } = await supabase.from('marketplace_listings').delete().eq('id', listingId).eq('profile_id', profileId);
+  return { error };
+}
