@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPost, type PostAttachmentInput, type PostLocationInput } from '../api/createPost';
+import { supabase } from '../../../lib/supabase/client';
 
 interface CreatePostFormProps { profileId: string; onCreated: () => void; }
 type SelectedFile = PostAttachmentInput & { preview: string };
@@ -14,10 +15,28 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
   const [locationLoading, setLocationLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [friends, setFriends] = useState<{id:string;display_name:string|null;avatar_url:string|null}[]>([]);
+  const [taggedProfileIds, setTaggedProfileIds] = useState<string[]>([]);
+  const [showTagPicker, setShowTagPicker] = useState(false);
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => () => selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview)), [selectedFiles]);
+  useEffect(() => {
+    let active = true;
+    const loadFriends = async () => {
+      const { data: rows, error: friendsError } = await supabase.from('friends').select('profile_a_id,profile_b_id').or(`profile_a_id.eq.${profileId},profile_b_id.eq.${profileId}`);
+      if (friendsError) { if (active) setError(friendsError.message); return; }
+      const ids = [...new Set((rows ?? []).map((row:any) => row.profile_a_id === profileId ? row.profile_b_id : row.profile_a_id))];
+      if (!ids.length) { if (active) setFriends([]); return; }
+      const { data: people, error: peopleError } = await supabase.from('profiles').select('id,display_name,avatar_url').in('id',ids).order('display_name');
+      if (peopleError) { if (active) setError(peopleError.message); return; }
+      if (active) setFriends(people ?? []);
+    };
+    void loadFriends();
+    return () => { active = false; };
+  }, [profileId]);
+
 
   function chooseMedia() { mediaInputRef.current?.click(); }
   function chooseFile() { fileInputRef.current?.click(); }
@@ -40,10 +59,14 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
   }
   async function submit() {
     setSaving(true); setError(null);
-    const { error: createError } = await createPost(profileId, content, selectedFiles.map(({ file, kind }) => ({ file, kind })), location);
-    if (createError) { setError(createError.message); setSaving(false); return; }
+    const { data: createdPost, error: createError } = await createPost(profileId, content, selectedFiles.map(({ file, kind }) => ({ file, kind })), location);
+    if (createError || !createdPost) { setError(createError?.message ?? 'Post could not be created.'); setSaving(false); return; }
+    if (taggedProfileIds.length) {
+      const { error: tagError } = await supabase.rpc('request_post_tags', { p_post_id: createdPost.id, p_tagged_profile_ids: taggedProfileIds });
+      if (tagError) { setError('Post was created, but tag requests could not be sent: ' + tagError.message); setSaving(false); onCreated(); return; }
+    }
     selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview));
-    setSelectedFiles([]); setLocation(null); setContent(''); setSaving(false); onCreated();
+    setSelectedFiles([]); setLocation(null); setContent(''); setTaggedProfileIds([]); setShowTagPicker(false); setSaving(false); onCreated();
   }
   const canPost = Boolean(content.trim() || selectedFiles.length || location);
   return <section style={cardStyle}>
@@ -59,8 +82,18 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
       <button type="button" onClick={chooseMedia} disabled={saving} style={actionStyle}>📷 Photo / Video</button>
       <button type="button" onClick={chooseFile} disabled={saving} style={actionStyle}>📎 File</button>
       <button type="button" onClick={getLocation} disabled={saving || locationLoading} style={actionStyle}>📍 {locationLoading ? 'Getting location…' : 'Location'}</button>
+      <button type="button" onClick={() => setShowTagPicker(value => !value)} disabled={saving || !friends.length} style={actionStyle}>@ Tag friends{taggedProfileIds.length ? ` (${taggedProfileIds.length})` : ''}</button>
       <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ marginLeft: 'auto', minHeight: 30, padding: '0 13px', border: '1px solid #1D4ED8', borderRadius: 10, color: saving || !canPost ? '#6B7280' : '#FFFFFF', fontWeight: 900, fontSize: 12, background: saving || !canPost ? '#E5E7EB' : '#2563EB', boxShadow: saving || !canPost ? 'none' : '0 2px 6px rgba(37,99,235,.16)', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? 'Posting…' : 'Post'}</button>
     </div>
+    {showTagPicker && <div style={{marginTop:8,padding:10,border:'1px solid #DBEAFE',borderRadius:11,background:'#EFF6FF'}}>
+      <strong style={{display:'block',fontSize:12,color:'#1D4ED8',marginBottom:6}}>Tag friends · approval required</strong>
+      {friends.length ? friends.map(friend => <label key={friend.id} style={{display:'flex',alignItems:'center',gap:8,minHeight:36,padding:'4px 2px',fontSize:12,color:'#111827'}}>
+        <input type="checkbox" checked={taggedProfileIds.includes(friend.id)} disabled={saving} onChange={event=>setTaggedProfileIds(current=>event.target.checked?[...current,friend.id]:current.filter(id=>id!==friend.id))}/>
+        {friend.avatar_url ? <img src={friend.avatar_url} alt="" width={25} height={25} style={{borderRadius:'50%',objectFit:'cover'}}/> : <span aria-hidden="true">👤</span>}
+        <span>{friend.display_name ?? 'Work Social friend'}</span>
+      </label>) : <small>No friends available to tag.</small>}
+      <small style={{display:'block',marginTop:5,color:'#64748B'}}>Tagged friends receive a request. Their profile timeline updates only after they accept.</small>
+    </div>}
     {selectedFiles.length > 0 && <div style={{ display: 'grid', gap: 6, marginTop: 7, marginBottom: 7 }}>
       {selectedFiles.map((item, index) => <div key={`${item.file.name}-${index}`} style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0, padding: 6, borderRadius: 11, background: '#F8F9FA' }}>
         {item.kind === 'image' ? <img src={item.preview} alt={item.file.name} width={64} height={64} style={{ objectFit: 'cover', borderRadius: 9, flexShrink: 0 }} /> : item.kind === 'video' ? <video src={item.preview} width={110} height={64} controls style={{ maxWidth: '100%', borderRadius: 9, flexShrink: 0 }} /> : <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>📎 {item.file.name}</span>}
