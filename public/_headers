@@ -1,0 +1,14 @@
+# Keep the SPA entry point and update metadata fresh.
+/
+  Cache-Control: no-store, no-cache, must-revalidate
+/index.html
+  Cache-Control: no-store, no-cache, must-revalidate
+/sw.js
+  Cache-Control: no-store, no-cache, must-revalidate
+/manifest.webmanifest
+  Cache-Control: no-store, no-cache, must-revalidate
+
+# Vite emits content-hashed production bundles under /assets/.
+# Their names change whenever their contents change, so long browser caching is safe.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
