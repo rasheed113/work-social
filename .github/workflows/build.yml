@@ -18,10 +18,13 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
+      - run: node --check public/sw.js
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - run: deno check supabase/functions/work-social-ai-smart/index.ts
+      - run: deno check --config=supabase/functions/call-push-dispatch/deno.json supabase/functions/call-push-dispatch/index.ts
+      - run: deno check --config=supabase/functions/call-push-action/deno.json supabase/functions/call-push-action/index.ts
       - run: deno test supabase/functions/_shared/aiMemory.test.ts
       - run: deno test supabase/functions/_shared/teamHistory.test.ts
       - run: deno test supabase/functions/_shared/universalEyesHistory.test.ts

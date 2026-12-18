@@ -1,0 +1,2 @@
+[functions.call-push-action]
+verify_jwt = false
