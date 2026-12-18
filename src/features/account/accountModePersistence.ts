@@ -29,7 +29,7 @@ export async function getSavedAccountMode(profileId: string): Promise<WorkAccoun
 export async function saveAccountMode(profileId: string, mode: WorkAccountMode) {
   if (!profileId) return { error: new Error('Authenticated profile is unavailable.') };
   const { error } = await supabase.from('user_settings').upsert(
-    { profile_id: profileId, work_mode: mode, updated_at: new Date().toISOString() },
+    { profile_id: profileId, work_mode: mode, email_notifications: true, is_private_account: false, updated_at: new Date().toISOString() },
     { onConflict: 'profile_id' },
   );
   return { error };
