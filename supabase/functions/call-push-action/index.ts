@@ -9,7 +9,7 @@ const admin = createClient(supabaseUrl, serviceKey, {
 });
 const corsHeaders = {
   'access-control-allow-origin': '*',
-  'access-control-allow-headers': 'content-type',
+  'access-control-allow-headers': 'content-type, apikey',
   'access-control-allow-methods': 'POST, OPTIONS',
   'content-type': 'application/json',
 };
