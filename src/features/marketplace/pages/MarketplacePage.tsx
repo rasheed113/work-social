@@ -235,12 +235,15 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
         const mine = listing.profile_id === profileId;
         const label = listing.profiles?.display_name || listing.profiles?.username || 'Work Social member';
         return <article className="ws-marketplace-card" key={listing.id}>
+          <div style={{ padding: '12px 13px 0' }}>
+          <button type="button" onClick={() => navigate('/profile/' + encodeURIComponent(listing.profile_id))} aria-label={'Open public profile of ' + label} style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', minWidth: 0, margin: '0 0 11px', padding: 0, border: 0, background: 'transparent', color: '#111827', textAlign: 'left', cursor: 'pointer' }}>
+            {listing.profiles?.avatar_url ? <img src={listing.profiles.avatar_url} alt="" width={36} height={36} style={{ width: 36, height: 36, flex: '0 0 36px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #E5E7EB' }} /> : <span aria-hidden="true" style={{ width: 36, height: 36, flex: '0 0 36px', display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 15, fontWeight: 850 }}>{label.slice(0,1).toUpperCase()}</span>}
+            <span style={{ minWidth: 0, display: 'grid', gap: 2 }}><strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: 850 }}>{label}</strong><span style={{ color: '#6B7280', fontSize: 10 }}>View public profile ↗</span></span>
+          </button>
+          </div>
           <MarketplacePhotoGallery media={listing.media} title={listing.title} />
           <div style={{ padding: 13 }}>
-            <button type="button" onClick={() => navigate('/profile/' + encodeURIComponent(listing.profile_id))} aria-label={'Open public profile of ' + label} style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', minWidth: 0, margin: '0 0 11px', padding: 0, border: 0, background: 'transparent', color: '#111827', textAlign: 'left', cursor: 'pointer' }}>
-              {listing.profiles?.avatar_url ? <img src={listing.profiles.avatar_url} alt="" width={36} height={36} style={{ width: 36, height: 36, flex: '0 0 36px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #E5E7EB' }} /> : <span aria-hidden="true" style={{ width: 36, height: 36, flex: '0 0 36px', display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 15, fontWeight: 850 }}>{label.slice(0,1).toUpperCase()}</span>}
-              <span style={{ minWidth: 0, display: 'grid', gap: 2 }}><strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: 850 }}>{label}</strong><span style={{ color: '#6B7280', fontSize: 10 }}>View public profile ↗</span></span>
-            </button>
+
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}><span style={{ color: '#1D4ED8', fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.04em' }}>{kindLabels[listing.kind]}</span><span style={{ color: listing.status === 'availability_unconfirmed' ? '#92400E' : '#047857', background: listing.status === 'availability_unconfirmed' ? '#FEF3C7' : '#ECFDF5', borderRadius: 999, padding: '4px 7px', fontSize: 9, fontWeight: 850 }}>{statusLabels[listing.status]}</span></div>
             <h2 style={{ margin: '0 0 6px', fontSize: 15, lineHeight: 1.3, fontWeight: 850, overflowWrap: 'anywhere' }}>{listing.title}</h2>
             <p style={{ margin: '0 0 9px', minHeight: 38, color: '#6B7280', fontSize: 11.5, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{listing.description}</p>
