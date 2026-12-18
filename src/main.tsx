@@ -35,9 +35,37 @@ createRoot(document.getElementById('root')!).render(
 );
 
 if ('serviceWorker' in navigator) {
+  // Only reload when a previously controlling worker is replaced. Initial
+  // service-worker installation must not interrupt the first app visit.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloadedForControllerChange = false;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloadedForControllerChange) return;
+    reloadedForControllerChange = true;
+    window.location.reload();
+  });
+
+  const refreshServiceWorker = async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js', {
+        updateViaCache: 'none',
+      });
+      // Check the worker script against the network on each app load and when
+      // the user returns to the tab; the script itself is never HTTP-cached.
+      await registration.update();
+    } catch {
+      // App remains usable if service-worker registration/update is unavailable.
+    }
+  };
+
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').catch(() => {
-      // App remains usable if service-worker registration is unavailable.
-    });
+    void refreshServiceWorker();
+  }, { once: true });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      void refreshServiceWorker();
+    }
   });
 }
