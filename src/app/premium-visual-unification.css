@@ -1,16 +1,4 @@
 /* Work Social — approved light Uniform Design System. Presentation only. */
-:root {
-  --ws-dna-bg-0:#FFFFFF; --ws-dna-bg-1:#F8F9FA; --ws-dna-bg-2:#F3F4F6;
-  --ws-dna-surface:#FFFFFF; --ws-dna-surface-strong:#F8F9FA;
-  --ws-dna-line:#E5E7EB; --ws-dna-line-strong:#D1D5DB;
-  --ws-dna-blue:#2563EB; --ws-dna-cyan:#2563EB; --ws-dna-violet:#1D4ED8;
-  --ws-dna-text:#111827; --ws-dna-text-soft:#4B5563; --ws-dna-muted:#6B7280;
-  --ws-dna-primary-soft:#EFF6FF;
-  --font:'Poppins', sans-serif;
-  --ws-dna-r-sm:12px; --ws-dna-r-md:16px; --ws-dna-r-lg:22px;
-  --ws-dna-shadow:0 18px 48px rgba(17,24,39,.08); --ws-dna-shadow-soft:0 10px 30px rgba(17,24,39,.06);
-  --ws-dna-focus:0 0 0 3px rgba(37,99,235,.14);
-}
 html{color-scheme:light}
 body{background:var(--ws-dna-bg-0);color:var(--ws-dna-text)}
 .app-shell:not(.auth-screen){background:var(--ws-dna-bg-0)}
@@ -64,5 +52,5 @@ body{background:var(--ws-dna-bg-0);color:var(--ws-dna-text)}
 .work-social-router-shell :where(.premium-chat-page,[class*="ai"],[class*="AI"]) :where(input,textarea){background:#FFFFFF!important;color:var(--ws-dna-text)!important}
 .work-social-router-shell :where(.premium-chat-page,.ai-assistant,.ai-launcher,.ws-ai-panel,.ws-ai-card){--ws-ai-line:var(--ws-dna-line)}
 
-@media(max-width:767px){:root{--ws-dna-r-md:15px}.work-social-router-shell::before{background-size:34px 34px;opacity:.12}.work-social-router-shell :where(input:not([type="checkbox"]):not([type="radio"]),textarea,select){font-size:16px;min-height:40px}.work-social-router-shell :where([role="dialog"],[role="alertdialog"],.modal,.drawer){border-radius:var(--ws-dna-r-lg)!important}.work-social-router-shell nav :where(a:hover,button:hover){box-shadow:none}}
+@media(max-width:767px){.work-social-router-shell::before{background-size:34px 34px;opacity:.12}.work-social-router-shell :where(input:not([type="checkbox"]):not([type="radio"]),textarea,select){font-size:16px;min-height:40px}.work-social-router-shell :where([role="dialog"],[role="alertdialog"],.modal,.drawer){border-radius:var(--ws-dna-r-lg)!important}.work-social-router-shell nav :where(a:hover,button:hover){box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.work-social-router-shell :where(button,[role="button"],a,input){transition:none!important}}

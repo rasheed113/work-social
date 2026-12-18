@@ -3,47 +3,6 @@
    Supabase, AI, or business behavior is defined here. */
 
 /* ---------- Approved light-theme tokens ---------- */
-:root {
-  --primary: #2563EB;
-  --bg: #FFFFFF;
-  --surface: #F8F9FA;
-  --text: #111827;
-  --font: 'Poppins', sans-serif;
-  --radius-card: 12px;
-  --radius-btn: 8px;
-  --radius-pill: 999px;
-  --height-control: 44px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-
-  --ws-dna-bg-0: var(--bg);
-  --ws-dna-bg-1: var(--bg);
-  --ws-dna-bg-2: var(--surface);
-  --ws-dna-surface: var(--surface);
-  --ws-dna-surface-strong: var(--bg);
-  --ws-dna-line: #E5E7EB;
-  --ws-dna-line-strong: var(--primary);
-  --ws-dna-blue: var(--primary);
-  --ws-dna-cyan: var(--primary);
-  --ws-dna-violet: var(--primary);
-  --ws-dna-text: var(--text);
-  --ws-dna-text-soft: var(--text);
-  --ws-dna-muted: #4B5563;
-  --ws-dna-r-sm: var(--radius-btn);
-  --ws-dna-r-md: var(--radius-btn);
-  --ws-dna-r-lg: var(--radius-card);
-  --ws-dna-shadow: 0 1px 3px rgba(17, 24, 39, .08);
-  --ws-dna-shadow-soft: 0 1px 3px rgba(17, 24, 39, .06);
-  --ws-dna-focus: 0 0 0 3px rgba(37, 99, 235, .18);
-
-  color-scheme: light;
-  font-family: var(--font);
-  color: var(--text);
-  background: var(--bg);
-}
-
 html,
 body,
 #root {

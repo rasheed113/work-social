@@ -1,0 +1,84 @@
+/* Work Social — canonical design tokens.
+ * Keep visual primitives here; legacy variable names below remain as
+ * compatibility aliases while feature styles migrate incrementally.
+ * Presentation only: no application, data, auth, routing or finance logic.
+ */
+:root {
+  /* Approved light visual DNA */
+  --ws-color-primary: #2563EB;
+  --ws-color-primary-hover: #1D4ED8;
+  --ws-color-primary-soft: #EFF6FF;
+  --ws-color-background: #FFFFFF;
+  --ws-color-surface: #F8F9FA;
+  --ws-color-text: #111827;
+  --ws-color-muted: #4B5563;
+  --ws-color-border: #E5E7EB;
+  --ws-color-border-strong: #D1D5DB;
+  --ws-color-danger: #B91C1C;
+  --ws-color-success: #047857;
+  --ws-color-warning: #B45309;
+
+  --ws-font-family: 'Poppins', sans-serif;
+  --ws-radius-card: 12px;
+  --ws-radius-control: 8px;
+  --ws-radius-pill: 999px;
+  --ws-control-height: 44px;
+
+  --ws-space-1: 4px;
+  --ws-space-2: 8px;
+  --ws-space-3: 16px;
+  --ws-space-4: 24px;
+
+  /* Legacy aliases — preserve existing selectors without mass refactoring. */
+  --primary: var(--ws-color-primary);
+  --bg: var(--ws-color-background);
+  --surface: var(--ws-color-surface);
+  --text: var(--ws-color-text);
+  --font: var(--ws-font-family);
+  --radius-card: var(--ws-radius-card);
+  --radius-btn: var(--ws-radius-control);
+  --radius-pill: var(--ws-radius-pill);
+  --height-control: var(--ws-control-height);
+  --space-1: var(--ws-space-1);
+  --space-2: var(--ws-space-2);
+  --space-3: var(--ws-space-3);
+  --space-4: var(--ws-space-4);
+
+  /* Uniform Design System aliases retained for existing component CSS. */
+  --ws-dna-bg-0: var(--ws-color-background);
+  --ws-dna-bg-1: var(--ws-color-background);
+  --ws-dna-bg-2: var(--ws-color-surface);
+  --ws-dna-surface: var(--ws-color-surface);
+  --ws-dna-surface-strong: var(--ws-color-background);
+  --ws-dna-line: var(--ws-color-border);
+  --ws-dna-line-strong: var(--ws-color-primary);
+  --ws-dna-blue: var(--ws-color-primary);
+  --ws-dna-cyan: var(--ws-color-primary);
+  --ws-dna-violet: var(--ws-color-primary);
+  --ws-dna-text: var(--ws-color-text);
+  --ws-dna-text-soft: var(--ws-color-text);
+  --ws-dna-muted: var(--ws-color-muted);
+  --ws-dna-primary-soft: var(--ws-color-primary-soft);
+  --ws-dna-r-sm: var(--ws-radius-control);
+  --ws-dna-r-md: var(--ws-radius-control);
+  --ws-dna-r-lg: var(--ws-radius-card);
+  --ws-dna-shadow: 0 1px 3px rgba(17, 24, 39, .08);
+  --ws-dna-shadow-soft: 0 1px 3px rgba(17, 24, 39, .06);
+  --ws-dna-focus: 0 0 0 3px rgba(37, 99, 235, .18);
+
+  color-scheme: light;
+  font-family: var(--ws-font-family);
+  color: var(--ws-color-text);
+  background: var(--ws-color-background);
+}
+
+html,
+body,
+#root {
+  color-scheme: light;
+  background: var(--ws-color-background);
+  color: var(--ws-color-text);
+  font-family: var(--ws-font-family);
+}
+
+body { font-family: var(--ws-font-family); }
