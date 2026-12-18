@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import { supabase } from '../lib/supabase/client';
+import { useMyOnlinePresence } from '../features/presence/useOnlinePresence';
 import { HomePage } from './pages/HomePage';
 import { MarketplacePage } from '../features/marketplace/pages/MarketplacePage';
 import { FriendsPage } from './pages/FriendsPage';
@@ -51,6 +52,7 @@ interface RouterProps { profileId: string; accountMode: WorkAccountMode; }
 const notificationCopy: Record<string, string> = { marketplace_availability_check: 'Please confirm whether your Marketplace listing is still available.', message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', follow: 'Someone started following you.' };
 
 export function Router({ profileId, accountMode }: RouterProps) {
+  useMyOnlinePresence(profileId);
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname));
   const [, setLocationVersion] = useState(() => `${window.location.pathname}${window.location.search}${window.location.hash}`);
   const [inviteMenuOpen, setInviteMenuOpen] = useState(false);
