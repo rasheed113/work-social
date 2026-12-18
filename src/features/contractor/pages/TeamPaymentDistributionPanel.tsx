@@ -7,7 +7,6 @@ type History = { id:string; entry_kind:'company_received'|'worker_payment'; work
 type Props = { teamId:number; teamName:string; onBack:()=>void };
 const money=(v:number|string)=>`PKR ${Number(v||0).toLocaleString('en-PK',{maximumFractionDigits:2})}`;
 const dateText=(v:string)=>new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(v));
-const initials=(v:string)=>v.trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'W';
 
 export function TeamPaymentDistributionPanel({teamId,teamName,onBack}:Props){
  const [summary,setSummary]=useState<Summary>({company_received:0,workers_paid:0,remaining:0,personal_contribution:0,workers_paid_count:0});
@@ -56,7 +55,7 @@ export function TeamPaymentDistributionPanel({teamId,teamName,onBack}:Props){
   .tpd-sub{margin:4px 0 0;color:#6b7280;font-size:11px}.tpd-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
   .tpd-btn{min-height:44px;padding:8px 12px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font-size:11px;font-weight:900;cursor:pointer}
   .tpd-btn.secondary{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
-  .tpd-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tpd-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .tpd-card{min-width:0;padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.04)}
   .tpd-card small{display:block;color:#6b7280;font-size:10px;font-weight:900;letter-spacing:.08em}
   .tpd-card strong{display:block;margin-top:7px;font-size:clamp(14px,2.2vw,20px);font-weight:950;overflow-wrap:anywhere}
@@ -76,7 +75,7 @@ export function TeamPaymentDistributionPanel({teamId,teamName,onBack}:Props){
   .tpd-cancel{border:1px solid #e5e7eb;background:#fff;color:#4b5563}.tpd-confirm{border:1px solid #2563eb;background:#2563eb;color:#fff}
   .tpd-close{float:right;border:0;background:transparent;font-size:22px;color:#6b7280}
   .tpd-worker-option{display:flex;align-items:center;gap:8px}
-  @media(max-width:560px){.tpd-cards{grid-template-columns:1fr 1fr}.tpd-card.balance{grid-column:1/-1}.tpd-title{font-size:19px}}
+  @media(max-width:560px){.tpd-cards{grid-template-columns:1fr 1fr}.tpd-card.balance{grid-column:auto}.tpd-title{font-size:19px}}
   `}</style>
   <div className="tpd-shell">
    <header className="tpd-top"><button className="tpd-back" onClick={onBack} aria-label="Back to Team Finance">‹</button><div><div className="tpd-kicker">CONTRACTOR · TEAM FINANCE</div><h1 className="tpd-title">Team Payment Distribution</h1><p className="tpd-sub">{teamName} · Company receipts and worker payouts</p></div></header>
@@ -84,8 +83,9 @@ export function TeamPaymentDistributionPanel({teamId,teamName,onBack}:Props){
    {error?<div className="tpd-state">{error}</div>:loading?<div className="tpd-state">Loading real payment records…</div>:<>
     <section className="tpd-cards">
      <div className="tpd-card received"><small>COMPANY RECEIVED</small><strong>{money(summary.company_received)}</strong><div className="tpd-hint">Total company payments received</div></div>
-     <div className="tpd-card count"><small>WORKERS PAID</small><strong>{Number(summary.workers_paid_count||0).toLocaleString('en-PK')}</strong><div className="tpd-hint">Unique workers paid · repeat payments count once</div></div>
+     <div className="tpd-card"><small>WORKERS PAID</small><strong>{money(summary.workers_paid)}</strong><div className="tpd-hint">Total distributed to team members</div></div>
      <button className={`tpd-card balance ${remaining>0?'positive':remaining<0?'negative':'zero'}`} onClick={()=>setBalanceOpen(true)}><small>REMAINING BALANCE</small><strong>{remaining<0?'−':'+'}{money(Math.abs(remaining))}</strong><div className="tpd-hint">Tap to view balance / personal contribution</div></button>
+     <div className="tpd-card count"><small>WORKERS PAID · COUNT</small><strong>{Number(summary.workers_paid_count||0).toLocaleString('en-PK')}</strong><div className="tpd-hint">Unique workers · repeat payments count once</div></div>
     </section>
     <div className="tpd-section">PAYMENT HISTORY</div>
     <section className="tpd-history">{history.length?history.map(item=><article className="tpd-row" key={item.id}><div><div className="tpd-row-title">{item.entry_kind==='company_received'?'Company payment received':`Paid to ${item.worker_name||'Worker'}`}</div><div className="tpd-row-meta">{dateText(item.occurred_at)}{item.note? ` · ${item.note}`:''}</div></div><div className={`tpd-amount ${item.entry_kind==='company_received'?'in':'out'}`}>{item.entry_kind==='company_received'?'+':'−'}{money(item.amount)}</div></article>):<div className="tpd-state">Abhi koi company receipt ya worker payment record nahi hai.</div>}</section>
