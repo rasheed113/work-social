@@ -76,6 +76,12 @@ export async function createMarketplaceListing(profileId: string, input: Listing
   }).select('id').single();
   if (error || !listing) return { error: error ?? new Error('Listing could not be created.') };
   const uploaded: string[] = [];
+  for (const file of input.images ?? []) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      await supabase.from('marketplace_listings').delete().eq('id', listing.id).eq('profile_id', profileId);
+      return { error: new Error('Marketplace photos must be JPG, PNG or WebP and no larger than 10 MB each.') };
+    }
+  }
   try {
     for (const file of input.images ?? []) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
