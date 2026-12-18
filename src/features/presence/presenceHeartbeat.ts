@@ -1,7 +1,7 @@
 export type PresenceHeartbeatResult = { error: unknown | null };
 
 export async function runPresenceHeartbeat(
-  invoke: () => Promise<PresenceHeartbeatResult>,
+  invoke: () => PromiseLike<PresenceHeartbeatResult>,
   onError: (error: unknown) => void,
 ): Promise<boolean> {
   try {
