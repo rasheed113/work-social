@@ -22,10 +22,10 @@ assert.match(
   /setWorkerType\(profileId: string, workerType: WorkerType\)[\s\S]*?\.eq\('profile_id', profileId\)/,
   'worker mode update must target worker_profiles.profile_id, not worker_profiles.id',
 );
-assert.match(persistence, /from 'user_settings'[\\s\\S]*select\\('work_mode'\\)/, 'the account mode must be read from the authenticated profile settings in the database');
+assert.match(persistence, /from 'user_settings'[\s\S]*select\('work_mode'\)/, 'the account mode must be read from the authenticated profile settings in the database');
 assert.match(persistence, /work_mode: mode/, 'account mode changes must be persisted to the database');
-assert.match(app, /getSavedAccountMode\\(profileId\\)/, 'app startup must restore the database-saved account mode');
-assert.match(app, /contractor.data \\? 'contractor' : worker.data\\?\\.worker_type/, 'existing Contractor accounts must not fall back to a Worker mode');
-assert.doesNotMatch(app, /getLastAccountMode\\(profileId\\)/, 'local device history must not override the saved account type');
-assert.match(contractorPage, /saveAccountMode\\(profile.id,'contractor'\\)/, 'saving Contractor setup must persist Contractor mode');
+assert.match(app, /getSavedAccountMode\(profileId\)/, 'app startup must restore the database-saved account mode');
+assert.match(app, /contractor.data \? 'contractor' : worker.data\?\.worker_type/, 'existing Contractor accounts must not fall back to a Worker mode');
+assert.doesNotMatch(app, /getLastAccountMode\(profileId\)/, 'local device history must not override the saved account type');
+assert.match(contractorPage, /saveAccountMode\(profile.id,'contractor'\)/, 'saving Contractor setup must persist Contractor mode');
 console.log('Account mode database persistence regression passed.');
