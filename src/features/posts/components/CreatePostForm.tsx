@@ -59,7 +59,7 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
     if (createError || !createdPost) { setError(createError?.message ?? 'Post could not be created.'); setSaving(false); return; }
     if (taggedProfileIds.length) {
       const { error: tagError } = await supabase.rpc('request_post_tags', { p_post_id: createdPost.id, p_tagged_profile_ids: taggedProfileIds });
-      if (tagError) { setError('Post was created, but tag requests could not be sent: ' + tagError.message); setSaving(false); onCreated(); return; }
+      if (tagError) { setError('Post was created, but tag requests could not be sent: ' + tagError.message); selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview)); setSelectedFiles([]); setLocation(null); setContent(''); setTaggedProfileIds([]); setShowTagPicker(false); setSaving(false); onCreated(); return; }
     }
     selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview));
     setSelectedFiles([]); setLocation(null); setContent(''); setTaggedProfileIds([]); setShowTagPicker(false); setSaving(false); onCreated();
