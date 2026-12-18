@@ -5,7 +5,7 @@ create table if not exists public.marketplace_listings (
   kind text not null check (kind in ('job','sale','wanted','rental','service','business_opportunity')),
   category text not null check (category in ('jobs','machinery','factory_space','products_materials','services','business_opportunities')),
   title text not null check (char_length(btrim(title)) between 4 and 140),
-  description text not null check (char_length(btrim(description)) between 10 and 5000),
+  description text not null default '' check (char_length(btrim(description)) = 0 or char_length(btrim(description)) between 10 and 5000),
   location text check (location is null or char_length(location) <= 200),
   price_amount numeric(14,2) check (price_amount is null or price_amount >= 0),
   price_period text check (price_period is null or price_period in ('one_time','hour','day','week','month')),
