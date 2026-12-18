@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
 import { setWorkerType } from '../../worker/api/salary';
-import { setLastAccountMode } from '../accountModePersistence';
+import { saveAccountMode, setLastAccountMode } from '../accountModePersistence';
 
 export type AccountMode = 'salary_person' | 'contract' | 'contractor';
 
@@ -34,9 +34,11 @@ export function AccountModeSwitchCard({ currentMode, profileId, onWorkerModeChan
   const current = modes.find((mode) => mode.value === currentMode) ?? modes[0];
 
   const choose = async (value: AccountMode) => {
-    if (value === currentMode && value !== 'contractor') { setLastAccountMode(profileId, value); setOpen(false); return; }
+    if (value === currentMode) { const saved = await saveAccountMode(profileId, value); if (saved.error) { setError(saved.error.message); return; } setLastAccountMode(profileId, value); setOpen(false); return; }
     setError(''); setSwitching(true);
     if (value === 'contractor') {
+      const saved = await saveAccountMode(profileId, value);
+      if (saved.error) { setSwitching(false); setError(saved.error.message); return; }
       setLastAccountMode(profileId, value);
       const { data, error: accountError } = await supabase
         .from('contractor_accounts')
@@ -51,6 +53,8 @@ export function AccountModeSwitchCard({ currentMode, profileId, onWorkerModeChan
     const { error: updateError } = await setWorkerType(profileId, value);
     setSwitching(false);
     if (updateError) { setError(updateError.message); return; }
+    const saved = await saveAccountMode(profileId, value);
+    if (saved.error) { setError(saved.error.message); return; }
     setLastAccountMode(profileId, value);
     setOpen(false);
     await onWorkerModeChanged?.();
