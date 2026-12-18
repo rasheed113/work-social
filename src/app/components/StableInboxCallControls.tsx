@@ -194,8 +194,8 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
 
   useEffect(() => {
     const sync = () => setCid(new URLSearchParams(location.search).get('conversation'));
-    addEventListener('popstate', sync); addEventListener('work-social-location', sync); sync();
-    return () => { removeEventListener('popstate', sync); removeEventListener('work-social-location', sync); };
+    addEventListener('popstate', sync); addEventListener('work-social:navigation', sync); addEventListener('work-social-location', sync); sync();
+    return () => { removeEventListener('popstate', sync); removeEventListener('work-social:navigation', sync); removeEventListener('work-social-location', sync); };
   }, []);
 
   useEffect(() => {
