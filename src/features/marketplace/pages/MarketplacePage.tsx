@@ -96,11 +96,31 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const counts = useMemo(() => categories.map((item) => ({ ...item, count: item.id === 'all' ? listings.length : listings.filter((listing) => listing.category === item.id).length })), [listings]);
 
   async function submitListing() {
-    if (title.trim().length < 4) { setError('Please enter a title with at least 4 characters before publishing.'); return; }
+    setSubmitAttempted(true);
+    if (title.trim().length < 4) {
+      setError('Title is required and must contain at least 4 characters.');
+      titleInputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      titleInputRef.current?.focus({ preventScroll: true });
+      return;
+    }
     setSaving(true); setError(''); setNotice('');
-    const result = await createMarketplaceListing(profileId, { kind, category: newCategory, title, description, location, priceAmount: price ? Number(price) : null, pricePeriod, condition, contactPhone: phone, images });
+    let result;
+    try {
+      result = await createMarketplaceListing(profileId, { kind, category: newCategory, title, description, location, priceAmount: price ? Number(price) : null, pricePeriod, condition, contactPhone: phone, images });
+    } catch (cause) {
+      setError(cause instanceof TypeError && cause.message === 'Failed to fetch'
+        ? 'Network request failed. Check your internet connection and Supabase access, then try again. Your listing has not been confirmed as published.'
+        : cause instanceof Error ? cause.message : 'Listing could not be published. Please try again.');
+      setSaving(false);
+      return;
+    }
     setSaving(false);
-    if (result.error) { setError(result.error.message); return; }
+    if (result.error) {
+      setError(result.error instanceof TypeError && result.error.message === 'Failed to fetch'
+        ? 'Network request failed. Check your internet connection and Supabase access, then try again. Your listing has not been confirmed as published.'
+        : result.error.message);
+      return;
+    }
     setTitle(''); setDescription(''); setLocation(''); setPrice(''); setPricePeriod(''); setCondition(''); setPhone(''); setImages([]); setSubmitAttempted(false);
     setShowComposer(false); setView('mine'); setNotice('Your listing is live in Work Social Marketplace.');
     await load();
