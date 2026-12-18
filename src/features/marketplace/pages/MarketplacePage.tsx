@@ -156,7 +156,6 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
           </div>
         </article>;
       })}</section> : <div style={{ ...card, padding: 32, textAlign: 'center' }}><div style={{ fontSize: 30, color: '#2563EB' }}>✦</div><h2 style={{ margin: '8px 0 5px', fontSize: 17 }}>No listings found</h2><p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 12 }}>Be the first to share an opportunity with the Work Social community.</p><button type="button" style={primary} onClick={() => setShowComposer(true)}>＋ Create the first listing</button></div>}
-    }
     {showComposer && <div className="ws-marketplace-modal" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowComposer(false); }}><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-create-title">
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}><div><h2 id="ws-marketplace-create-title" style={{ margin: 0, fontSize: 19 }}>Create a listing</h2><p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: 11 }}>Share a job, item, rental, service or business opportunity.</p></div><button type="button" style={secondary} onClick={() => setShowComposer(false)} aria-label="Close">✕</button></header>
       <div className="ws-marketplace-form-grid">
