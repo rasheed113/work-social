@@ -76,7 +76,7 @@ export async function listMarketplaceListings(options: { profileId: string; mine
 export async function createMarketplaceListing(profileId: string, input: ListingInput) {
   const { data: listing, error } = await supabase.from('marketplace_listings').insert({
     profile_id: profileId, kind: input.kind, category: input.category, title: input.title.trim(),
-    description: input.description.trim(), location: input.location?.trim() || null,
+    description: input.description?.trim() || '', location: input.location?.trim() || null,
     price_amount: input.priceAmount ?? null, price_period: input.pricePeriod || null,
     currency: input.currency || 'PKR', condition: input.condition || null,
     contact_phone: input.contactPhone?.trim() || null,
