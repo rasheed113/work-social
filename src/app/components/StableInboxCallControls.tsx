@@ -143,6 +143,11 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     if (authData.user.id !== s.from) throw new Error('Authenticated caller identity does not match the call session');
     const { error: dbError } = await supabase.from('call_signals').insert({ call_id: s.callId, conversation_id: s.conversationId, sender_id: authData.user.id, recipient_id: s.to, kind: s.kind, signal_type: s.type, sdp: s.sdp ?? null, candidate: s.candidate ?? null });
     if (dbError) console.warn('[Work Social] call signal persistence failed:', dbError.message);
+    else if (s.type === 'offer') {
+      void supabase.functions.invoke('call-push-dispatch', { body: { call_id: s.callId } })
+        .then(({ error }) => { if (error) console.warn('[Work Social] incoming-call push dispatch failed:', error.message); })
+        .catch(error => console.warn('[Work Social] incoming-call push dispatch failed:', error));
+    }
   }, [getOutboundChannel]);
 
   const receive = useCallback(async (row: any) => {
@@ -188,7 +193,20 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     let alive = true;
     const channel = supabase.channel(`call-signals:${profileId}`).on('broadcast', { event: 'call-signal' }, payload => void receive(payload.payload)).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'call_signals', filter: `recipient_id=eq.${profileId}` }, payload => void receive(payload.new));
     signalChannelRef.current = channel;
-    channel.subscribe(status => { if (alive) setReady(status === 'SUBSCRIBED'); });
+    const recoverPendingOffers = async () => {
+      const since = new Date(Date.now() - 60_000).toISOString();
+      const { data, error } = await supabase.from('call_signals')
+        .select('id,call_id,conversation_id,sender_id,recipient_id,kind,signal_type,sdp,candidate,created_at')
+        .eq('recipient_id', profileId).eq('signal_type', 'offer')
+        .gte('created_at', since).order('created_at', { ascending: false }).limit(5);
+      if (error) { console.warn('[Work Social] pending incoming calls could not be recovered:', error.message); return; }
+      if (alive) for (const row of data ?? []) void receive(row);
+    };
+    channel.subscribe(status => {
+      if (!alive) return;
+      setReady(status === 'SUBSCRIBED');
+      if (status === 'SUBSCRIBED') void recoverPendingOffers();
+    });
     return () => { alive = false; setReady(false); signalChannelRef.current = null; for (const channel of outboundChannelsRef.current.values()) void supabase.removeChannel(channel); outboundChannelsRef.current.clear(); outboundReadyRef.current.clear(); void supabase.removeChannel(channel); };
   }, [profileId, receive]);
 
@@ -251,6 +269,16 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     try { await setup(s.kind, s.callId, s.conversationId, target, s.sdp); if (activeRef.current?.id !== s.callId || !pcRef.current) throw new Error('Incoming call is no longer active'); const pc = pcRef.current; const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); const local = pc.localDescription; if (!local) throw new Error('WebRTC local answer was not created'); if (activeRef.current?.id !== s.callId) throw new Error('Incoming call ended before answer was sent'); await send({ callId: s.callId, from: profileId, to: s.from, kind: s.kind, type: 'answer', sdp: { type: local.type, sdp: local.sdp || '' }, conversationId: s.conversationId }); timerRef.current = window.setTimeout(() => { if (activeRef.current?.id === s.callId && pcRef.current?.connectionState !== 'connected') { setError(`No connection established after ${CALL_TIMEOUT_MS / 1000} seconds.`); void updateCallSession(s.callId,'missed',{ended_at:new Date().toISOString()}); cleanup(); } }, CALL_TIMEOUT_MS); }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not accept call'); void updateCallSession(s.callId,'failed',{ended_at:new Date().toISOString()}); pcRef.current?.close(); pcRef.current = null; stopMedia(); setConnected(false); activeRef.current = null; setActive(null); }
   };
+
+  useEffect(() => {
+    if (!incoming) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('call_action') !== 'answer' || url.searchParams.get('call_id') !== incoming.callId) return;
+    url.searchParams.delete('call_action');
+    url.searchParams.delete('call_id');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    void accept();
+  }, [incoming?.callId]);
 
   const decline = async () => {
     const s = incomingRef.current;
