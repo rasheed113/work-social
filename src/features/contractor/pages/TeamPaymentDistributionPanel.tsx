@@ -1,21 +1,27 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabase/client';
 
-type Worker = { worker_profile_id:string; work_id:string|null; display_name:string|null; username:string|null; avatar_url:string|null };
-type Summary = { company_received:number|string; workers_paid:number|string; remaining:number|string; personal_contribution:number|string; workers_paid_count:number|string };
-type History = { id:string; entry_kind:'company_received'|'worker_payment'; worker_profile_id:string|null; worker_name:string|null; amount:number|string; occurred_at:string; note:string|null };
-type Props = { teamId:number; teamName:string; onBack:()=>void };
-const money=(v:number|string)=>`PKR ${Number(v||0).toLocaleString('en-PK',{maximumFractionDigits:2})}`;
+type Worker={worker_profile_id:string;work_id:string|null;display_name:string|null;username:string|null;avatar_url:string|null};
+type Summary={company_received:number|string;workers_paid:number|string;remaining:number|string;personal_contribution:number|string;workers_paid_count:number|string};
+type EntryKind='company_received'|'worker_payment'|'legacy_worker_payment';
+type History={id:string;entry_kind:EntryKind;worker_profile_id:string|null;worker_name:string|null;amount:number|string;occurred_at:string;note:string|null};
+type HistoryView='all'|'received'|'paid';
+type Props={teamId:number;teamName:string;onBack:()=>void};
+const zero:Summary={company_received:0,workers_paid:0,remaining:0,personal_contribution:0,workers_paid_count:0};
+const money=(v:number|string)=>'PKR '+Number(v||0).toLocaleString('en-PK',{maximumFractionDigits:2});
 const dateText=(v:string)=>new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(v));
+const localDateInput=(v:string)=>{const d=new Date(v),local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)};
+const entryLabel=(x:History)=>x.entry_kind==='company_received'?'Company received':`Paid to ${x.worker_name||'Worker'}`;
 
 export function TeamPaymentDistributionPanel({teamId,teamName,onBack}:Props){
- const [summary,setSummary]=useState<Summary>({company_received:0,workers_paid:0,remaining:0,personal_contribution:0,workers_paid_count:0});
- const [workers,setWorkers]=useState<Worker[]>([]);
- const [history,setHistory]=useState<History[]>([]);
+ const [summary,setSummary]=useState<Summary>(zero),[workers,setWorkers]=useState<Worker[]>([]),[history,setHistory]=useState<History[]>([]);
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [receiptOpen,setReceiptOpen]=useState(false),[paymentOpen,setPaymentOpen]=useState(false),[balanceOpen,setBalanceOpen]=useState(false);
+ const [historyView,setHistoryView]=useState<HistoryView|null>(null),[visibleCounts,setVisibleCounts]=useState<Record<HistoryView,number>>({all:5,received:5,paid:5});
  const [receiptAmount,setReceiptAmount]=useState(''),[receiptNote,setReceiptNote]=useState('');
  const [workerId,setWorkerId]=useState(''),[paymentAmount,setPaymentAmount]=useState(''),[paymentNote,setPaymentNote]=useState('');
+ const [editItem,setEditItem]=useState<History|null>(null),[editAmount,setEditAmount]=useState(''),[editNote,setEditNote]=useState(''),[editDate,setEditDate]=useState('');
+ const [deleteItem,setDeleteItem]=useState<History|null>(null);
 
  const load=useCallback(async()=>{
   setLoading(true);setError('');
@@ -24,76 +30,118 @@ export function TeamPaymentDistributionPanel({teamId,teamName,onBack}:Props){
    supabase.rpc('get_contractor_team_payment_distribution_workers',{p_team_id:teamId}),
    supabase.rpc('get_contractor_team_payment_distribution_history',{p_team_id:teamId})
   ]);
-  if(s.error||w.error||h.error){setError(s.error?.message||w.error?.message||h.error?.message||'Unable to load Team Payment Distribution.');setLoading(false);return}
-  if(!s.data?.[0]){setError('Team not found or access denied.');setLoading(false);return}
+  const rpcError=s.error||w.error||h.error;
+  if(rpcError){
+   const msg=rpcError.message||'Unable to load payment distribution.';
+   setError(msg.includes('get_contractor_team_payment_distribution_summary')||msg.includes('schema cache')
+    ?'Team Payment Distribution database migration abhi apply nahi hui. Is screen ko chalane ke liye PR #261 ki approved migration deploy honi zaroori hai.'
+    :msg);
+   setLoading(false);return;
+  }
+  if(!s.data?.[0]){setError('Team not found or access denied.');setLoading(false);return;}
   setSummary(s.data[0] as Summary);setWorkers((w.data||[]) as Worker[]);setHistory((h.data||[]) as History[]);setLoading(false);
  },[teamId]);
  useEffect(()=>{void load()},[load]);
 
+ const filteredHistory=useMemo(()=>history.filter(x=>historyView==='received'?x.entry_kind==='company_received':historyView==='paid'?x.entry_kind!=='company_received':true),[history,historyView]);
+ const overallHistory=history.slice(0,visibleCounts.all);
+ const modalHistory=filteredHistory.slice(0,visibleCounts[historyView||'all']);
+ const openHistory=(view:HistoryView)=>{setHistoryView(view);setMessage('')};
+ const showMore=(view:HistoryView)=>setVisibleCounts(prev=>({...prev,[view]:prev[view]+(prev[view]===5?5:10)}));
+
  const saveReceipt=async()=>{
-  const n=Number(receiptAmount);if(!Number.isFinite(n)||n<=0){setMessage('Company received amount zero se zyada hona chahiye.');return}
+  const n=Number(receiptAmount);if(!Number.isFinite(n)||n<=0){setMessage('Received amount zero se zyada hona chahiye.');return;}
   setSaving(true);setMessage('');
   const r=await supabase.rpc('record_contractor_team_company_receipt',{p_team_id:teamId,p_amount:n,p_received_at:new Date().toISOString(),p_note:receiptNote.trim()||null});
-  setSaving(false);if(r.error){setMessage(r.error.message);return}
-  setReceiptAmount('');setReceiptNote('');setReceiptOpen(false);setMessage('Company received payment successfully recorded.');await load();
+  setSaving(false);if(r.error){setMessage(r.error.message);return;}
+  setReceiptAmount('');setReceiptNote('');setReceiptOpen(false);setMessage('Company received payment save ho gayi.');await load();
  };
  const savePayment=async()=>{
-  const n=Number(paymentAmount);if(!workerId){setMessage('Pehle team member select karein.');return}
-  if(!Number.isFinite(n)||n<=0){setMessage('Worker payment zero se zyada hona chahiye.');return}
+  const n=Number(paymentAmount);if(!workerId){setMessage('Pehle team member select karein.');return;}
+  if(!Number.isFinite(n)||n<=0){setMessage('Payment amount zero se zyada hona chahiye.');return;}
   setSaving(true);setMessage('');
   const r=await supabase.rpc('record_contractor_team_payment_distribution',{p_team_id:teamId,p_worker_profile_id:workerId,p_amount:n,p_paid_at:new Date().toISOString(),p_note:paymentNote.trim()||null});
-  setSaving(false);if(r.error){setMessage(r.error.message);return}
-  setPaymentAmount('');setPaymentNote('');setPaymentOpen(false);setMessage('Worker payment successfully recorded and synced to worker Finance.');await load();
+  setSaving(false);if(r.error){setMessage(r.error.message);return;}
+  setPaymentAmount('');setPaymentNote('');setWorkerId('');setPaymentOpen(false);setMessage('Worker payment save aur Worker Finance ledger mein sync ho gayi.');await load();
  };
- const remaining=Number(summary.remaining||0),personal=Number(summary.personal_contribution||0);
+ const beginEdit=(item:History)=>{setEditItem(item);setEditAmount(String(item.amount));setEditNote(item.note||'');setEditDate(localDateInput(item.occurred_at));setMessage('')};
+ const saveEdit=async()=>{
+  if(!editItem)return;const n=Number(editAmount);if(!Number.isFinite(n)||n<=0){setMessage('Amount zero se zyada hona chahiye.');return;}
+  setSaving(true);setMessage('');let r;
+  const iso=editDate?new Date(editDate).toISOString():editItem.occurred_at;
+  if(editItem.entry_kind==='company_received'){
+   r=await supabase.rpc('update_contractor_team_company_receipt',{p_team_id:teamId,p_receipt_id:editItem.id,p_amount:n,p_received_at:iso,p_note:editNote.trim()||null});
+  }else if(editItem.entry_kind==='worker_payment'){
+   r=await supabase.rpc('update_contractor_team_payment_distribution',{p_team_id:teamId,p_distribution_id:editItem.id,p_amount:n,p_paid_at:iso,p_note:editNote.trim()||null});
+  }else{
+   r=await supabase.rpc('edit_contractor_team_worker_payment_by_team_id',{p_team_id:teamId,p_payment_id:editItem.id,p_amount:n,p_note:editNote.trim()||null});
+  }
+  setSaving(false);if(r.error){setMessage(r.error.message);return;}
+  setEditItem(null);setMessage('Entry successfully update ho gayi.');await load();
+ };
+ const confirmDelete=async()=>{
+  if(!deleteItem)return;setSaving(true);setMessage('');let r;
+  if(deleteItem.entry_kind==='company_received'){
+   r=await supabase.rpc('delete_contractor_team_company_receipt',{p_team_id:teamId,p_receipt_id:deleteItem.id});
+  }else if(deleteItem.entry_kind==='worker_payment'){
+   r=await supabase.rpc('delete_contractor_team_payment_distribution',{p_team_id:teamId,p_distribution_id:deleteItem.id});
+  }else{
+   r=await supabase.rpc('delete_contractor_team_worker_payment_by_team_id',{p_team_id:teamId,p_payment_id:deleteItem.id});
+  }
+  setSaving(false);if(r.error){setMessage(r.error.message);return;}
+  setDeleteItem(null);setMessage('Entry history aur totals se remove ho gayi.');await load();
+ };
+ const remaining=Number(summary.remaining||0),received=Number(summary.company_received||0),paid=Number(summary.workers_paid||0);
+ const renderEntry=(item:History)=> <article className="tpd-entry" key={item.entry_kind+item.id}>
+  <div className="tpd-entry-main"><div className="tpd-entry-title">{entryLabel(item)}</div><div className="tpd-meta">{dateText(item.occurred_at)}{item.note?' · '+item.note:''}</div></div>
+  <div className="tpd-entry-side"><strong className={item.entry_kind==='company_received'?'tpd-in':'tpd-out'}>{item.entry_kind==='company_received'?'+':'−'}{money(item.amount)}</strong><div className="tpd-entry-actions"><button onClick={()=>beginEdit(item)}>Edit</button><button className="tpd-delete" onClick={()=>setDeleteItem(item)}>Delete</button></div></div>
+ </article>;
+
  return <main className="tpd-page">
-  <style>{`
-  .tpd-page{min-height:100dvh;padding:12px 10px 110px;background:#fff;color:#111827;font-family:'Poppins',sans-serif}
-  .tpd-shell{width:min(920px,100%);margin:auto}.tpd-top{display:flex;align-items:center;gap:9px;margin-bottom:14px}
-  .tpd-back{width:38px;height:38px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;font-size:21px;font-weight:900}
-  .tpd-kicker{font-size:10px;letter-spacing:.16em;font-weight:950;color:#2563eb}.tpd-title{margin:3px 0 0;font-size:22px;line-height:1.15;font-weight:950}
-  .tpd-sub{margin:4px 0 0;color:#6b7280;font-size:11px}.tpd-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-  .tpd-btn{min-height:44px;padding:8px 12px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font-size:11px;font-weight:900;cursor:pointer}
-  .tpd-btn.secondary{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
-  .tpd-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .tpd-card{min-width:0;padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.04)}
-  .tpd-card small{display:block;color:#6b7280;font-size:10px;font-weight:900;letter-spacing:.08em}
-  .tpd-card strong{display:block;margin-top:7px;font-size:clamp(14px,2.2vw,20px);font-weight:950;overflow-wrap:anywhere}
-  .tpd-card.count strong{color:#2563eb}.tpd-card.received strong{color:#15803d}
-  .tpd-card.balance{cursor:pointer;text-align:left}.tpd-card.balance.positive strong{color:#15803d}.tpd-card.balance.negative strong{color:#dc2626}.tpd-card.balance.zero strong{color:#6b7280}
-  .tpd-hint{margin-top:6px;color:#6b7280;font-size:9px}
-  .tpd-section{margin:18px 2px 8px;font-size:10px;font-weight:950;letter-spacing:.14em;color:#4b5563}
-  .tpd-history{display:grid;gap:7px}.tpd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
-  .tpd-row-title{font-size:12px;font-weight:900}.tpd-row-meta{margin-top:4px;font-size:10px;color:#6b7280;line-height:1.45}
-  .tpd-amount{font-size:12px;font-weight:950;white-space:nowrap}.tpd-amount.in{color:#15803d}.tpd-amount.out{color:#dc2626}
-  .tpd-state{padding:15px;border:1px solid #e5e7eb;border-radius:10px;background:#f8f9fa;color:#6b7280;text-align:center;font-size:12px}
-  .tpd-overlay{position:fixed;inset:0;z-index:1450;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:45px 10px 20px;background:rgba(17,24,39,.4);backdrop-filter:blur(3px)}
-  .tpd-modal{width:min(460px,100%);padding:15px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 14px 36px rgba(17,24,39,.16)}
-  .tpd-modal h2{margin:0 0 6px;font-size:17px;font-weight:950}.tpd-modal p{margin:0 0 12px;color:#6b7280;font-size:11px;line-height:1.5}
-  .tpd-input,.tpd-select{width:100%;box-sizing:border-box;min-height:43px;margin:5px 0;padding:0 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;font:inherit;font-size:13px}
-  .tpd-modal-actions{display:flex;gap:7px;margin-top:8px}.tpd-modal-actions button{flex:1;min-height:41px;border-radius:8px;font-size:11px;font-weight:900;cursor:pointer}
-  .tpd-cancel{border:1px solid #e5e7eb;background:#fff;color:#4b5563}.tpd-confirm{border:1px solid #2563eb;background:#2563eb;color:#fff}
-  .tpd-close{float:right;border:0;background:transparent;font-size:22px;color:#6b7280}
-  .tpd-worker-option{display:flex;align-items:center;gap:8px}
-  @media(max-width:560px){.tpd-cards{grid-template-columns:1fr 1fr}.tpd-card.balance{grid-column:auto}.tpd-title{font-size:19px}}
-  `}</style>
-  <div className="tpd-shell">
-   <header className="tpd-top"><button className="tpd-back" onClick={onBack} aria-label="Back to Team Finance">‹</button><div><div className="tpd-kicker">CONTRACTOR · TEAM FINANCE</div><h1 className="tpd-title">Team Payment Distribution</h1><p className="tpd-sub">{teamName} · Company receipts and worker payouts</p></div></header>
-   <div className="tpd-actions"><button className="tpd-btn secondary" onClick={()=>{setMessage('');setReceiptOpen(true)}}>＋ Add Company Received</button><button className="tpd-btn" onClick={()=>{setMessage('');setPaymentOpen(true)}}>＋ Pay Team Member</button></div>
-   {error?<div className="tpd-state">{error}</div>:loading?<div className="tpd-state">Loading real payment records…</div>:<>
-    <section className="tpd-cards">
-     <div className="tpd-card received"><small>COMPANY RECEIVED</small><strong>{money(summary.company_received)}</strong><div className="tpd-hint">Total company payments received</div></div>
-     <div className="tpd-card"><small>WORKERS PAID</small><strong>{money(summary.workers_paid)}</strong><div className="tpd-hint">Total distributed to team members</div></div>
-     <button className={`tpd-card balance ${remaining>0?'positive':remaining<0?'negative':'zero'}`} onClick={()=>setBalanceOpen(true)}><small>REMAINING BALANCE</small><strong>{remaining<0?'−':'+'}{money(Math.abs(remaining))}</strong><div className="tpd-hint">Tap to view balance / personal contribution</div></button>
-     <div className="tpd-card count"><small>WORKERS PAID · COUNT</small><strong>{Number(summary.workers_paid_count||0).toLocaleString('en-PK')}</strong><div className="tpd-hint">Unique workers · repeat payments count once</div></div>
-    </section>
-    <div className="tpd-section">PAYMENT HISTORY</div>
-    <section className="tpd-history">{history.length?history.map(item=><article className="tpd-row" key={item.id}><div><div className="tpd-row-title">{item.entry_kind==='company_received'?'Company payment received':`Paid to ${item.worker_name||'Worker'}`}</div><div className="tpd-row-meta">{dateText(item.occurred_at)}{item.note? ` · ${item.note}`:''}</div></div><div className={`tpd-amount ${item.entry_kind==='company_received'?'in':'out'}`}>{item.entry_kind==='company_received'?'+':'−'}{money(item.amount)}</div></article>):<div className="tpd-state">Abhi koi company receipt ya worker payment record nahi hai.</div>}</section>
-   </>}
-   {message&&!receiptOpen&&!paymentOpen&&<div className="tpd-state" style={{marginTop:10}}>{message}</div>}
-  </div>
-  {receiptOpen&&<div className="tpd-overlay"><section className="tpd-modal" role="dialog" aria-modal="true" aria-label="Add company received payment"><button className="tpd-close" onClick={()=>setReceiptOpen(false)}>×</button><h2>Add Company Received</h2><p>Company se team/contract ke liye jo amount mila hai, yahan record karein.</p><input className="tpd-input" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Amount (PKR)" value={receiptAmount} onChange={e=>setReceiptAmount(e.target.value)}/><input className="tpd-input" maxLength={240} placeholder="Optional note / reference" value={receiptNote} onChange={e=>setReceiptNote(e.target.value)}/>{message&&<div className="tpd-row-meta">{message}</div>}<div className="tpd-modal-actions"><button className="tpd-cancel" onClick={()=>setReceiptOpen(false)}>Cancel</button><button className="tpd-confirm" disabled={saving} onClick={()=>void saveReceipt()}>{saving?'Saving…':'Save Received'}</button></div></section></div>}
-  {paymentOpen&&<div className="tpd-overlay"><section className="tpd-modal" role="dialog" aria-modal="true" aria-label="Pay team member"><button className="tpd-close" onClick={()=>setPaymentOpen(false)}>×</button><h2>Pay Team Member</h2><p>Worker select karein aur actual paid amount record karein. Payment worker ke Finance received ledger mein bhi sync hogi.</p><select className="tpd-select" value={workerId} onChange={e=>setWorkerId(e.target.value)}><option value="">Select team member</option>{workers.map(w=><option key={w.worker_profile_id} value={w.worker_profile_id}>{w.display_name||w.username||'Worker'} · {w.work_id||'ID unavailable'}</option>)}</select><input className="tpd-input" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Payment amount (PKR)" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)}/><input className="tpd-input" maxLength={240} placeholder="Optional payment note" value={paymentNote} onChange={e=>setPaymentNote(e.target.value)}/>{message&&<div className="tpd-row-meta">{message}</div>}<div className="tpd-modal-actions"><button className="tpd-cancel" onClick={()=>setPaymentOpen(false)}>Cancel</button><button className="tpd-confirm" disabled={saving} onClick={()=>void savePayment()}>{saving?'Recording…':'Confirm Payment'}</button></div></section></div>}
-  {balanceOpen&&<div className="tpd-overlay"><section className="tpd-modal" role="dialog" aria-modal="true" aria-label="Remaining balance details"><button className="tpd-close" onClick={()=>setBalanceOpen(false)}>×</button>{remaining>0?<><h2>Company Funds Remaining</h2><p>Company se received amount workers ko paid amount se zyada hai. Ye available balance hai.</p><strong style={{display:'block',fontSize:23,color:'#15803d'}}>{money(remaining)}</strong></>:remaining<0?<><h2>Contractor Personal Contribution</h2><p>Workers ko paid amount company se received funds se zyada hai. Extra amount contractor ne apni pocket se contribute kiya.</p><strong style={{display:'block',fontSize:23,color:'#dc2626'}}>{money(personal)}</strong></>:<><h2>Balance Settled</h2><p>Company received amount aur workers paid amount barabar hain. Koi remaining balance ya personal contribution nahi.</p><strong style={{display:'block',fontSize:23,color:'#6b7280'}}>{money(0)}</strong></>}<div className="tpd-row-meta" style={{marginTop:12}}>Company received: {money(summary.company_received)}<br/>Workers paid: {money(summary.workers_paid)}</div><div className="tpd-modal-actions"><button className="tpd-confirm" onClick={()=>setBalanceOpen(false)}>Close</button></div></section></div>}
+ <style>{`
+ .tpd-page{min-height:100dvh;padding:12px 10px 110px;background:#fff;color:#111827;font-family:'Poppins',sans-serif}.tpd-shell{width:min(960px,100%);margin:auto}
+ .tpd-top{display:flex;align-items:center;gap:9px;margin-bottom:14px}.tpd-back{width:38px;height:38px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;font-size:21px;font-weight:900}
+ .tpd-kicker{font-size:10px;letter-spacing:.16em;font-weight:950;color:#2563eb}.tpd-title{margin:3px 0 0;font-size:22px;line-height:1.15;font-weight:950}.tpd-sub{margin:4px 0 0;color:#6b7280;font-size:11px}
+ .tpd-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.tpd-btn{min-height:44px;padding:8px 12px;border:1px solid #2563eb;border-radius:8px;background:#2563eb;color:#fff;font-size:11px;font-weight:900;cursor:pointer}.tpd-btn.secondary{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+ .tpd-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tpd-card{min-width:0;min-height:108px;padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.04);text-align:left;cursor:pointer}
+ .tpd-card small{display:block;color:#6b7280;font-size:9px;font-weight:950;letter-spacing:.07em}.tpd-card strong{display:block;margin-top:8px;font-size:clamp(14px,2vw,19px);font-weight:950;overflow-wrap:anywhere}.tpd-card .tpd-hint{margin-top:7px;color:#6b7280;font-size:9px;line-height:1.35}
+ .tpd-card.received strong,.tpd-card.positive strong{color:#15803d}.tpd-card.negative strong{color:#dc2626}.tpd-card.neutral strong{color:#6b7280}.tpd-card.count strong{color:#2563eb}
+ .tpd-section{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 9px;font-size:10px;font-weight:950;letter-spacing:.14em;color:#4b5563}
+ .tpd-list{display:grid;gap:7px}.tpd-entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}.tpd-entry-main{min-width:0}.tpd-entry-title{font-size:12px;font-weight:900;overflow-wrap:anywhere}.tpd-meta{margin-top:4px;font-size:10px;color:#6b7280;line-height:1.45;overflow-wrap:anywhere}
+ .tpd-entry-side{display:grid;justify-items:end;gap:6px;flex-shrink:0}.tpd-entry-side strong{font-size:12px;white-space:nowrap}.tpd-in{color:#15803d}.tpd-out{color:#dc2626}.tpd-entry-actions{display:flex;gap:5px}.tpd-entry-actions button{border:1px solid #dbeafe;border-radius:6px;padding:4px 7px;background:#eff6ff;color:#1d4ed8;font-size:9px;font-weight:900}.tpd-entry-actions .tpd-delete{border-color:#fecaca;background:#fef2f2;color:#dc2626}
+ .tpd-more{width:100%;min-height:38px;margin-top:8px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#374151;font-size:11px;font-weight:900;cursor:pointer}
+ .tpd-state{padding:15px;border:1px solid #e5e7eb;border-radius:10px;background:#f8f9fa;color:#6b7280;text-align:center;font-size:12px;line-height:1.5}
+ .tpd-overlay{position:fixed;inset:0;z-index:1450;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:38px 10px 20px;background:rgba(17,24,39,.42);backdrop-filter:blur(3px)}
+ .tpd-modal{width:min(480px,100%);max-height:calc(100dvh - 60px);overflow:auto;padding:15px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 14px 36px rgba(17,24,39,.16)}
+ .tpd-modal h2{margin:0 0 6px;font-size:17px;font-weight:950}.tpd-modal p{margin:0 0 12px;color:#6b7280;font-size:11px;line-height:1.5}
+ .tpd-input,.tpd-select{width:100%;box-sizing:border-box;min-height:43px;margin:5px 0;padding:0 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;font:inherit;font-size:13px}
+ .tpd-modal-actions{display:flex;gap:7px;margin-top:10px}.tpd-modal-actions button{flex:1;min-height:41px;border-radius:8px;font-size:11px;font-weight:900;cursor:pointer}.tpd-cancel{border:1px solid #e5e7eb;background:#fff;color:#4b5563}.tpd-confirm{border:1px solid #2563eb;background:#2563eb;color:#fff}.tpd-danger{border:1px solid #dc2626;background:#dc2626;color:#fff}
+ .tpd-close{float:right;border:0;background:transparent;font-size:22px;color:#6b7280}.tpd-alert{padding:9px;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:11px;line-height:1.5}
+ @media(max-width:680px){.tpd-cards{grid-template-columns:1fr 1fr}.tpd-card{min-height:100px}.tpd-title{font-size:19px}}
+ @media(max-width:370px){.tpd-entry{align-items:flex-start}.tpd-entry-side strong{font-size:10px}.tpd-entry-actions button{padding:4px 5px}}
+ `}</style>
+ <div className="tpd-shell">
+  <header className="tpd-top"><button className="tpd-back" onClick={onBack} aria-label="Back to Team Finance">‹</button><div><div className="tpd-kicker">CONTRACTOR · TEAM FINANCE</div><h1 className="tpd-title">Team Payment Distribution</h1><p className="tpd-sub">{teamName} · Company receipts and worker payouts</p></div></header>
+  <div className="tpd-actions"><button className="tpd-btn secondary" onClick={()=>{setMessage('');setReceiptOpen(true)}}>＋ Add Company Received</button><button className="tpd-btn" onClick={()=>{setMessage('');setPaymentOpen(true)}}>＋ Pay Team Member</button></div>
+  {error?<div className="tpd-state">{error}</div>:loading?<div className="tpd-state">Loading real payment records…</div>:<>
+   <section className="tpd-cards">
+    <button className={`tpd-card ${remaining>0?'positive':remaining<0?'negative':'neutral'}`} onClick={()=>setBalanceOpen(true)}><small>REMAINING BALANCE</small><strong>{remaining<0?'−':remaining>0?'+':''}{money(Math.abs(remaining))}</strong><div className="tpd-hint">{remaining<0?'Contractor Personal Contribution':remaining>0?'Remaining balance from company received':'No remaining balance'}</div></button>
+    <button className="tpd-card count" onClick={()=>openHistory('paid')}><small>PAID TO WORKERS</small><strong>{Number(summary.workers_paid_count||0).toLocaleString('en-PK')} Workers</strong><div className="tpd-hint">Unique workers paid · tap for paid history</div></button>
+    <button className="tpd-card received" onClick={()=>openHistory('received')}><small>RECEIVED BALANCE</small><strong>{money(summary.company_received)}</strong><div className="tpd-hint">Company payments received · tap for history</div></button>
+    <button className="tpd-card" onClick={()=>openHistory('paid')}><small>PAID TOTAL AMOUNT</small><strong>{money(summary.workers_paid)}</strong><div className="tpd-hint">All worker payouts · tap for history</div></button>
+   </section>
+   <div className="tpd-section">OVERALL HISTORY <span>{history.length} entries</span></div>
+   <section className="tpd-list">{overallHistory.length?overallHistory.map(renderEntry):<div className="tpd-state">Abhi koi received ya paid entry nahi hai.</div>}</section>
+   {history.length>visibleCounts.all&&<button className="tpd-more" onClick={()=>showMore('all')}>More · Show {visibleCounts.all===5?'5':'10'} more</button>}
+  </>}
+  {message&&!receiptOpen&&!paymentOpen&&!editItem&&!deleteItem&&<div className="tpd-state" style={{marginTop:10}}>{message}</div>}
+ </div>
+
+ {receiptOpen&&<div className="tpd-overlay"><section className="tpd-modal" role="dialog" aria-modal="true" aria-label="Add company received payment"><button className="tpd-close" onClick={()=>setReceiptOpen(false)}>×</button><h2>Add Company Received</h2><p>Company se team/contract ke liye jo amount mila hai, woh enter karein.</p><input className="tpd-input" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Amount (PKR)" value={receiptAmount} onChange={e=>setReceiptAmount(e.target.value)}/><input className="tpd-input" maxLength={240} placeholder="Optional note / reference" value={receiptNote} onChange={e=>setReceiptNote(e.target.value)}/>{message&&<div className="tpd-meta">{message}</div>}<div className="tpd-modal-actions"><button className="tpd-cancel" onClick={()=>setReceiptOpen(false)}>Cancel</button><button className="tpd-confirm" disabled={saving} onClick={()=>void saveReceipt()}>{saving?'Saving…':'Submit'}</button></div></section></div>}
+ {paymentOpen&&<div className="tpd-overlay"><section className="tpd-modal" role="dialog" aria-modal="true" aria-label="Pay team member"><button className="tpd-close" onClick={()=>setPaymentOpen(false)}>×</button><h2>Pay Team Member</h2><p>Team member select karein, payment amount enter karein. Note optional hai.</p><select className="tpd-select" value={workerId} onChange={e=>setWorkerId(e.target.value)}><option value="">Select team member</option>{workers.map(w=><option key={w.worker_profile_id} value={w.worker_profile_id}>{w.display_name||w.username||'Worker'}{w.work_id?' · '+w.work_id:''}</option>)}</select><input className="tpd-input" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Payment amount (PKR)" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)}/><input className="tpd-input" maxLength={240} placeholder="Optional note" value={paymentNote} onChange={e=>setPaymentNote(e.target.value)}/>{message&&<div className="tpd-meta">{message}</div>}<div className="tpd-modal-actions"><button className="tpd-cancel" onClick={()=>setPaymentOpen(false)}>Cancel</button><button className="tpd-confirm" disabled={saving} onClick={()=>void savePayment()}>{saving?'Saving…':'Submit Payment'}</button></div></section></div>}
+ {balanceOpen&&<div className="tpd-overlay"><section className="tpd-modal" role="dialog" aria-modal="true" aria-label="Remaining balance details"><button className="tpd-close" onClick={()=>setBalanceOpen(false)}>×</button>{remaining>0?<><h2>Remaining Balance from Company Received</h2><p>Company se received amount workers ko paid amount se zyada hai. Ye company funds ka remaining balance hai.</p><strong className="tpd-in" style={{display:'block',fontSize:23}}>{money(remaining)}</strong></>:remaining<0?<><h2>Contractor Personal Contribution</h2><p>Workers ko paid amount company se received funds se zyada hai. Extra amount contractor ne apni pocket se contribute kiya.</p><strong className="tpd-out" style={{display:'block',fontSize:23}}>{money(summary.personal_contribution)}</strong></>:<><h2>Balance Settled</h2><p>Company received amount aur workers paid amount barabar hain. Koi remaining balance ya personal contribution nahi.</p><strong style={{display:'block',fontSize:23,color:'#6b7280'}}>{money(0)}</strong></>}<div className="tpd-meta" style={{marginTop:12}}>Company received: {money(summary.company_received)}<br/>Workers paid: {money(summary.workers_paid)}</div><div className="tpd-modal-actions"><button className="tpd-confirm" onClick={()=>setBalanceOpen(false)}>Close</button></div></section></div>}
+ {historyView&&<div className="tpd-overlay"><section className="tpd-modal" role="dialog" aria-modal="true" aria-label="Payment history"><button className="tpd-close" onClick={()=>setHistoryView(null)}>×</button><h2>{historyView==='received'?'Received Payments History':'Workers Paid History'}</h2><p>{historyView==='received'?'Sirf company se received payments.':'Sirf workers ko ki gayi payments.'}</p><div className="tpd-list">{modalHistory.length?modalHistory.map(renderEntry):<div className="tpd-state">Is category mein abhi koi entry nahi.</div>}</div>{filteredHistory.length>visibleCounts[historyView]&&<button className="tpd-more" onClick={()=>showMore(historyView)}>More · Show {visibleCounts[historyView]===5?'5':'10'} more</button>}{message&&<div className="tpd-meta">{message}</div>}<div className="tpd-modal-actions"><button className="tpd-cancel" onClick={()=>setHistoryView(null)}>Close</button></div></section></div>}
+ {editItem&&<div className="tpd-overlay" style={{zIndex:1460}}><section className="tpd-modal" role="dialog" aria-modal="true" aria-label="Edit payment entry"><button className="tpd-close" onClick={()=>setEditItem(null)}>×</button><h2>Edit {editItem.entry_kind==='company_received'?'Received Payment':'Worker Payment'}</h2><p>{entryLabel(editItem)} · existing entry update hogi, duplicate create nahi hoga.</p><input className="tpd-input" type="number" min="0.01" step="0.01" value={editAmount} onChange={e=>setEditAmount(e.target.value)} placeholder="Amount (PKR)"/><input className="tpd-input" type="datetime-local" value={editDate} onChange={e=>setEditDate(e.target.value)} disabled={editItem.entry_kind==='legacy_worker_payment'}/><input className="tpd-input" maxLength={240} value={editNote} onChange={e=>setEditNote(e.target.value)} placeholder="Optional note"/>{message&&<div className="tpd-meta">{message}</div>}<div className="tpd-modal-actions"><button className="tpd-cancel" onClick={()=>setEditItem(null)}>Cancel</button><button className="tpd-confirm" disabled={saving} onClick={()=>void saveEdit()}>{saving?'Updating…':'Save Changes'}</button></div></section></div>}
+ {deleteItem&&<div className="tpd-overlay" style={{zIndex:1470}}><section className="tpd-modal" role="alertdialog" aria-modal="true" aria-label="Confirm delete entry"><button className="tpd-close" onClick={()=>setDeleteItem(null)}>×</button><h2>⚠️ Are you sure?</h2><p>Ye entry history aur totals se remove ho jayegi. Worker payment delete karne par linked Worker Finance received entry bhi remove hogi. Ye action undo nahi hoga.</p><div className="tpd-alert">{entryLabel(deleteItem)} · {money(deleteItem.amount)}</div>{message&&<div className="tpd-meta">{message}</div>}<div className="tpd-modal-actions"><button className="tpd-cancel" onClick={()=>setDeleteItem(null)}>Cancel</button><button className="tpd-danger" disabled={saving} onClick={()=>void confirmDelete()}>{saving?'Removing…':'Yes, Delete'}</button></div></section></div>}
  </main>;
 }
