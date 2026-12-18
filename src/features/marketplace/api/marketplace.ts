@@ -74,6 +74,7 @@ export async function listMarketplaceListings(options: { profileId: string; mine
 }
 
 export async function createMarketplaceListing(profileId: string, input: ListingInput) {
+  if ((input.images?.length ?? 0) > 10) return { error: new Error('A Marketplace listing can contain a maximum of 10 photos.') };
   const { data: listing, error } = await supabase.from('marketplace_listings').insert({
     profile_id: profileId, kind: input.kind, category: input.category, title: input.title.trim(),
     description: input.description?.trim() || '', location: input.location?.trim() || null,
@@ -132,6 +133,9 @@ export async function listMyMarketplaceResponses(profileId: string) {
 
 
 export async function updateMarketplaceListing(listingId: string, profileId: string, input: ListingInput) {
+  const { data: existingMedia, error: existingMediaError } = await supabase.from('marketplace_listing_media').select('id').eq('listing_id', listingId).eq('profile_id', profileId);
+  if (existingMediaError) return { error: existingMediaError };
+  if ((existingMedia?.length ?? 0) + (input.images?.length ?? 0) > 10) return { error: new Error('A Marketplace listing can contain a maximum of 10 photos total, including existing photos.') };
   const { error } = await supabase.from('marketplace_listings').update({ kind: input.kind, category: input.category, title: input.title.trim(), description: input.description?.trim() || '', location: input.location?.trim() || null, price_amount: input.priceAmount ?? null, price_period: input.pricePeriod || null, currency: input.currency || 'PKR', condition: input.condition?.trim() || null, contact_phone: input.contactPhone?.trim() || null, updated_at: new Date().toISOString(), availability_confirmed_at: new Date().toISOString(), availability_prompted_at: null }).eq('id', listingId).eq('profile_id', profileId);
   if (error) return { error };
   const uploaded: string[] = [];
