@@ -56,7 +56,7 @@ self.addEventListener('notificationclick', event => {
       try {
         await fetch(data.actionUrl, {
           method: 'POST',
-          headers: { 'content-type': 'text/plain;charset=UTF-8' },
+          headers: { 'content-type': 'text/plain;charset=UTF-8', ...(data.actionApiKey ? { apikey: data.actionApiKey } : {}) },
           body: JSON.stringify({ token: data.declineToken }),
         });
       } catch {
