@@ -61,7 +61,7 @@ export async function enableCallPush(profileId: string): Promise<CallPushStatus>
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return { ...state, permission, reason: permission === 'denied' ? 'Notification permission was denied.' : 'Notification permission was not granted.' };
   try {
-    const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const registration = await navigator.serviceWorker.getRegistration('/') ?? await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
     const existing = await registration.pushManager.getSubscription();
     const subscription = existing ?? await registration.pushManager.subscribe({
       userVisibleOnly: true,
