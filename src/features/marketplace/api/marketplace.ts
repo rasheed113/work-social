@@ -1,0 +1,118 @@
+import { supabase } from '../../../lib/supabase/client';
+
+export type MarketplaceKind = 'job' | 'sale' | 'wanted' | 'rental' | 'service' | 'business_opportunity';
+export type MarketplaceStatus = 'available' | 'sold' | 'rented_out' | 'filled' | 'completed' | 'closed' | 'availability_unconfirmed';
+export type SaleSource = 'work_social' | 'local_offline' | 'other_platform';
+export type MarketplaceCategory = 'jobs' | 'machinery' | 'factory_space' | 'products_materials' | 'services' | 'business_opportunities';
+
+export interface MarketplaceListing {
+  id: string;
+  profile_id: string;
+  kind: MarketplaceKind;
+  category: MarketplaceCategory;
+  title: string;
+  description: string;
+  location: string | null;
+  price_amount: number | null;
+  price_period: string | null;
+  currency: string;
+  condition: string | null;
+  contact_phone: string | null;
+  status: MarketplaceStatus;
+  sale_source: SaleSource | null;
+  created_at: string;
+  availability_confirmed_at: string;
+  availability_prompted_at: string | null;
+  profiles: { display_name: string; username: string; avatar_url: string | null } | null;
+  media: Array<{ id: string; storage_path: string; public_url: string }>;
+}
+
+export interface ListingInput {
+  kind: MarketplaceKind;
+  category: MarketplaceCategory;
+  title: string;
+  description: string;
+  location?: string;
+  priceAmount?: number | null;
+  pricePeriod?: string;
+  currency?: string;
+  condition?: string;
+  contactPhone?: string;
+  images?: File[];
+}
+
+export async function listMarketplaceListings(options: { profileId: string; mine?: boolean; category?: MarketplaceCategory | 'all'; search?: string }) {
+  let query = supabase.from('marketplace_listings')
+    .select('id,profile_id,kind,category,title,description,location,price_amount,price_period,currency,condition,contact_phone,status,sale_source,created_at,availability_confirmed_at,availability_prompted_at,profiles(display_name,username,avatar_url)')
+    .order('created_at', { ascending: false });
+  if (options.mine) query = query.eq('profile_id', options.profileId);
+  else query = query.in('status', ['available', 'availability_unconfirmed']);
+  if (options.category && options.category !== 'all') query = query.eq('category', options.category);
+  if (options.search?.trim()) query = query.ilike('search_text', `%${options.search.trim().replace(/[%_]/g, '\\$&')}%`);
+  const { data, error } = await query.limit(100);
+  if (error || !data) return { data: null, error };
+  const ids = data.map((item) => item.id);
+  const { data: media, error: mediaError } = ids.length
+    ? await supabase.from('marketplace_listing_media').select('id,listing_id,storage_path').in('listing_id', ids).order('created_at')
+    : { data: [], error: null };
+  if (mediaError) return { data: null, error: mediaError };
+  const mediaByListing = new Map<string, MarketplaceListing['media']>();
+  for (const item of media ?? []) {
+    const current = mediaByListing.get(item.listing_id) ?? [];
+    const { data: url } = supabase.storage.from('marketplace-media').getPublicUrl(item.storage_path);
+    current.push({ id: item.id, storage_path: item.storage_path, public_url: url.publicUrl });
+    mediaByListing.set(item.listing_id, current);
+  }
+  return { data: data.map((item) => ({ ...item, media: mediaByListing.get(item.id) ?? [] })) as MarketplaceListing[], error: null };
+}
+
+export async function createMarketplaceListing(profileId: string, input: ListingInput) {
+  const { data: listing, error } = await supabase.from('marketplace_listings').insert({
+    profile_id: profileId, kind: input.kind, category: input.category, title: input.title.trim(),
+    description: input.description.trim(), location: input.location?.trim() || null,
+    price_amount: input.priceAmount ?? null, price_period: input.pricePeriod || null,
+    currency: input.currency || 'PKR', condition: input.condition || null,
+    contact_phone: input.contactPhone?.trim() || null,
+  }).select('id').single();
+  if (error || !listing) return { error: error ?? new Error('Listing could not be created.') };
+  const uploaded: string[] = [];
+  try {
+    for (const file of input.images ?? []) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+      const path = `${profileId}/${listing.id}/${crypto.randomUUID()}-${safeName}`;
+      const { error: uploadError } = await supabase.storage.from('marketplace-media').upload(path, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+      uploaded.push(path);
+    }
+    if (uploaded.length) {
+      const { error: mediaError } = await supabase.from('marketplace_listing_media').insert(uploaded.map((storage_path) => ({ listing_id: listing.id, profile_id: profileId, storage_path })));
+      if (mediaError) throw mediaError;
+    }
+    return { error: null };
+  } catch (uploadError) {
+    if (uploaded.length) await supabase.storage.from('marketplace-media').remove(uploaded);
+    await supabase.from('marketplace_listings').delete().eq('id', listing.id).eq('profile_id', profileId);
+    return { error: uploadError instanceof Error ? uploadError : new Error('Listing media could not be uploaded.') };
+  }
+}
+
+export async function updateMarketplaceStatus(listingId: string, profileId: string, status: MarketplaceStatus, saleSource?: SaleSource) {
+  const updates: Record<string, unknown> = { status };
+  if (status === 'sold') { updates.sale_source = saleSource ?? null; updates.sold_at = new Date().toISOString(); }
+  if (status === 'available') { updates.sale_source = null; updates.sold_at = null; updates.availability_confirmed_at = new Date().toISOString(); updates.availability_prompted_at = null; }
+  const { error } = await supabase.from('marketplace_listings').update(updates).eq('id', listingId).eq('profile_id', profileId);
+  return { error };
+}
+
+export async function respondToMarketplaceListing(listingId: string, profileId: string, responseType: 'application' | 'inquiry', message: string) {
+  const { error } = await supabase.from('marketplace_responses').insert({
+    listing_id: listingId, profile_id: profileId, response_type: responseType, message: message.trim(),
+  });
+  return { error };
+}
+
+export async function listMyMarketplaceResponses(profileId: string) {
+  return supabase.from('marketplace_responses')
+    .select('id,listing_id,response_type,message,status,created_at,marketplace_listings(title,kind,category,profile_id)')
+    .eq('profile_id', profileId).order('created_at', { ascending: false }).limit(100);
+}
