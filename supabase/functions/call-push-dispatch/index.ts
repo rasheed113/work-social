@@ -13,8 +13,15 @@ const admin = createClient(supabaseUrl, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+const corsHeaders = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type, x-supabase-api-version',
+  'access-control-allow-methods': 'POST, OPTIONS',
+  'access-control-max-age': '86400',
+  'content-type': 'application/json',
+};
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
 type ServiceAccount = { project_id: string; client_email: string; private_key: string };
 type CallRow = {
@@ -65,6 +72,8 @@ async function getAccessToken(account: ServiceAccount): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  // Browser function invocations are preflighted before the authenticated POST.
+  if (req.method === 'OPTIONS') return new Response('ok', { status: 204, headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
 
   const authHeader = req.headers.get('authorization');

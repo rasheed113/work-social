@@ -17,7 +17,7 @@ const RTC_CONFIG: RTCConfiguration = {
   ],
 };
 
-const CALL_TIMEOUT_MS = 45_000;
+const CALL_TIMEOUT_MS = 60_000;
 const Icon = ({ t }: { t: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
  {t==='phone'||t==='end'?<><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8 9.76a16 16 0 0 0 6 6l1.31-1.31a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92Z" transform={t==='end'?'rotate(135 12 12)':undefined}/></>:null}
  {t==='video'?<><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></>:null}
@@ -26,7 +26,14 @@ const Icon = ({ t }: { t: string }) => <svg aria-hidden="true" viewBox="0 0 24 2
  {t==='camera-switch'?<><path d="M20 7h-5l2-2"/><path d="M15 5l2 2-2 2"/><path d="M4 17h5l-2 2"/><path d="M9 19l-2-2 2-2"/><rect x="7" y="9" width="10" height="6" rx="1.5"/></>:null}
  {t==='speaker'?<><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></>:null}
  </svg>;
-async function updateCallSession(callId:string,status:'connected'|'missed'|'rejected'|'ended'|'failed',extra:Record<string,unknown>={}){const {error}=await supabase.from('call_sessions').update({status,...extra}).eq('call_id',callId);if(error)console.warn('[Work Social] call history update failed:',error.message);}
+async function updateCallSession(callId:string,status:'connected'|'missed'|'rejected'|'ended'|'failed',extra:Record<string,unknown>={}) {
+  // The database lifecycle trigger makes terminal states immutable. Constrain
+  // the UPDATE itself so late ICE/peer events cannot race a finished call.
+  let query = supabase.from('call_sessions').update({status,...extra}).eq('call_id',callId);
+  query = status === 'connected' ? query.eq('status','ringing') : query.in('status',['ringing','connected']);
+  const {error}=await query;
+  if(error) console.warn('[Work Social] call history update failed:',error.message);
+}
 
 export function StableInboxCallControls({ profileId }: { profileId: string }) {
   const [cid, setCid] = useState<string | null>(() => new URLSearchParams(location.search).get('conversation'));
@@ -154,8 +161,9 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     const s: Signal = row && row.callId ? row as Signal : { callId: row.call_id, from: row.sender_id, to: row.recipient_id, kind: row.kind, type: row.signal_type, sdp: row.sdp || undefined, candidate: row.candidate || undefined, conversationId: row.conversation_id };
     if (s.to !== profileId || s.from === profileId || !s.callId) return;
     const createdAt = row?.created_at;
-    if (createdAt && Date.now() - new Date(createdAt).getTime() > 60000) return;
-    const key = `${s.callId}:${s.type}:${row?.id || JSON.stringify(s)}`;
+    if (createdAt && Date.now() - new Date(createdAt).getTime() > CALL_TIMEOUT_MS) return;
+    const signalPayloadKey = s.type === 'ice' ? JSON.stringify(s.candidate ?? {}) : s.type === 'offer' || s.type === 'answer' ? JSON.stringify(s.sdp ?? {}) : '';
+    const key = `${s.callId}:${s.from}:${s.type}:${signalPayloadKey}`;
     if (seenRef.current.has(key)) return;
     seenRef.current.add(key);
     try {
@@ -194,7 +202,7 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     const channel = supabase.channel(`call-signals:${profileId}`).on('broadcast', { event: 'call-signal' }, payload => void receive(payload.payload)).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'call_signals', filter: `recipient_id=eq.${profileId}` }, payload => void receive(payload.new));
     signalChannelRef.current = channel;
     const recoverPendingOffers = async () => {
-      const since = new Date(Date.now() - 60_000).toISOString();
+      const since = new Date(Date.now() - CALL_TIMEOUT_MS).toISOString();
       const { data, error } = await supabase.from('call_signals')
         .select('id,call_id,conversation_id,sender_id,recipient_id,kind,signal_type,sdp,candidate,created_at')
         .eq('recipient_id', profileId).eq('signal_type', 'offer')
