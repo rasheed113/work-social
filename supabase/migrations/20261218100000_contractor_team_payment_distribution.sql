@@ -260,3 +260,7 @@ order by occurred_at desc,id desc;
 $$;
 revoke all on function public.get_contractor_team_payment_distribution_history(bigint) from public,anon;
 grant execute on function public.get_contractor_team_payment_distribution_history(bigint) to authenticated;
+
+
+-- Ensure the Data API immediately sees the new RPC signatures after migration.
+notify pgrst, 'reload schema';
