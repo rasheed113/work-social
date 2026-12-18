@@ -63,7 +63,14 @@ export async function listMarketplaceListings(options: { profileId: string; mine
     current.push({ id: item.id, storage_path: item.storage_path, public_url: url.publicUrl });
     mediaByListing.set(item.listing_id, current);
   }
-  return { data: data.map((item) => ({ ...item, media: mediaByListing.get(item.id) ?? [] })) as MarketplaceListing[], error: null };
+  return {
+    data: data.map((item) => ({
+      ...item,
+      profiles: Array.isArray(item.profiles) ? item.profiles[0] ?? null : item.profiles ?? null,
+      media: mediaByListing.get(item.id) ?? [],
+    })) as MarketplaceListing[],
+    error: null,
+  };
 }
 
 export async function createMarketplaceListing(profileId: string, input: ListingInput) {
