@@ -1,3 +1,13 @@
+// Activate the newest worker promptly; the app reloads only when an existing
+// controller is replaced, so first-time installation does not cause a reload.
+self.addEventListener('install', (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 self.addEventListener('push', event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data?.text() ?? '' }; }
@@ -24,7 +34,6 @@ self.addEventListener('notificationclick', event => {
     if (self.clients.openWindow) await self.clients.openWindow(target);
   })());
 });
-
 
 // PWA navigation fallback. Keep push notification handlers above unchanged.
 self.addEventListener('fetch', (event) => {
