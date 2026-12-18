@@ -30,7 +30,10 @@ for select to authenticated
 using (
   tagged_profile_id = auth.uid()
   or tagged_by_profile_id = auth.uid()
-  or status = 'accepted'
+  or (
+    status = 'accepted'
+    and exists (select 1 from public.posts p where p.id = post_tags.post_id)
+  )
 );
 
 alter table public.notifications drop constraint if exists notifications_type_check;
