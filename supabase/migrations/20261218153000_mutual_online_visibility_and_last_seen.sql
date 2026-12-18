@@ -13,25 +13,38 @@ alter table public.user_presence enable row level security;
 revoke all on public.user_presence from anon, authenticated;
 grant select on public.user_presence to authenticated;
 
+create or replace function public.can_view_presence(p_viewer_id uuid, p_target_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+set row_security = off
+as $function$
+  select auth.uid() = p_viewer_id
+    and p_target_id is not null
+    and coalesce((
+      select settings.show_online_status
+      from public.user_settings settings
+      where settings.profile_id = p_viewer_id
+    ), true)
+    and coalesce((
+      select settings.show_online_status
+      from public.user_settings settings
+      where settings.profile_id = p_target_id
+    ), true)
+    and not public.is_blocked_between(p_viewer_id, p_target_id);
+$function$;
+
+revoke all on function public.can_view_presence(uuid, uuid) from public, anon;
+grant execute on function public.can_view_presence(uuid, uuid) to authenticated;
+
 drop policy if exists user_presence_select_mutual_visibility on public.user_presence;
 create policy user_presence_select_mutual_visibility
 on public.user_presence
 for select
 to authenticated
-using (
-  auth.uid() is not null
-  and coalesce((
-    select settings.show_online_status
-    from public.user_settings settings
-    where settings.profile_id = auth.uid()
-  ), true)
-  and coalesce((
-    select settings.show_online_status
-    from public.user_settings settings
-    where settings.profile_id = user_presence.profile_id
-  ), true)
-  and not public.is_blocked_between(auth.uid(), user_presence.profile_id)
-);
+using (public.can_view_presence(auth.uid(), profile_id));
 
 create or replace function public.touch_my_presence()
 returns timestamptz
@@ -88,18 +101,7 @@ as $function$
   from unnest(coalesce(p_profile_ids, array[]::uuid[])) as requested(profile_id)
   left join public.user_presence presence
     on presence.profile_id = requested.profile_id
-  where auth.uid() is not null
-    and coalesce((
-      select settings.show_online_status
-      from public.user_settings settings
-      where settings.profile_id = auth.uid()
-    ), true)
-    and coalesce((
-      select settings.show_online_status
-      from public.user_settings settings
-      where settings.profile_id = requested.profile_id
-    ), true)
-    and not public.is_blocked_between(auth.uid(), requested.profile_id);
+  where public.can_view_presence(auth.uid(), requested.profile_id);
 $function$;
 
 revoke all on function public.get_visible_presence(uuid[]) from public, anon;
