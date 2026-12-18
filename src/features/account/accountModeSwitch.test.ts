@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 const salaryApi = readFileSync('src/features/worker/api/salary.ts', 'utf8');
 const accountModeSwitch = readFileSync('src/features/account/components/AccountModeSwitchCard.tsx', 'utf8');
 const workerSettings = readFileSync('src/features/worker/components/WorkerSettings.tsx', 'utf8');
+const app = readFileSync('src/app/App.tsx', 'utf8');
+const persistence = readFileSync('src/features/account/accountModePersistence.ts', 'utf8');
+const contractorPage = readFileSync('src/features/contractor/pages/ContractorAccountPage.tsx', 'utf8');
 
 assert.match(accountModeSwitch, /setWorkerType\(profileId, value\)/, 'mode switch passes the authenticated profile ID');
 assert.ok(
@@ -19,4 +22,10 @@ assert.match(
   /setWorkerType\(profileId: string, workerType: WorkerType\)[\s\S]*?\.eq\('profile_id', profileId\)/,
   'worker mode update must target worker_profiles.profile_id, not worker_profiles.id',
 );
-console.log('Account mode worker profile lookup regression passed.');
+assert.match(persistence, /from 'user_settings'[\\s\\S]*select\\('work_mode'\\)/, 'the account mode must be read from the authenticated profile settings in the database');
+assert.match(persistence, /work_mode: mode/, 'account mode changes must be persisted to the database');
+assert.match(app, /getSavedAccountMode\\(profileId\\)/, 'app startup must restore the database-saved account mode');
+assert.match(app, /contractor.data \\? 'contractor' : worker.data\\?\\.worker_type/, 'existing Contractor accounts must not fall back to a Worker mode');
+assert.doesNotMatch(app, /getLastAccountMode\\(profileId\\)/, 'local device history must not override the saved account type');
+assert.match(contractorPage, /saveAccountMode\\(profile.id,'contractor'\\)/, 'saving Contractor setup must persist Contractor mode');
+console.log('Account mode database persistence regression passed.');
