@@ -6,7 +6,7 @@ import { LoginForm } from '../features/auth/components/LoginForm';
 import { SignupForm } from '../features/auth/components/SignupForm';
 import { WorkSocialAiAssistant } from '../features/ai/components/WorkSocialAiAssistantWithMode';
 import { MovableAiLauncher } from '../features/ai/components/MovableAiLauncher';
-import { accountModePath, getLastAccountMode } from '../features/account/accountModePersistence';
+import { accountModePath, getSavedAccountMode, saveAccountMode } from '../features/account/accountModePersistence';
 type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
 import { Router, navigate } from './Router';
 import { WorkSocialPremiumLoader } from './components/WorkSocialPremiumLoader';
@@ -15,8 +15,8 @@ import { getUserFacingErrorMessage } from '../lib/errors/userFacingError';
 const AUTH_INIT_TIMEOUT_MS = 8000;
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> { return Promise.race([promise, new Promise<T>((_, reject) => { window.setTimeout(() => reject(new Error(message)), timeoutMs); })]); }
 
-function restoreLastAccountMode(profileId: string) {
-  const mode = getLastAccountMode(profileId);
+async function restoreLastAccountMode(profileId: string) {
+  const mode = await getSavedAccountMode(profileId);
   if (!mode) return;
   const target = accountModePath(mode);
   if (target === '/' || window.location.pathname !== '/') return;
@@ -64,7 +64,7 @@ export function App() {
       root.style.removeProperty('--ws-visual-viewport-offset-top');
     };
   }, []);
-  useEffect(() => { if (!session?.user.id) return; const profileId = session.user.id; let active = true; let modeSyncVersion = 0; const syncMode = async () => { const version = ++modeSyncVersion; const saved = getLastAccountMode(profileId); const [worker, contractor] = await Promise.all([supabase.from('worker_profiles').select('worker_type').eq('profile_id', profileId).maybeSingle<{ worker_type: 'salary_person' | 'contract' }>(), supabase.from('contractor_accounts').select('profile_id').eq('profile_id', profileId).maybeSingle<{ profile_id: string }>()]); if (!active || version !== modeSyncVersion) return; const available = new Set<string>(); if (worker.data?.worker_type) available.add(worker.data.worker_type); if (contractor.data) available.add('contractor'); const savedMode: WorkAccountMode | null = saved === 'salary_person' || saved === 'contract' || saved === 'contractor' ? saved : null; const routeMode: WorkAccountMode | null = window.location.pathname.startsWith('/work/contractor') ? 'contractor' : null; const selected: WorkAccountMode = savedMode && available.has(savedMode) ? savedMode : routeMode && available.has(routeMode) ? routeMode : worker.data?.worker_type ?? (contractor.data ? 'contractor' : 'contract'); setAccountMode(selected); }; void syncMode(); const onModeChange = (event: Event) => { const detail = (event as CustomEvent<{ profileId?: string; mode?: WorkAccountMode }>).detail; if (!detail?.profileId || detail.profileId !== profileId) return; if (detail.mode === 'salary_person' || detail.mode === 'contract' || detail.mode === 'contractor') { modeSyncVersion += 1; setAccountMode(detail.mode); return; } void syncMode(); }; window.addEventListener('work-social:account-mode-changed', onModeChange); return () => { active = false; window.removeEventListener('work-social:account-mode-changed', onModeChange); }; }, [session?.user.id]);
+  useEffect(() => { if (!session?.user.id) return; const profileId = session.user.id; let active = true; let modeSyncVersion = 0; const syncMode = async () => { const version = ++modeSyncVersion; const [savedMode, worker, contractor] = await Promise.all([getSavedAccountMode(profileId), supabase.from('worker_profiles').select('worker_type').eq('profile_id', profileId).maybeSingle<{ worker_type: 'salary_person' | 'contract' }>(), supabase.from('contractor_accounts').select('profile_id').eq('profile_id', profileId).maybeSingle<{ profile_id: string }>()]); if (!active || version !== modeSyncVersion) return; const selected: WorkAccountMode | null = savedMode ?? (contractor.data ? 'contractor' : worker.data?.worker_type ?? null); if (!selected) return; setAccountMode(selected); if (!savedMode) { const saved = await saveAccountMode(profileId, selected); if (saved.error) console.error('Could not persist the account mode selected from the saved account record.', saved.error); } }; void syncMode(); const onModeChange = (event: Event) => { const detail = (event as CustomEvent<{ profileId?: string; mode?: WorkAccountMode }>).detail; if (!detail?.profileId || detail.profileId !== profileId) return; if (detail.mode === 'salary_person' || detail.mode === 'contract' || detail.mode === 'contractor') { modeSyncVersion += 1; setAccountMode(detail.mode); return; } void syncMode(); }; window.addEventListener('work-social:account-mode-changed', onModeChange); return () => { active = false; window.removeEventListener('work-social:account-mode-changed', onModeChange); }; }, [session?.user.id]);
   useEffect(() => {
     let active = true;
     async function initializeAuth() {
