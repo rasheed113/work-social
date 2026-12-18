@@ -24,3 +24,14 @@ self.addEventListener('notificationclick', event => {
     if (self.clients.openWindow) await self.clients.openWindow(target);
   })());
 });
+
+
+// PWA navigation fallback. Keep push notification handlers above unchanged.
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin || request.mode !== 'navigate') return;
+  event.respondWith(fetch(request).catch(() => new Response(
+    '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Work Social</title><body style="font-family:Arial,sans-serif;padding:32px;color:#111827"><h2>You are offline</h2><p>Reconnect to the internet and reload Work Social.</p></body></html>',
+    { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  )));
+});
