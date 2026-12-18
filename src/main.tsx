@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 // @ts-ignore Vite handles CSS side-effect imports at build time.
 import './app/styles.css';
+import './app/install-prompt.css';
 import './app/auth-premium.css';
 import './app/worker-diary-responsive.css';
 import './app/worker-header-alignment.css';
