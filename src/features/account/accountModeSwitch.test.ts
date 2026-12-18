@@ -23,7 +23,7 @@ assert.match(
   'worker mode update must target worker_profiles.profile_id, not worker_profiles.id',
 );
 assert.match(persistence, /from\('user_settings'\)[\s\S]*select\('work_mode'\)/, 'the account mode must be read from the authenticated profile settings in the database');
-assert.match(persistence, /work_mode: mode/, 'account mode changes must be persisted to the database');
+assert.match(persistence, /work_mode: mode, email_notifications: true, is_private_account: false/, 'new settings rows must include required notification/privacy defaults when persisting account mode');
 assert.match(app, /getSavedAccountMode\(profileId\)/, 'app startup must restore the database-saved account mode');
 assert.match(app, /contractor.data \? 'contractor' : worker.data\?\.worker_type/, 'existing Contractor accounts must not fall back to a Worker mode');
 assert.doesNotMatch(app, /getLastAccountMode\(profileId\)/, 'local device history must not override the saved account type');
