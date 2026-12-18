@@ -256,7 +256,7 @@ select pm.id,'legacy_worker_payment'::text,pm.worker_profile_id,coalesce(pr.disp
   from public.contractor_team_worker_payments pm join public.contractor_teams t on t.id=pm.team_id
   join public.worker_profiles wp on wp.id=pm.worker_profile_id left join public.profiles pr on pr.id=wp.profile_id
  where pm.team_id=p_team_id and t.leader_profile_id=(select auth.uid()) and pm.deleted_at is null
-order by occurred_at desc,id desc;
+order by received_at desc,id desc;
 $$;
 revoke all on function public.get_contractor_team_payment_distribution_history(bigint) from public,anon;
 grant execute on function public.get_contractor_team_payment_distribution_history(bigint) to authenticated;
