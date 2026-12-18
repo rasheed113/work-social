@@ -23,6 +23,19 @@ const control: React.CSSProperties = { width: '100%', minHeight: 42, boxSizing: 
 const primary: React.CSSProperties = { minHeight: 42, padding: '0 15px', border: '1px solid #1D4ED8', borderRadius: 8, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 800, cursor: 'pointer' };
 const secondary: React.CSSProperties = { minHeight: 38, padding: '0 12px', border: '1px solid #D1D5DB', borderRadius: 8, background: '#FFFFFF', color: '#374151', fontSize: 12, fontWeight: 750, cursor: 'pointer' };
 
+function MarketplaceDropdown({ value, onChange, options, label }: { value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }>; label: string }) {
+  const [open, setOpen] = useState(false);
+  const selected = options.find((option) => option.value === value)?.label ?? options[0]?.label ?? 'Select';
+  return <div className="ws-marketplace-dropdown">
+    <button type="button" style={{ ...control, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, textAlign: 'left', cursor: 'pointer' }} aria-label={label} aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+      <span>{selected}</span><span aria-hidden="true" style={{ color: '#6B7280', fontSize: 11 }}>{open ? '▴' : '▾'}</span>
+    </button>
+    {open && <div className="ws-marketplace-dropdown-menu" role="listbox" aria-label={label}>
+      {options.map((option) => <button key={option.value} type="button" role="option" aria-selected={option.value === value} onClick={() => { onChange(option.value); setOpen(false); }} style={{ display: 'block', width: '100%', minHeight: 42, padding: '10px 12px', border: 0, borderBottom: '1px solid #F3F4F6', background: option.value === value ? '#EFF6FF' : '#FFFFFF', color: option.value === value ? '#1D4ED8' : '#111827', textAlign: 'left', fontSize: 13, fontWeight: option.value === value ? 800 : 600, cursor: 'pointer' }}>{option.label}</button>)}
+    </div>}
+  </div>;
+}
+
 function money(item: MarketplaceListing) {
   if (item.price_amount === null) return item.kind === 'job' ? 'Salary negotiable' : 'Contact for price';
   return new Intl.NumberFormat('en-PK', { style: 'currency', currency: item.currency, maximumFractionDigits: 0 }).format(item.price_amount)
@@ -51,7 +64,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
   const [price, setPrice] = useState('');
-  const [pricePeriod, setPricePeriod] = useState('one_time');
+  const [pricePeriod, setPricePeriod] = useState('');
   const [condition, setCondition] = useState('');
   const [phone, setPhone] = useState('');
   const [images, setImages] = useState<File[]>([]);
@@ -76,12 +89,12 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const counts = useMemo(() => categories.map((item) => ({ ...item, count: item.id === 'all' ? listings.length : listings.filter((listing) => listing.category === item.id).length })), [listings]);
 
   async function submitListing() {
-    if (title.trim().length < 4 || description.trim().length < 10) { setError('Title (at least 4 characters) and description (at least 10 characters) are required.'); return; }
+    if (title.trim().length < 4) { setError('Please enter a title with at least 4 characters before publishing.'); return; }
     setSaving(true); setError(''); setNotice('');
     const result = await createMarketplaceListing(profileId, { kind, category: newCategory, title, description, location, priceAmount: price ? Number(price) : null, pricePeriod, condition, contactPhone: phone, images });
     setSaving(false);
     if (result.error) { setError(result.error.message); return; }
-    setTitle(''); setDescription(''); setLocation(''); setPrice(''); setCondition(''); setPhone(''); setImages([]);
+    setTitle(''); setDescription(''); setLocation(''); setPrice(''); setPricePeriod(''); setCondition(''); setPhone(''); setImages([]);
     setShowComposer(false); setView('mine'); setNotice('Your listing is live in Work Social Marketplace.');
     await load();
   }
@@ -116,7 +129,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       .ws-marketplace-image{width:100%;height:174px;object-fit:cover;display:block;background:#F3F4F6}.ws-marketplace-placeholder{height:120px;display:grid;place-items:center;background:linear-gradient(135deg,#EFF6FF,#F8FAFC);color:#2563EB;font-size:36px}
       .ws-marketplace-modal{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:16px;background:rgba(17,24,39,.48);overflow:auto}
       .ws-marketplace-dialog{width:min(620px,100%);max-height:min(88dvh,900px);overflow:auto;padding:18px;border:1px solid #E5E7EB;border-radius:16px;background:#FFFFFF;box-shadow:0 24px 70px rgba(17,24,39,.24)}
-      .ws-marketplace-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .ws-marketplace-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ws-marketplace-dropdown{position:relative;min-width:0}.ws-marketplace-dropdown-menu{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:20;max-height:220px;overflow-y:auto;border:1px solid #D1D5DB;border-radius:10px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.16)}
       @media(max-width:820px){.ws-marketplace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       @media(max-width:560px){.ws-marketplace-grid{grid-template-columns:1fr}.ws-marketplace-image{height:210px}.ws-marketplace-form-grid{grid-template-columns:1fr}.ws-marketplace-dialog{padding:14px}.ws-marketplace-header{align-items:flex-start!important;flex-direction:column}}
     `}</style>
@@ -159,20 +172,20 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     {showComposer && <div className="ws-marketplace-modal" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowComposer(false); }}><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-create-title">
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}><div><h2 id="ws-marketplace-create-title" style={{ margin: 0, fontSize: 19 }}>Create a listing</h2><p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: 11 }}>Share a job, item, rental, service or business opportunity.</p></div><button type="button" style={secondary} onClick={() => setShowComposer(false)} aria-label="Close">✕</button></header>
       <div className="ws-marketplace-form-grid">
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Listing type<select style={control} value={kind} onChange={(event) => setKind(event.target.value as MarketplaceKind)}>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Category<select style={control} value={newCategory} onChange={(event) => setNewCategory(event.target.value as MarketplaceCategory)}>{categories.filter((item) => item.id !== 'all').map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Listing type<MarketplaceDropdown label="Listing type" value={kind} onChange={(value) => setKind(value as MarketplaceKind)} options={Object.entries(kindLabels).map(([value, label]) => ({ value, label }))}/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Category<MarketplaceDropdown label="Category" value={newCategory} onChange={(value) => setNewCategory(value as MarketplaceCategory)} options={categories.filter((item) => item.id !== 'all').map((item) => ({ value: item.id, label: item.label }))}/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title<input style={control} maxLength={140} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Industrial overlock machine for sale"/></label>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description<textarea style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title <span style={{ color: '#B91C1C' }}>* required</span><input style={control} maxLength={140} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Industrial overlock machine for sale"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><textarea style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/></label>
       <div className="ws-marketplace-form-grid" style={{ marginTop: 10 }}>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location<input style={control} maxLength={200} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City / area"/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent<input style={control} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="Leave blank for negotiable"/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price period<select style={control} value={pricePeriod} onChange={(event) => setPricePeriod(event.target.value)}><option value="one_time">One-time</option><option value="hour">Per hour</option><option value="day">Per day</option><option value="week">Per week</option><option value="month">Per month</option></select></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input style={control} maxLength={200} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City / area"/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input style={control} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="Leave blank for negotiable"/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price period <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><MarketplaceDropdown label="Price period" value={pricePeriod} onChange={setPricePeriod} options={[{ value: '', label: 'Not specified' }, { value: 'one_time', label: 'One-time' }, { value: 'hour', label: 'Per hour' }, { value: 'day', label: 'Per day' }, { value: 'week', label: 'Per week' }, { value: 'month', label: 'Per month' }]}/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input style={control} value={condition} onChange={(event) => setCondition(event.target.value)} placeholder="New / used / refurbished"/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone (optional)<input style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Photos (up to 10 MB each, JPG / PNG / WebP)<input style={{ ...control, padding: 8 }} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setImages(Array.from(event.target.files ?? []).slice(0, 6))}/></label>
-      {images.length > 0 && <p style={{ margin: '6px 0 0', color: '#047857', fontSize: 11 }}>{images.length} photo(s) selected.</p>}
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Photos <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional, JPG / PNG / WebP, max 10 MB each</span><input style={{ ...control, padding: 8 }} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setImages(Array.from(event.target.files ?? []).slice(0, 6))}/></label>
+      {images.length > 0 && <p style={{ margin: '6px 0 0', color: '#047857', fontSize: 11 }}>{images.length} photo(s) selected.</p>}{error && <p role="alert" style={{ margin: '12px 0 0', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 750 }}>{error}</p>}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}><button type="button" style={secondary} onClick={() => setShowComposer(false)}>Cancel</button><button type="button" style={primary} disabled={saving} onClick={() => void submitListing()}>{saving ? 'Publishing…' : 'Publish listing'}</button></div>
     </section></div>}
     {responseListing && <div className="ws-marketplace-modal"><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-response-title"><h2 id="ws-marketplace-response-title" style={{ margin: '0 0 5px', fontSize: 18 }}>{responseListing.kind === 'job' ? 'Apply for this job' : 'Contact listing owner'}</h2><p style={{ margin: '0 0 12px', color: '#6B7280', fontSize: 12 }}>{responseListing.title}</p><textarea style={{ ...control, minHeight: 110 }} value={responseMessage} onChange={(event) => setResponseMessage(event.target.value)} placeholder={responseListing.kind === 'job' ? 'Introduce yourself and share relevant experience…' : 'Write your question or offer…'}/><div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}><button type="button" style={secondary} onClick={() => setResponseListing(null)}>Cancel</button><button type="button" style={primary} disabled={saving || responseMessage.trim().length < 2} onClick={() => void submitResponse()}>{saving ? 'Sending…' : 'Send'}</button></div></section></div>}
