@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { HomePage } from './pages/HomePage';
+import { MarketplacePage } from '../features/marketplace/pages/MarketplacePage';
 import { FriendsPage } from './pages/FriendsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -23,9 +24,10 @@ import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseMan
 import { consumeOverlayBack, navigate } from './navigationHistory';
 export { navigate };
 
-type Route = 'home' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
+type Route = 'home' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
 
 function routeFromPath(pathname: string): Route {
+  if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
   if (pathname === '/expense-manager' || pathname.startsWith('/expense-manager/')) return 'expenseManager';
   if (pathname === '/work' || pathname.startsWith('/work/')) return 'work';
   if (pathname === '/friends') return 'friends';
@@ -46,7 +48,7 @@ function viewedProfileId(pathname: string): string | null {
 
 type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
 interface RouterProps { profileId: string; accountMode: WorkAccountMode; }
-const notificationCopy: Record<string, string> = { message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', follow: 'Someone started following you.' };
+const notificationCopy: Record<string, string> = { marketplace_availability_check: 'Please confirm whether your Marketplace listing is still available.', message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', follow: 'Someone started following you.' };
 
 export function Router({ profileId, accountMode }: RouterProps) {
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname));
@@ -128,6 +130,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
               :<WorkerWorkHousePage/>;
   const pages:Record<Route,ReactNode>={
     home:<HomePage profileId={profileId}/>,
+    marketplace:<MarketplacePage profileId={profileId}/>,
     friends:<FriendsPage/>,
     notifications:<NotificationsPage/>,
     profile:<ProfilePage profileId={profileId}/>,
