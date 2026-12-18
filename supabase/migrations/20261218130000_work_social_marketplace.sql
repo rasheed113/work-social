@@ -83,15 +83,11 @@ create policy marketplace_responses_read_participant on public.marketplace_respo
 using (profile_id = (select auth.uid()) or exists (select 1 from public.marketplace_listings l where l.id = listing_id and l.profile_id = (select auth.uid())));
 drop policy if exists marketplace_responses_insert_applicant on public.marketplace_responses;
 create policy marketplace_responses_insert_applicant on public.marketplace_responses for insert to authenticated
-with check (profile_id = (select auth.uid()) and exists (select 1 from public.marketplace_listings l where l.id = listing_id and l.profile_id <> (select auth.uid()) and l.status = 'available'));
-drop policy if exists marketplace_responses_update_owner_or_applicant on public.marketplace_responses;
-create policy marketplace_responses_update_owner_or_applicant on public.marketplace_responses for update to authenticated
-using (profile_id = (select auth.uid()) or exists (select 1 from public.marketplace_listings l where l.id = listing_id and l.profile_id = (select auth.uid())))
-with check (profile_id = (select auth.uid()) or exists (select 1 from public.marketplace_listings l where l.id = listing_id and l.profile_id = (select auth.uid())));
+with check (profile_id = (select auth.uid()) and exists (select 1 from public.marketplace_listings l where l.id = listing_id and l.profile_id <> (select auth.uid()) and l.status = 'available' and ((response_type = 'application' and l.kind = 'job') or (response_type = 'inquiry' and l.kind <> 'job'))));
 
 grant select, insert, update, delete on public.marketplace_listings to authenticated;
 grant select, insert, delete on public.marketplace_listing_media to authenticated;
-grant select, insert, update on public.marketplace_responses to authenticated;
+grant select, insert on public.marketplace_responses to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('marketplace-media','marketplace-media',true,10485760,array['image/jpeg','image/png','image/webp'])
