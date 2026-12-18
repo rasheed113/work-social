@@ -12,6 +12,10 @@ self.addEventListener('push', event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data?.text() ?? '' }; }
   const isIncomingCall = payload.type === 'incoming_call';
+  if (isIncomingCall) {
+    const openClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (openClients.some(client => client.focused)) return;
+  }
   const options = {
     body: payload.body || 'You have a Work Social notification.',
     icon: payload.icon || '/favicon.ico',
