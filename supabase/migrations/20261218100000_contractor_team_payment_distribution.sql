@@ -191,8 +191,17 @@ r as (
 p as (
   select coalesce(sum(x.amount),0)::numeric(24,4) amount,
          count(distinct x.worker_profile_id)::bigint worker_count
-    from public.contractor_team_payment_distributions x join scope s on s.id=x.team_id
-   where x.deleted_at is null and x.amount>0
+    from (
+      select pm.worker_profile_id,pm.amount
+        from public.contractor_team_worker_payments pm
+        join scope s on s.id=pm.team_id
+       where pm.deleted_at is null and pm.amount>0
+      union all
+      select d.worker_profile_id,d.amount
+        from public.contractor_team_payment_distributions d
+        join scope s on s.id=d.team_id
+       where d.deleted_at is null and d.amount>0
+    ) x
 )
 select r.amount,p.amount,(r.amount-p.amount)::numeric(24,4),
        greatest(p.amount-r.amount,0)::numeric(24,4),p.worker_count
@@ -238,6 +247,14 @@ select x.id,'worker_payment'::text,x.worker_profile_id,
   join public.worker_profiles wp on wp.id=x.worker_profile_id
   left join public.profiles pr on pr.id=wp.profile_id
  where x.team_id=p_team_id and t.leader_profile_id=(select auth.uid()) and x.deleted_at is null
+union all
+select pm.id,'worker_payment'::text,pm.worker_profile_id,
+       coalesce(pr.display_name,pr.username,'Worker'),pm.amount,pm.paid_at,pm.note
+  from public.contractor_team_worker_payments pm
+  join public.contractor_teams t on t.id=pm.team_id
+  join public.worker_profiles wp on wp.id=pm.worker_profile_id
+  left join public.profiles pr on pr.id=wp.profile_id
+ where pm.team_id=p_team_id and t.leader_profile_id=(select auth.uid()) and pm.deleted_at is null
 order by occurred_at desc,id desc;
 $$;
 revoke all on function public.get_contractor_team_payment_distribution_history(bigint) from public,anon;
