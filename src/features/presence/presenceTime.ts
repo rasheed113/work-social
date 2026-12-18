@@ -1,3 +1,5 @@
+const MAX_FUTURE_CLOCK_SKEW_MS = 120_000;
+
 export function formatLastSeen(value: string, now = Date.now()): string {
   const timestamp = new Date(value).getTime();
   if (!Number.isFinite(timestamp)) return 'recently';
@@ -14,5 +16,8 @@ export function formatLastSeen(value: string, now = Date.now()): string {
 export function isPresenceOnline(value: string | null, now = Date.now()): boolean {
   if (!value) return false;
   const timestamp = new Date(value).getTime();
-  return Number.isFinite(timestamp) && now - timestamp <= 90_000;
+  const age = now - timestamp;
+  // Supabase timestamps are server-generated; allow modest device/server clock
+  // skew while still rejecting implausibly future-dated presence records.
+  return Number.isFinite(timestamp) && age <= 90_000 && age >= -MAX_FUTURE_CLOCK_SKEW_MS;
 }
