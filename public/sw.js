@@ -19,8 +19,15 @@ self.addEventListener('push', event => {
     }
     const options = {
       body: payload.body || 'You have a Work Social notification.',
-      icon: payload.icon || '/favicon.ico',
-      badge: payload.badge || '/favicon.ico',
+      icon: payload.icon || (isIncomingCall ? '/icons/icon-192.svg' : '/favicon.ico'),
+      // Android renders the badge as a monochrome status icon; use a dedicated
+      // transparent white glyph instead of the site's black favicon.
+      badge: isIncomingCall ? '/icons/notification-call.svg' : (payload.badge || '/favicon.ico'),
+      // Android uses this as the notification accent where supported. The OS
+      // still owns the notification surface/background color.
+      color: isIncomingCall ? '#2563EB' : undefined,
+      dir: 'ltr',
+      lang: 'en',
       image: isIncomingCall ? (payload.icon || undefined) : undefined,
       tag: payload.tag || 'worker-diary-reminder',
       renotify: isIncomingCall,
