@@ -93,7 +93,7 @@ export function GamesPage() {
 
       {matchFormat === 'team-2v2' && <p style={{ margin: '14px 0 0', padding: 12, borderRadius: 10, background: '#FFFBEB', color: '#92400E', fontSize: 12, lineHeight: 1.5 }}>Team Play is kept separate. Its team payout rules will be configured independently; Free-for-All rewards will not be applied to 2V2.</p>}
 
-      <button type="button" onClick={() => setPracticeOpen(true)} style={{ width: '100%', minHeight: 48, marginTop: 18, border: 0, borderRadius: 10, background: '#2563EB', color: '#FFFFFF', fontSize: 14, fontWeight: 850, cursor: 'pointer' }}>Play Practice vs Bot</button>
+      <button type="button" disabled={mode !== 'two-player'} onClick={() => setPracticeOpen(true)} style={{ width: '100%', minHeight: 48, marginTop: 18, border: 0, borderRadius: 10, background: mode === 'two-player' ? '#2563EB' : '#94A3B8', color: '#FFFFFF', fontSize: 14, fontWeight: 850, cursor: mode === 'two-player' ? 'pointer' : 'not-allowed' }}>{mode === 'two-player' ? 'Play 2-Player Practice vs Bot' : '4-Player Board Coming Next'}</button>
       {practiceOpen && <PowerLudoPractice onExit={() => setPracticeOpen(false)} />}
       <p style={{ margin: '12px 0 0', color: '#6B7280', fontSize: 12 }}>Online matchmaking, server-authoritative dice, multiplayer sync and secure coin settlement are not live yet. Practice mode is local only; it does not deduct coins or create a wallet transaction.</p>
     </section>
