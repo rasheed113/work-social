@@ -56,14 +56,14 @@ export const SAFE_TRACK_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 
 export function createLudoGame(mode: LudoMode, playerIds: string[], matchFormat: LudoMatchFormat = 'free-for-all'): LudoState {
   if (mode === 'two-player' && matchFormat !== 'free-for-all') throw new Error('Two-player games use Free-for-All rules.');
-  const colors: LudoColor[] = mode === 'two-player' ? ['green', 'red'] : ['green', 'blue', 'red', 'yellow'];
+  const colors: LudoColor[] = mode === 'two-player' ? ['green', 'red'] : matchFormat === 'team-2v2' ? ['green', 'red', 'blue', 'yellow'] : ['green', 'blue', 'red', 'yellow'];
   if (playerIds.length !== colors.length || new Set(playerIds).size !== playerIds.length || playerIds.some(id => !id.trim())) {
     throw new Error('Player list does not match the selected Ludo mode.');
   }
   const players = colors.map((color, index): PlayerState => ({
     id: playerIds[index],
     color,
-    team: color === 'green' || color === 'red' ? 'A' : 'B',
+    team: color === 'green' || color === 'blue' ? 'A' : 'B',
     tokens: Array.from({ length: 4 }, (_, id) => ({ id, progress: -1, shieldedUntilTurn: null })),
     powers: { doubleDice: 0, bonusDice: 0, shields: 0 },
   }));
