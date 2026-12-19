@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { activatePower, createLudoGame, legalTokenIds, moveToken, rollDice } from './powerLudoEngine';
+
+const two = createLudoGame('two-player', ['p1', 'p2']);
+assert.equal(two.players.length, 2);
+assert.equal(two.players[0].color, 'green');
+assert.equal(two.players[1].color, 'red');
+assert.deepEqual(legalTokenIds(two, 5), []);
+assert.deepEqual(legalTokenIds(two, 6), [0, 1, 2, 3]);
+const rolled = rollDice(two, 6);
+assert.equal(rolled.phase, 'move');
+const moved = moveToken(rolled, 0);
+assert.equal(moved.state.players[0].tokens[0].progress, 0);
+assert.equal(moved.extraTurn, true);
+const shieldGame = { ...two, players: two.players.map((p, i) => i === 0 ? { ...p, powers: { ...p.powers, shields: 1 }, tokens: p.tokens.map((t, j) => j === 0 ? { ...t, progress: 2 } : t) } : p) };
+const shielded = activatePower(shieldGame, 'shields', 0);
+assert.equal(shielded.players[0].tokens[0].shieldedUntilTurn, 2);
+assert.equal(shielded.players[0].powers.shields, 0);
+const four = createLudoGame('four-player', ['g', 'b', 'r', 'y']);
+assert.deepEqual(four.players.map(p => p.team), ['A', 'A', 'B', 'B']);
+assert.throws(() => createLudoGame('four-player', ['one', 'two']), /does not match/);
+const tripleSix = rollDice(rollDice(rollDice(two, 6), 6), 6);
+assert.equal(tripleSix.currentPlayer, 1);
+assert.equal(tripleSix.phase, 'roll');
+console.log('Power Ludo engine tests passed');
