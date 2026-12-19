@@ -40,6 +40,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
   const [reportReason, setReportReason] = useState('spam');
+  const [reportReasonOpen, setReportReasonOpen] = useState(false);
   const [reportDetails, setReportDetails] = useState('');
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [tagMeSubmittingId, setTagMeSubmittingId] = useState<string | null>(null);
@@ -349,9 +350,17 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
         <h2 id="report-post-title" style={{ margin: 0, fontSize: 19, color: '#111827' }}>Report this post</h2>
         <p style={{ margin: '7px 0 14px', color: '#6B7280', fontSize: 13, lineHeight: 1.45 }}>Choose the reason that best describes the problem. Your report is private.</p>
         <label htmlFor="post-report-reason" style={{ display: 'block', marginBottom: 6, color: '#374151', fontSize: 12, fontWeight: 750 }}>Reason</label>
-        <select id="post-report-reason" value={reportReason} onChange={(event) => setReportReason(event.target.value)} style={{ width: '100%', minHeight: 44, boxSizing: 'border-box', padding: '9px 11px', border: '1px solid #D1D5DB', borderRadius: 11, background: '#FFFFFF', color: '#111827', fontSize: 13 }}>
-          <option value="spam">Spam</option><option value="harassment">Harassment or bullying</option><option value="hate">Hate speech</option><option value="violence">Violence or dangerous content</option><option value="nudity">Nudity or sexual content</option><option value="false_information">False information</option><option value="other">Something else</option>
-        </select>
+        <div style={{ position: 'relative', width: '100%' }}>
+          <button id="post-report-reason" type="button" aria-haspopup="listbox" aria-expanded={reportReasonOpen} onClick={() => setReportReasonOpen((open) => !open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 46, boxSizing: 'border-box', padding: '10px 12px', border: '1px solid #D1D5DB', borderRadius: 12, background: '#FFFFFF', color: '#111827', fontSize: 13, fontWeight: 800, textAlign: 'left', cursor: 'pointer', boxShadow: reportReasonOpen ? '0 0 0 3px rgba(37,99,235,.10)' : '0 1px 3px rgba(17,24,39,.04)' }}>
+            <span>{({ spam: 'Spam', harassment: 'Harassment or bullying', hate: 'Hate speech', violence: 'Violence or dangerous content', nudity: 'Nudity or sexual content', false_information: 'False information', other: 'Something else' } as Record<string, string>)[reportReason]}</span>
+            <span aria-hidden="true" style={{ color: '#6B7280', fontSize: 15, transform: reportReasonOpen ? 'rotate(180deg)' : 'none', transition: 'transform .16s ease' }}>⌄</span>
+          </button>
+          {reportReasonOpen && <div role="listbox" aria-labelledby="post-report-reason" style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, zIndex: 20, maxHeight: 230, overflowY: 'auto', padding: 5, border: '1px solid #E5E7EB', borderRadius: 13, background: '#FFFFFF', boxShadow: '0 12px 28px rgba(17,24,39,.14)' }}>
+            {([{ value: 'spam', label: 'Spam' }, { value: 'harassment', label: 'Harassment or bullying' }, { value: 'hate', label: 'Hate speech' }, { value: 'violence', label: 'Violence or dangerous content' }, { value: 'nudity', label: 'Nudity or sexual content' }, { value: 'false_information', label: 'False information' }, { value: 'other', label: 'Something else' }] as const).map((option) => <button key={option.value} type="button" role="option" aria-selected={reportReason === option.value} onClick={() => { setReportReason(option.value); setReportReasonOpen(false); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 40, padding: '9px 10px', border: 0, borderRadius: 9, background: reportReason === option.value ? '#EFF6FF' : '#FFFFFF', color: reportReason === option.value ? '#1D4ED8' : '#111827', fontSize: 13, fontWeight: 800, textAlign: 'left', cursor: 'pointer' }}>
+              <span>{option.label}</span>{reportReason === option.value && <span aria-hidden="true" style={{ color: '#2563EB', fontWeight: 900 }}>✓</span>}
+            </button>)}
+          </div>}
+        </div>
         <label htmlFor="post-report-details" style={{ display: 'block', margin: '12px 0 6px', color: '#374151', fontSize: 12, fontWeight: 750 }}>Additional details (optional)</label>
         <textarea id="post-report-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value.slice(0, 1000))} rows={3} placeholder="Tell us a little more..." style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', padding: 10, border: '1px solid #D1D5DB', borderRadius: 11, font: 'inherit', fontSize: 13 }} />
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 17 }}><button type="button" disabled={reportSubmitting} onClick={() => setReportPostId(null)} style={{ ...softButton, padding: '9px 14px', opacity: reportSubmitting ? .6 : 1 }}>Cancel</button><button type="button" disabled={reportSubmitting} onClick={() => void submitPostReport()} style={{ padding: '9px 15px', border: 0, borderRadius: 999, background: '#DC2626', color: '#FFFFFF', fontWeight: 800, cursor: reportSubmitting ? 'wait' : 'pointer', opacity: reportSubmitting ? .7 : 1 }}>{reportSubmitting ? 'Submitting…' : 'Submit report'}</button></div>
