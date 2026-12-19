@@ -3,6 +3,7 @@ import type { ProfileUpdateInput } from '../api/updateProfile';
 import { getProfile } from '../api/getProfile';
 import { updateProfile } from '../api/updateProfile';
 import { AvatarUploader } from './AvatarUploader';
+import { WSDatePicker } from '../../../shared/ui/WSDatePicker';
 import { PostFeed } from '../../posts/components/PostFeed';
 import { supabase } from '../../../lib/supabase/client';
 import { navigate } from '../../../app/Router';
@@ -129,7 +130,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
    <div className="edit-profile-fields">
      <label className="edit-profile-field"><span>Display name</span><input value={form.display_name} onChange={e=>setForm(v=>({...v,display_name:e.target.value}))}/></label>
      <label className="edit-profile-field"><span>Bio</span><textarea value={form.bio} onChange={e=>setForm(v=>({...v,bio:e.target.value}))}/></label>
-     <label className="edit-profile-field"><span>Date of birth</span><input type="date" value={form.date_of_birth} onChange={e=>setForm(v=>({...v,date_of_birth:e.target.value}))}/></label>
+     <label className="edit-profile-field"><span>Date of birth</span><WSDatePicker value={form.date_of_birth} onChange={value=>setForm(v=>({...v,date_of_birth:value}))} maxDate={new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0')} placeholder="Select your date of birth" ariaLabel="Choose date of birth"/></label>
      <label className="edit-profile-field"><span>Gender</span><select value={form.gender} onChange={e=>setForm(v=>({...v,gender:e.target.value}))}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non_binary">Non-binary</option><option value="other">Other</option></select></label>
      <label className="edit-profile-field"><span>Location</span><input value={form.location} onChange={e=>setForm(v=>({...v,location:e.target.value}))}/></label>
      <label className="edit-profile-field"><span>Website</span><input type="url" value={form.website} onChange={e=>setForm(v=>({...v,website:e.target.value}))}/></label>
