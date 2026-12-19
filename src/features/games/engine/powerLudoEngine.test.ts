@@ -43,3 +43,9 @@ assert.deepEqual(calculateFreeForAllPayouts(['first', 'second', 'third', 'fourth
 assert.throws(() => calculateFreeForAllPayouts(['same', 'same'], 100_000), /unique players/);
 assert.throws(() => calculateFreeForAllPayouts(['a', 'b'], -1), /Invalid Ludo prize pot/);
 console.log('Power Ludo bet and payout tests passed');
+
+const teamGame = createLudoGame('four-player', ['g', 'b', 'r', 'y'], 'team-2v2');
+assert.equal(teamGame.matchFormat, 'team-2v2');
+assert.equal(four.matchFormat, 'free-for-all');
+assert.throws(() => createLudoGame('two-player', ['p1', 'p2'], 'team-2v2'), /Two-player games use Free-for-All/);
+console.log('Power Ludo match format tests passed');
