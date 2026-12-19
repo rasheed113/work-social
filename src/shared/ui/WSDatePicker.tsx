@@ -8,6 +8,11 @@ type WSDatePickerProps = {
   maxDate?: string;
   includeTime?: boolean;
   ariaLabel?: string;
+  id?: string;
+  className?: string;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
+  triggerRef?: (element: HTMLButtonElement | null) => void;
 };
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -29,6 +34,11 @@ export function WSDatePicker({
   maxDate,
   includeTime = false,
   ariaLabel = 'Choose date',
+  id,
+  className,
+  ariaInvalid,
+  ariaDescribedBy,
+  triggerRef,
 }: WSDatePickerProps) {
   const selectedDate = parseDate(value);
   const selectedTime = includeTime && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value) ? value.slice(11, 16) : '09:00';
@@ -57,7 +67,7 @@ export function WSDatePicker({
   const monthLabel = visibleMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   const emit = (date: string, time = selectedTime) => onChange(includeTime ? `${date}T${time}` : date);
 
-  return <div className="ws-date-picker">
+  return <div className={["ws-date-picker", className].filter(Boolean).join(" ")}>
     <style>{`
       .ws-date-picker{display:grid;gap:8px;min-width:0;font-family:'Poppins',sans-serif}
       .ws-date-picker__trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 12px;border:1px solid #D1D5DB;border-radius:12px;background:#FFFFFF;color:#111827;font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer;box-sizing:border-box}
@@ -84,7 +94,7 @@ export function WSDatePicker({
       .ws-date-picker__time input{width:100%;min-height:42px;box-sizing:border-box;padding:7px 10px;border:1px solid #D1D5DB;border-radius:11px;background:#FFFFFF;color:#111827;font:inherit;font-size:13px}
       @media(max-width:380px){.ws-date-picker__panel{padding:10px}.ws-date-picker__day{min-height:33px;font-size:11px}}
     `}</style>
-    <button type="button" className="ws-date-picker__trigger" aria-haspopup="dialog" aria-expanded={open} aria-label={ariaLabel} disabled={disabled} onClick={() => setOpen(current => !current)}>
+    <button ref={triggerRef} id={id} type="button" className="ws-date-picker__trigger" aria-haspopup="dialog" aria-expanded={open} aria-label={ariaLabel} aria-invalid={ariaInvalid} aria-describedby={ariaDescribedBy} disabled={disabled} onClick={() => setOpen(current => !current)}>
       <span className="ws-date-picker__icon" aria-hidden="true">▦</span>
       <span className={selectedDate ? 'ws-date-picker__value' : 'ws-date-picker__value is-placeholder'}>{selectedDate ? `${formatDate(selectedDate)}${includeTime ? ` · ${selectedTime}` : ''}` : placeholder}</span>
       <span className="ws-date-picker__chevron" aria-hidden="true">⌄</span>
