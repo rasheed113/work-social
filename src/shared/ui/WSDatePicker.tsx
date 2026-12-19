@@ -18,7 +18,7 @@ type WSDatePickerProps = {
 const pad = (value: number) => String(value).padStart(2, '0');
 const dateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const parseDate = (value: string) => {
-  const match = value.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!match) return null;
   const [, year, month, day] = match;
   const date = new Date(Number(year), Number(month) - 1, Number(day));
@@ -41,7 +41,7 @@ export function WSDatePicker({
   triggerRef,
 }: WSDatePickerProps) {
   const selectedDate = parseDate(value);
-  const selectedTime = includeTime && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value) ? value.slice(11, 16) : '09:00';
+  const selectedTime = includeTime && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? value.slice(11, 16) : '09:00';
   const [open, setOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const initial = selectedDate ?? new Date();
