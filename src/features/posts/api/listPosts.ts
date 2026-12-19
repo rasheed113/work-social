@@ -19,11 +19,12 @@ export async function listPosts(profileId?: string, scope: PostFeedScope = 'prof
     if (timelineTagError && !timelineTagTableNotReady) return { data: null, error: timelineTagError };
     posts = [...(ownPosts ?? [])];
     const ownIds = new Set(posts.map((post) => post.id));
-    const taggedIds = [...new Set([...(acceptedTags ?? []).map((tag) => tag.post_id), ...(timelineTagTableNotReady ? [] : (acceptedTimelineTags ?? []).map((tag) => tag.post_id))].filter((id) => !ownIds.has(id)))];
+    const timelineTaggedIds = new Set(timelineTagTableNotReady ? [] : (acceptedTimelineTags ?? []).map((tag) => tag.post_id));
+    const taggedIds = [...new Set([...(acceptedTags ?? []).map((tag) => tag.post_id), ...timelineTaggedIds].filter((id) => !ownIds.has(id)))];
     if (taggedIds.length) {
       const { data: taggedPosts, error: taggedError } = await supabase.from('posts').select(columns).in('id', taggedIds);
       if (taggedError) return { data: null, error: taggedError };
-      posts.push(...(taggedPosts ?? []));
+      posts.push(...(taggedPosts ?? []).map((post) => ({ ...post, timelineTaggedForProfile: timelineTaggedIds.has(post.id) })));
     }
   } else {
     const { data, error } = await supabase.from('posts').select(columns).eq('privacy', 'public').order('created_at', { ascending: false });
