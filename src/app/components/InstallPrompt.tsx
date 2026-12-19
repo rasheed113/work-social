@@ -7,6 +7,7 @@ type InstallPromptEvent = Event & {
 
 const DISMISSED_UNTIL_KEY = 'work-social-install-dismissed-until';
 const DISMISS_DAYS = 7;
+const INSTALL_REQUEST_EVENT = 'work-social:request-install';
 
 function isIosDevice() {
   return /iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -31,26 +32,36 @@ export function InstallPrompt() {
 
   useEffect(() => {
     if (!isMobileDevice() || isRunningInstalled()) return;
+
+    let dismissed = false;
     try {
-      const dismissedUntil = Number(localStorage.getItem(DISMISSED_UNTIL_KEY) || 0);
-      if (dismissedUntil > Date.now()) return;
+      dismissed = Number(localStorage.getItem(DISMISSED_UNTIL_KEY) || 0) > Date.now();
     } catch {
       // Storage can be unavailable in private browsing.
     }
+
+    const onRequestInstall = () => {
+      setShowInstructions(false);
+      setVisible(true);
+    };
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallEvent(event as InstallPromptEvent);
-      setVisible(true);
+      if (!dismissed) setVisible(true);
     };
     const onInstalled = () => {
       setVisible(false);
       setInstallEvent(null);
     };
+
+    window.addEventListener(INSTALL_REQUEST_EVENT, onRequestInstall);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onInstalled);
-    const timer = window.setTimeout(() => setVisible(true), 1800);
+
+    const timer = dismissed ? undefined : window.setTimeout(() => setVisible(true), 1800);
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener(INSTALL_REQUEST_EVENT, onRequestInstall);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
     };
