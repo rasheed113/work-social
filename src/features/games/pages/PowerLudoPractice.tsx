@@ -160,7 +160,7 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
     <svg viewBox="0 0 600 600" role="img" aria-label={modeLabel+' board'} style={{display:'block',width:'100%',maxWidth:560,margin:'0 auto',borderRadius:12,background:'#F1F5F9',border:'1px solid #CBD5E1'}}>
       <rect x="20" y="20" width="224" height="224" rx="20" fill="#FEF9C3"/><rect x="356" y="20" width="224" height="224" rx="20" fill="#FEE2E2"/>
       <rect x="356" y="356" width="224" height="224" rx="20" fill="#DBEAFE"/><rect x="20" y="356" width="224" height="224" rx="20" fill="#DCFCE7"/>
-      {TRACK.map((_,i)=>{const [x,y]=xy(i);const safe=[0,8,13,21,26,34,39,47].includes(i);return <rect key={i} x={x-16} y={y-16} width="32" height="32" rx="5" fill={safe?'#E0E7FF':'#FFFFFF'} stroke="#CBD5E1" strokeWidth="1.5"/>;})}
+      {TRACK.map((_,i)=>{const [x,y]=xy(i);const safe=[0,8,13,21,26,34,39,47].includes(i);const startColor:Record<number,LudoColor>={0:'yellow',13:'green',26:'blue',39:'red'};const start=startColor[i];return <rect key={i} x={x-16} y={y-16} width="32" height="32" rx="5" fill={start?COLORS[start]:safe?'#E0E7FF':'#FFFFFF'} stroke={start?'#111827':'#CBD5E1'} strokeWidth={start?2.5:1.5}/>;})}
       <path d="M244 244 L356 244 L356 356 L244 356 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2"/>
       <path d="M244 244 L300 300 L244 356 Z" fill="#16A34A"/><path d="M244 244 L356 244 L300 300 Z" fill="#DC2626"/>
       <path d="M356 244 L356 356 L300 300 Z" fill="#2563EB"/><path d="M244 356 L356 356 L300 300 Z" fill="#EAB308"/>
