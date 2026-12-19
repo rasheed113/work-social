@@ -158,7 +158,8 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
      .edit-profile-card .modern-date-value,.edit-profile-card .modern-gender-value { flex:1; color:#111827; font-weight:650; }
      .edit-profile-card .modern-date-placeholder { flex:1; color:#9CA3AF; font-weight:500; }
      .edit-profile-card .modern-date-chevron,.edit-profile-card .modern-gender-chevron { margin-left:auto; color:#6B7280; font-size:16px; }
-     .edit-profile-card .modern-calendar-popover,.edit-profile-card .modern-gender-options { position:absolute; top:calc(100% + 7px); left:0; right:0; z-index:50; padding:13px; border:1px solid #E5E7EB; border-radius:16px; background:#FFFFFF; box-shadow:0 16px 38px rgba(17,24,39,.16); }
+     .edit-profile-card .modern-calendar-popover { position:relative; width:100%; box-sizing:border-box; margin-top:7px; padding:13px; border:1px solid #E5E7EB; border-radius:16px; background:#FFFFFF; box-shadow:0 8px 22px rgba(17,24,39,.09); }
+     .edit-profile-card .modern-gender-options { position:absolute; top:calc(100% + 7px); left:0; right:0; z-index:50; padding:6px; border:1px solid #E5E7EB; border-radius:14px; background:#FFFFFF; box-shadow:0 12px 30px rgba(17,24,39,.14); }
      .edit-profile-card .modern-calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:13px; }
      .edit-profile-card .modern-calendar-heading>div:first-child { display:grid; gap:2px; }
      .edit-profile-card .modern-calendar-eyebrow { color:#6B7280; font-size:9px; font-weight:850; letter-spacing:.12em; }
