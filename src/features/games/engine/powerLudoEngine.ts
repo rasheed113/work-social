@@ -36,6 +36,7 @@ export function calculateFreeForAllPayouts(finishOrder: string[], totalPot: numb
 }
 export type LudoState = {
   mode: LudoMode;
+  matchFormat: LudoMatchFormat;
   players: PlayerState[];
   currentPlayer: number;
   turnNumber: number;
@@ -53,7 +54,8 @@ export const FINISHED_PROGRESS = TRACK_LENGTH + HOME_LENGTH;
 export const START_OFFSET: Record<LudoColor, number> = { green: 0, blue: 13, red: 26, yellow: 39 };
 export const SAFE_TRACK_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 
-export function createLudoGame(mode: LudoMode, playerIds: string[]): LudoState {
+export function createLudoGame(mode: LudoMode, playerIds: string[], matchFormat: LudoMatchFormat = 'free-for-all'): LudoState {
+  if (mode === 'two-player' && matchFormat !== 'free-for-all') throw new Error('Two-player games use Free-for-All rules.');
   const colors: LudoColor[] = mode === 'two-player' ? ['green', 'red'] : ['green', 'blue', 'red', 'yellow'];
   if (playerIds.length !== colors.length || new Set(playerIds).size !== playerIds.length || playerIds.some(id => !id.trim())) {
     throw new Error('Player list does not match the selected Ludo mode.');
@@ -65,7 +67,7 @@ export function createLudoGame(mode: LudoMode, playerIds: string[]): LudoState {
     tokens: Array.from({ length: 4 }, (_, id) => ({ id, progress: -1, shieldedUntilTurn: null })),
     powers: { doubleDice: 0, bonusDice: 0, shields: 0 },
   }));
-  return { mode, players, currentPlayer: 0, turnNumber: 1, dice: null, phase: 'roll', consecutiveSixes: 0, winner: null, lastAction: 'Game created' };
+  return { mode, matchFormat, players, currentPlayer: 0, turnNumber: 1, dice: null, phase: 'roll', consecutiveSixes: 0, winner: null, lastAction: 'Game created' };
 }
 
 export function absoluteTrackCell(color: LudoColor, progress: number): number | null {
@@ -121,7 +123,7 @@ export function moveToken(state: LudoState, tokenId: number): MoveResult {
   let players = state.players.map(player => ({ ...player, tokens: player.tokens.map(item => ({ ...item })) }));
   if (targetCell !== null && !SAFE_TRACK_CELLS.has(targetCell)) {
     for (let p = 0; p < players.length; p++) {
-      if (players[p].team === current.team) continue;
+      if (state.matchFormat === 'team-2v2' && players[p].team === current.team) continue;
       players[p].tokens = players[p].tokens.map(other => {
         if (absoluteTrackCell(players[p].color, other.progress) === targetCell && other.progress >= 0 && other.progress < TRACK_LENGTH && other.shieldedUntilTurn === null) {
           captured.push(players[p].id + ':' + other.id);
@@ -136,7 +138,7 @@ export function moveToken(state: LudoState, tokenId: number): MoveResult {
   const finished = players[state.currentPlayer].tokens.every(item => item.progress === FINISHED_PROGRESS);
   const nextState: LudoState = {
     ...state, players, dice: null, phase: finished ? 'finished' : 'roll',
-    winner: finished ? (state.mode === 'two-player' ? current.color : current.team) : null,
+    winner: finished ? (state.mode === 'two-player' || state.matchFormat === 'free-for-all' ? current.color : current.team) : null,
     lastAction: current.color + ' token ' + tokenId + ' moved',
   };
   const extraTurn = state.dice === 6 || captured.length > 0 || progress === FINISHED_PROGRESS;
