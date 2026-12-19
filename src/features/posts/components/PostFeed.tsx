@@ -33,10 +33,26 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   const [posts, setPosts] = useState<any[]>([]);
   const postPresence = useOnlinePresence(profileId, posts.map((post) => post.profile_id).filter((id): id is string => typeof id === 'string'));
   const [error, setError] = useState<string | null>(null);
+  const [successPopup, setSuccessPopup] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [reportPostId, setReportPostId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState('spam');
+  const [reportReasonOpen, setReportReasonOpen] = useState(false);
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [tagMeSubmittingId, setTagMeSubmittingId] = useState<string | null>(null);
+  const [existingTagPostId, setExistingTagPostId] = useState<string | null>(null);
+  const [existingTagFriends, setExistingTagFriends] = useState<any[]>([]);
+  const [existingTagEveryone, setExistingTagEveryone] = useState<any[]>([]);
+  const [existingTagScope, setExistingTagScope] = useState<'friends' | 'everyone'>('friends');
+  const [existingTaggedIds, setExistingTaggedIds] = useState<string[]>([]);
+  const [existingTagLoading, setExistingTagLoading] = useState(false);
+  const [existingTagSubmitting, setExistingTagSubmitting] = useState(false);
+  const [expandedTaggedPosts, setExpandedTaggedPosts] = useState<Record<string, boolean>>({});
   const [openReactionId, setOpenReactionId] = useState<string | null>(null);
   const [reactionCounts, setReactionCounts] = useState<Record<string, Record<string, number>>>({});
   const [myReactions, setMyReactions] = useState<Record<string, ReactionName | null>>({});
@@ -45,6 +61,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   const [openCommentsId, setOpenCommentsId] = useState<string | null>(null);
   const [replyToCommentId, setReplyToCommentId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [replyMention, setReplyMention] = useState<string | null>(null);
   const [expandedReplyThreads, setExpandedReplyThreads] = useState<Record<string, boolean>>({});
   const [openCommentMenuId, setOpenCommentMenuId] = useState<string | null>(null);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
@@ -92,12 +109,26 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
 
   const loadPosts = async () => {
     const targetProfileId = scope === 'profile' ? (feedProfileId ?? profileId) : undefined;
-    const { data, error: loadError } = await listPosts(targetProfileId, scope);
-    if (loadError) setError(loadError.message);
-    else { const items = data ?? []; setPosts(items); await loadInteractions(items); }
+    const [{ data, error: loadError }, { data: hiddenRows, error: hiddenError }] = await Promise.all([
+      listPosts(targetProfileId, scope),
+      supabase.from('hidden_posts').select('post_id').eq('profile_id', profileId),
+    ]);
+    if (loadError) { setError(loadError.message); return; }
+    const hiddenTableNotReady = hiddenError && (hiddenError.code === '42P01' || hiddenError.code === 'PGRST205');
+    if (hiddenError && !hiddenTableNotReady) { setError(hiddenError.message); return; }
+    // Keep the feed usable on Preview while the separately approved schema migration is pending.
+    const hiddenIds = new Set((hiddenRows ?? []).map((row: { post_id: string }) => row.post_id));
+    const items = (data ?? []).filter((post: any) => !hiddenIds.has(post.id));
+    setPosts(items);
+    await loadInteractions(items);
   };
 
   useEffect(() => { void loadPosts(); }, [refreshKey, profileId, feedProfileId, scope]);
+  useEffect(() => {
+    if (!successPopup) return;
+    const timeoutId = window.setTimeout(() => setSuccessPopup(null), 4000);
+    return () => window.clearTimeout(timeoutId);
+  }, [successPopup]);
   useEffect(() => {
     const close = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Node;
@@ -120,6 +151,72 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   const saveEdit = async (postId: string) => { const { error: e } = await updatePost(postId, editContent); if (e) return setError(e.message); setEditingId(null); setEditContent(''); await loadPosts(); };
   const removePost = async (postId: string) => { const { error: e } = await deletePost(postId); if (e) return setError(e.message); setOpenMenuId(null); await loadPosts(); };
   const changePrivacy = async (postId: string, privacy: PostPrivacy) => { const { error: e } = await updatePostPrivacy(postId, privacy); if (e) return setError(e.message); setOpenMenuId(null); await loadPosts(); };
+  const hidePost = async (post: any) => {
+    const { error: e } = await supabase.from('hidden_posts').insert({ profile_id: profileId, post_id: post.id });
+    if (e) return setError(e.message);
+    setOpenMenuId(null);
+    setPosts((current) => current.filter((item) => item.id !== post.id));
+  };
+  const openExistingPostTagPicker = async (postId: string) => {
+    if (existingTagLoading) return;
+    setExistingTagLoading(true); setError(null); setOpenMenuId(null);
+    const [{ data: friendRows, error: friendError }, { data: everyoneRows, error: everyoneError }] = await Promise.all([
+      supabase.rpc('get_tag_eligible_profiles'),
+      supabase.rpc('get_post_tag_everyone_profiles'),
+    ]);
+    setExistingTagLoading(false);
+    if (friendError || everyoneError) return setError(friendError?.message ?? everyoneError?.message ?? 'Could not load people to tag.');
+    setExistingTagFriends(friendRows ?? []); setExistingTagEveryone(everyoneRows ?? []);
+    setExistingTagScope('friends'); setExistingTaggedIds([]); setExistingTagPostId(postId);
+  };
+  const sendExistingPostTagRequests = async () => {
+    if (!existingTagPostId || !existingTaggedIds.length || existingTagSubmitting) return;
+    setExistingTagSubmitting(true); setError(null);
+    const { error: tagError } = await supabase.rpc('request_post_tags', { p_post_id: existingTagPostId, p_tagged_profile_ids: existingTaggedIds });
+    setExistingTagSubmitting(false);
+    if (tagError) return setError(tagError.message);
+    setExistingTagPostId(null); setExistingTaggedIds([]);
+    setSuccessPopup('Tag requests sent. People will appear on the post after they accept.');
+    await loadPosts();
+  };
+  const requestTagMe = async (post: any) => {
+    if (tagMeSubmittingId) return;
+    setTagMeSubmittingId(post.id); setError(null);
+    const { error: requestError } = await supabase.rpc('request_post_timeline_tag', { p_post_id: post.id });
+    setTagMeSubmittingId(null); setOpenMenuId(null);
+    if (requestError) return setError(requestError.message);
+    setError('Tag Me request sent to the post owner. It will appear on your timeline only after approval.');
+  };
+  const submitPostReport = async () => {
+    if (!reportPostId || reportSubmitting) return;
+    setReportSubmitting(true);
+    setReportError(null);
+    try {
+      const { error: e } = await supabase.from('post_reports').insert({
+        post_id: reportPostId,
+        reporter_id: profileId,
+        reason: reportReason,
+        details: reportDetails.trim() || null,
+      });
+      if (e) {
+        if (e.code === '23505') setReportError('You have already reported this post.');
+        else if (e.code === '42P01' || e.code === 'PGRST205' || /post_reports|schema cache/i.test(e.message)) {
+          setReportError('Post reporting is not enabled on the database yet. Your report was not submitted.');
+        } else setReportError('Could not submit your report: ' + e.message);
+        return;
+      }
+      setReportPostId(null);
+      setReportReasonOpen(false);
+      setReportReason('spam');
+      setReportDetails('');
+      setOpenMenuId(null);
+      setSuccessPopup('Report submitted. Thank you for helping keep Work Social safe.');
+    } catch (error) {
+      setReportError(error instanceof Error ? 'Could not submit your report: ' + error.message : 'Could not submit your report. Please try again.');
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
   const react = async (postId: string, reaction: ReactionName) => {
     const current = myReactions[postId];
     const result = current === reaction
@@ -129,11 +226,12 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   };
 
   const addComment = async (postId: string, parentCommentId: string | null = null) => {
-    const content = (parentCommentId ? replyText : commentText[postId] ?? '').trim();
+    const rawContent = parentCommentId ? replyText : commentText[postId] ?? '';
+    const content = (parentCommentId && replyMention ? '@' + replyMention + ' ' + rawContent : rawContent).trim();
     if (!content) return;
     const { data, error: e } = await supabase.from('post_comments').insert({ post_id: postId, profile_id: profileId, parent_comment_id: parentCommentId, content }).select('id, post_id, profile_id, parent_comment_id, content, created_at, updated_at, profiles(id, username, display_name, avatar_url)').single();
     if (e) return setError(e.message);
-    if (parentCommentId) { setReplyText(''); setReplyToCommentId(null); } else setCommentText((current) => ({ ...current, [postId]: '' }));
+    if (parentCommentId) { setReplyText(''); setReplyMention(null); setReplyToCommentId(null); } else setCommentText((current) => ({ ...current, [postId]: '' }));
     if (data) setComments((current) => ({ ...current, [postId]: [...(current[postId] ?? []), data as CommentRow] }));
   };
 
@@ -194,9 +292,9 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     const totalReactions = Object.values(counts).reduce((sum, value) => sum + value, 0);
     return <div key={comment.id} style={{ marginTop: 7, marginLeft: depth ? 12 : 0, paddingLeft: depth ? 8 : 0, borderLeft: depth ? '2px solid #DBEAFE' : undefined, minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6, minWidth: 0 }}>
-        {profile?.avatar_url ? <img src={profile.avatar_url} alt="" width={28} height={28} style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0, boxShadow: '0 1px 4px rgba(17,24,39,.08)' }} /> : <div aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#F8F9FA', flexShrink: 0, fontSize: 12 }}>👤</div>}
+        {profile?.id ? <button type="button" onClick={() => navigate('/profile/' + encodeURIComponent(profile.id))} aria-label={'Open profile of ' + (profile.display_name ?? 'User')} style={{flexShrink:0,padding:0,border:0,borderRadius:'50%',background:'transparent',cursor:'pointer'}}>{profile.avatar_url ? <img src={profile.avatar_url} alt="" width={28} height={28} style={{borderRadius:'50%',objectFit:'cover'}}/> : <span aria-hidden="true" style={{width:28,height:28,borderRadius:'50%',display:'grid',placeItems:'center',background:'#F8F9FA'}}>👤</span>}</button> : <div aria-hidden="true" style={{width:28,height:28,borderRadius:'50%',display:'grid',placeItems:'center',background:'#F8F9FA'}}>👤</div>}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}><strong style={{ fontSize: 12, minWidth: 0, overflowWrap: 'anywhere' }}>{profile?.display_name ?? 'User'}</strong><small style={{ opacity: .5, whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 10 }}>{new Date(comment.created_at).toLocaleString()}</small><div style={{ marginLeft: 'auto', position: 'relative', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>{profile?.id ? <button type="button" onClick={() => navigate('/profile/' + encodeURIComponent(profile.id))} style={{padding:0,border:0,background:'transparent',color:'#111827',font:'inherit',fontSize:12,fontWeight:800,textAlign:'left',cursor:'pointer',minWidth:0,overflowWrap:'anywhere'}}>{profile.display_name ?? 'User'}</button> : <strong style={{ fontSize: 12, minWidth: 0, overflowWrap: 'anywhere' }}>User</strong>}<small style={{ opacity: .5, whiteSpace: 'normal', overflowWrap: 'anywhere', fontSize: 10 }}>{new Date(comment.created_at).toLocaleString()}</small><div style={{ marginLeft: 'auto', position: 'relative', flexShrink: 0 }}>
             <button type="button" aria-label="Comment options" onClick={() => setOpenCommentMenuId(openCommentMenuId === comment.id ? null : comment.id)} style={{ ...softButton, width: 26, height: 26, padding: 0, fontSize: 14 }}>⋯</button>
             {openCommentMenuId === comment.id && isOwner && <div role="menu" style={{ position: 'absolute', right: 0, top: 30, zIndex: 6, maxHeight: 'min(280px, calc(100dvh - 96px))', overflowY: 'auto', padding: 6, display: 'grid', gap: 3, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 10, boxShadow: '0 4px 12px rgba(17,24,39,.08)' }}><button type="button" onClick={() => { setEditingCommentId(comment.id); setEditingCommentText(comment.content); setOpenCommentMenuId(null); }} style={{ ...softButton, border: 0, boxShadow: 'none', borderRadius: 7, padding: '5px 9px', fontSize: 11 }}>Edit</button><button type="button" className="ws-destructive-action" onClick={() => void deleteComment(comment.id)} style={{ ...softButton, border: 0, boxShadow: 'none', borderRadius: 7, padding: '5px 9px', fontSize: 11 }}>Delete</button></div>}
           </div></div>
@@ -206,9 +304,9 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
               <button type="button" aria-haspopup="true" aria-expanded={openCommentReactionId === comment.id} onClick={() => setOpenCommentReactionId(openCommentReactionId === comment.id ? null : comment.id)} style={{ ...softButton, padding: '3px 7px', fontSize: 10 }}>{myReaction ? `${reactionEmoji[myReaction]} ${counts[myReaction] ?? 0}` : `❤️${totalReactions ? ` ${totalReactions}` : ''}`}</button>
               {openCommentReactionId === comment.id && <div role="group" aria-label="Comment reactions" style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 5px)', zIndex: 7, display: 'flex', gap: 4, padding: 6, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 11, boxShadow: '0 4px 12px rgba(17,24,39,.08)' }}>{reactionOptions.map((item) => <button key={item.value} type="button" aria-label={item.label} title={item.label} onClick={() => void reactToComment(comment.id, item.value)} style={{ border: 0, background: 'transparent', borderRadius: 7, padding: 2, fontSize: 17, cursor: 'pointer' }}>{item.emoji}</button>)}</div>}
             </div>
-            <button type="button" onClick={() => { setReplyToCommentId(rootId); const target = commentProfile(comment); setReplyText(target?.id !== profileId && target?.username ? '@' + target.username + ' ' : ''); }} style={{ ...softButton, padding: '3px 7px', fontSize: 10 }}>Reply</button>
+            <button type="button" onClick={() => { setReplyToCommentId(rootId); const target = commentProfile(comment); setReplyMention(target?.id !== profileId && target?.username ? target.username : null); setReplyText(''); }} style={{ ...softButton, padding: '3px 7px', fontSize: 10 }}>Reply</button>
           </div>
-          {depth === 0 && replyToCommentId === comment.id && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 7, minWidth: 0, width: '100%' }}><input value={replyText} onChange={(event) => setReplyText(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void addComment(comment.post_id, comment.id); } }} placeholder="Write a reply..." style={{ flex: '1 1 150px', minWidth: 0, minHeight: 42, border: '1px solid #D1D5DB', borderRadius: 12, padding: '9px 11px', fontSize: 13, boxSizing: 'border-box', background: '#FFFFFF' }} /><button type="button" onClick={() => void addComment(comment.post_id, comment.id)} style={{ ...softButton, padding: '7px 12px', fontSize: 11, flexShrink: 0 }}>{replyText.trim() ? 'Send' : 'Reply'}</button><button type="button" onClick={() => { setReplyToCommentId(null); setReplyText(''); }} style={{ ...softButton, padding: '7px 11px', fontSize: 11, flexShrink: 0 }}>Cancel</button></div>}
+          {depth === 0 && replyToCommentId === comment.id && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 7, minWidth: 0, width: '100%' }}>{replyMention && <span style={{display:'inline-flex',alignItems:'center',gap:5,alignSelf:'center',padding:'6px 8px',borderRadius:999,background:'#EFF6FF',color:'#2563EB',fontSize:12,fontWeight:800,whiteSpace:'nowrap'}}>@{replyMention}<button type="button" aria-label="Remove reply mention" onClick={()=>setReplyMention(null)} style={{border:0,padding:0,background:'transparent',color:'#1D4ED8',fontSize:15,lineHeight:1,cursor:'pointer'}}>×</button></span>}<input value={replyText} onChange={(event) => setReplyText(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void addComment(comment.post_id, comment.id); } }} placeholder="Write a reply..." style={{ flex: '1 1 150px', minWidth: 0, minHeight: 42, border: '1px solid #D1D5DB', borderRadius: 12, padding: '9px 11px', fontSize: 13, boxSizing: 'border-box', background: '#FFFFFF' }} /><button type="button" onClick={() => void addComment(comment.post_id, comment.id)} style={{ ...softButton, padding: '7px 12px', fontSize: 11, flexShrink: 0 }}>{replyText.trim() ? 'Send' : 'Reply'}</button><button type="button" onClick={() => { setReplyToCommentId(null); setReplyText(''); setReplyMention(null); }} style={{ ...softButton, padding: '7px 11px', fontSize: 11, flexShrink: 0 }}>Cancel</button></div>}
           {depth === 0 && children.length > 0 && <div style={{ marginTop: 5, minWidth: 0, width: '100%' }}>{visibleChildren.map((child) => renderComment(child, allComments, 1))}{children.length > 2 && <button type="button" onClick={() => setExpandedReplyThreads((current) => ({ ...current, [comment.id]: !current[comment.id] }))} style={{ ...softButton, marginTop: 5, marginLeft: 12, padding: '6px 10px', fontSize: 11, color: '#2563EB' }}>{expandedReplyThreads[comment.id] ? 'Hide replies' : 'See ' + (children.length - 2) + ' more replies'}</button>}</div>}
           {null}
         </div>
@@ -217,6 +315,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   };
 
   return <section style={{ minWidth: 0 }}><div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '4px 2px 12px', padding: '8px 12px', borderRadius: 14, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 1px 5px rgba(17,24,39,.04)' }}><span style={{ width: 8, height: 28, borderRadius: 99, background: '#2563EB' }} /><h2 style={{ margin: 0, fontSize: 17, letterSpacing: '.01em' }}>Posts</h2><span style={{ marginLeft: 'auto', fontSize: 11, opacity: .55, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>Community feed</span></div>{error && <p role="alert">{error}</p>}
+    {successPopup && <div role="status" aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 1400, display: 'grid', placeItems: 'center', padding: 20, boxSizing: 'border-box', background: 'rgba(17,24,39,.28)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}><div style={{ width: 'min(360px, calc(100vw - 40px))', boxSizing: 'border-box', padding: '20px 18px', borderRadius: 18, background: '#FFFFFF', border: '1px solid #DBEAFE', boxShadow: '0 16px 42px rgba(17,24,39,.18)', textAlign: 'center' }}><div aria-hidden="true" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', margin: '0 auto 11px', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 23, fontWeight: 900 }}>✓</div><p style={{ margin: 0, color: '#1F2937', fontSize: 14, lineHeight: 1.5, fontWeight: 650 }}>{successPopup}</p></div></div>}
     {posts.map((post) => {
       const isOwner = post.profile_id === profileId; const privacy = (post.privacy ?? 'public') as PostPrivacy; const counts = reactionCounts[post.id] ?? {}; const myReaction = myReactions[post.id]; const totalReactions = Object.values(counts).reduce((sum, value) => sum + value, 0); const postComments = comments[post.id] ?? []; const latestComment = postComments[postComments.length - 1]; const attachments = post.attachments ?? [];
       const imageAttachments = attachments.filter((attachment: any) => attachment.kind === 'image');
@@ -230,19 +329,66 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
       const latestProfile = latestComment ? commentProfile(latestComment) : null;
       return <article key={post.id} style={{ ...glassCard, position: 'relative', marginBottom: 14, padding: 14, borderRadius: 18, minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', overflow: 'visible' }}>
         <header style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, padding: '2px 2px 10px', borderBottom: '1px solid #E5E7EB' }}><button type="button" onClick={() => navigate('/profile/' + encodeURIComponent(post.profile_id))} aria-label={'Open public profile of ' + (post.profiles?.display_name ?? 'User')} style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, padding: 0, border: 0, borderRadius: 10, background: 'transparent', color: '#111827', textAlign: 'left', cursor: 'pointer' }}><span style={{ flexShrink: 0, padding: 2, borderRadius: '50%', background: '#EFF6FF', boxShadow: '0 1px 4px rgba(17,24,39,.06)' }}>{post.profiles?.avatar_url ? <img src={post.profiles.avatar_url} alt="" width={42} height={42} style={{ display: 'block', borderRadius: '50%', objectFit: 'cover' }} /> : <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#F8F9FA' }}>👤</span>}</span><span style={{ minWidth: 0, flex: 1 }}><strong style={{ display: 'block', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 14 }}>{post.profiles?.display_name ?? 'User'}</strong><span style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', marginTop: 2 }}><OnlineStatusLabel status={postPresence[post.profile_id]} /><small style={{ opacity: .55, fontSize: 11 }}>{new Date(post.created_at).toLocaleString()}</small></span></span></button><span style={{ fontSize: 10, opacity: .55, fontWeight: 700, padding: '5px 8px', borderRadius: 999, background: '#F8F9FA', border: '1px solid #E5E7EB', whiteSpace: 'nowrap' }}>{privacyLabels[privacy]}</span><button type="button" aria-label="Post options" onClick={() => setOpenMenuId(openMenuId === post.id ? null : post.id)} style={{ ...softButton, width: 34, height: 34, padding: 0, fontSize: 18 }}>⋯</button></header>
-        {openMenuId === post.id && <div role="menu" style={{ position: 'absolute', right: 14, top: 66, zIndex: 20, width: 'min(190px, calc(100vw - 40px))', maxHeight: 'min(320px, calc(100dvh - 104px))', overflowY: 'auto', overflowX: 'hidden', padding: 10, display: 'grid', gap: 5, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 14, boxShadow: '0 6px 16px rgba(17,24,39,.10)', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}><strong style={{ fontSize: 11, opacity: .65, padding: '2px 6px' }}>Privacy</strong>{(['public', 'friends', 'private'] as PostPrivacy[]).map((value) => <button key={value} type="button" onClick={() => void changePrivacy(post.id, value)} style={{ ...softButton, borderRadius: 9, padding: '7px 10px', textAlign: 'left' }}>{privacyLabels[value]}{privacy === value ? ' ✓' : ''}</button>)}{isOwner && <><button type="button" onClick={() => startEdit(post)} style={{ ...softButton, borderRadius: 9, padding: '7px 10px', textAlign: 'left' }}>Edit</button><button type="button" className="ws-destructive-action" onClick={() => { setOpenMenuId(null); setConfirmDeleteId(post.id); }} style={{ ...softButton, borderRadius: 9, padding: '7px 10px', textAlign: 'left' }}>Delete</button></>}</div>}
+        {openMenuId === post.id && <div role="menu" aria-label="Post actions" style={{ position: 'absolute', right: 14, top: 62, zIndex: 20, width: 'min(236px, calc(100vw - 40px))', maxHeight: 'min(360px, calc(100dvh - 104px))', overflowY: 'auto', overflowX: 'hidden', padding: 8, display: 'grid', gap: 4, background: 'rgba(255,255,255,.98)', border: '1px solid rgba(229,231,235,.95)', borderRadius: 18, boxShadow: '0 16px 40px rgba(17,24,39,.18), 0 3px 10px rgba(17,24,39,.06)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
+          {isOwner ? <><button role="menuitem" type="button" onClick={() => void openExistingPostTagPicker(post.id)} disabled={existingTagLoading} style={{ border: 0, borderRadius: 11, padding: '10px 11px', background: '#EFF6FF', color: '#1D4ED8', textAlign: 'left', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}>🏷️　Tag People</button><div style={{ height: 1, margin: '4px 5px', background: '#E5E7EB' }} /><span style={{ padding: '5px 9px 3px', color: '#6B7280', fontSize: 10, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase' }}>Post audience</span>{(['public', 'friends', 'private'] as PostPrivacy[]).map((value) => <button key={value} role="menuitem" type="button" onClick={() => void changePrivacy(post.id, value)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%', border: 0, borderRadius: 11, padding: '10px 11px', background: privacy === value ? '#EFF6FF' : 'transparent', color: privacy === value ? '#1D4ED8' : '#374151', textAlign: 'left', fontSize: 13, fontWeight: privacy === value ? 800 : 650, cursor: 'pointer' }}><span>{privacyLabels[value]}</span>{privacy === value && <span aria-label="Selected">✓</span>}</button>)}<div style={{ height: 1, margin: '4px 5px', background: '#E5E7EB' }} /><button role="menuitem" type="button" onClick={() => startEdit(post)} style={{ border: 0, borderRadius: 11, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 13, fontWeight: 650, cursor: 'pointer' }}>✏️　Edit post</button><button role="menuitem" type="button" className="ws-destructive-action" onClick={() => { setOpenMenuId(null); setConfirmDeleteId(post.id); }} style={{ border: 0, borderRadius: 11, padding: '10px 11px', background: '#FEF2F2', color: '#B91C1C', textAlign: 'left', fontSize: 13, fontWeight: 750, cursor: 'pointer' }}>🗑️　Delete post</button></> : <><span style={{ padding: '5px 9px 3px', color: '#6B7280', fontSize: 10, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase' }}>Post options</span><button role="menuitem" type="button" disabled={tagMeSubmittingId === post.id || (post.timelineTaggedForProfile && scope === 'profile' && (feedProfileId ?? profileId) === profileId)} onClick={() => void requestTagMe(post)} style={{ border: 0, borderRadius: 11, padding: '10px 11px', background: '#EFF6FF', color: '#1D4ED8', textAlign: 'left', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}>{post.timelineTaggedForProfile && scope === 'profile' && (feedProfileId ?? profileId) === profileId ? '✓　Already on your timeline' : (tagMeSubmittingId === post.id ? 'Sending request…' : 'Tag Me')}</button><button role="menuitem" type="button" onClick={() => void hidePost(post)} style={{ border: 0, borderRadius: 11, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 13, fontWeight: 650, cursor: 'pointer' }}>🙈　I don't want to see this</button><button role="menuitem" type="button" onClick={() => { setReportPostId(post.id); setReportError(null); setReportReasonOpen(false); setOpenMenuId(null); }} style={{ border: 0, borderRadius: 11, padding: '10px 11px', background: 'transparent', color: '#B91C1C', textAlign: 'left', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>⚑　Report this post</button><button role="menuitem" type="button" onClick={async () => { const url = `${window.location.origin}/?post=${encodeURIComponent(post.id)}`; try { await navigator.clipboard.writeText(url); setOpenMenuId(null); setError('Post link copied.'); } catch { setError('Could not copy the post link on this device.'); } }} style={{ border: 0, borderRadius: 11, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 13, fontWeight: 650, cursor: 'pointer' }}>🔗　Copy link</button></>}
+        </div>}
         {editingId === post.id ? <div style={{ marginTop: 10 }}><textarea value={editContent} onChange={(event) => setEditContent(event.target.value)} rows={4} style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #E5E7EB', borderRadius: 14, padding: 10, resize: 'vertical' }} /><div style={{ display: 'flex', gap: 8, marginTop: 7 }}><button type="button" onClick={() => void saveEdit(post.id)} style={{ ...softButton, padding: '7px 13px' }}>Save</button><button type="button" onClick={() => setEditingId(null)} style={{ ...softButton, padding: '7px 13px' }}>Cancel</button></div></div> : post.content && <p style={{ margin: '12px 2px 0', overflowWrap: 'anywhere', lineHeight: 1.55, fontSize: 14 }}>{post.content}</p>}
+        {post.taggedProfiles?.length > 0 && <div style={{display:'flex',alignItems:'center',gap:4,flexWrap:'wrap',margin:'7px 2px 0',fontSize:11,color:'#6B7280'}}><span>with</span>{(expandedTaggedPosts[post.id] ? post.taggedProfiles : post.taggedProfiles.slice(0, 3)).map((tagged:any,index:number)=><span key={tagged.id}>{index>0?', ':''}<button type="button" onClick={()=>navigate('/profile/'+encodeURIComponent(tagged.id))} style={{padding:0,border:0,background:'transparent',color:'#2563EB',font:'inherit',fontWeight:800,cursor:'pointer'}}>{tagged.display_name??tagged.username??'User'}</button></span>)}{post.taggedProfiles.length > 3 && <button type="button" onClick={() => setExpandedTaggedPosts(current => ({ ...current, [post.id]: !current[post.id] }))} style={{padding:0,border:0,background:'transparent',color:'#2563EB',font:'inherit',fontWeight:850,cursor:'pointer',marginLeft:3}}>{expandedTaggedPosts[post.id] ? 'Less' : 'More (' + (post.taggedProfiles.length - 3) + ')'}</button>}</div>}
         {attachments.length > 0 && <div style={{ display: 'grid', gap: 8, marginTop: 11, minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}>{allImages ? (imageAttachments.length === 1 ? singleImage : imageCollage) : attachments.map((attachment: any) => attachment.kind === 'image' ? <button key={attachment.id} type="button" onClick={() => openMedia('image', attachment.public_url, attachment.file_name ?? 'Post image')} aria-label={`Open ${attachment.file_name ?? 'post image'}`} style={{ display: 'block', width: '100%', maxWidth: '100%', padding: 0, margin: 0, border: 0, background: 'transparent', cursor: 'zoom-in', overflow: 'hidden', borderRadius: 13 }}><img src={attachment.public_url} alt={attachment.file_name ?? 'Post image'} style={{ display: 'block', width: '100%', maxWidth: '100%', maxHeight: 520, objectFit: 'contain', borderRadius: 13, boxShadow: '0 2px 8px rgba(17,24,39,.06)' }} /></button> : attachment.kind === 'video' ? <button key={attachment.id} type="button" onClick={() => openMedia('video', attachment.public_url, attachment.file_name ?? 'Post video')} aria-label={`Open ${attachment.file_name ?? 'Post video'}`} style={{ display: 'block', width: '100%', maxWidth: '100%', padding: 0, margin: 0, border: 0, background: 'transparent', cursor: 'zoom-in', overflow: 'hidden', borderRadius: 13 }}><video src={attachment.public_url} controls preload="metadata" onClick={(event) => event.stopPropagation()} style={{ display: 'block', width: '100%', maxWidth: '100%', maxHeight: 520, borderRadius: 13 }} /> </button> : <a key={attachment.id} href={attachment.public_url} target="_blank" rel="noreferrer">📎 {attachment.file_name ?? 'Attached file'}</a>)}</div>}
         {(post.location_name || post.latitude !== null) && <div style={{ marginTop: 9, display: 'inline-flex', padding: '6px 9px', borderRadius: 999, background: '#F8F9FA', border: '1px solid #E5E7EB', fontSize: 11 }}>📍 {post.location_name ?? `${Number(post.latitude).toFixed(5)}, ${Number(post.longitude).toFixed(5)}`}</div>}
         <footer style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #E5E7EB' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, minWidth: 0 }}><div ref={(node) => { reactionRefs.current[post.id] = node; }} style={{ position: 'relative', minWidth: 0 }}><button type="button" aria-haspopup="true" aria-expanded={openReactionId === post.id} onClick={() => setOpenReactionId(openReactionId === post.id ? null : post.id)} style={{ ...softButton, padding: '7px 12px', fontSize: 12 }}>{myReaction ? `${reactionEmoji[myReaction]} ${counts[myReaction] ?? 0}` : `❤️ Like${totalReactions ? ` (${totalReactions})` : ''}`}</button>{openReactionId === post.id && <div role="group" aria-label="Reactions" style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 7px)', zIndex: 5, display: 'flex', gap: 5, padding: 8, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 14, boxShadow: '0 4px 12px rgba(17,24,39,.08)' }}>{reactionOptions.map((item) => <button key={item.value} type="button" aria-label={item.label} title={item.label} onClick={() => void react(post.id, item.value)} style={{ border: 0, background: 'transparent', borderRadius: 9, padding: 3, fontSize: 21, cursor: 'pointer' }}>{item.emoji}</button>)}</div>}</div><button type="button" onClick={async () => { const url = `${window.location.origin}/?post=${encodeURIComponent(post.id)}`; if (navigator.share) await navigator.share({ title: 'Work Social post', text: post.content ?? '', url }); else await navigator.clipboard.writeText(url); }} style={{ ...softButton, padding: '7px 12px', fontSize: 12 }}>↗️ Share</button></div>
-          {!openCommentsId && latestComment && <div style={{ marginTop: 10, padding: 9, borderRadius: 13, background: '#F8F9FA', border: '1px solid #E5E7EB', minWidth: 0 }}><div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>{latestProfile?.avatar_url ? <img src={latestProfile.avatar_url} alt="" width={28} height={28} style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} /> : <div aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#F8F9FA', flexShrink: 0 }}>👤</div>}<strong style={{ fontSize: 12 }}>{latestProfile?.display_name ?? 'User'}</strong><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, opacity: .72 }}>{latestComment.content}</span></div><button type="button" onClick={() => setOpenCommentsId(post.id)} style={{ ...softButton, display: 'block', marginTop: 7, padding: '5px 10px', fontSize: 11 }}>View all {postComments.length} comment{postComments.length === 1 ? '' : 's'} →</button></div>}
+          {openCommentsId !== post.id && latestComment && <div style={{ marginTop: 10, padding: 9, borderRadius: 13, background: '#F8F9FA', border: '1px solid #E5E7EB', minWidth: 0 }}><div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>{latestProfile?.avatar_url ? <img src={latestProfile.avatar_url} alt="" width={28} height={28} style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} /> : <div aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#F8F9FA', flexShrink: 0 }}>👤</div>}<strong style={{ fontSize: 12 }}>{latestProfile?.display_name ?? 'User'}</strong><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, opacity: .72 }}>{latestComment.content}</span></div><button type="button" onClick={() => setOpenCommentsId(post.id)} style={{ ...softButton, display: 'block', marginTop: 7, padding: '5px 10px', fontSize: 11 }}>View all {postComments.length} comment{postComments.length === 1 ? '' : 's'} →</button></div>}
           {openCommentsId === post.id && <div style={{ marginTop: 10, padding: 11, borderRadius: 15, background: '#F8F9FA', border: '1px solid #E5E7EB', minWidth: 0, overflow: 'hidden' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid #E5E7EB' }}><strong style={{ fontSize: 13 }}>Comments <span style={{ opacity: .5 }}>({postComments.length})</span></strong><button type="button" onClick={() => setOpenCommentsId(null)} style={{ ...softButton, padding: '5px 10px', fontSize: 11 }}>Close</button></div>{rootComments.map((comment) => renderComment(comment, postComments))}</div>}
           <div style={{ display: 'flex', gap: 8, marginTop: 10, minWidth: 0, padding: 5, borderRadius: 15, background: '#F8F9FA', border: '1px solid #E5E7EB', boxShadow: 'none' }}><input value={commentText[post.id] ?? ''} onChange={(event) => setCommentText((current) => ({ ...current, [post.id]: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void addComment(post.id); } }} placeholder="Write a comment..." style={{ minWidth: 0, flex: 1, minHeight: 42, border: 0, outline: 'none', background: 'transparent', padding: '8px 9px', fontSize: 13 }} /><button type="button" onClick={() => void addComment(post.id)} style={{ ...softButton, padding: '8px 12px', fontSize: 12, flexShrink: 0 }}>{(commentText[post.id] ?? '').trim() ? 'Send' : 'Comment'}</button></div>
         </footer>
       </article>;
     })}
     {!error && posts.length === 0 && <p>No posts yet.</p>}
+    {existingTagPostId && <div role="dialog" aria-modal="true" aria-labelledby="existing-post-tag-title" onClick={() => { if (!existingTagSubmitting) setExistingTagPostId(null); }} style={{ position: 'fixed', inset: 0, zIndex: 1250, display: 'grid', placeItems: 'center', padding: 18, boxSizing: 'border-box', background: 'rgba(10,18,32,.48)', backdropFilter: 'blur(7px)' }}>
+      <div onClick={(event) => event.stopPropagation()} style={{ width: 'min(440px, calc(100vw - 36px))', maxHeight: 'min(650px, calc(100dvh - 36px))', display: 'flex', flexDirection: 'column', padding: 18, boxSizing: 'border-box', borderRadius: 20, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 18px 48px rgba(17,24,39,.2)' }}>
+        <h2 id="existing-post-tag-title" style={{ margin: 0, color: '#111827', fontSize: 18 }}>Tag people in this post</h2>
+        <p style={{ margin: '6px 0 12px', color: '#6B7280', fontSize: 12 }}>Tag friends and followers. Each person must approve before their name appears on this post.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7, padding: 4, borderRadius: 12, background: '#F3F4F6' }}>
+          <button type="button" onClick={() => { setExistingTagScope('friends'); setExistingTaggedIds([]); }} style={{ minHeight: 36, border: 0, borderRadius: 9, background: existingTagScope === 'friends' ? '#FFFFFF' : 'transparent', color: existingTagScope === 'friends' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>Friends</button>
+          <button type="button" onClick={() => { setExistingTagScope('everyone'); setExistingTaggedIds(existingTagEveryone.map((person:any) => person.id)); }} style={{ minHeight: 36, border: 0, borderRadius: 9, background: existingTagScope === 'everyone' ? '#FFFFFF' : 'transparent', color: existingTagScope === 'everyone' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>Everyone ({existingTagEveryone.length})</button>
+        </div>
+        <div style={{ flex: 1, minHeight: 90, overflowY: 'auto', marginTop: 8 }}>
+          {(existingTagScope === 'friends' ? existingTagFriends : existingTagEveryone).length ? (existingTagScope === 'friends' ? existingTagFriends : existingTagEveryone).map((person:any) => <label key={person.id} style={{ display: 'flex', alignItems: 'center', gap: 9, minHeight: 42, padding: '5px 2px', borderBottom: '1px solid #F3F4F6', color: '#111827', fontSize: 13 }}>
+            <input type="checkbox" checked={existingTaggedIds.includes(person.id)} disabled={existingTagSubmitting || existingTagScope === 'everyone'} onChange={event => setExistingTaggedIds(current => event.target.checked ? [...current, person.id] : current.filter(id => id !== person.id))} />
+            {person.avatar_url ? <img src={person.avatar_url} alt="" width={30} height={30} style={{ borderRadius: '50%', objectFit: 'cover' }} /> : <span aria-hidden="true" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#F3F4F6' }}>👤</span>}
+            <span>{person.display_name ?? 'Work Social friend'}</span>
+          </label>) : <p style={{ padding: 12, color: '#6B7280', fontSize: 12, textAlign: 'center' }}>No eligible people available.</p>}
+        </div>
+        <small style={{ marginTop: 8, color: '#64748B', fontSize: 11 }}>{existingTagScope === 'everyone' ? 'Everyone selects all eligible friends and followers — not all app users.' : existingTaggedIds.length + ' selected'}</small>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 13 }}>
+          <button type="button" disabled={existingTagSubmitting} onClick={() => setExistingTagPostId(null)} style={{ ...softButton, minHeight: 40, padding: '0 13px' }}>Cancel</button>
+          <button type="button" disabled={existingTagSubmitting || !existingTaggedIds.length} onClick={() => void sendExistingPostTagRequests()} style={{ minHeight: 40, padding: '0 15px', border: 0, borderRadius: 10, background: existingTagSubmitting || !existingTaggedIds.length ? '#E5E7EB' : '#2563EB', color: existingTagSubmitting || !existingTaggedIds.length ? '#6B7280' : '#FFFFFF', fontSize: 12, fontWeight: 850 }}>{existingTagSubmitting ? 'Sending…' : 'Send tag requests'}</button>
+        </div>
+      </div>
+    </div>}
+    {reportPostId && <div role="dialog" aria-modal="true" aria-labelledby="report-post-title" onClick={() => { if (!reportSubmitting) setReportPostId(null); }} style={{ position: 'fixed', inset: 0, zIndex: 1200, display: 'grid', placeItems: 'center', padding: 18, boxSizing: 'border-box', background: 'rgba(10,18,32,.48)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)' }}>
+      <div onClick={(event) => event.stopPropagation()} style={{ width: 'min(420px, calc(100vw - 36px))', boxSizing: 'border-box', padding: 20, borderRadius: 22, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 16px 44px rgba(17,24,39,.18)' }}>
+        <h2 id="report-post-title" style={{ margin: 0, fontSize: 19, color: '#111827' }}>Report this post</h2>
+        <p style={{ margin: '7px 0 14px', color: '#6B7280', fontSize: 13, lineHeight: 1.45 }}>Choose the reason that best describes the problem. Your report is private.</p>
+        <label htmlFor="post-report-reason" style={{ display: 'block', marginBottom: 6, color: '#374151', fontSize: 12, fontWeight: 750 }}>Reason</label>
+        <div style={{ position: 'relative', width: '100%' }}>
+          <button id="post-report-reason" type="button" aria-haspopup="listbox" aria-expanded={reportReasonOpen} onClick={() => setReportReasonOpen((open) => !open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 46, boxSizing: 'border-box', padding: '10px 12px', border: '1px solid #D1D5DB', borderRadius: 12, background: '#FFFFFF', color: '#111827', fontSize: 13, fontWeight: 800, textAlign: 'left', cursor: 'pointer', boxShadow: reportReasonOpen ? '0 0 0 3px rgba(37,99,235,.10)' : '0 1px 3px rgba(17,24,39,.04)' }}>
+            <span>{({ spam: 'Spam', harassment: 'Harassment or bullying', hate: 'Hate speech', violence: 'Violence or dangerous content', nudity: 'Nudity or sexual content', false_information: 'False information', other: 'Something else' } as Record<string, string>)[reportReason]}</span>
+            <span aria-hidden="true" style={{ color: '#6B7280', fontSize: 15, transform: reportReasonOpen ? 'rotate(180deg)' : 'none', transition: 'transform .16s ease' }}>⌄</span>
+          </button>
+          {reportReasonOpen && <div role="listbox" aria-labelledby="post-report-reason" style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, zIndex: 20, maxHeight: 230, overflowY: 'auto', padding: 5, border: '1px solid #E5E7EB', borderRadius: 13, background: '#FFFFFF', boxShadow: '0 12px 28px rgba(17,24,39,.14)' }}>
+            {([{ value: 'spam', label: 'Spam' }, { value: 'harassment', label: 'Harassment or bullying' }, { value: 'hate', label: 'Hate speech' }, { value: 'violence', label: 'Violence or dangerous content' }, { value: 'nudity', label: 'Nudity or sexual content' }, { value: 'false_information', label: 'False information' }, { value: 'other', label: 'Something else' }] as const).map((option) => <button key={option.value} type="button" role="option" aria-selected={reportReason === option.value} onClick={() => { setReportReason(option.value); setReportReasonOpen(false); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 40, padding: '9px 10px', border: 0, borderRadius: 9, background: reportReason === option.value ? '#EFF6FF' : '#FFFFFF', color: reportReason === option.value ? '#1D4ED8' : '#111827', fontSize: 13, fontWeight: 800, textAlign: 'left', cursor: 'pointer' }}>
+              <span>{option.label}</span>{reportReason === option.value && <span aria-hidden="true" style={{ color: '#2563EB', fontWeight: 900 }}>✓</span>}
+            </button>)}
+          </div>}
+        </div>
+        {reportError && <div role="alert" style={{ marginTop: 11, padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 11, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 650, lineHeight: 1.45 }}>{reportError}</div>}
+        <label htmlFor="post-report-details" style={{ display: 'block', margin: '12px 0 6px', color: '#374151', fontSize: 12, fontWeight: 750 }}>Additional details (optional)</label>
+        <textarea id="post-report-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value.slice(0, 1000))} rows={3} placeholder="Tell us a little more..." style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', padding: 10, border: '1px solid #D1D5DB', borderRadius: 11, font: 'inherit', fontSize: 13 }} />
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 17 }}><button type="button" disabled={reportSubmitting} onClick={() => setReportPostId(null)} style={{ ...softButton, padding: '9px 14px', opacity: reportSubmitting ? .6 : 1 }}>Cancel</button><button type="button" disabled={reportSubmitting} onClick={() => void submitPostReport()} style={{ padding: '9px 15px', border: 0, borderRadius: 999, background: '#DC2626', color: '#FFFFFF', fontWeight: 800, cursor: reportSubmitting ? 'wait' : 'pointer', opacity: reportSubmitting ? .7 : 1 }}>{reportSubmitting ? 'Submitting…' : 'Submit report'}</button></div>
+      </div>
+    </div>}
     {confirmDeleteId && <div role="dialog" aria-modal="true" aria-labelledby="delete-post-title" onClick={(event) => event.stopPropagation()} style={{ position: 'fixed', inset: 0, zIndex: 1100, display: 'grid', placeItems: 'center', padding: 18, boxSizing: 'border-box', background: 'rgba(10,18,32,.48)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)' }}>
       <div style={{ width: 'min(420px, calc(100vw - 36px))', maxWidth: '100%', boxSizing: 'border-box', padding: 22, borderRadius: 22, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 8px 24px rgba(17,24,39,.12)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 13 }}>

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPost, type PostAttachmentInput, type PostLocationInput } from '../api/createPost';
+import { supabase } from '../../../lib/supabase/client';
 
 interface CreatePostFormProps { profileId: string; onCreated: () => void; }
 type SelectedFile = PostAttachmentInput & { preview: string };
+type TagProfile = { id: string; display_name: string | null; avatar_url: string | null };
 
 const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden', padding: 10, border: '1px solid #E5E7EB', borderRadius: 16, background: '#FFFFFF', boxShadow: '0 2px 8px rgba(17,24,39,.06)' };
 const actionStyle: React.CSSProperties = { minHeight: 30, padding: '0 9px', border: '1px solid #E5E7EB', borderRadius: 10, background: '#F8F9FA', color: '#4B5563', fontWeight: 800, fontSize: 12, boxShadow: '0 1px 2px rgba(17,24,39,.04)', cursor: 'pointer' };
@@ -14,6 +16,16 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
   const [locationLoading, setLocationLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [createdPostId, setCreatedPostId] = useState<string | null>(null);
+  const [showTagPrompt, setShowTagPrompt] = useState(false);
+  const [showTagPicker, setShowTagPicker] = useState(false);
+  const [tagFriends, setTagFriends] = useState<TagProfile[]>([]);
+  const [tagEveryone, setTagEveryone] = useState<TagProfile[]>([]);
+  const [tagScope, setTagScope] = useState<'friends' | 'everyone'>('friends');
+  const [taggedProfileIds, setTaggedProfileIds] = useState<string[]>([]);
+  const [tagLoading, setTagLoading] = useState(false);
+  const [tagSubmitting, setTagSubmitting] = useState(false);
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -39,13 +51,61 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
     );
   }
   async function submit() {
-    setSaving(true); setError(null);
-    const { error: createError } = await createPost(profileId, content, selectedFiles.map(({ file, kind }) => ({ file, kind })), location);
-    if (createError) { setError(createError.message); setSaving(false); return; }
+    if (saving) return;
+    setSaving(true); setError(null); setFeedback(null);
+    const { data: createdPost, error: createError } = await createPost(profileId, content, selectedFiles.map(({ file, kind }) => ({ file, kind })), location);
+    if (createError || !createdPost) { setError(createError?.message ?? 'Post could not be created.'); setSaving(false); return; }
     selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview));
-    setSelectedFiles([]); setLocation(null); setContent(''); setSaving(false); onCreated();
+    setSelectedFiles([]); setLocation(null); setContent('');
+    setCreatedPostId(createdPost.id);
+    setShowTagPrompt(true);
+    setShowTagPicker(false);
+    setTaggedProfileIds([]);
+    setTagScope('friends');
+    setSaving(false);
+    onCreated();
+  }
+  async function openTagPicker() {
+    if (!createdPostId || tagLoading) return;
+    setTagLoading(true); setError(null);
+    const [{ data: friendRows, error: friendError }, { data: everyoneRows, error: everyoneError }] = await Promise.all([
+      supabase.rpc('get_tag_eligible_profiles'),
+      supabase.rpc('get_post_tag_everyone_profiles'),
+    ]);
+    setTagLoading(false);
+    if (friendError || everyoneError) {
+      setError(friendError?.message ?? everyoneError?.message ?? 'Could not load people to tag.');
+      return;
+    }
+    setTagFriends((friendRows ?? []) as TagProfile[]);
+    setTagEveryone((everyoneRows ?? []) as TagProfile[]);
+    setTagScope('friends');
+    setTaggedProfileIds([]);
+    setShowTagPrompt(false);
+    setShowTagPicker(true);
+  }
+  function chooseTagScope(scope: 'friends' | 'everyone') {
+    setTagScope(scope);
+    if (scope === 'everyone') setTaggedProfileIds(tagEveryone.map((person) => person.id));
+    else setTaggedProfileIds([]);
+  }
+  async function sendTagRequests() {
+    if (!createdPostId || !taggedProfileIds.length || tagSubmitting) return;
+    setTagSubmitting(true); setError(null);
+    const { error: tagError } = await supabase.rpc('request_post_tags', {
+      p_post_id: createdPostId,
+      p_tagged_profile_ids: taggedProfileIds,
+    });
+    setTagSubmitting(false);
+    if (tagError) { setError(tagError.message); return; }
+    setShowTagPicker(false); setCreatedPostId(null); setTaggedProfileIds([]);
+    setFeedback('Tag requests sent. People will appear on the post after they accept.');
+  }
+  function skipTagging() {
+    setShowTagPrompt(false); setShowTagPicker(false); setCreatedPostId(null); setTaggedProfileIds([]);
   }
   const canPost = Boolean(content.trim() || selectedFiles.length || location);
+  const visibleTagPeople = tagScope === 'friends' ? tagFriends : tagEveryone;
   return <section style={cardStyle}>
     <div aria-hidden="true" style={{ position: 'absolute', top: -75, right: -65, width: 155, height: 155, borderRadius: '50%', background: 'none', pointerEvents: 'none' }} />
     <header style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
@@ -62,12 +122,47 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
       <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ marginLeft: 'auto', minHeight: 30, padding: '0 13px', border: '1px solid #1D4ED8', borderRadius: 10, color: saving || !canPost ? '#6B7280' : '#FFFFFF', fontWeight: 900, fontSize: 12, background: saving || !canPost ? '#E5E7EB' : '#2563EB', boxShadow: saving || !canPost ? 'none' : '0 2px 6px rgba(37,99,235,.16)', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? 'Posting…' : 'Post'}</button>
     </div>
     {selectedFiles.length > 0 && <div style={{ display: 'grid', gap: 6, marginTop: 7, marginBottom: 7 }}>
-      {selectedFiles.map((item, index) => <div key={`${item.file.name}-${index}`} style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0, padding: 6, borderRadius: 11, background: '#F8F9FA' }}>
+      {selectedFiles.map((item, index) => <div key={item.file.name + '-' + index} style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0, padding: 6, borderRadius: 11, background: '#F8F9FA' }}>
         {item.kind === 'image' ? <img src={item.preview} alt={item.file.name} width={64} height={64} style={{ objectFit: 'cover', borderRadius: 9, flexShrink: 0 }} /> : item.kind === 'video' ? <video src={item.preview} width={110} height={64} controls style={{ maxWidth: '100%', borderRadius: 9, flexShrink: 0 }} /> : <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>📎 {item.file.name}</span>}
         <button type="button" className="ws-destructive-action" onClick={() => setSelectedFiles((current) => current.filter((_, i) => i !== index))} disabled={saving} style={{ ...actionStyle, marginLeft: 'auto', minHeight: 28, padding: '0 8px', flexShrink: 0 }}>Remove</button>
       </div>)}
     </div>}
     {location && <p style={{ margin: '6px 0 0', padding: '7px 9px', borderRadius: 10, background: 'rgba(16,185,129,.08)', color: '#047857', fontSize: 11, fontWeight: 700 }}>📍 Location attached ({location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}) <button type="button" onClick={() => setLocation(null)} disabled={saving} style={{ ...actionStyle, minHeight: 27, marginLeft: 5, padding: '0 8px', color: '#047857' }}>Remove</button></p>}
+    {feedback && <p role="status" style={{ margin: '7px 0 0', padding: '8px 10px', borderRadius: 10, background: '#ECFDF5', color: '#047857', fontSize: 11, fontWeight: 750 }}>{feedback}</p>}
     {error && <p role="alert" style={{ margin: '6px 0 0', padding: '7px 9px', borderRadius: 10, background: 'rgba(239,68,68,.08)', color: '#b91c1c', fontSize: 11, fontWeight: 700 }}>{error}</p>}
+    {showTagPrompt && <div role="dialog" aria-modal="true" aria-labelledby="tag-anyone-title" style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'grid', placeItems: 'center', padding: 18, boxSizing: 'border-box', background: 'rgba(10,18,32,.48)', backdropFilter: 'blur(6px)' }}>
+      <div style={{ width: 'min(380px, calc(100vw - 36px))', padding: 20, boxSizing: 'border-box', borderRadius: 20, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 18px 48px rgba(17,24,39,.2)' }}>
+        <h3 id="tag-anyone-title" style={{ margin: 0, color: '#111827', fontSize: 19 }}>Tag anyone?</h3>
+        <p style={{ margin: '7px 0 16px', color: '#6B7280', fontSize: 13, lineHeight: 1.45 }}>Your post is published. You can now tag friends, or skip this step.</p>
+        {error && <p role="alert" style={{ margin: '0 0 12px', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <button type="button" onClick={skipTagging} style={{ ...actionStyle, minHeight: 40, padding: '0 15px' }}>Skip</button>
+          <button type="button" onClick={() => void openTagPicker()} disabled={tagLoading} style={{ minHeight: 40, padding: '0 15px', border: 0, borderRadius: 10, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 850 }}>{tagLoading ? 'Loading…' : 'Tag people'}</button>
+        </div>
+      </div>
+    </div>}
+    {showTagPicker && <div role="dialog" aria-modal="true" aria-labelledby="tag-people-title" style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'grid', placeItems: 'center', padding: 18, boxSizing: 'border-box', background: 'rgba(10,18,32,.48)', backdropFilter: 'blur(6px)' }}>
+      <div style={{ width: 'min(440px, calc(100vw - 36px))', maxHeight: 'min(650px, calc(100dvh - 36px))', display: 'flex', flexDirection: 'column', padding: 18, boxSizing: 'border-box', borderRadius: 20, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 18px 48px rgba(17,24,39,.2)' }}>
+        <h3 id="tag-people-title" style={{ margin: 0, color: '#111827', fontSize: 18 }}>Tag people</h3>
+        <p style={{ margin: '6px 0 12px', color: '#6B7280', fontSize: 12 }}>Only friends and followers are available here. Each person must approve the tag.</p>
+        {error && <p role="alert" style={{ margin: '0 0 10px', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7, padding: 4, borderRadius: 12, background: '#F3F4F6' }}>
+          <button type="button" onClick={() => chooseTagScope('friends')} style={{ minHeight: 36, border: 0, borderRadius: 9, background: tagScope === 'friends' ? '#FFFFFF' : 'transparent', color: tagScope === 'friends' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>Friends</button>
+          <button type="button" onClick={() => chooseTagScope('everyone')} style={{ minHeight: 36, border: 0, borderRadius: 9, background: tagScope === 'everyone' ? '#FFFFFF' : 'transparent', color: tagScope === 'everyone' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>Everyone ({tagEveryone.length})</button>
+        </div>
+        <div style={{ flex: 1, minHeight: 90, overflowY: 'auto', marginTop: 8 }}>
+          {visibleTagPeople.length ? visibleTagPeople.map(person => <label key={person.id} style={{ display: 'flex', alignItems: 'center', gap: 9, minHeight: 42, padding: '5px 2px', borderBottom: '1px solid #F3F4F6', color: '#111827', fontSize: 13 }}>
+            <input type="checkbox" checked={taggedProfileIds.includes(person.id)} disabled={tagSubmitting || tagScope === 'everyone'} onChange={event => setTaggedProfileIds(current => event.target.checked ? [...current, person.id] : current.filter(id => id !== person.id))} />
+            {person.avatar_url ? <img src={person.avatar_url} alt="" width={30} height={30} style={{ borderRadius: '50%', objectFit: 'cover' }} /> : <span aria-hidden="true" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#F3F4F6' }}>👤</span>}
+            <span>{person.display_name ?? 'Work Social friend'}</span>
+          </label>) : <p style={{ padding: 12, color: '#6B7280', fontSize: 12, textAlign: 'center' }}>No eligible people available.</p>}
+        </div>
+        <small style={{ marginTop: 8, color: '#64748B', fontSize: 11 }}>{tagScope === 'everyone' ? 'Everyone selects all eligible friends and followers — not all app users.' : taggedProfileIds.length + ' selected'}</small>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 13 }}>
+          <button type="button" disabled={tagSubmitting} onClick={() => { setShowTagPicker(false); setShowTagPrompt(true); }} style={{ ...actionStyle, minHeight: 40, padding: '0 13px' }}>Back</button>
+          <button type="button" disabled={tagSubmitting || !taggedProfileIds.length} onClick={() => void sendTagRequests()} style={{ minHeight: 40, padding: '0 15px', border: 0, borderRadius: 10, background: tagSubmitting || !taggedProfileIds.length ? '#E5E7EB' : '#2563EB', color: tagSubmitting || !taggedProfileIds.length ? '#6B7280' : '#FFFFFF', fontSize: 12, fontWeight: 850 }}>{tagSubmitting ? 'Sending…' : 'Send tag requests'}</button>
+        </div>
+      </div>
+    </div>}
   </section>;
 }

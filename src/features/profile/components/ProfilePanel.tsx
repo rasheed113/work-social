@@ -3,6 +3,7 @@ import type { ProfileUpdateInput } from '../api/updateProfile';
 import { getProfile } from '../api/getProfile';
 import { updateProfile } from '../api/updateProfile';
 import { AvatarUploader } from './AvatarUploader';
+import { ModernDatePicker } from './ModernDatePicker';
 import { PostFeed } from '../../posts/components/PostFeed';
 import { supabase } from '../../../lib/supabase/client';
 import { navigate } from '../../../app/Router';
@@ -66,7 +67,8 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  const presence=useOnlinePresence(viewerId??profileId,isOwner?[]:[profileId]);
  const [profile,setProfile]=useState<Profile|null>(null);
  const [form,setForm]=useState<ProfileUpdateInput>({display_name:'',bio:'',date_of_birth:'',gender:'',location:'',website:''});
- const [editing,setEditing]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState<string|null>(null); const [saved,setSaved]=useState(false);
+ const [editing,setEditing]=useState(false); const [genderMenuOpen,setGenderMenuOpen]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState<string|null>(null); const [saved,setSaved]=useState(false);
+ const [privacySettingsOpen,setPrivacySettingsOpen]=useState(false); const [tagPrivacy,setTagPrivacy]=useState<'everyone'|'friends'|'followers'|'off'>('everyone'); const [tagPrivacyMenuOpen,setTagPrivacyMenuOpen]=useState(false); const [showOnlineStatus,setShowOnlineStatus]=useState(true); const [privacyLoading,setPrivacyLoading]=useState(false); const [privacySaving,setPrivacySaving]=useState(false); const [privacyError,setPrivacyError]=useState<string|null>(null); const [privacySaved,setPrivacySaved]=useState(false);
  const [following,setFollowing]=useState(false); const [friend,setFriend]=useState(false); const [friendPending,setFriendPending]=useState(false); const [busyAction,setBusyAction]=useState(false); const [blockedByMe,setBlockedByMe]=useState(false); const [blockedMe,setBlockedMe]=useState(false);
 
  useEffect(()=>{let active=true;(async()=>{
@@ -92,6 +94,8 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
    ]);if(!active)return;const e=fe??fre??re;if(e){setError(e.message);return;}setFollowing(Boolean(follows));setFriend(Boolean(friends));setFriendPending(Boolean(req));})();return()=>{active=false};},[isOwner,viewerId,profileId,blockedByMe,blockedMe]);
 
  const openEditor=()=>{if(!profile||!isOwner)return;setForm({display_name:profile.display_name??'',bio:profile.bio??'',date_of_birth:profile.date_of_birth??'',gender:profile.gender??'',location:profile.location??'',website:profile.website??''});setError(null);setSaved(false);setEditing(true);};
+ const openPrivacySettings=async()=>{setPrivacySettingsOpen(true);setPrivacyLoading(true);setPrivacyError(null);setPrivacySaved(false);const {data,error:e}=await supabase.from('user_settings').select('tag_privacy,show_online_status').eq('profile_id',profileId).maybeSingle();if(e)setPrivacyError(e.message);else{setTagPrivacy((data?.tag_privacy??'everyone') as 'everyone'|'friends'|'followers'|'off');setShowOnlineStatus(data?.show_online_status??true);}setPrivacyLoading(false);};
+ const savePrivacySettings=async()=>{if(privacySaving)return;setPrivacySaving(true);setPrivacyError(null);setPrivacySaved(false);const {error:e}=await supabase.from('user_settings').upsert({profile_id:profileId,tag_privacy:tagPrivacy,show_online_status:showOnlineStatus},{onConflict:'profile_id'});if(e)setPrivacyError(e.message);else setPrivacySaved(true);setPrivacySaving(false);};
  const handleSave=async()=>{if(!profile||!isOwner)return;const normalized={display_name:form.display_name.trim(),bio:form.bio.trim(),date_of_birth:form.date_of_birth,gender:form.gender,location:form.location.trim(),website:form.website.trim()};if(!normalized.display_name){setError('Display name is required.');return;}setSaving(true);setError(null);const {data,error:e}=await updateProfile(profileId,normalized);if(e||!data){setError(e?.message??'Profile could not be saved.');setSaving(false);return;}setProfile(data as Profile);setEditing(false);setSaved(true);setSaving(false);};
  const toggleFollow=async()=>{if(!viewerId||isOwner||busyAction)return;setBusyAction(true);setError(null);const r=following?await supabase.from('follows').delete().eq('follower_id',viewerId).eq('following_id',profileId):await supabase.from('follows').insert({follower_id:viewerId,following_id:profileId});if(r.error)setError(r.error.message);else setFollowing(!following);setBusyAction(false);};
  const sendFriendRequest=async()=>{if(!viewerId||isOwner||friend||friendPending||busyAction)return;setBusyAction(true);setError(null);const {error:e}=await supabase.from('friend_requests').insert({sender_id:viewerId,receiver_id:profileId,status:'pending'});if(e)setError(e.message);else setFriendPending(true);setBusyAction(false);};
@@ -104,12 +108,81 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  if(blockedMe)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><h2>Profile unavailable</h2><p>This profile is not available.</p></section></section>;
  if(error&&!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p role="alert">{error}</p></section></section>;
  if(!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p>Profile not found.</p></section></section>;
+ if(privacySettingsOpen&&isOwner)return <section className="foundation-card edit-profile-card premium-profile-panel">
+   <style>{`.edit-profile-card{min-width:0;box-sizing:border-box;padding:18px;border:1px solid #E5E7EB;border-radius:20px;background:#FFFFFF}.edit-profile-card h2{margin:0 0 14px;font-size:21px;font-weight:900;color:#111827}.privacy-setting{padding:13px 0;border-top:1px solid #E5E7EB}.privacy-setting label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750;color:#111827}.privacy-setting p{margin:5px 0 0;color:#6B7280;font-size:12px;line-height:1.5}.tag-privacy-control{position:relative;margin-top:8px}.tag-privacy-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 13px;border:1px solid #D1D5DB;border-radius:12px;background:#FFFFFF;color:#111827;font:inherit;font-size:13px;font-weight:750;text-align:left;box-shadow:0 1px 3px rgba(17,24,39,.04);cursor:pointer}.tag-privacy-trigger:focus-visible{outline:3px solid rgba(37,99,235,.18);border-color:#2563EB}.tag-privacy-chevron{color:#6B7280;font-size:15px;transition:transform .18s ease}.tag-privacy-trigger[aria-expanded=true] .tag-privacy-chevron{transform:rotate(180deg)}.tag-privacy-options{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;display:grid;gap:3px;padding:6px;border:1px solid #E5E7EB;border-radius:14px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.14)}.tag-privacy-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:9px;background:#FFFFFF;color:#374151;font:inherit;font-size:13px;text-align:left;cursor:pointer}.tag-privacy-option:hover{background:#F8F9FA}.tag-privacy-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8;font-weight:800}.tag-privacy-option-check{color:#2563EB;font-weight:900}.edit-profile-card .edit-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.edit-profile-card .edit-profile-actions button{border:1px solid transparent;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}.edit-profile-card .edit-save{background:#2563EB;color:#FFFFFF}.edit-profile-card .edit-save:disabled{opacity:.55;cursor:default}`}</style>
+   <button type="button" className="edit-cancel" onClick={()=>setPrivacySettingsOpen(false)} style={{minHeight:38,marginBottom:12,border:'1px solid #E5E7EB',borderRadius:999,padding:'7px 13px',background:'#F8F9FA',color:'#1D4ED8',fontWeight:800}}>← Back to Edit Profile</button>
+   <h2>Privacy Settings</h2>
+   {privacyLoading?<p>Loading privacy settings…</p>:<>
+    <section className="privacy-setting">
+      <strong style={{display:'block',fontSize:14,fontWeight:850,color:'#111827'}}>Tag Privacy</strong>
+      <p>Choose who is allowed to send you a tag request. Every tag still needs your approval before it appears on your profile.</p>
+      <div className="tag-privacy-control">
+        <button type="button" className="tag-privacy-trigger" aria-label="Who can tag you" aria-haspopup="listbox" aria-expanded={tagPrivacyMenuOpen} disabled={privacySaving} onClick={()=>setTagPrivacyMenuOpen(open=>!open)}>
+          <span>{tagPrivacy==='everyone'?'Everyone — any Work Social member':tagPrivacy==='friends'?'Friends only':tagPrivacy==='followers'?'Followers only':'No one — tagging off'}</span>
+          <span className="tag-privacy-chevron" aria-hidden="true">⌄</span>
+        </button>
+        {tagPrivacyMenuOpen&&<div className="tag-privacy-options" role="listbox" aria-label="Tag privacy options">
+          {([{value:'everyone',label:'Everyone — any Work Social member'},{value:'friends',label:'Friends only'},{value:'followers',label:'Followers only'},{value:'off',label:'No one — tagging off'}] as const).map(option=><button key={option.value} type="button" role="option" aria-selected={tagPrivacy===option.value} className="tag-privacy-option" onClick={()=>{setTagPrivacy(option.value);setTagPrivacyMenuOpen(false);}}>
+            <span>{option.label}</span>{tagPrivacy===option.value&&<span className="tag-privacy-option-check" aria-hidden="true">✓</span>}
+          </button>)}
+        </div>}
+      </div>
+      <p style={{fontSize:11}}>Your choice controls who can request a tag; it does not automatically publish tags.</p>
+    </section>
+    <section className="privacy-setting">
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
+        <div style={{minWidth:0,flex:1}}>
+          <strong style={{display:'block',fontSize:14,fontWeight:850,color:'#111827'}}>Online Status Privacy</strong>
+          <p style={{marginTop:5}}>{showOnlineStatus?'People can see your online status and Last Seen when mutual visibility allows it.':'Your online status and Last Seen are hidden. You also cannot see other people’s status or Last Seen.'}</p>
+        </div>
+        <button type="button" role="switch" aria-checked={showOnlineStatus} aria-label="Online Status Privacy" disabled={privacySaving} onClick={()=>setShowOnlineStatus(value=>!value)} style={{position:'relative',width:50,height:29,flex:'0 0 50px',padding:3,border:0,borderRadius:999,background:showOnlineStatus?'#2563EB':'#9CA3AF',cursor:privacySaving?'default':'pointer',transition:'background .18s ease'}}>
+          <span style={{display:'block',width:23,height:23,borderRadius:'50%',background:'#FFFFFF',boxShadow:'0 1px 3px rgba(0,0,0,.2)',transform:showOnlineStatus?'translateX(21px)':'translateX(0)',transition:'transform .18s ease'}} />
+        </button>
+      </div>
+      <small style={{display:'block',marginTop:7,color:'#6B7280',fontSize:11,fontWeight:750}}>{showOnlineStatus?'ON':'OFF'}</small>
+    </section>
+    {privacyError&&<p role="alert" style={{color:'#B91C1C',fontSize:12}}>{privacyError}</p>}{privacySaved&&<p role="status" style={{color:'#15803D',fontSize:12}}>Privacy settings saved.</p>}
+    <div className="edit-profile-actions"><button className="edit-save" type="button" onClick={()=>void savePrivacySettings()} disabled={privacySaving}>{privacySaving?'Saving…':'Save Privacy Settings'}</button></div>
+   </>}
+ </section>;
  if(editing&&isOwner)return <section className="foundation-card edit-profile-card premium-profile-panel">
    <style>{`${profilePremiumStyles}
      .edit-profile-card { min-width: 0; box-sizing: border-box; padding: 18px; border: 1px solid #E5E7EB; border-radius: 20px; background: #FFFFFF; box-shadow: 0 2px 8px rgba(17,24,39,.04); }
      .edit-profile-card .edit-profile-heading { margin:0 0 14px; font-size:21px; font-weight:900; letter-spacing:-.025em; color:#111827; }
      .edit-profile-card .edit-profile-avatar { padding:13px; margin-bottom:13px; border:1px solid #E5E7EB; border-radius:15px; background:#F8F9FA; box-shadow:none; }
      .edit-profile-card .edit-profile-fields { display:grid; gap:10px; }
+     .edit-profile-card .modern-date-picker,.edit-profile-card .modern-gender-picker { position:relative; min-width:0; }
+     .edit-profile-card .modern-date-trigger,.edit-profile-card .modern-gender-trigger { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; box-sizing:border-box; padding:9px 12px; border:1px solid #E5E7EB; border-radius:10px; background:#FFFFFF; color:#111827; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+     .edit-profile-card .modern-date-trigger:focus-visible,.edit-profile-card .modern-gender-trigger:focus-visible { outline:3px solid rgba(37,99,235,.16); border-color:#2563EB; }
+     .edit-profile-card .modern-date-icon { display:grid; place-items:center; width:27px; height:27px; flex:0 0 27px; border-radius:8px; background:#EFF6FF; color:#2563EB; font-size:17px; }
+     .edit-profile-card .modern-date-value,.edit-profile-card .modern-gender-value { flex:1; color:#111827; font-weight:650; }
+     .edit-profile-card .modern-date-placeholder { flex:1; color:#9CA3AF; font-weight:500; }
+     .edit-profile-card .modern-date-chevron,.edit-profile-card .modern-gender-chevron { margin-left:auto; color:#6B7280; font-size:16px; }
+     .edit-profile-card .modern-calendar-popover { position:relative; width:100%; box-sizing:border-box; margin-top:7px; padding:13px; border:1px solid #E5E7EB; border-radius:16px; background:#FFFFFF; box-shadow:0 8px 22px rgba(17,24,39,.09); }
+     .edit-profile-card .modern-gender-options { position:absolute; top:calc(100% + 7px); left:0; right:0; z-index:50; padding:6px; border:1px solid #E5E7EB; border-radius:14px; background:#FFFFFF; box-shadow:0 12px 30px rgba(17,24,39,.14); }
+     .edit-profile-card .modern-calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:13px; }
+     .edit-profile-card .modern-calendar-heading>div:first-child { display:grid; gap:2px; }
+     .edit-profile-card .modern-calendar-eyebrow { color:#6B7280; font-size:9px; font-weight:850; letter-spacing:.12em; }
+     .edit-profile-card .modern-calendar-heading strong { color:#111827; font-size:15px; font-weight:850; }
+     .edit-profile-card .modern-calendar-nav { display:flex; gap:5px; }
+     .edit-profile-card .modern-calendar-nav button { display:grid; place-items:center; width:31px; height:31px; border:1px solid #E5E7EB; border-radius:9px; background:#F8F9FA; color:#374151; font-size:21px; line-height:1; cursor:pointer; }
+     .edit-profile-card .modern-calendar-weekdays,.edit-profile-card .modern-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+     .edit-profile-card .modern-calendar-weekdays { margin-bottom:5px; }
+     .edit-profile-card .modern-calendar-weekdays span { padding:5px 0; color:#9CA3AF; font-size:10px; font-weight:800; text-align:center; }
+     .edit-profile-card .modern-calendar-day { min-width:0; aspect-ratio:1; border:0; border-radius:9px; background:#FFFFFF; color:#374151; font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+     .edit-profile-card .modern-calendar-day:hover { background:#EFF6FF; color:#1D4ED8; }
+     .edit-profile-card .modern-calendar-day.outside { color:#C4C9D1; }
+     .edit-profile-card .modern-calendar-day.today { box-shadow:inset 0 0 0 1px #93C5FD; color:#1D4ED8; }
+     .edit-profile-card .modern-calendar-day.selected { background:#2563EB; color:#FFFFFF; font-weight:850; box-shadow:0 3px 8px rgba(37,99,235,.22); }
+     .edit-profile-card .modern-calendar-footer { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:9px; border-top:1px solid #F3F4F6; }
+     .edit-profile-card .modern-calendar-footer button { min-height:32px; padding:6px 12px; border:0; border-radius:9px; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+     .edit-profile-card .modern-calendar-clear { background:#F3F4F6; color:#6B7280; }
+     .edit-profile-card .modern-calendar-done { background:#EFF6FF; color:#1D4ED8; }
+     .edit-profile-card .modern-gender-options { display:grid; gap:3px; padding:6px; }
+     .edit-profile-card .modern-gender-option { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:8px 10px; border:0; border-radius:9px; background:#FFFFFF; color:#374151; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+     .edit-profile-card .modern-gender-option:hover { background:#F8F9FA; }
+     .edit-profile-card .modern-gender-option[aria-selected=true] { background:#EFF6FF; color:#1D4ED8; font-weight:850; }
+     .edit-profile-card .modern-gender-check { color:#2563EB; font-weight:900; }
      .edit-profile-card .edit-profile-field { display:grid; gap:5px; min-width:0; }
      .edit-profile-card .edit-profile-field>span { font-size:12px; font-weight:800; color:#4B5563; }
      .edit-profile-card input,.edit-profile-card textarea,.edit-profile-card select { width:100%; min-width:0; box-sizing:border-box; border:1px solid #E5E7EB; border-radius:8px; background:#FFFFFF; color:#111827; padding:9px 11px; font:inherit; outline:none; box-shadow:none; }
@@ -125,12 +198,20 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
      @media(max-width:767px){.edit-profile-card{padding:15px}.edit-profile-card .edit-profile-heading{font-size:20px}}
    `}</style>
    <h2 className="edit-profile-heading">Edit your profile</h2>
+   <button type="button" onClick={()=>void openPrivacySettings()} disabled={privacySaving} style={{width:'100%',minHeight:44,marginBottom:13,padding:'9px 13px',border:'1px solid #BFDBFE',borderRadius:10,background:'#EFF6FF',color:'#1D4ED8',fontWeight:850,textAlign:'left',cursor:'pointer'}}>Privacy Settings <span style={{float:'right'}}>›</span></button>
    <div className="edit-profile-avatar"><AvatarUploader userId={profileId} avatarUrl={profile.avatar_url} onUploaded={(url)=>setProfile(p=>p?{...p,avatar_url:url}:p)}/></div>
    <div className="edit-profile-fields">
      <label className="edit-profile-field"><span>Display name</span><input value={form.display_name} onChange={e=>setForm(v=>({...v,display_name:e.target.value}))}/></label>
      <label className="edit-profile-field"><span>Bio</span><textarea value={form.bio} onChange={e=>setForm(v=>({...v,bio:e.target.value}))}/></label>
-     <label className="edit-profile-field"><span>Date of birth</span><input type="date" value={form.date_of_birth} onChange={e=>setForm(v=>({...v,date_of_birth:e.target.value}))}/></label>
-     <label className="edit-profile-field"><span>Gender</span><select value={form.gender} onChange={e=>setForm(v=>({...v,gender:e.target.value}))}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non_binary">Non-binary</option><option value="other">Other</option></select></label>
+     <label className="edit-profile-field"><span>Date of birth</span><ModernDatePicker value={form.date_of_birth} onChange={date=>setForm(v=>({...v,date_of_birth:date}))} disabled={saving}/></label>
+     <div className="edit-profile-field"><span>Gender</span><div className="modern-gender-picker">
+       <button type="button" className="modern-gender-trigger" aria-label="Select gender" aria-haspopup="listbox" aria-expanded={genderMenuOpen} disabled={saving} onClick={()=>setGenderMenuOpen(open=>!open)}>
+         <span className="modern-gender-value">{form.gender==='female'?'Female':form.gender==='male'?'Male':form.gender==='non_binary'?'Non-binary':form.gender==='other'?'Other':'Prefer not to say'}</span><span className="modern-gender-chevron" aria-hidden="true">⌄</span>
+       </button>
+       {genderMenuOpen&&<div className="modern-gender-options" role="listbox" aria-label="Gender options">
+         {([{value:'',label:'Prefer not to say'},{value:'female',label:'Female'},{value:'male',label:'Male'},{value:'non_binary',label:'Non-binary'},{value:'other',label:'Other'}] as const).map(option=><button key={option.value||'prefer-not-to-say'} type="button" role="option" aria-selected={form.gender===option.value} className="modern-gender-option" onClick={()=>{setForm(v=>({...v,gender:option.value}));setGenderMenuOpen(false);}}><span>{option.label}</span>{form.gender===option.value&&<span className="modern-gender-check" aria-hidden="true">✓</span>}</button>)}
+       </div>}
+     </div></div>
      <label className="edit-profile-field"><span>Location</span><input value={form.location} onChange={e=>setForm(v=>({...v,location:e.target.value}))}/></label>
      <label className="edit-profile-field"><span>Website</span><input type="url" value={form.website} onChange={e=>setForm(v=>({...v,website:e.target.value}))}/></label>
    </div>
@@ -139,6 +220,6 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  </section>;
 
  return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-hero-card">{profile.avatar_url?<img className="profile-avatar" src={profile.avatar_url} alt={`${profile.display_name} profile`} width={112} height={112} style={{borderRadius:'50%',objectFit:'cover'}}/>:<div className="profile-fallback-avatar" aria-hidden="true">👤</div>}<h2 className="profile-name">{profile.display_name}</h2>{!isOwner&&<div style={{display:'flex',justifyContent:'center',marginTop:5}}><OnlineStatusLabel status={presence[profileId]}/></div>}{isOwner&&<p className="profile-handle">@{profile.username}</p>}{profile.bio&&<p className="profile-bio">{profile.bio}</p>} {profile.location&&<p className="profile-location">📍 {profile.location}</p>}
- <div className="profile-actions">{isOwner?<><button className="profile-action-button" type="button" onClick={()=>navigate('/friends')}>Friends</button><button className="profile-action-button primary" type="button" onClick={openEditor}>Edit</button><button className="profile-action-button danger" type="button" onClick={()=>navigate('/blocked-users')}>🚫 Blocked Users</button></>:<><button className="profile-action-button primary" type="button" onClick={()=>void chatWithProfile()} disabled={busyAction}>💬 Chat with {profile.display_name}</button><button className="profile-action-button" type="button" onClick={()=>void toggleFollow()} disabled={busyAction}>{following?'Following':'Follow'}</button><button className="profile-action-button" type="button" onClick={()=>void sendFriendRequest()} disabled={busyAction||friend}>{friend?'Friends':friendPending?'Request sent':'Add as Friend'}</button><button className="profile-action-button danger" type="button" onClick={()=>void blockProfile()} disabled={busyAction}>🚫 Block</button></>}</div>{error&&<p className="profile-feedback" role="alert">{error}</p>}{saved&&<p className="profile-feedback" role="status">Profile saved.</p>}</section>
+ <div className="profile-actions">{isOwner?<><button className="profile-action-button" type="button" onClick={()=>navigate('/friends')}>Friends</button><button className="profile-action-button primary" type="button" onClick={openEditor}>Profile &amp; Privacy Settings</button><button className="profile-action-button danger" type="button" onClick={()=>navigate('/blocked-users')}>🚫 Blocked Users</button></>:<><button className="profile-action-button primary" type="button" onClick={()=>void chatWithProfile()} disabled={busyAction}>💬 Chat with {profile.display_name}</button><button className="profile-action-button" type="button" onClick={()=>void toggleFollow()} disabled={busyAction}>{following?'Following':'Follow'}</button><button className="profile-action-button" type="button" onClick={()=>void sendFriendRequest()} disabled={busyAction||friend}>{friend?'Friends':friendPending?'Request sent':'Add as Friend'}</button><button className="profile-action-button danger" type="button" onClick={()=>void blockProfile()} disabled={busyAction}>🚫 Block</button></>}</div>{error&&<p className="profile-feedback" role="alert">{error}</p>}{saved&&<p className="profile-feedback" role="status">Profile saved.</p>}</section>
  <section className="profile-feed-wrap"><PostFeed refreshKey={0} profileId={profileId} feedProfileId={profileId} scope="profile"/></section><footer className="profile-joined-card"><p>Joined {formatJoinedDate(profile.created_at)}</p></footer></section>;
 }
