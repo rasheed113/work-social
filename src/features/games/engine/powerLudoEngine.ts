@@ -1,0 +1,137 @@
+export type LudoColor = 'green' | 'blue' | 'red' | 'yellow';
+export type LudoTeam = 'A' | 'B';
+export type PowerInventory = { doubleDice: number; bonusDice: number; shields: number };
+export type TokenState = { id: number; progress: number; shieldedUntilTurn: number | null };
+export type PlayerState = { id: string; color: LudoColor; team: LudoTeam; tokens: TokenState[]; powers: PowerInventory };
+export type LudoMode = 'two-player' | 'four-player';
+export type LudoState = {
+  mode: LudoMode;
+  players: PlayerState[];
+  currentPlayer: number;
+  turnNumber: number;
+  dice: number | null;
+  phase: 'roll' | 'move' | 'finished';
+  consecutiveSixes: number;
+  winner: LudoTeam | LudoColor | null;
+  lastAction: string;
+};
+export type MoveResult = { state: LudoState; legalTokenIds: number[]; extraTurn: boolean; captured: string[]; collected: keyof PowerInventory | 'plus' | null };
+
+export const TRACK_LENGTH = 52;
+export const HOME_LENGTH = 6;
+export const FINISHED_PROGRESS = TRACK_LENGTH + HOME_LENGTH;
+export const ENTRY_FEE = 200_000;
+export const WIN_REWARD = 380_000;
+export const START_OFFSET: Record<LudoColor, number> = { green: 0, blue: 13, red: 26, yellow: 39 };
+export const SAFE_TRACK_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+export function createLudoGame(mode: LudoMode, playerIds: string[]): LudoState {
+  const colors: LudoColor[] = mode === 'two-player' ? ['green', 'red'] : ['green', 'blue', 'red', 'yellow'];
+  if (playerIds.length !== colors.length || new Set(playerIds).size !== playerIds.length || playerIds.some(id => !id.trim())) {
+    throw new Error('Player list does not match the selected Ludo mode.');
+  }
+  const players = colors.map((color, index): PlayerState => ({
+    id: playerIds[index],
+    color,
+    team: color === 'green' || color === 'blue' ? 'A' : 'B',
+    tokens: Array.from({ length: 4 }, (_, id) => ({ id, progress: -1, shieldedUntilTurn: null })),
+    powers: { doubleDice: 0, bonusDice: 0, shields: 0 },
+  }));
+  return { mode, players, currentPlayer: 0, turnNumber: 1, dice: null, phase: 'roll', consecutiveSixes: 0, winner: null, lastAction: 'Game created' };
+}
+
+export function absoluteTrackCell(color: LudoColor, progress: number): number | null {
+  if (progress < 0 || progress >= TRACK_LENGTH) return null;
+  return (START_OFFSET[color] + progress) % TRACK_LENGTH;
+}
+
+export function legalTokenIds(state: LudoState, dice: number): number[] {
+  if (!Number.isInteger(dice) || dice < 1 || dice > 6 || state.phase === 'finished') return [];
+  const player = state.players[state.currentPlayer];
+  return player.tokens.filter(token => {
+    if (token.progress === FINISHED_PROGRESS) return false;
+    if (token.progress === -1) return dice === 6;
+    return token.progress + dice <= FINISHED_PROGRESS;
+  }).map(token => token.id);
+}
+
+export function rollDice(state: LudoState, forcedValue?: number): LudoState {
+  if (state.phase !== 'roll' || state.winner) throw new Error('It is not the dice-roll phase.');
+  const value = forcedValue ?? (Math.floor(Math.random() * 6) + 1);
+  if (!Number.isInteger(value) || value < 1 || value > 6) throw new Error('Dice value must be between 1 and 6.');
+  const sixes = value === 6 ? state.consecutiveSixes + 1 : 0;
+  if (sixes >= 3) return advanceTurn({ ...state, dice: null, consecutiveSixes: 0, lastAction: 'Three consecutive sixes: turn forfeited' });
+  const next = { ...state, dice: value, phase: 'move' as const, consecutiveSixes: sixes, lastAction: 'Rolled ' + value };
+  if (legalTokenIds(next, value).length === 0) {
+    if (value === 6) return { ...next, phase: 'roll', dice: null, lastAction: 'No legal move; six grants another roll' };
+    return advanceTurn({ ...next, dice: null, lastAction: 'No legal move; turn passed' });
+  }
+  return next;
+}
+
+function advanceTurn(state: LudoState): LudoState {
+  const current = state.players[state.currentPlayer];
+  const nextIndex = (state.currentPlayer + 1) % state.players.length;
+  const nextTurn = state.turnNumber + 1;
+  const players = state.players.map(player => ({
+    ...player,
+    tokens: player.tokens.map(token => token.shieldedUntilTurn !== null && token.shieldedUntilTurn < nextTurn
+      ? { ...token, shieldedUntilTurn: null } : token),
+  }));
+  return { ...state, players, currentPlayer: nextIndex, turnNumber: nextTurn, dice: null, phase: 'roll', consecutiveSixes: 0, lastAction: current.color + ' turn ended' };
+}
+
+export function moveToken(state: LudoState, tokenId: number): MoveResult {
+  if (state.phase !== 'move' || state.dice === null) throw new Error('Roll the dice before moving.');
+  const legal = legalTokenIds(state, state.dice);
+  if (!legal.includes(tokenId)) throw new Error('That token cannot make this move.');
+  const current = state.players[state.currentPlayer];
+  const token = current.tokens.find(item => item.id === tokenId)!;
+  const progress = token.progress === -1 ? 0 : token.progress + state.dice;
+  const targetCell = absoluteTrackCell(current.color, progress);
+  const captured: string[] = [];
+  let players = state.players.map(player => ({ ...player, tokens: player.tokens.map(item => ({ ...item })) }));
+  if (targetCell !== null && !SAFE_TRACK_CELLS.has(targetCell)) {
+    for (let p = 0; p < players.length; p++) {
+      if (players[p].team === current.team) continue;
+      players[p].tokens = players[p].tokens.map(other => {
+        if (absoluteTrackCell(players[p].color, other.progress) === targetCell && other.progress >= 0 && other.progress < TRACK_LENGTH && other.shieldedUntilTurn === null) {
+          captured.push(players[p].id + ':' + other.id);
+          return { ...other, progress: -1, shieldedUntilTurn: null };
+        }
+        return other;
+      });
+    }
+  }
+  players[state.currentPlayer].tokens = players[state.currentPlayer].tokens.map(item => item.id === tokenId
+    ? { ...item, progress, shieldedUntilTurn: item.shieldedUntilTurn } : item);
+  const finished = players[state.currentPlayer].tokens.every(item => item.progress === FINISHED_PROGRESS);
+  const nextState: LudoState = {
+    ...state, players, dice: null, phase: finished ? 'finished' : 'roll',
+    winner: finished ? (state.mode === 'two-player' ? current.color : current.team) : null,
+    lastAction: current.color + ' token ' + tokenId + ' moved',
+  };
+  const extraTurn = state.dice === 6 || captured.length > 0 || progress === FINISHED_PROGRESS;
+  const collected = captured.length > 0 ? 'plus' : null;
+  if (nextState.phase !== 'finished' && extraTurn) {
+    return { state: { ...nextState, phase: 'roll', lastAction: nextState.lastAction + ' · extra turn' }, legalTokenIds: [], extraTurn: true, captured, collected };
+  }
+  return { state: nextState.phase === 'finished' ? nextState : advanceTurn(nextState), legalTokenIds: [], extraTurn: false, captured, collected };
+}
+
+export function activatePower(state: LudoState, power: keyof PowerInventory, tokenId?: number): LudoState {
+  if (state.phase !== 'roll') throw new Error('Powers can only be used before rolling.');
+  const player = state.players[state.currentPlayer];
+  if (player.powers[power] < 1) throw new Error('This power is not available.');
+  if (power === 'shields') {
+    if (tokenId === undefined) throw new Error('Choose a token to protect.');
+    const token = player.tokens.find(item => item.id === tokenId);
+    if (!token || token.progress < 0 || token.progress >= FINISHED_PROGRESS) throw new Error('Choose an active token.');
+    return { ...state, players: state.players.map((item, index) => index === state.currentPlayer ? {
+      ...item, powers: { ...item.powers, shields: item.powers.shields - 1 },
+      tokens: item.tokens.map(piece => piece.id === tokenId ? { ...piece, shieldedUntilTurn: state.turnNumber + 1 } : piece),
+    } : item), lastAction: 'Shield activated' };
+  }
+  if (power === 'doubleDice') return { ...state, players: state.players.map((item, index) => index === state.currentPlayer ? { ...item, powers: { ...item.powers, doubleDice: item.powers.doubleDice - 1 } } : item), lastAction: 'Double dice selected' };
+  return { ...state, players: state.players.map((item, index) => index === state.currentPlayer ? { ...item, powers: { ...item.powers, bonusDice: item.powers.bonusDice - 1 } } : item), lastAction: 'Bonus dice selected' };
+}
