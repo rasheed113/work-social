@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PowerLudoPractice } from './PowerLudoPractice';
-import { DEFAULT_LUDO_BET, LUDO_BET_OPTIONS, isValidLudoBet, type LudoMatchFormat, type LudoMode } from '../engine/powerLudoEngine';
+import { DEFAULT_LUDO_BET, LUDO_BET_OPTIONS, isValidLudoBet, CLASSIC_2V2_PLAYER_FEE, canJoinClassic2v2PaidMatch, type LudoMatchFormat, type LudoMode } from '../engine/powerLudoEngine';
 
 const coins = (amount:number) => amount.toLocaleString('en-US');
 type Props = { walletBalance:number; onBack:()=>void };
@@ -38,8 +38,8 @@ export function ClassicLudoSetup({ walletBalance, onBack }:Props) {
       {selected==='2v2'?<div style={{marginTop:16,padding:13,border:'1px solid #BFDBFE',borderRadius:12,background:'#EFF6FF',fontSize:13,color:'#1E3A8A',lineHeight:1.6}}>
         <strong>2V2 team payout rules</strong>
         <div>Winning teammate 1: +25,000 coins</div><div>Winning teammate 2: +25,000 coins</div>
-        <div>Losing player 1: −25,000 coins</div><div>Losing player 2: −25,000 coins</div>
-        <div style={{marginTop:6}}>No kill bonus in 2V2. Every player must have at least 25,000 coins before a paid match.</div>
+        <div>Losing player 1: −{coins(CLASSIC_2V2_PLAYER_FEE)} coins</div><div>Losing player 2: −{coins(CLASSIC_2V2_PLAYER_FEE)} coins</div>
+        <div style={{marginTop:6}}>No kill bonus in 2V2. Minimum paid-match balance: {coins(CLASSIC_2V2_PLAYER_FEE)} coins per player. Your current wallet {canJoinClassic2v2PaidMatch(walletBalance)?'meets':'does not meet'} this minimum; all four players are checked by the server before a paid match.</div>
       </div>:<div style={{marginTop:16,padding:13,border:'1px solid #E5E7EB',borderRadius:12,background:'#F8F9FA',fontSize:13,lineHeight:1.7,color:'#374151'}}>
         <strong>Free-for-All rewards</strong><div>Each kill adds 10,000 coins to the pot.</div><div>1st: accumulated pot · 2nd: 50,000 coins{mode==='four-player'?' · 3rd: 25,000 coins':''}</div>
       </div>}
