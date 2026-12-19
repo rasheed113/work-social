@@ -32,6 +32,40 @@ assert.equal(blockedAttack.state.players[1].tokens[0].shieldedUntilTurn, null, '
 assert.equal(blockedAttack.extraTurn, false, 'shield collision does not grant an extra turn');
 console.log('Power Ludo shield collision tests passed');
 
+const teamWinBase = createLudoGame('four-player', ['green-human','blue-bot','red-bot','yellow-bot'], 'team-2v2');
+const teamWinState = {
+  ...teamWinBase,
+  phase: 'move' as const,
+  dice: 1,
+  players: teamWinBase.players.map((player, index) => ({
+    ...player,
+    tokens: player.tokens.map((token, tokenIndex) => ({
+      ...token,
+      progress: index === 0 && tokenIndex === 0 ? 56 : index < 2 ? FINISHED_PROGRESS : -1,
+    })),
+  })),
+};
+const teamWon = moveToken(teamWinState, 0).state;
+assert.equal(teamWon.phase, 'finished', '2V2 ends only when both teammates finish all four tokens');
+assert.equal(teamWon.winner, 'A');
+
+const skipFinishedBase = createLudoGame('four-player', ['green-human','blue-bot','red-bot','yellow-bot'], 'team-2v2');
+const skipFinishedState = {
+  ...skipFinishedBase,
+  phase: 'move' as const,
+  dice: 1,
+  players: skipFinishedBase.players.map((player, index) => ({
+    ...player,
+    tokens: player.tokens.map((token, tokenIndex) => ({
+      ...token,
+      progress: index === 0 && tokenIndex === 0 ? 2 : index === 1 ? FINISHED_PROGRESS : -1,
+    })),
+  })),
+};
+const afterFinishedSeat = moveToken(skipFinishedState, 0).state;
+assert.equal(afterFinishedSeat.currentPlayer, 2, 'finished teammate seat is skipped');
+
+
 const four = createLudoGame('four-player', ['g', 'b', 'r', 'y']);
 assert.deepEqual(four.players.map(p => p.team), ['A', 'A', 'B', 'B']);
 assert.throws(() => createLudoGame('four-player', ['one', 'two']), /does not match/);
