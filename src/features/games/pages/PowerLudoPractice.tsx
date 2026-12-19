@@ -21,7 +21,7 @@ const TRACK: Array<[number, number]> = [
   [10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[7,1],
 ];
 const COLORS: Record<LudoColor, string> = { green:'#16A34A', blue:'#2563EB', red:'#DC2626', yellow:'#EAB308' };
-const HOME: Record<LudoColor, [number,number]> = { green:[2.5,2.5], blue:[11.5,2.5], red:[11.5,11.5], yellow:[2.5,11.5] };
+const HOME: Record<LudoColor, [number,number]> = { green:[2.5,2.5], red:[11.5,2.5], blue:[11.5,11.5], yellow:[2.5,11.5] };
 const START: Record<LudoColor, number> = { green:0, blue:13, red:26, yellow:39 };
 const xy = (cell:number):[number,number] => [40 + TRACK[cell][0]*37.14,40 + TRACK[cell][1]*37.14];
 
@@ -100,8 +100,8 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
       {game.players.map((p,index)=><div key={p.id} style={{display:'flex',alignItems:'center',gap:6,fontSize:11,fontWeight:800,color:COLORS[p.color]}}><span style={{width:9,height:9,borderRadius:99,background:COLORS[p.color]}}/>{p.id}{game.currentPlayer===index?' · Turn':''}{matchFormat==='team-2v2'?' · Team '+p.team:''}</div>)}
     </div>
     <svg viewBox="0 0 600 600" role="img" aria-label={modeLabel+' board'} style={{display:'block',width:'100%',maxWidth:560,margin:'0 auto',borderRadius:12,background:'#F1F5F9',border:'1px solid #CBD5E1'}}>
-      <rect x="20" y="20" width="224" height="224" rx="20" fill="#DCFCE7"/><rect x="356" y="20" width="224" height="224" rx="20" fill="#DBEAFE"/>
-      <rect x="356" y="356" width="224" height="224" rx="20" fill="#FEE2E2"/><rect x="20" y="356" width="224" height="224" rx="20" fill="#FEF9C3"/>
+      <rect x="20" y="20" width="224" height="224" rx="20" fill="#DCFCE7"/><rect x="356" y="20" width="224" height="224" rx="20" fill="#FEE2E2"/>
+      <rect x="356" y="356" width="224" height="224" rx="20" fill="#DBEAFE"/><rect x="20" y="356" width="224" height="224" rx="20" fill="#FEF9C3"/>
       {TRACK.map((_,i)=>{const [x,y]=xy(i);const safe=[0,8,13,21,26,34,39,47].includes(i);return <rect key={i} x={x-16} y={y-16} width="32" height="32" rx="5" fill={safe?'#E0E7FF':'#FFFFFF'} stroke="#CBD5E1" strokeWidth="1.5"/>;})}
       <path d="M244 244 L356 244 L356 356 L244 356 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2"/>
       <path d="M244 244 L300 300 L244 356 Z" fill="#16A34A"/><path d="M244 244 L356 244 L300 300 Z" fill="#DC2626"/>
