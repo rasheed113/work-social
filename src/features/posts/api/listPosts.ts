@@ -8,15 +8,18 @@ export async function listPosts(profileId?: string, scope: PostFeedScope = 'prof
 
   if (scope === 'profile') {
     if (!profileId) return { data: null, error: new Error('profileId is required for profile post feeds.') };
-    const [{ data: ownPosts, error: ownError }, { data: acceptedTags, error: tagError }] = await Promise.all([
+    const [{ data: ownPosts, error: ownError }, { data: acceptedTags, error: tagError }, { data: acceptedTimelineTags, error: timelineTagError }] = await Promise.all([
       supabase.from('posts').select(columns).eq('profile_id', profileId),
       supabase.from('post_tags').select('post_id').eq('tagged_profile_id', profileId).eq('status', 'accepted'),
+      supabase.from('post_timeline_tag_requests').select('post_id').eq('requester_profile_id', profileId).eq('status', 'accepted'),
     ]);
     if (ownError) return { data: null, error: ownError };
     if (tagError) return { data: null, error: tagError };
+    const timelineTagTableNotReady = timelineTagError && (timelineTagError.code === '42P01' || timelineTagError.code === 'PGRST205');
+    if (timelineTagError && !timelineTagTableNotReady) return { data: null, error: timelineTagError };
     posts = [...(ownPosts ?? [])];
     const ownIds = new Set(posts.map((post) => post.id));
-    const taggedIds = [...new Set((acceptedTags ?? []).map((tag) => tag.post_id).filter((id) => !ownIds.has(id)))];
+    const taggedIds = [...new Set([...(acceptedTags ?? []).map((tag) => tag.post_id), ...(timelineTagTableNotReady ? [] : (acceptedTimelineTags ?? []).map((tag) => tag.post_id))].filter((id) => !ownIds.has(id)))];
     if (taggedIds.length) {
       const { data: taggedPosts, error: taggedError } = await supabase.from('posts').select(columns).in('id', taggedIds);
       if (taggedError) return { data: null, error: taggedError };
