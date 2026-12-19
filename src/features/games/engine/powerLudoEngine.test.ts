@@ -99,3 +99,27 @@ assert.equal(teamGame.matchFormat, 'team-2v2');
 assert.equal(four.matchFormat, 'free-for-all');
 assert.throws(() => createLudoGame('two-player', ['p1', 'p2'], 'team-2v2'), /Two-player games use Free-for-All/);
 console.log('Power Ludo match format tests passed');
+
+import { canJoinClassic2v2PaidMatch, calculateClassic2v2Settlement, CLASSIC_2V2_PLAYER_FEE } from './powerLudoEngine';
+
+assert.equal(CLASSIC_2V2_PLAYER_FEE, 25_000);
+assert.equal(canJoinClassic2v2PaidMatch(25_000), true);
+assert.equal(canJoinClassic2v2PaidMatch(24_999), false);
+assert.equal(canJoinClassic2v2PaidMatch(-1), false);
+assert.equal(canJoinClassic2v2PaidMatch(25_000.5), false);
+assert.deepEqual(calculateClassic2v2Settlement([
+  { playerId: 'green', team: 'A' },
+  { playerId: 'blue', team: 'A' },
+  { playerId: 'red', team: 'B' },
+  { playerId: 'yellow', team: 'B' },
+], 'A'), [
+  { playerId: 'green', team: 'A', deltaCoins: 25_000 },
+  { playerId: 'blue', team: 'A', deltaCoins: 25_000 },
+  { playerId: 'red', team: 'B', deltaCoins: -25_000 },
+  { playerId: 'yellow', team: 'B', deltaCoins: -25_000 },
+]);
+assert.throws(() => calculateClassic2v2Settlement([
+  { playerId: 'same', team: 'A' }, { playerId: 'same', team: 'A' },
+  { playerId: 'red', team: 'B' }, { playerId: 'yellow', team: 'B' },
+], 'A'), /four unique players/);
+console.log('Classic 2V2 wallet rule tests passed');
