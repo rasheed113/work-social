@@ -66,9 +66,25 @@ export function ClassicLudoSetup({ walletBalance, onBack }: Props) {
         </div>
         {!isValidLudoBet(bet) && <p role="alert" style={{ color: '#B91C1C' }}>Invalid bet.</p>}
 
-        <p style={{ margin: '16px 0 0', padding: 13, border: '1px solid #BFDBFE', borderRadius: 12, background: '#EFF6FF', fontSize: 13, color: '#1E3A8A', lineHeight: 1.6 }}>
-          Team Play is kept separate. Its team payout rules will be configured independently; Free-for-All rewards will not be applied to 2V2.
-        </p>
+        {format === 'team-2v2' ? (
+          <section aria-labelledby="classic-2v2-rules" style={{ margin: '16px 0 0', padding: 14, border: '1px solid #BFDBFE', borderRadius: 12, background: '#EFF6FF', color: '#1E3A8A' }}>
+            <h3 id="classic-2v2-rules" style={{ margin: '0 0 10px', fontSize: 14 }}>Classic 2V2 · Team Rules</h3>
+            <div style={{ display: 'grid', gap: 7, fontSize: 13, lineHeight: 1.5 }}>
+              <p style={{ margin: 0 }}><strong>Team A:</strong> Green + Blue</p>
+              <p style={{ margin: 0 }}><strong>Team B:</strong> Red + Yellow</p>
+              <p style={{ margin: 0 }}>Both teammates must get all four tokens home to win for their team.</p>
+              <p style={{ margin: 0 }}>Opponent captures follow standard Ludo rules. Teammates cannot capture each other.</p>
+              <p style={{ margin: 0 }}>No kill bonus and no Free-for-All prize pot apply in 2V2.</p>
+              <p style={{ margin: 0 }}><strong>Winner:</strong> each winning player receives +25,000 🪙.</p>
+              <p style={{ margin: 0 }}><strong>Loser:</strong> each losing player pays −25,000 🪙.</p>
+              <p style={{ margin: 0 }}>All four players must have at least 25,000 🪙 to enter a paid 2V2 match.</p>
+            </div>
+          </section>
+        ) : (
+          <section aria-labelledby="classic-ffa-rules" style={{ margin: '16px 0 0', padding: 13, border: '1px solid #BFDBFE', borderRadius: 12, background: '#EFF6FF', fontSize: 13, color: '#1E3A8A', lineHeight: 1.6 }}>
+            <strong>Free-for-All rules:</strong> each kill adds 10,000 🪙 to the pot. 1st place receives the accumulated pot, 2nd receives 50,000 🪙, and in 4P 3rd receives 25,000 🪙. 2V2 team payouts are never used here.
+          </section>
+        )}
 
         <button type="button" disabled={!isValidLudoBet(bet)} onClick={() => setPlaying(true)} style={{ width: '100%', minHeight: 48, marginTop: 16, border: 0, borderRadius: 10, background: '#2563EB', color: '#FFFFFF', fontWeight: 850, fontSize: 14, cursor: 'pointer' }}>
           Play {selected.toUpperCase()} Practice vs {selected === '2p' ? 'Bot' : 'Bots'}
