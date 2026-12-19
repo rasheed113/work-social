@@ -49,7 +49,7 @@ function viewedProfileId(pathname: string): string | null {
 
 type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
 interface RouterProps { profileId: string; accountMode: WorkAccountMode; }
-const notificationCopy: Record<string, string> = { marketplace_availability_check: 'Please confirm whether your Marketplace listing is still available.', message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', post_tag_request: 'Someone tagged you in a post.', follow: 'Someone started following you.' };
+const notificationCopy: Record<string, string> = { marketplace_availability_check: 'Please confirm whether your Marketplace listing is still available.', message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', post_tag_request: 'Someone tagged you in a post.', post_timeline_tag_request: 'Someone asked to add your post to their timeline.', follow: 'Someone started following you.' };
 
 export function Router({ profileId, accountMode }: RouterProps) {
   useMyOnlinePresence(profileId);
