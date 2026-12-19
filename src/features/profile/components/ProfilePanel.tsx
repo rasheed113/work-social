@@ -3,6 +3,7 @@ import type { ProfileUpdateInput } from '../api/updateProfile';
 import { getProfile } from '../api/getProfile';
 import { updateProfile } from '../api/updateProfile';
 import { AvatarUploader } from './AvatarUploader';
+import { ModernDatePicker } from './ModernDatePicker';
 import { PostFeed } from '../../posts/components/PostFeed';
 import { supabase } from '../../../lib/supabase/client';
 import { navigate } from '../../../app/Router';
@@ -66,7 +67,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  const presence=useOnlinePresence(viewerId??profileId,isOwner?[]:[profileId]);
  const [profile,setProfile]=useState<Profile|null>(null);
  const [form,setForm]=useState<ProfileUpdateInput>({display_name:'',bio:'',date_of_birth:'',gender:'',location:'',website:''});
- const [editing,setEditing]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState<string|null>(null); const [saved,setSaved]=useState(false);
+ const [editing,setEditing]=useState(false); const [genderMenuOpen,setGenderMenuOpen]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState<string|null>(null); const [saved,setSaved]=useState(false);
  const [privacySettingsOpen,setPrivacySettingsOpen]=useState(false); const [tagPrivacy,setTagPrivacy]=useState<'everyone'|'friends'|'followers'|'off'>('everyone'); const [tagPrivacyMenuOpen,setTagPrivacyMenuOpen]=useState(false); const [showOnlineStatus,setShowOnlineStatus]=useState(true); const [privacyLoading,setPrivacyLoading]=useState(false); const [privacySaving,setPrivacySaving]=useState(false); const [privacyError,setPrivacyError]=useState<string|null>(null); const [privacySaved,setPrivacySaved]=useState(false);
  const [following,setFollowing]=useState(false); const [friend,setFriend]=useState(false); const [friendPending,setFriendPending]=useState(false); const [busyAction,setBusyAction]=useState(false); const [blockedByMe,setBlockedByMe]=useState(false); const [blockedMe,setBlockedMe]=useState(false);
 
@@ -150,6 +151,37 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
      .edit-profile-card .edit-profile-heading { margin:0 0 14px; font-size:21px; font-weight:900; letter-spacing:-.025em; color:#111827; }
      .edit-profile-card .edit-profile-avatar { padding:13px; margin-bottom:13px; border:1px solid #E5E7EB; border-radius:15px; background:#F8F9FA; box-shadow:none; }
      .edit-profile-card .edit-profile-fields { display:grid; gap:10px; }
+     .edit-profile-card .modern-date-picker,.edit-profile-card .modern-gender-picker { position:relative; min-width:0; }
+     .edit-profile-card .modern-date-trigger,.edit-profile-card .modern-gender-trigger { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; box-sizing:border-box; padding:9px 12px; border:1px solid #E5E7EB; border-radius:10px; background:#FFFFFF; color:#111827; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+     .edit-profile-card .modern-date-trigger:focus-visible,.edit-profile-card .modern-gender-trigger:focus-visible { outline:3px solid rgba(37,99,235,.16); border-color:#2563EB; }
+     .edit-profile-card .modern-date-icon { display:grid; place-items:center; width:27px; height:27px; flex:0 0 27px; border-radius:8px; background:#EFF6FF; color:#2563EB; font-size:17px; }
+     .edit-profile-card .modern-date-value,.edit-profile-card .modern-gender-value { flex:1; color:#111827; font-weight:650; }
+     .edit-profile-card .modern-date-placeholder { flex:1; color:#9CA3AF; font-weight:500; }
+     .edit-profile-card .modern-date-chevron,.edit-profile-card .modern-gender-chevron { margin-left:auto; color:#6B7280; font-size:16px; }
+     .edit-profile-card .modern-calendar-popover,.edit-profile-card .modern-gender-options { position:absolute; top:calc(100% + 7px); left:0; right:0; z-index:50; padding:13px; border:1px solid #E5E7EB; border-radius:16px; background:#FFFFFF; box-shadow:0 16px 38px rgba(17,24,39,.16); }
+     .edit-profile-card .modern-calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:13px; }
+     .edit-profile-card .modern-calendar-heading>div:first-child { display:grid; gap:2px; }
+     .edit-profile-card .modern-calendar-eyebrow { color:#6B7280; font-size:9px; font-weight:850; letter-spacing:.12em; }
+     .edit-profile-card .modern-calendar-heading strong { color:#111827; font-size:15px; font-weight:850; }
+     .edit-profile-card .modern-calendar-nav { display:flex; gap:5px; }
+     .edit-profile-card .modern-calendar-nav button { display:grid; place-items:center; width:31px; height:31px; border:1px solid #E5E7EB; border-radius:9px; background:#F8F9FA; color:#374151; font-size:21px; line-height:1; cursor:pointer; }
+     .edit-profile-card .modern-calendar-weekdays,.edit-profile-card .modern-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+     .edit-profile-card .modern-calendar-weekdays { margin-bottom:5px; }
+     .edit-profile-card .modern-calendar-weekdays span { padding:5px 0; color:#9CA3AF; font-size:10px; font-weight:800; text-align:center; }
+     .edit-profile-card .modern-calendar-day { min-width:0; aspect-ratio:1; border:0; border-radius:9px; background:#FFFFFF; color:#374151; font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+     .edit-profile-card .modern-calendar-day:hover { background:#EFF6FF; color:#1D4ED8; }
+     .edit-profile-card .modern-calendar-day.outside { color:#C4C9D1; }
+     .edit-profile-card .modern-calendar-day.today { box-shadow:inset 0 0 0 1px #93C5FD; color:#1D4ED8; }
+     .edit-profile-card .modern-calendar-day.selected { background:#2563EB; color:#FFFFFF; font-weight:850; box-shadow:0 3px 8px rgba(37,99,235,.22); }
+     .edit-profile-card .modern-calendar-footer { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:9px; border-top:1px solid #F3F4F6; }
+     .edit-profile-card .modern-calendar-footer button { min-height:32px; padding:6px 12px; border:0; border-radius:9px; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+     .edit-profile-card .modern-calendar-clear { background:#F3F4F6; color:#6B7280; }
+     .edit-profile-card .modern-calendar-done { background:#EFF6FF; color:#1D4ED8; }
+     .edit-profile-card .modern-gender-options { display:grid; gap:3px; padding:6px; }
+     .edit-profile-card .modern-gender-option { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:8px 10px; border:0; border-radius:9px; background:#FFFFFF; color:#374151; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+     .edit-profile-card .modern-gender-option:hover { background:#F8F9FA; }
+     .edit-profile-card .modern-gender-option[aria-selected=true] { background:#EFF6FF; color:#1D4ED8; font-weight:850; }
+     .edit-profile-card .modern-gender-check { color:#2563EB; font-weight:900; }
      .edit-profile-card .edit-profile-field { display:grid; gap:5px; min-width:0; }
      .edit-profile-card .edit-profile-field>span { font-size:12px; font-weight:800; color:#4B5563; }
      .edit-profile-card input,.edit-profile-card textarea,.edit-profile-card select { width:100%; min-width:0; box-sizing:border-box; border:1px solid #E5E7EB; border-radius:8px; background:#FFFFFF; color:#111827; padding:9px 11px; font:inherit; outline:none; box-shadow:none; }
@@ -170,8 +202,15 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
    <div className="edit-profile-fields">
      <label className="edit-profile-field"><span>Display name</span><input value={form.display_name} onChange={e=>setForm(v=>({...v,display_name:e.target.value}))}/></label>
      <label className="edit-profile-field"><span>Bio</span><textarea value={form.bio} onChange={e=>setForm(v=>({...v,bio:e.target.value}))}/></label>
-     <label className="edit-profile-field"><span>Date of birth</span><input type="date" value={form.date_of_birth} onChange={e=>setForm(v=>({...v,date_of_birth:e.target.value}))}/></label>
-     <label className="edit-profile-field"><span>Gender</span><select value={form.gender} onChange={e=>setForm(v=>({...v,gender:e.target.value}))}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non_binary">Non-binary</option><option value="other">Other</option></select></label>
+     <label className="edit-profile-field"><span>Date of birth</span><ModernDatePicker value={form.date_of_birth} onChange={date=>setForm(v=>({...v,date_of_birth:date}))} disabled={saving}/></label>
+     <div className="edit-profile-field"><span>Gender</span><div className="modern-gender-picker">
+       <button type="button" className="modern-gender-trigger" aria-label="Select gender" aria-haspopup="listbox" aria-expanded={genderMenuOpen} disabled={saving} onClick={()=>setGenderMenuOpen(open=>!open)}>
+         <span className="modern-gender-value">{form.gender==='female'?'Female':form.gender==='male'?'Male':form.gender==='non_binary'?'Non-binary':form.gender==='other'?'Other':'Prefer not to say'}</span><span className="modern-gender-chevron" aria-hidden="true">⌄</span>
+       </button>
+       {genderMenuOpen&&<div className="modern-gender-options" role="listbox" aria-label="Gender options">
+         {([{value:'',label:'Prefer not to say'},{value:'female',label:'Female'},{value:'male',label:'Male'},{value:'non_binary',label:'Non-binary'},{value:'other',label:'Other'}] as const).map(option=><button key={option.value||'prefer-not-to-say'} type="button" role="option" aria-selected={form.gender===option.value} className="modern-gender-option" onClick={()=>{setForm(v=>({...v,gender:option.value}));setGenderMenuOpen(false);}}><span>{option.label}</span>{form.gender===option.value&&<span className="modern-gender-check" aria-hidden="true">✓</span>}</button>)}
+       </div>}
+     </div></div>
      <label className="edit-profile-field"><span>Location</span><input value={form.location} onChange={e=>setForm(v=>({...v,location:e.target.value}))}/></label>
      <label className="edit-profile-field"><span>Website</span><input type="url" value={form.website} onChange={e=>setForm(v=>({...v,website:e.target.value}))}/></label>
    </div>
