@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PowerLudoPractice } from './PowerLudoPractice';
 import { supabase } from '../../../lib/supabase/client';
 import { DEFAULT_LUDO_BET, KILL_BONUS_COINS, LUDO_BET_OPTIONS, SECOND_PLACE_REWARD, THIRD_PLACE_REWARD, isValidLudoBet, type LudoMatchFormat, type LudoMode } from '../engine/powerLudoEngine';
 
@@ -11,6 +12,7 @@ export function GamesPage() {
   const [mode, setMode] = useState<LudoMode>('four-player');
   const [matchFormat, setMatchFormat] = useState<LudoMatchFormat>('free-for-all');
   const [bet, setBet] = useState<number>(DEFAULT_LUDO_BET);
+  const [practiceOpen, setPracticeOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -91,7 +93,9 @@ export function GamesPage() {
 
       {matchFormat === 'team-2v2' && <p style={{ margin: '14px 0 0', padding: 12, borderRadius: 10, background: '#FFFBEB', color: '#92400E', fontSize: 12, lineHeight: 1.5 }}>Team Play is kept separate. Its team payout rules will be configured independently; Free-for-All rewards will not be applied to 2V2.</p>}
 
-      <p style={{ margin: '16px 0 0', color: '#6B7280', fontSize: 12 }}>Matchmaking, authoritative online turns, and secure server-side bet settlement are not live yet. This screen saves your selections locally only; no coins are deducted and no match is created.</p>
+      <button type="button" onClick={() => setPracticeOpen(true)} style={{ width: '100%', minHeight: 48, marginTop: 18, border: 0, borderRadius: 10, background: '#2563EB', color: '#FFFFFF', fontSize: 14, fontWeight: 850, cursor: 'pointer' }}>Play Practice vs Bot</button>
+      {practiceOpen && <PowerLudoPractice onExit={() => setPracticeOpen(false)} />}
+      <p style={{ margin: '12px 0 0', color: '#6B7280', fontSize: 12 }}>Online matchmaking, server-authoritative dice, multiplayer sync and secure coin settlement are not live yet. Practice mode is local only; it does not deduct coins or create a wallet transaction.</p>
     </section>
   </main>;
 }
