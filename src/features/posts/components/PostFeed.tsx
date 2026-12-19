@@ -33,6 +33,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   const [posts, setPosts] = useState<any[]>([]);
   const postPresence = useOnlinePresence(profileId, posts.map((post) => post.profile_id).filter((id): id is string => typeof id === 'string'));
   const [error, setError] = useState<string | null>(null);
+  const [successPopup, setSuccessPopup] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -122,6 +123,11 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
 
   useEffect(() => { void loadPosts(); }, [refreshKey, profileId, feedProfileId, scope]);
   useEffect(() => {
+    if (!successPopup) return;
+    const timeoutId = window.setTimeout(() => setSuccessPopup(null), 4000);
+    return () => window.clearTimeout(timeoutId);
+  }, [successPopup]);
+  useEffect(() => {
     const close = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Node;
       if (!Object.values(reactionRefs.current).some((node) => node?.contains(target))) setOpenReactionId(null);
@@ -168,7 +174,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     setExistingTagSubmitting(false);
     if (tagError) return setError(tagError.message);
     setExistingTagPostId(null); setExistingTaggedIds([]);
-    setError('Tag requests sent. People will appear on the post after they accept.');
+    setSuccessPopup('Tag requests sent. People will appear on the post after they accept.');
     await loadPosts();
   };
   const requestTagMe = async (post: any) => {
@@ -286,6 +292,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   };
 
   return <section style={{ minWidth: 0 }}><div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '4px 2px 12px', padding: '8px 12px', borderRadius: 14, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 1px 5px rgba(17,24,39,.04)' }}><span style={{ width: 8, height: 28, borderRadius: 99, background: '#2563EB' }} /><h2 style={{ margin: 0, fontSize: 17, letterSpacing: '.01em' }}>Posts</h2><span style={{ marginLeft: 'auto', fontSize: 11, opacity: .55, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>Community feed</span></div>{error && <p role="alert">{error}</p>}
+    {successPopup && <div role="status" aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 1400, display: 'grid', placeItems: 'center', padding: 20, boxSizing: 'border-box', background: 'rgba(17,24,39,.28)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}><div style={{ width: 'min(360px, calc(100vw - 40px))', boxSizing: 'border-box', padding: '20px 18px', borderRadius: 18, background: '#FFFFFF', border: '1px solid #DBEAFE', boxShadow: '0 16px 42px rgba(17,24,39,.18)', textAlign: 'center' }}><div aria-hidden="true" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', margin: '0 auto 11px', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 23, fontWeight: 900 }}>✓</div><p style={{ margin: 0, color: '#1F2937', fontSize: 14, lineHeight: 1.5, fontWeight: 650 }}>{successPopup}</p></div></div>}
     {posts.map((post) => {
       const isOwner = post.profile_id === profileId; const privacy = (post.privacy ?? 'public') as PostPrivacy; const counts = reactionCounts[post.id] ?? {}; const myReaction = myReactions[post.id]; const totalReactions = Object.values(counts).reduce((sum, value) => sum + value, 0); const postComments = comments[post.id] ?? []; const latestComment = postComments[postComments.length - 1]; const attachments = post.attachments ?? [];
       const imageAttachments = attachments.filter((attachment: any) => attachment.kind === 'image');
