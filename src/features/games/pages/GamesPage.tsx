@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase/client';
+import { DEFAULT_LUDO_BET, KILL_BONUS_COINS, LUDO_BET_OPTIONS, SECOND_PLACE_REWARD, THIRD_PLACE_REWARD, isValidLudoBet, type LudoMatchFormat, type LudoMode } from '../engine/powerLudoEngine';
 
 type WalletState = { status: 'loading' | 'ready' | 'error'; balance: number; message?: string };
 
+const formatCoins = (amount: number) => amount.toLocaleString('en-US');
+
 export function GamesPage() {
   const [wallet, setWallet] = useState<WalletState>({ status: 'loading', balance: 0 });
+  const [mode, setMode] = useState<LudoMode>('four-player');
+  const [matchFormat, setMatchFormat] = useState<LudoMatchFormat>('free-for-all');
+  const [bet, setBet] = useState<number>(DEFAULT_LUDO_BET);
 
   useEffect(() => {
     let active = true;
@@ -27,6 +33,11 @@ export function GamesPage() {
     return () => { active = false; };
   }, []);
 
+  const chooseMode = (next: LudoMode) => {
+    setMode(next);
+    if (next === 'two-player') setMatchFormat('free-for-all');
+  };
+
   return <main style={{ width: '100%', maxWidth: 760, margin: '0 auto', padding: '18px 14px 32px', boxSizing: 'border-box', color: '#111827' }}>
     <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 18 }}>
       <div><p style={{ margin: 0, color: '#2563EB', fontSize: 11, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase' }}>Work Social · Games</p><h1 style={{ margin: '5px 0 0', fontSize: 25, lineHeight: 1.2 }}>Games</h1></div>
@@ -42,12 +53,45 @@ export function GamesPage() {
         <div><h2 style={{ margin: 0, fontSize: 19 }}>Power Ludo</h2><p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: 12 }}>Power mode · Virtual coins only</p></div>
       </div>
       <p style={{ margin: '16px 0 0', color: '#4B5563', fontSize: 13, lineHeight: 1.6 }}>Your Ludo coins are game-only points. They cannot be deposited, withdrawn, exchanged for cash, or used in Work Social Finance Manager.</p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-        <span style={{ padding: '7px 10px', borderRadius: 999, background: '#EFF6FF', color: '#1D4ED8', fontSize: 11, fontWeight: 750 }}>2 Players</span>
-        <span style={{ padding: '7px 10px', borderRadius: 999, background: '#EFF6FF', color: '#1D4ED8', fontSize: 11, fontWeight: 750 }}>4 Players · 2V2</span>
-        <span style={{ padding: '7px 10px', borderRadius: 999, background: '#F3F4F6', color: '#4B5563', fontSize: 11, fontWeight: 750 }}>Power Mode</span>
-      </div>
-      <p style={{ margin: '16px 0 0', color: '#6B7280', fontSize: 12 }}>Game board and live matchmaking are the next implementation phase; no match or entry fee is available yet.</p>
+
+      <section aria-labelledby="ludo-players-heading" style={{ marginTop: 20 }}>
+        <h3 id="ludo-players-heading" style={{ margin: '0 0 10px', fontSize: 14 }}>1. Select players</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
+          {(['two-player', 'four-player'] as LudoMode[]).map(option => <button key={option} type="button" aria-pressed={mode === option} onClick={() => chooseMode(option)} style={{ minHeight: 44, borderRadius: 10, border: mode === option ? '2px solid #2563EB' : '1px solid #D1D5DB', background: mode === option ? '#EFF6FF' : '#FFFFFF', color: '#1F2937', fontWeight: 750, cursor: 'pointer' }}>{option === 'two-player' ? '2 Players' : '4 Players'}</button>)}
+        </div>
+      </section>
+
+      {mode === 'four-player' && <section aria-labelledby="ludo-format-heading" style={{ marginTop: 18 }}>
+        <h3 id="ludo-format-heading" style={{ margin: '0 0 10px', fontSize: 14 }}>2. Select game format</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
+          <button type="button" aria-pressed={matchFormat === 'free-for-all'} onClick={() => setMatchFormat('free-for-all')} style={{ minHeight: 44, borderRadius: 10, border: matchFormat === 'free-for-all' ? '2px solid #2563EB' : '1px solid #D1D5DB', background: matchFormat === 'free-for-all' ? '#EFF6FF' : '#FFFFFF', color: '#1F2937', fontWeight: 750, cursor: 'pointer' }}>No Teams · Free-for-All</button>
+          <button type="button" aria-pressed={matchFormat === 'team-2v2'} onClick={() => setMatchFormat('team-2v2')} style={{ minHeight: 44, borderRadius: 10, border: matchFormat === 'team-2v2' ? '2px solid #2563EB' : '1px solid #D1D5DB', background: matchFormat === 'team-2v2' ? '#EFF6FF' : '#FFFFFF', color: '#1F2937', fontWeight: 750, cursor: 'pointer' }}>Team Play · 2V2</button>
+        </div>
+      </section>}
+
+      <section aria-labelledby="ludo-bet-heading" style={{ marginTop: 18 }}>
+        <h3 id="ludo-bet-heading" style={{ margin: '0 0 10px', fontSize: 14 }}>{mode === 'four-player' ? '3.' : '2.'} Select fixed bet</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
+          {LUDO_BET_OPTIONS.map(amount => <button key={amount} type="button" aria-pressed={bet === amount} onClick={() => setBet(amount)} style={{ minHeight: 48, borderRadius: 10, border: bet === amount ? '2px solid #2563EB' : '1px solid #D1D5DB', background: bet === amount ? '#EFF6FF' : '#FFFFFF', color: '#1F2937', fontWeight: 800, cursor: 'pointer' }}>{formatCoins(amount)} 🪙{amount === DEFAULT_LUDO_BET ? ' · Default' : ''}</button>)}
+        </div>
+        {!isValidLudoBet(bet) && <p role="alert" style={{ color: '#B91C1C', fontSize: 12 }}>Invalid bet selection.</p>}
+      </section>
+
+      {matchFormat === 'free-for-all' && <section aria-labelledby="ludo-rewards-heading" style={{ marginTop: 18, padding: 14, borderRadius: 12, background: '#F8F9FA', border: '1px solid #E5E7EB' }}>
+        <h3 id="ludo-rewards-heading" style={{ margin: '0 0 10px', fontSize: 14 }}>Free-for-All rewards</h3>
+        <div style={{ display: 'grid', gap: 7, color: '#374151', fontSize: 13 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><span>Each kill adds to the pot</span><strong>+{formatCoins(KILL_BONUS_COINS)} 🪙</strong></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><span>1st place</span><strong>Total accumulated pot</strong></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><span>2nd place</span><strong>{formatCoins(SECOND_PLACE_REWARD)} 🪙</strong></div>
+          {mode === 'four-player' && <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><span>3rd place</span><strong>{formatCoins(THIRD_PLACE_REWARD)} 🪙</strong></div>}
+          {mode === 'four-player' && <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><span>4th place</span><strong>0 🪙</strong></div>}
+        </div>
+        <p style={{ margin: '10px 0 0', color: '#6B7280', fontSize: 11, lineHeight: 1.5 }}>2-player and 4-player Free-for-All use the same reward rules. Team Play has a separate payout setup.</p>
+      </section>}
+
+      {matchFormat === 'team-2v2' && <p style={{ margin: '14px 0 0', padding: 12, borderRadius: 10, background: '#FFFBEB', color: '#92400E', fontSize: 12, lineHeight: 1.5 }}>Team Play is kept separate. Its team payout rules will be configured independently; Free-for-All rewards will not be applied to 2V2.</p>}
+
+      <p style={{ margin: '16px 0 0', color: '#6B7280', fontSize: 12 }}>Matchmaking, authoritative online turns, and secure server-side bet settlement are not live yet. This screen saves your selections locally only; no coins are deducted and no match is created.</p>
     </section>
   </main>;
 }
