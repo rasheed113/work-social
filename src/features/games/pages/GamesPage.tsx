@@ -13,6 +13,7 @@ export function GamesPage() {
   const [matchFormat, setMatchFormat] = useState<LudoMatchFormat>('free-for-all');
   const [bet, setBet] = useState<number>(DEFAULT_LUDO_BET);
   const [practiceOpen, setPracticeOpen] = useState(false);
+  const [selectedGameType, setSelectedGameType] = useState<'classic' | 'power' | 'local' | 'computer' | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -47,9 +48,51 @@ export function GamesPage() {
 
   const selectedMode = mode === 'two-player' ? '2p' : matchFormat === 'team-2v2' ? '2v2' : '4p';
 
+  const pageStyle = { width: '100%', maxWidth: 760, margin: '0 auto', padding: '18px 14px 32px', boxSizing: 'border-box' as const, color: '#111827' };
+  const backButtonStyle = { minHeight: 40, padding: '0 13px', border: '1px solid #D1D5DB', borderRadius: 10, background: '#FFFFFF', color: '#1F2937', fontWeight: 750, cursor: 'pointer' as const };
+
+  if (selectedGameType === null) {
+    const gameTypes = [
+      { id: 'classic' as const, title: 'Classic', subtitle: 'Classic Ludo experience', icon: '🎲' },
+      { id: 'power' as const, title: 'Power', subtitle: 'Special powers and bonus tiles', icon: '⚡' },
+      { id: 'local' as const, title: 'Local', subtitle: 'Play locally on one device', icon: '📱' },
+      { id: 'computer' as const, title: 'Computer', subtitle: 'Play against computer players', icon: '🤖' },
+    ];
+    return <main style={pageStyle}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 20 }}>
+        <div><p style={{ margin: 0, color: '#2563EB', fontSize: 11, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase' }}>Work Social · Games</p><h1 style={{ margin: '5px 0 0', fontSize: 25 }}>Choose Game Type</h1></div>
+        <div aria-label="Ludo virtual coin balance" style={{ display: 'grid', gap: 3, justifyItems: 'end', padding: '9px 12px', border: '1px solid #FDE68A', borderRadius: 14, background: '#FFFBEB' }}>
+          <span style={{ color: '#92400E', fontSize: 10, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase' }}>Ludo Coins</span>
+          <strong style={{ color: '#78350F', fontSize: 16, fontVariantNumeric: 'tabular-nums' }}>{wallet.status === 'loading' ? 'Loading…' : wallet.status === 'error' ? 'Unavailable' : wallet.balance.toLocaleString('en-US') + ' 🪙'}</strong>
+        </div>
+      </header>
+      {wallet.status === 'error' && <p role="alert" style={{ margin: '0 0 14px', padding: 12, borderRadius: 10, border: '1px solid #FECACA', background: '#FEF2F2', color: '#991B1B', fontSize: 13 }}>{wallet.message}</p>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 12 }}>
+        {gameTypes.map(game => <button key={game.id} type="button" onClick={() => setSelectedGameType(game.id)} style={{ minHeight: 150, display: 'grid', alignContent: 'center', justifyItems: 'start', gap: 8, padding: 16, textAlign: 'left', border: '1px solid #E5E7EB', borderRadius: 16, background: '#FFFFFF', boxShadow: '0 5px 18px rgba(15,23,42,.05)', color: '#111827', cursor: 'pointer' }}>
+          <span aria-hidden="true" style={{ width: 48, height: 48, display: 'grid', placeItems: 'center', borderRadius: 14, background: '#EFF6FF', fontSize: 27 }}>{game.icon}</span>
+          <strong style={{ fontSize: 17 }}>{game.title}</strong>
+          <span style={{ color: '#6B7280', fontSize: 12, lineHeight: 1.4 }}>{game.subtitle}</span>
+        </button>)}
+      </div>
+      <p style={{ margin: '16px 2px 0', color: '#6B7280', fontSize: 12, lineHeight: 1.5 }}>Select a game type to open its own setup screen. Rules and settings will be added one game at a time.</p>
+    </main>;
+  }
+
+  if (selectedGameType !== 'power') {
+    const title = selectedGameType === 'classic' ? 'Classic Ludo' : selectedGameType === 'local' ? 'Local Ludo' : 'Computer Ludo';
+    return <main style={pageStyle}>
+      <button type="button" onClick={() => setSelectedGameType(null)} style={backButtonStyle}>← All Games</button>
+      <section style={{ marginTop: 16, padding: 22, border: '1px solid #E5E7EB', borderRadius: 18, background: '#FFFFFF' }}>
+        <div aria-hidden="true" style={{ width: 54, height: 54, display: 'grid', placeItems: 'center', borderRadius: 16, background: '#EFF6FF', fontSize: 30, marginBottom: 12 }}>{selectedGameType === 'classic' ? '🎲' : selectedGameType === 'local' ? '📱' : '🤖'}</div>
+        <h1 style={{ margin: 0, fontSize: 23 }}>{title}</h1>
+        <p style={{ margin: '9px 0 0', color: '#6B7280', fontSize: 13, lineHeight: 1.6 }}>Setup screen created. We will define this mode's rules and settings together, one step at a time, before implementing its gameplay.</p>
+      </section>
+    </main>;
+  }
+
   return <main style={{ width: '100%', maxWidth: 760, margin: '0 auto', padding: '18px 14px 32px', boxSizing: 'border-box', color: '#111827' }}>
     <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 18 }}>
-      <div><p style={{ margin: 0, color: '#2563EB', fontSize: 11, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase' }}>Work Social · Games</p><h1 style={{ margin: '5px 0 0', fontSize: 25, lineHeight: 1.2 }}>Games</h1></div>
+      <div><button type="button" onClick={() => { setPracticeOpen(false); setSelectedGameType(null); }} style={{ ...backButtonStyle, marginBottom: 8 }}>← All Games</button><p style={{ margin: 0, color: '#2563EB', fontSize: 11, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase' }}>Work Social · Games</p><h1 style={{ margin: '5px 0 0', fontSize: 25, lineHeight: 1.2 }}>Power Ludo</h1></div>
       <div aria-label="Ludo virtual coin balance" style={{ display: 'grid', gap: 3, justifyItems: 'end', padding: '9px 12px', border: '1px solid #FDE68A', borderRadius: 14, background: '#FFFBEB' }}>
         <span style={{ color: '#92400E', fontSize: 10, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase' }}>Ludo Coins</span>
         <strong style={{ color: '#78350F', fontSize: 17, fontVariantNumeric: 'tabular-nums' }}>{wallet.status === 'loading' ? 'Loading…' : wallet.status === 'error' ? 'Unavailable' : wallet.balance.toLocaleString('en-US') + ' 🪙'}</strong>
