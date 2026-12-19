@@ -16,6 +16,22 @@ const shieldGame = { ...two, players: two.players.map((p, i) => i === 0 ? { ...p
 const shielded = activatePower(shieldGame, 'shields', 0);
 assert.equal(shielded.players[0].tokens[0].shieldedUntilTurn, 2);
 assert.equal(shielded.players[0].powers.shields, 0);
+
+const shieldCollision: typeof two = {
+  ...two,
+  phase: 'move',
+  dice: 1,
+  players: two.players.map((p, i) => i === 0
+    ? { ...p, tokens: p.tokens.map((t, j) => j === 0 ? { ...t, progress: 2 } : t) }
+    : { ...p, tokens: p.tokens.map((t, j) => j === 0 ? { ...t, progress: 29, shieldedUntilTurn: 2 } : t) }),
+};
+const blockedAttack = moveToken(shieldCollision, 0);
+assert.equal(blockedAttack.state.players[0].tokens[0].progress, 2, 'attacker must stop before shielded cell');
+assert.equal(blockedAttack.state.players[1].tokens[0].progress, 29, 'shielded token must not be captured');
+assert.equal(blockedAttack.state.players[1].tokens[0].shieldedUntilTurn, null, 'shield must break on collision');
+assert.equal(blockedAttack.extraTurn, false, 'shield collision does not grant an extra turn');
+console.log('Power Ludo shield collision tests passed');
+
 const four = createLudoGame('four-player', ['g', 'b', 'r', 'y']);
 assert.deepEqual(four.players.map(p => p.team), ['A', 'A', 'B', 'B']);
 assert.throws(() => createLudoGame('four-player', ['one', 'two']), /does not match/);
