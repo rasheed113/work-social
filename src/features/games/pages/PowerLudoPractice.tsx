@@ -44,7 +44,36 @@ function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number
 const DICE_PIPS: Record<number, number[]> = { 1:[5], 2:[1,9], 3:[1,5,9], 4:[1,3,7,9], 5:[1,3,5,7,9], 6:[1,3,4,6,7,9] };
 
 function DiceFace({ value, rolling, disabled, onClick }: { value:number; rolling:boolean; disabled:boolean; onClick:()=>void }) {
-  return <button type="button" onClick={onClick} disabled={disabled} aria-label={disabled ? 'Dice result '+value : 'Roll dice'} style={{width:82,height:82,flex:'0 0 82px',position:'relative',border:'1px solid #D5D9E2',borderRadius:17,background:'linear-gradient(145deg,#FFFFFF 0%,#F7F8FC 48%,#E4E7EF 100%)',boxShadow:'0 6px 0 #AEB5C4,0 10px 18px rgba(31,41,55,.22),inset 0 2px 3px #FFFFFF,inset 0 -2px 4px rgba(100,116,139,.16)',display:'grid',gridTemplateColumns:'repeat(3,1fr)',gridTemplateRows:'repeat(3,1fr)',padding:11,gap:3,cursor:disabled?'default':'pointer',animation:rolling?'ludo-dice-roll .9s cubic-bezier(.2,.75,.25,1)':'none',transform:'perspective(240px) rotateX(-7deg) rotateY(8deg)',touchAction:'manipulation',WebkitTapHighlightColor:'transparent'}}>{Array.from({length:9},(_,i)=><span key={i} style={{width:12,height:12,borderRadius:'50%',background:DICE_PIPS[value]?.includes(i+1)?'radial-gradient(circle at 32% 28%,#64748B 0%,#202938 48%,#080D17 100%)':'transparent',boxShadow:DICE_PIPS[value]?.includes(i+1)?'inset 0 1px 2px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.8)':'none',justifySelf:'center',alignSelf:'center'}} />)}</button>;
+  const faces = [value, 7-value, value===6?2:value+1, value===1?5:value-1, value===4?3:4, value===3?4:3];
+  const face = (n:number, className:string) => <span className={'ludo-die-face '+className}>{Array.from({length:9},(_,i)=><i key={i} style={{opacity:DICE_PIPS[n]?.includes(i+1)?1:0}} />)}</span>;
+  return <button type="button" onClick={onClick} disabled={disabled} aria-label={disabled ? 'Dice result '+value : 'Roll dice'} style={{width:94,height:94,flex:'0 0 94px',display:'grid',placeItems:'center',border:0,borderRadius:18,background:'radial-gradient(ellipse at 50% 78%,rgba(15,23,42,.2),transparent 58%)',cursor:disabled?'default':'pointer',touchAction:'manipulation',WebkitTapHighlightColor:'transparent',perspective:500}}>
+    <span className={rolling?'ludo-die-cube ludo-die-tumbling':'ludo-die-cube'} key={rolling?'rolling':'settled'}>
+      {face(faces[0],'ludo-die-front')}{face(faces[1],'ludo-die-back')}{face(faces[2],'ludo-die-right')}{face(faces[3],'ludo-die-left')}{face(faces[4],'ludo-die-top')}{face(faces[5],'ludo-die-bottom')}
+    </span>
+    <style>{`
+      .ludo-die-cube{position:relative;width:62px;height:62px;display:block;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(-12deg);filter:drop-shadow(0 9px 5px rgba(15,23,42,.28))}
+      .ludo-die-face{position:absolute;inset:0;box-sizing:border-box;border:1px solid #D1D5DB;border-radius:11px;background:linear-gradient(145deg,#FFFFFF 0%,#F5F6F8 56%,#D9DEE7 100%);box-shadow:inset 2px 2px 4px #FFFFFF,inset -3px -4px 7px rgba(100,116,139,.22);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:2px;backface-visibility:hidden}
+      .ludo-die-face i{width:100%;height:100%;max-width:9px;max-height:9px;place-self:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,#475569 0%,#111827 58%,#020617 100%);box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.9)}
+      .ludo-die-front{transform:translateZ(31px)}
+      .ludo-die-back{transform:rotateY(180deg) translateZ(31px)}
+      .ludo-die-right{transform:rotateY(90deg) translateZ(31px)}
+      .ludo-die-left{transform:rotateY(-90deg) translateZ(31px)}
+      .ludo-die-top{transform:rotateX(90deg) translateZ(31px)}
+      .ludo-die-bottom{transform:rotateX(-90deg) translateZ(31px)}
+      .ludo-die-tumbling{animation:ludo-die-real-roll .92s cubic-bezier(.18,.72,.22,1) both}
+      @keyframes ludo-die-real-roll{
+        0%{transform:translate3d(0,0,0) rotateX(-8deg) rotateY(-12deg) rotateZ(0)}
+        13%{transform:translate3d(-10px,-18px,12px) rotateX(72deg) rotateY(48deg) rotateZ(-14deg)}
+        29%{transform:translate3d(12px,-8px,8px) rotateX(188deg) rotateY(126deg) rotateZ(18deg)}
+        46%{transform:translate3d(-7px,-15px,14px) rotateX(286deg) rotateY(238deg) rotateZ(-9deg)}
+        63%{transform:translate3d(8px,-4px,5px) rotateX(382deg) rotateY(318deg) rotateZ(12deg)}
+        78%{transform:translate3d(-3px,-7px,3px) rotateX(438deg) rotateY(354deg) rotateZ(-5deg)}
+        90%{transform:translate3d(1px,2px,0) rotateX(352deg) rotateY(360deg) rotateZ(1deg)}
+        100%{transform:translate3d(0,0,0) rotateX(352deg) rotateY(360deg) rotateZ(0)}
+      }
+      @media(prefers-reduced-motion:reduce){.ludo-die-tumbling{animation-duration:.01ms}}
+    `}</style>
+  </button>;
 }
 
 type Props = { mode:LudoMode; matchFormat:LudoMatchFormat; onExit:()=>void; gameTitle?: string };
