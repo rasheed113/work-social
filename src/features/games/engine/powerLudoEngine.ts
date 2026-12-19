@@ -53,6 +53,7 @@ export const TRACK_LENGTH = 52;
 export const HOME_LENGTH = 6;
 export const FINISHED_PROGRESS = TRACK_LENGTH + HOME_LENGTH;
 export const START_OFFSET: Record<LudoColor, number> = { green: 13, blue: 26, red: 39, yellow: 0 };
+export const TRACK_DIRECTION: Record<LudoColor, 1 | -1> = { green: -1, blue: 1, red: 1, yellow: 1 };
 export const SAFE_TRACK_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 
 export function createLudoGame(mode: LudoMode, playerIds: string[], matchFormat: LudoMatchFormat = 'free-for-all'): LudoState {
@@ -73,7 +74,7 @@ export function createLudoGame(mode: LudoMode, playerIds: string[], matchFormat:
 
 export function absoluteTrackCell(color: LudoColor, progress: number): number | null {
   if (progress < 0 || progress >= TRACK_LENGTH) return null;
-  return (START_OFFSET[color] + progress) % TRACK_LENGTH;
+  return (START_OFFSET[color] + TRACK_DIRECTION[color] * progress + TRACK_LENGTH * 2) % TRACK_LENGTH;
 }
 
 export function legalTokenIds(state: LudoState, dice: number): number[] {
