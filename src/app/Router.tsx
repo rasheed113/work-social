@@ -23,6 +23,7 @@ import { WorkerNavigation } from '../features/worker/components/WorkerNavigation
 import { ContractorAccountPage } from '../features/contractor/pages/ContractorAccountPage';
 import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseManagerPage';
 import { consumeOverlayBack, navigate } from './navigationHistory';
+import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
 type Route = 'home' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
@@ -56,7 +57,13 @@ const LAST_VISITED_ROUTE_KEY = 'work-social:last-visited-route';
 function restoreLastVisitedRoute(): void {
   // Restore only when the app is launched at its root URL. A real deep link
   // must always win over the previously saved page.
-  if (window.location.pathname !== '/' || window.location.search || window.location.hash) return;
+  const navigationEntry = window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (!shouldRestoreLastVisitedRoute({
+    pathname: window.location.pathname,
+    search: window.location.search,
+    hash: window.location.hash,
+    navigationType: navigationEntry?.type,
+  })) return;
   try {
     const saved = window.localStorage.getItem(LAST_VISITED_ROUTE_KEY);
     if (!saved) return;
