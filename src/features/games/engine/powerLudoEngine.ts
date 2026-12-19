@@ -41,6 +41,7 @@ export type LudoState = {
   currentPlayer: number;
   turnNumber: number;
   dice: number | null;
+  lastDice: number | null;
   phase: 'roll' | 'move' | 'finished';
   consecutiveSixes: number;
   winner: LudoTeam | LudoColor | null;
@@ -67,7 +68,7 @@ export function createLudoGame(mode: LudoMode, playerIds: string[], matchFormat:
     tokens: Array.from({ length: 4 }, (_, id) => ({ id, progress: -1, shieldedUntilTurn: null })),
     powers: { doubleDice: 0, bonusDice: 0, shields: 0 },
   }));
-  return { mode, matchFormat, players, currentPlayer: 0, turnNumber: 1, dice: null, phase: 'roll', consecutiveSixes: 0, winner: null, lastAction: 'Game created' };
+  return { mode, matchFormat, players, currentPlayer: 0, turnNumber: 1, dice: null, lastDice: null, phase: 'roll', consecutiveSixes: 0, winner: null, lastAction: 'Game created' };
 }
 
 export function absoluteTrackCell(color: LudoColor, progress: number): number | null {
@@ -90,8 +91,8 @@ export function rollDice(state: LudoState, forcedValue?: number): LudoState {
   const value = forcedValue ?? (Math.floor(Math.random() * 6) + 1);
   if (!Number.isInteger(value) || value < 1 || value > 6) throw new Error('Dice value must be between 1 and 6.');
   const sixes = value === 6 ? state.consecutiveSixes + 1 : 0;
-  if (sixes >= 3) return advanceTurn({ ...state, dice: null, consecutiveSixes: 0, lastAction: 'Three consecutive sixes: turn forfeited' });
-  const next = { ...state, dice: value, phase: 'move' as const, consecutiveSixes: sixes, lastAction: 'Rolled ' + value };
+  if (sixes >= 3) return advanceTurn({ ...state, dice: null, lastDice: value, consecutiveSixes: 0, lastAction: 'Three consecutive sixes: turn forfeited' });
+  const next = { ...state, dice: value, lastDice: value, phase: 'move' as const, consecutiveSixes: sixes, lastAction: 'Rolled ' + value };
   if (legalTokenIds(next, value).length === 0) {
     if (value === 6) return { ...next, phase: 'roll', dice: null, lastAction: 'No legal move; six grants another roll' };
     return advanceTurn({ ...next, dice: null, lastAction: 'No legal move; turn passed' });
