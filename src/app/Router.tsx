@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { useMyOnlinePresence } from '../features/presence/useOnlinePresence';
 import { HomePage } from './pages/HomePage';
+import { GamesPage } from '../features/games/pages/GamesPage';
 import { MarketplacePage } from '../features/marketplace/pages/MarketplacePage';
 import { FriendsPage } from './pages/FriendsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -26,9 +27,10 @@ import { consumeOverlayBack, navigate } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
-type Route = 'home' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
+type Route = 'home' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager' | 'games';
 
 function routeFromPath(pathname: string): Route {
+  if (pathname === '/games' || pathname.startsWith('/games/')) return 'games';
   if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
   if (pathname === '/expense-manager' || pathname.startsWith('/expense-manager/')) return 'expenseManager';
   if (pathname === '/work' || pathname.startsWith('/work/')) return 'work';
@@ -69,7 +71,9 @@ function restoreLastVisitedRoute(): void {
     if (!saved) return;
     const target = new URL(saved, window.location.origin);
     if (target.origin !== window.location.origin || target.pathname === '/') return;
-    const supported = target.pathname === '/marketplace'
+    const supported = target.pathname === '/games'
+      || target.pathname.startsWith('/games/')
+      || target.pathname === '/marketplace'
       || target.pathname.startsWith('/marketplace/')
       || target.pathname === '/friends'
       || target.pathname === '/notifications'
@@ -193,6 +197,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
     publicProfile:publicId?<ProfilePage profileId={publicId} viewerId={profileId}/>:<ProfilePage profileId={profileId}/>,
     work:workPage,
     expenseManager:<ExpenseManagerPage pathname={pathname} onNavigate={navigate}/>,
+    games:<GamesPage/>,
   };
   const navItems=[{route:'home' as Route,path:'/',icon:'⌂',label:'Home'},{route:'marketplace' as Route,path:'/marketplace',icon:'▦',label:'Marketplace'},{route:'friends' as Route,path:'/friends',icon:'♧',label:'Friends'},{route:'notifications' as Route,path:'/notifications',icon:'♢',label:'Activity',count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'◉',label:'Profile'}];
 
