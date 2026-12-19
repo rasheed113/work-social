@@ -95,12 +95,58 @@ self.addEventListener('notificationclick', event => {
   })());
 });
 
-// PWA navigation fallback. Keep push notification handlers above unchanged.
+// PWA navigation fallback. Retry transient navigation failures before showing
+// an offline page. A single failed request does not prove that the device is offline.
+async function fetchNavigationWithRetry(request) {
+  const retryDelays = [250, 700];
+  for (let attempt = 0; attempt <= retryDelays.length; attempt += 1) {
+    try {
+      const response = await fetch(request.clone(), { cache: 'no-store' });
+      // A server response (including HTTP errors) is not an offline condition.
+      return response;
+    } catch (error) {
+      if (attempt === retryDelays.length) throw error;
+      await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+    }
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin || request.mode !== 'navigate') return;
-  event.respondWith(fetch(request).catch(() => new Response(
-    '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Work Social</title><body style="font-family:Arial,sans-serif;padding:32px;color:#111827"><h2>You are offline</h2><p>Reconnect to the internet and reload Work Social.</p></body></html>',
-    { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  event.respondWith(fetchNavigationWithRetry(request).catch(() => new Response(
+    `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#2563EB">
+  <title>Work Social connection issue</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:32px;color:#111827;max-width:560px;margin:10vh auto;line-height:1.5}
+    button{border:0;border-radius:10px;background:#2563EB;color:#fff;font-weight:600;padding:12px 18px;font-size:16px}
+    p{color:#4B5563}
+  </style>
+</head>
+<body>
+  <h2>We couldn't load Work Social</h2>
+  <p>The page request failed. Your internet connection may still be available. Work Social will retry automatically when the connection returns.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+  <script>
+    window.addEventListener('online', () => location.reload());
+    let attempts = 0;
+    const retry = () => {
+      if (document.visibilityState !== 'visible' || attempts >= 5) return;
+      attempts += 1;
+      setTimeout(() => location.reload(), Math.min(1000 * (2 ** attempts), 10000));
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') location.reload();
+    }, { once: true });
+    retry();
+  </script>
+</body>
+</html>`,
+    { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
   )));
 });
