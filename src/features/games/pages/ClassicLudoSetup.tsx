@@ -70,9 +70,9 @@ export function ClassicLudoSetup({ walletBalance, onBack }: Props) {
           <section aria-labelledby="classic-2v2-rules" style={{ margin: '16px 0 0', padding: 14, border: '1px solid #BFDBFE', borderRadius: 12, background: '#EFF6FF', color: '#1E3A8A' }}>
             <h3 id="classic-2v2-rules" style={{ margin: '0 0 10px', fontSize: 14 }}>Classic 2V2 · Team Rules</h3>
             <div style={{ display: 'grid', gap: 7, fontSize: 13, lineHeight: 1.5 }}>
-              <p style={{ margin: 0 }}><strong>Team A:</strong> Green + Red</p>
-              <p style={{ margin: 0 }}><strong>Team B:</strong> Blue + Yellow</p>
-              <p style={{ margin: 0 }}>Seating order: You → Enemy → Teammate → Enemy. Green + Red and Blue + Yellow are opposite teams.</p>
+              <p style={{ margin: 0 }}><strong>Team A:</strong> Green + Blue</p>
+              <p style={{ margin: 0 }}><strong>Team B:</strong> Red + Yellow</p>
+              <p style={{ margin: 0 }}>Seating order: Green → Red (Enemy) → Blue (Teammate) → Yellow (Enemy). Green + Blue and Red + Yellow are opposite teams.</p>
               <p style={{ margin: 0 }}>Opponent captures follow standard Ludo rules. Teammates cannot capture each other.</p>
               <p style={{ margin: 0 }}>No kill bonus and no Free-for-All prize pot apply in 2V2.</p>
               <p style={{ margin: 0 }}><strong>Winner:</strong> each winning player receives +25,000 🪙.</p>
