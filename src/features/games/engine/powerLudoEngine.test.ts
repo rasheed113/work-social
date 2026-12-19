@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { activatePower, addKillBonusToPot, calculateFreeForAllPayouts, createLudoGame, DEFAULT_LUDO_BET, FINISHED_PROGRESS, isValidLudoBet, legalTokenIds, LUDO_BET_OPTIONS, moveToken, rollDice } from './powerLudoEngine';
+import { absoluteTrackCell, activatePower, addKillBonusToPot, calculateFreeForAllPayouts, createLudoGame, DEFAULT_LUDO_BET, FINISHED_PROGRESS, isValidLudoBet, legalTokenIds, LUDO_BET_OPTIONS, moveToken, rollDice } from './powerLudoEngine';
 
 const two = createLudoGame('two-player', ['p1', 'p2']);
 assert.equal(two.players.length, 2);
@@ -17,17 +17,19 @@ const shielded = activatePower(shieldGame, 'shields', 0);
 assert.equal(shielded.players[0].tokens[0].shieldedUntilTurn, 2);
 assert.equal(shielded.players[0].powers.shields, 0);
 
+const shieldTargetCell = absoluteTrackCell('green', 3)!;
+const redShieldProgress = (shieldTargetCell - 39 + 52) % 52;
 const shieldCollision: typeof two = {
   ...two,
   phase: 'move',
   dice: 1,
   players: two.players.map((p, i) => i === 0
     ? { ...p, tokens: p.tokens.map((t, j) => j === 0 ? { ...t, progress: 2 } : t) }
-    : { ...p, tokens: p.tokens.map((t, j) => j === 0 ? { ...t, progress: 29, shieldedUntilTurn: 2 } : t) }),
+    : { ...p, tokens: p.tokens.map((t, j) => j === 0 ? { ...t, progress: redShieldProgress, shieldedUntilTurn: 2 } : t) }),
 };
 const blockedAttack = moveToken(shieldCollision, 0);
 assert.equal(blockedAttack.state.players[0].tokens[0].progress, 2, 'attacker must stop before shielded cell');
-assert.equal(blockedAttack.state.players[1].tokens[0].progress, 29, 'shielded token must not be captured');
+assert.equal(blockedAttack.state.players[1].tokens[0].progress, redShieldProgress, 'shielded token must not be captured');
 assert.equal(blockedAttack.state.players[1].tokens[0].shieldedUntilTurn, null, 'shield must break on collision');
 assert.equal(blockedAttack.extraTurn, false, 'shield collision does not grant an extra turn');
 console.log('Power Ludo shield collision tests passed');
