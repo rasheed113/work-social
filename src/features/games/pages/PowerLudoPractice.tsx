@@ -69,8 +69,8 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
     const timer=window.setTimeout(()=>{
       try {
         const rolled=rollDice(game);
+        if(rolled.lastDice!==null){ setShownDice(rolled.lastDice); setDiceRolling(true); }
         if(rolled.phase==='move'&&rolled.dice!==null){
-          setShownDice(rolled.dice);
           setGame(rolled);
           setDiceRolling(true);
           setPendingBotMove(true);
@@ -104,7 +104,7 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
     if(!humanTurn||game.phase!=='roll'||busy) return;
     try {
       const next=rollDice(game);
-      if(next.dice!==null){ setShownDice(next.dice); setDiceRolling(true); }
+      if(next.lastDice!==null){ setShownDice(next.lastDice); setDiceRolling(true); }
       setGame(next);
       setMessage(next.phase==='move'?'You rolled '+next.dice+'. Select one of the highlighted tokens.':next.lastAction);
     } catch { setMessage('Dice roll unavailable.'); }
@@ -140,8 +140,8 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,marginTop:12}}>
       <div style={{fontSize:12,color:'#334155',fontWeight:700,flex:1}} aria-live="polite">{message}</div>
       <div style={{display:'flex',alignItems:'center',gap:10}}>
-        <DiceFace value={game.dice ?? shownDice} rolling={diceRolling} disabled={!humanTurn||game.phase!=='roll'||busy||diceRolling} onClick={roll}/>
-        <span style={{fontSize:11,fontWeight:800,color:'#64748B'}}>{diceRolling?'Rolling…':game.dice!==null?'Result: '+game.dice:busy?'Bot turn':'Your dice'}</span>
+        <DiceFace value={game.dice ?? game.lastDice ?? shownDice} rolling={diceRolling} disabled={!humanTurn||game.phase!=='roll'||busy||diceRolling} onClick={roll}/>
+        <span style={{fontSize:11,fontWeight:800,color:'#64748B'}}>{diceRolling?'Rolling…':game.dice!==null?'Result: '+game.dice:game.lastDice!==null?'Last roll: '+game.lastDice:busy?'Bot turn':'Your dice'}</span>
       </div>
     </div>
     {game.phase==='move'&&humanTurn&&<p style={{margin:'9px 0 0',fontSize:11,color:'#1D4ED8'}}>Choose a highlighted token on the board to move it.</p>}
