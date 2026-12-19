@@ -179,3 +179,32 @@ export function activatePower(state: LudoState, power: keyof PowerInventory, tok
   if (power === 'doubleDice') return { ...state, players: state.players.map((item, index) => index === state.currentPlayer ? { ...item, powers: { ...item.powers, doubleDice: item.powers.doubleDice - 1 } } : item), lastAction: 'Double dice selected' };
   return { ...state, players: state.players.map((item, index) => index === state.currentPlayer ? { ...item, powers: { ...item.powers, bonusDice: item.powers.bonusDice - 1 } } : item), lastAction: 'Bonus dice selected' };
 }
+
+export const CLASSIC_2V2_PLAYER_FEE = 25_000;
+export type TeamWalletDelta = { playerId: string; team: LudoTeam; deltaCoins: number };
+
+export function canJoinClassic2v2PaidMatch(balance: number): boolean {
+  return Number.isSafeInteger(balance) && balance >= CLASSIC_2V2_PLAYER_FEE;
+}
+
+/**
+ * Pure settlement preview only. A trusted server transaction must independently
+ * validate the match result and apply these deltas atomically to wallet rows.
+ */
+export function calculateClassic2v2Settlement(
+  players: Array<{ playerId: string; team: LudoTeam }>,
+  winningTeam: LudoTeam,
+): TeamWalletDelta[] {
+  if (players.length !== 4 || new Set(players.map(player => player.playerId)).size !== 4
+    || players.some(player => !player.playerId.trim())
+    || players.filter(player => player.team === 'A').length !== 2
+    || players.filter(player => player.team === 'B').length !== 2) {
+    throw new Error('Classic 2V2 settlement requires four unique players split into two teams.');
+  }
+  if (winningTeam !== 'A' && winningTeam !== 'B') throw new Error('Invalid winning team.');
+  return players.map(player => ({
+    playerId: player.playerId,
+    team: player.team,
+    deltaCoins: player.team === winningTeam ? CLASSIC_2V2_PLAYER_FEE : -CLASSIC_2V2_PLAYER_FEE,
+  }));
+}
