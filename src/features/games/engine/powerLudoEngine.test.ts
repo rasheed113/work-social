@@ -41,7 +41,7 @@ const teamWinState = {
     ...player,
     tokens: player.tokens.map((token, tokenIndex) => ({
       ...token,
-      progress: index === 0 && tokenIndex === 0 ? 56 : index < 2 ? FINISHED_PROGRESS : -1,
+      progress: index === 0 && tokenIndex === 0 ? 57 : index < 2 ? FINISHED_PROGRESS : -1,
     })),
   })),
 };
