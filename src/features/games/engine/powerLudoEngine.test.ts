@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { activatePower, addKillBonusToPot, calculateFreeForAllPayouts, createLudoGame, DEFAULT_LUDO_BET, isValidLudoBet, legalTokenIds, LUDO_BET_OPTIONS, moveToken, rollDice } from './powerLudoEngine';
+import { activatePower, addKillBonusToPot, calculateFreeForAllPayouts, createLudoGame, DEFAULT_LUDO_BET, FINISHED_PROGRESS, isValidLudoBet, legalTokenIds, LUDO_BET_OPTIONS, moveToken, rollDice } from './powerLudoEngine';
 
 const two = createLudoGame('two-player', ['p1', 'p2']);
 assert.equal(two.players.length, 2);
