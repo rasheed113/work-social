@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PowerLudoPractice } from './PowerLudoPractice';
+import { ClassicLudoSetup } from './ClassicLudoSetup';
 import { supabase } from '../../../lib/supabase/client';
 import { DEFAULT_LUDO_BET, KILL_BONUS_COINS, LUDO_BET_OPTIONS, SECOND_PLACE_REWARD, THIRD_PLACE_REWARD, isValidLudoBet, type LudoMatchFormat, type LudoMode } from '../engine/powerLudoEngine';
 
@@ -77,6 +78,8 @@ export function GamesPage() {
       <p style={{ margin: '16px 2px 0', color: '#6B7280', fontSize: 12, lineHeight: 1.5 }}>Select a game type to open its own setup screen. Rules and settings will be added one game at a time.</p>
     </main>;
   }
+
+  if (selectedGameType === 'classic') return <ClassicLudoSetup walletBalance={wallet.balance} onBack={() => setSelectedGameType(null)} />;
 
   if (selectedGameType !== 'power') {
     const title = selectedGameType === 'classic' ? 'Classic Ludo' : selectedGameType === 'local' ? 'Local Ludo' : 'Computer Ludo';
