@@ -41,6 +41,12 @@ function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number
   return [40+x*37.14,40+y*37.14];
 }
 
+const DICE_PIPS: Record<number, number[]> = { 1:[5], 2:[1,9], 3:[1,5,9], 4:[1,3,7,9], 5:[1,3,5,7,9], 6:[1,3,4,6,7,9] };
+
+function DiceFace({ value, rolling, disabled, onClick }: { value:number; rolling:boolean; disabled:boolean; onClick:()=>void }) {
+  return <button type="button" onClick={onClick} disabled={disabled} aria-label={disabled ? 'Dice result '+value : 'Roll dice'} style={{width:76,height:76,flex:'0 0 76px',border:'2px solid #CBD5E1',borderRadius:16,background:'#FFFFFF',boxShadow:'0 4px 0 #CBD5E1, 0 7px 14px #0F172A18',display:'grid',gridTemplateColumns:'repeat(3,1fr)',gridTemplateRows:'repeat(3,1fr)',padding:10,gap:3,cursor:disabled?'default':'pointer',animation:rolling?'ludo-dice-roll .85s ease-in-out':'none'}}>{Array.from({length:9},(_,i)=><span key={i} style={{width:11,height:11,borderRadius:99,background:DICE_PIPS[value]?.includes(i+1)?'#1E293B':'transparent',justifySelf:'center',alignSelf:'center'}} />)}</button>;
+}
+
 type Props = { mode:LudoMode; matchFormat:LudoMatchFormat; onExit:()=>void; gameTitle?: string };
 
 export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Power Ludo' }: Props) {
@@ -48,6 +54,9 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
   const [game,setGame]=useState<LudoState>(()=>createLudoGame(mode,playerIds,matchFormat));
   const [message,setMessage]=useState('Your turn. Roll the dice.');
   const [busy,setBusy]=useState(false);
+  const [diceRolling,setDiceRolling]=useState(false);
+  const [pendingBotMove,setPendingBotMove]=useState(false);
+  const [shownDice,setShownDice]=useState(1);
   const current=game.players[game.currentPlayer];
   const humanTurn=current.id==='You';
   const legal=useMemo(()=>game.phase==='move'&&game.dice!==null?legalTokenIds(game,game.dice):[],[game]);
@@ -55,18 +64,17 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
   const modeLabel = matchFormat === 'team-2v2' ? '2V2 Team Practice' : mode === 'two-player' ? '2P Practice' : '4P Free-for-All Practice';
 
   useEffect(()=>{
-    if(humanTurn||game.phase==='finished') return;
+    if(humanTurn||game.phase!=='roll') return;
     setBusy(true);
     const timer=window.setTimeout(()=>{
       try {
         const rolled=rollDice(game);
         if(rolled.phase==='move'&&rolled.dice!==null){
-          const choice=chooseBotMove(rolled);
-          if(choice){
-            const moved=moveToken(rolled,choice.tokenId);
-            setGame(moved.state);
-            setMessage(current.id+' rolled '+rolled.dice+' and chose '+choice.reason+'.');
-          } else { setGame(rolled); setMessage(current.id+' rolled '+rolled.dice+'.'); }
+          setShownDice(rolled.dice);
+          setGame(rolled);
+          setDiceRolling(true);
+          setPendingBotMove(true);
+          setMessage(current.id+' rolled '+rolled.dice+'…');
         } else { setGame(rolled); setMessage(rolled.lastAction); }
       } catch { setMessage('Bot turn could not be completed.'); }
       setBusy(false);
@@ -74,16 +82,35 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
     return ()=>window.clearTimeout(timer);
   },[game,humanTurn,current.id]);
 
+  useEffect(()=>{
+    if(!diceRolling) return;
+    const timer=window.setTimeout(()=>setDiceRolling(false),850);
+    return ()=>window.clearTimeout(timer);
+  },[diceRolling,shownDice]);
+
+  useEffect(()=>{
+    if(!pendingBotMove||diceRolling||game.phase!=='move'||game.dice===null) return;
+    const choice=chooseBotMove(game);
+    if(choice){
+      const moved=moveToken(game,choice.tokenId);
+      setGame(moved.state);
+      setMessage(current.id+' rolled '+game.dice+' and chose '+choice.reason+'.');
+    } else setMessage(current.id+' rolled '+game.dice+'.');
+    setPendingBotMove(false);
+    setBusy(false);
+  },[pendingBotMove,diceRolling,game,current.id]);
+
   const roll=()=>{
     if(!humanTurn||game.phase!=='roll'||busy) return;
     try {
       const next=rollDice(game);
+      if(next.dice!==null){ setShownDice(next.dice); setDiceRolling(true); }
       setGame(next);
       setMessage(next.phase==='move'?'You rolled '+next.dice+'. Select one of the highlighted tokens.':next.lastAction);
     } catch { setMessage('Dice roll unavailable.'); }
   };
   const selectToken=(tokenId:number)=>{
-    if(!humanTurn||!legal.includes(tokenId)) return;
+    if(!humanTurn||diceRolling||!legal.includes(tokenId)) return;
     try {
       const result=moveToken(game,tokenId);
       setGame(result.state);
@@ -109,9 +136,13 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
       {game.players.map(p=>{const [hx,hy]=HOME[p.color];return <g key={p.id}><rect x={40+hx*37.14-55} y={40+hy*37.14-55} width="110" height="110" rx="16" fill="#FFFFFF" stroke={COLORS[p.color]} strokeWidth="4"/><text x={40+hx*37.14} y={40+hy*37.14-68} textAnchor="middle" fontSize="12" fontWeight="800" fill={COLORS[p.color]}>{p.id}</text></g>;})}
       {allTokens.map(({player,token})=>{const [x,y]=tokenPosition(player.color,token.progress,token.id);const selectable=humanTurn&&player.id==='You'&&legal.includes(token.id);return <g key={player.id+'-'+token.id} onClick={()=>selectToken(token.id)} style={{cursor:selectable?'pointer':'default'}}><circle cx={x} cy={y} r={selectable?14:11} fill={COLORS[player.color]} stroke={selectable?'#111827':'#FFFFFF'} strokeWidth={selectable?4:2}/><text x={x} y={y+4} textAnchor="middle" fontSize="10" fontWeight="900" fill={player.color==='yellow'?'#422006':'#FFFFFF'}>{token.id+1}</text></g>;})}
     </svg>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginTop:12}}>
-      <div style={{fontSize:12,color:'#334155',fontWeight:700}} aria-live="polite">{message}</div>
-      <button type="button" onClick={roll} disabled={!humanTurn||game.phase!=='roll'||busy} style={{minWidth:104,minHeight:46,border:0,borderRadius:10,background:!humanTurn||game.phase!=='roll'||busy?'#94A3B8':'#2563EB',color:'#fff',fontSize:15,fontWeight:900,cursor:!humanTurn||game.phase!=='roll'||busy?'not-allowed':'pointer'}}>{busy?'Bot…':game.phase==='finished'?'Finished':'🎲 Roll'}</button>
+    <style>{`@keyframes ludo-dice-roll { 0%{transform:translateY(0) rotate(0deg) scale(1)} 18%{transform:translateY(-12px) rotate(85deg) scale(1.08)} 38%{transform:translateY(2px) rotate(175deg) scale(.96)} 58%{transform:translateY(-8px) rotate(265deg) scale(1.05)} 78%{transform:translateY(1px) rotate(335deg) scale(.98)} 100%{transform:translateY(0) rotate(360deg) scale(1)} }`}</style>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,marginTop:12}}>
+      <div style={{fontSize:12,color:'#334155',fontWeight:700,flex:1}} aria-live="polite">{message}</div>
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <DiceFace value={game.dice ?? shownDice} rolling={diceRolling} disabled={!humanTurn||game.phase!=='roll'||busy||diceRolling} onClick={roll}/>
+        <span style={{fontSize:11,fontWeight:800,color:'#64748B'}}>{diceRolling?'Rolling…':game.dice!==null?'Result: '+game.dice:busy?'Bot turn':'Your dice'}</span>
+      </div>
     </div>
     {game.phase==='move'&&humanTurn&&<p style={{margin:'9px 0 0',fontSize:11,color:'#1D4ED8'}}>Choose a highlighted token on the board to move it.</p>}
     <p style={{margin:'10px 0 0',fontSize:10,lineHeight:1.5,color:'#64748B'}}>Local practice only. Bots run in this browser and this board does not represent online multiplayer. No coins are deducted and no wallet transaction is created. Online matchmaking, server-authoritative dice and secure settlement are not enabled.</p>
