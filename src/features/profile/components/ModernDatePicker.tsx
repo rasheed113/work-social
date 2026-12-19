@@ -19,12 +19,13 @@ export function ModernDatePicker({ value, onChange, disabled = false }: ModernDa
   const selectedDate = parseIso(value);
   const [open, setOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => {
-    const initial = selectedDate ?? new Date(2000, 0, 1);
+    const initial = selectedDate ?? new Date();
     return new Date(initial.getFullYear(), initial.getMonth(), 1);
   });
 
   useEffect(() => {
-    if (selectedDate) setVisibleMonth(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
+    const parsed = parseIso(value);
+    if (parsed) setVisibleMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
   }, [value]);
 
   const days = useMemo(() => {
@@ -51,8 +52,10 @@ export function ModernDatePicker({ value, onChange, disabled = false }: ModernDa
       <div className="modern-calendar-heading">
         <div><span className="modern-calendar-eyebrow">DATE OF BIRTH</span><strong>{monthLabel}</strong></div>
         <div className="modern-calendar-nav">
+          <button type="button" aria-label="Previous year" onClick={() => setVisibleMonth(current => new Date(current.getFullYear() - 1, current.getMonth(), 1))}>«</button>
           <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)}>‹</button>
           <button type="button" aria-label="Next month" onClick={() => changeMonth(1)}>›</button>
+          <button type="button" aria-label="Next year" onClick={() => setVisibleMonth(current => new Date(current.getFullYear() + 1, current.getMonth(), 1))}>»</button>
         </div>
       </div>
       <div className="modern-calendar-weekdays">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => <span key={day}>{day}</span>)}</div>
@@ -61,8 +64,11 @@ export function ModernDatePicker({ value, onChange, disabled = false }: ModernDa
           const iso = toIso(day);
           const isSelected = iso === value;
           const isCurrentMonth = day.getMonth() === visibleMonth.getMonth();
+          const today = new Date();
+          today.setHours(23, 59, 59, 999);
           const isToday = iso === toIso(new Date());
-          return <button key={iso} type="button" className={['modern-calendar-day', !isCurrentMonth ? 'outside' : '', isSelected ? 'selected' : '', isToday ? 'today' : ''].filter(Boolean).join(' ')} aria-pressed={isSelected} onClick={() => { onChange(iso); setOpen(false); }}>{day.getDate()}</button>;
+          const isFuture = day.getTime() > today.getTime();
+          return <button key={iso} type="button" disabled={isFuture} className={['modern-calendar-day', !isCurrentMonth ? 'outside' : '', isSelected ? 'selected' : '', isToday ? 'today' : ''].filter(Boolean).join(' ')} aria-pressed={isSelected} onClick={() => { onChange(iso); setOpen(false); }}>{day.getDate()}</button>;
         })}
       </div>
       <div className="modern-calendar-footer">
