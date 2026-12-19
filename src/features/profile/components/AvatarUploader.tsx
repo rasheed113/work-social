@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, PointerEvent } from 'react';
 import { supabase } from '../../../lib/supabase/client';
 import { updateAvatar } from '../api/updateAvatar';
 
@@ -26,7 +26,7 @@ export function AvatarUploader({ userId, avatarUrl, onUploaded }: AvatarUploader
     const dx = points[0].x - points[1].x; const dy = points[0].y - points[1].y;
     return Math.hypot(dx, dy);
   }
-  function handleCropPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+  function handleCropPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (!selectedFile || uploading) return;
     event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId);
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -37,7 +37,7 @@ export function AvatarUploader({ userId, avatarUrl, onUploaded }: AvatarUploader
       gestureRef.current = { mode: 'pan', x: event.clientX, y: event.clientY, distance: 0, zoom, offsetX, offsetY };
     }
   }
-  function handleCropPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+  function handleCropPointerMove(event: PointerEvent<HTMLDivElement>) {
     if (!pointersRef.current.has(event.pointerId) || !selectedFile) return;
     event.preventDefault();
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -55,7 +55,7 @@ export function AvatarUploader({ userId, avatarUrl, onUploaded }: AvatarUploader
       setOffsetY(clamp(gesture.offsetY + (event.clientY - gesture.y) / Math.max(1, maxY) * 100, -100, 100));
     }
   }
-  function handleCropPointerEnd(event: React.PointerEvent<HTMLDivElement>) {
+  function handleCropPointerEnd(event: PointerEvent<HTMLDivElement>) {
     pointersRef.current.delete(event.pointerId);
     const remaining = [...pointersRef.current.values()];
     if (remaining.length === 1) {
@@ -76,7 +76,7 @@ export function AvatarUploader({ userId, avatarUrl, onUploaded }: AvatarUploader
     const image = new Image(); const sourceUrl = URL.createObjectURL(file);
     try {
       image.src = sourceUrl; await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Unable to read selected image.')); });
-      const sourceSize = Math.min(image.naturalWidth, image.naturalHeight); const scale = (CROP_SIZE / sourceSize) / zoom;
+      const sourceSize = Math.min(image.naturalWidth, image.naturalHeight); const scale = (CROP_SIZE / sourceSize) * zoom;
       const drawWidth = image.naturalWidth * scale; const drawHeight = image.naturalHeight * scale; const canvas = document.createElement('canvas'); canvas.width = CROP_SIZE; canvas.height = CROP_SIZE;
       const context = canvas.getContext('2d'); if (!context) throw new Error('Image adjustment is not supported by this browser.');
       const maxX = Math.max(0, (drawWidth - CROP_SIZE) / 2); const maxY = Math.max(0, (drawHeight - CROP_SIZE) / 2);
