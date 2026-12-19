@@ -16,6 +16,9 @@
 .ws-page-loader-eyebrow{position:relative;font-size:10px;font-weight:700;letter-spacing:.22em;color:#DBEAFE}
 .ws-page-loader-title{position:relative;margin:12px 0 0;font-size:clamp(29px,8vw,36px);line-height:1.08;letter-spacing:-.055em;font-weight:750;color:#fff;text-shadow:0 3px 18px rgba(9,30,78,.2)}
 .ws-page-loader-copy{position:relative;margin:12px auto 0;max-width:285px;color:rgba(239,246,255,.86);font-size:12px;line-height:1.6}
+.ws-page-loader-install{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin:18px auto 0;padding:0 20px;border:1px solid rgba(255,255,255,.78);border-radius:999px;background:#fff;color:#1D4ED8;font:inherit;font-size:13px;font-weight:750;box-shadow:0 9px 24px rgba(7,25,75,.2);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.ws-page-loader-install:active{transform:scale(.97);box-shadow:0 4px 12px rgba(7,25,75,.18)}
+.ws-page-loader-install span{font-size:18px;line-height:1}
 .ws-page-loader-progress{position:relative;width:min(190px,70%);height:3px;margin:25px auto 0;border-radius:99px;background:rgba(219,234,254,.24);overflow:hidden}
 .ws-page-loader-progress span{display:block;width:42%;height:100%;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.25),#fff);box-shadow:0 0 12px rgba(255,255,255,.65);animation:wsLoaderProgress 1.65s ease-in-out infinite}
 .ws-page-loader-status{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:15px;color:#DBEAFE;font-size:10px;font-weight:600;letter-spacing:.035em}
@@ -30,4 +33,4 @@
 @keyframes wsLoaderLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes wsLoaderProgress{0%{transform:translateX(-120%)}100%{transform:translateX(340%)}}
 @media(max-width:480px){.ws-page-loader{padding:18px}.ws-page-loader-card{padding:30px 18px 26px;border-radius:26px}.ws-page-loader-mark-wrap{width:136px;height:136px;margin-bottom:24px}.ws-page-loader-mark{width:82px;height:82px;border-radius:24px}.ws-page-loader-copy{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.ws-page-loader-card,.ws-page-loader-mark-wrap,.ws-page-loader-mark,.ws-page-loader-status i,.ws-page-loader-core-glow,.ws-loader-ambient-one,.ws-loader-ambient-two,.ws-page-loader-orbit,.ws-page-loader-progress span{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.ws-page-loader-card,.ws-page-loader-mark-wrap,.ws-page-loader-mark,.ws-page-loader-status i,.ws-page-loader-core-glow,.ws-loader-ambient-one,.ws-loader-ambient-two,.ws-page-loader-orbit,.ws-page-loader-progress span{animation:none!important}.ws-page-loader-install{transition:none}}
