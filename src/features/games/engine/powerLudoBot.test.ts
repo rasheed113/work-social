@@ -10,7 +10,7 @@ const openingChoice = chooseBotMove(opening);
 assert.deepEqual(openingChoice, { tokenId: 0, score: 50, reason: 'open-token' });
 
 const afterOpen = moveToken(opening, openingChoice!.tokenId).state;
-const botTurn = { ...afterOpen, currentPlayer: 1, turnNumber: 2, phase: 'move' as const, dice: 4 };
+const botTurn = { ...afterOpen, players: afterOpen.players.map((player, index) => index === 1 ? { ...player, tokens: player.tokens.map((token, tokenIndex) => tokenIndex === 0 ? { ...token, progress: 10 } : token) } : player), currentPlayer: 1, turnNumber: 2, phase: 'move' as const, dice: 4 };
 const moveChoice = chooseBotMove(botTurn);
 assert.ok(moveChoice);
 assert.equal(moveChoice?.tokenId, 0);
