@@ -133,17 +133,21 @@ self.addEventListener('fetch', (event) => {
   <p>The page request failed. Your internet connection may still be available. Work Social will retry automatically when the connection returns.</p>
   <button type="button" onclick="location.reload()">Try again</button>
   <script>
-    window.addEventListener('online', () => location.reload());
     let attempts = 0;
-    const retry = () => {
+    const retry = async () => {
       if (document.visibilityState !== 'visible' || attempts >= 5) return;
       attempts += 1;
-      setTimeout(() => location.reload(), Math.min(1000 * (2 ** attempts), 10000));
+      try {
+        const response = await fetch(location.href, { cache: 'no-store' });
+        if (response.ok) { location.reload(); return; }
+      } catch { /* Keep the fallback visible and retry without a reload loop. */ }
+      setTimeout(retry, Math.min(1000 * (2 ** attempts), 10000));
     };
+    window.addEventListener('online', retry);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') location.reload();
-    }, { once: true });
-    retry();
+      if (document.visibilityState === 'visible') void retry();
+    });
+    void retry();
   </script>
 </body>
 </html>`,
