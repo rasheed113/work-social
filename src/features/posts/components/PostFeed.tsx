@@ -102,7 +102,9 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
       supabase.from('hidden_posts').select('post_id').eq('profile_id', profileId),
     ]);
     if (loadError) { setError(loadError.message); return; }
-    if (hiddenError) { setError(hiddenError.message); return; }
+    const hiddenTableNotReady = hiddenError && (hiddenError.code === '42P01' || hiddenError.code === 'PGRST205');
+    if (hiddenError && !hiddenTableNotReady) { setError(hiddenError.message); return; }
+    // Keep the feed usable on Preview while the separately approved schema migration is pending.
     const hiddenIds = new Set((hiddenRows ?? []).map((row: { post_id: string }) => row.post_id));
     const items = (data ?? []).filter((post: any) => !hiddenIds.has(post.id));
     setPosts(items);
