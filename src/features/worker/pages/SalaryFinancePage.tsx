@@ -1,4 +1,5 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
+import { WSDatePicker } from '../../../shared/ui/WSDatePicker';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../../app/Router';
 import { addSalaryFinanceRecord, getFinalizedSalaryTotals, getSalaryMonthAllowanceTotal, getSalaryMonthSummary, getSalaryPolicy, listSalaryFinanceRecords, type SalaryFinanceRecord, type SalaryFinanceRecordType } from '../api/salary';
