@@ -4,6 +4,36 @@ export type PowerInventory = { doubleDice: number; bonusDice: number; shields: n
 export type TokenState = { id: number; progress: number; shieldedUntilTurn: number | null };
 export type PlayerState = { id: string; color: LudoColor; team: LudoTeam; tokens: TokenState[]; powers: PowerInventory };
 export type LudoMode = 'two-player' | 'four-player';
+export type LudoMatchFormat = 'free-for-all' | 'team-2v2';
+
+export const LUDO_BET_OPTIONS = [3_800, 50_000, 100_000, 200_000] as const;
+export const DEFAULT_LUDO_BET = 50_000;
+export const KILL_BONUS_COINS = 10_000;
+export const SECOND_PLACE_REWARD = 50_000;
+export const THIRD_PLACE_REWARD = 25_000;
+
+export type LudoPayout = { playerId: string; place: 1 | 2 | 3; coins: number };
+
+export function isValidLudoBet(amount: number): amount is (typeof LUDO_BET_OPTIONS)[number] {
+  return LUDO_BET_OPTIONS.some(option => option === amount);
+}
+
+export function addKillBonusToPot(currentPot: number): number {
+  if (!Number.isSafeInteger(currentPot) || currentPot < 0) throw new Error('Invalid Ludo prize pot.');
+  return currentPot + KILL_BONUS_COINS;
+}
+
+export function calculateFreeForAllPayouts(finishOrder: string[], totalPot: number): LudoPayout[] {
+  if (finishOrder.length < 2 || finishOrder.length > 4 || new Set(finishOrder).size !== finishOrder.length || finishOrder.some(id => !id.trim())) {
+    throw new Error('Finish order must contain two to four unique players.');
+  }
+  if (!Number.isSafeInteger(totalPot) || totalPot < 0) throw new Error('Invalid Ludo prize pot.');
+  return finishOrder.slice(0, 3).map((playerId, index) => ({
+    playerId,
+    place: (index + 1) as 1 | 2 | 3,
+    coins: index === 0 ? totalPot : index === 1 ? SECOND_PLACE_REWARD : THIRD_PLACE_REWARD,
+  }));
+}
 export type LudoState = {
   mode: LudoMode;
   players: PlayerState[];
@@ -20,8 +50,6 @@ export type MoveResult = { state: LudoState; legalTokenIds: number[]; extraTurn:
 export const TRACK_LENGTH = 52;
 export const HOME_LENGTH = 6;
 export const FINISHED_PROGRESS = TRACK_LENGTH + HOME_LENGTH;
-export const ENTRY_FEE = 200_000;
-export const WIN_REWARD = 380_000;
 export const START_OFFSET: Record<LudoColor, number> = { green: 0, blue: 13, red: 26, yellow: 39 };
 export const SAFE_TRACK_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 
