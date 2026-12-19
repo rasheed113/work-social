@@ -6,22 +6,14 @@ import { LoginForm } from '../features/auth/components/LoginForm';
 import { SignupForm } from '../features/auth/components/SignupForm';
 import { WorkSocialAiAssistant } from '../features/ai/components/WorkSocialAiAssistantWithMode';
 import { MovableAiLauncher } from '../features/ai/components/MovableAiLauncher';
-import { accountModePath, getSavedAccountMode, saveAccountMode } from '../features/account/accountModePersistence';
+import { getSavedAccountMode, saveAccountMode } from '../features/account/accountModePersistence';
 type WorkAccountMode = 'salary_person' | 'contract' | 'contractor';
-import { Router, navigate } from './Router';
+import { Router } from './Router';
 import { WorkSocialPremiumLoader } from './components/WorkSocialPremiumLoader';
 import { getUserFacingErrorMessage } from '../lib/errors/userFacingError';
 
 const AUTH_INIT_TIMEOUT_MS = 8000;
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> { return Promise.race([promise, new Promise<T>((_, reject) => { window.setTimeout(() => reject(new Error(message)), timeoutMs); })]); }
-
-async function restoreLastAccountMode(profileId: string) {
-  const mode = await getSavedAccountMode(profileId);
-  if (!mode) return;
-  const target = accountModePath(mode);
-  if (target === '/' || window.location.pathname !== '/') return;
-  navigate(target);
-}
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -79,12 +71,11 @@ export function App() {
         }
         const { data, error } = await withTimeout(getSession(), AUTH_INIT_TIMEOUT_MS, 'Authentication initialization timed out. The app will continue and retry in the background.');
         if (!active) return; if (error) setAuthError(getUserFacingErrorMessage(error, 'We could not restore your session. Please sign in again.')); setSession(data.session);
-        if (data.session) window.setTimeout(() => restoreLastAccountMode(data.session!.user.id), 0);
       } catch (error) { if (active) setAuthError(getUserFacingErrorMessage(error, 'Authentication could not be initialized. Please try again.')); }
       finally { if (active) setInitializing(false); }
     }
     void initializeAuth();
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => { if (active) { setSession(nextSession); setAuthError(null); if (nextSession) window.setTimeout(() => restoreLastAccountMode(nextSession.user.id), 0); } });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => { if (active) { setSession(nextSession); setAuthError(null); } });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
   if (initializing) return <WorkSocialPremiumLoader title="Opening Work Social" message="Checking your secure session and preparing your workspace." status="Securing your workspace" />;
