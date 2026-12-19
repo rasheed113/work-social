@@ -5,14 +5,15 @@ import { accountModePath, getLastAccountMode, setLastAccountMode, type AccountMo
 import { getRegisteredAccounts, registerAccount, type RegisteredAccount } from '../../features/account/accountSessionRegistry';
 
 interface GlobalModuleMenuProps { onNavigate: (path: string) => void; }
-type ModuleId = 'social' | 'work' | 'expense' | 'diary';
+type ModuleId = 'social' | 'work' | 'expense' | 'diary' | 'games';
 const modules: Array<{ id: ModuleId; label: string; path: string }> = [
-  { id: 'social', label: 'Social Media', path: '/' },
+  { id: 'social', label: 'Social', path: '/' },
   { id: 'work', label: 'Work', path: '/work' },
-  { id: 'expense', label: 'Expense Manager', path: '/expense-manager' },
+  { id: 'expense', label: 'Finance Manager', path: '/expense-manager' },
   { id: 'diary', label: 'Personal Diary', path: '/work/diary' },
+  { id: 'games', label: 'Games', path: '/games' },
 ];
-function activeModule(pathname: string): ModuleId { if (pathname.startsWith('/expense-manager')) return 'expense'; if (pathname === '/work/diary') return 'diary'; if (pathname.startsWith('/work')) return 'work'; return 'social'; }
+function activeModule(pathname: string): ModuleId { if (pathname === '/games' || pathname.startsWith('/games/')) return 'games'; if (pathname.startsWith('/expense-manager')) return 'expense'; if (pathname === '/work/diary') return 'diary'; if (pathname.startsWith('/work')) return 'work'; return 'social'; }
 function modeFromPath(pathname: string): AccountMode | null { if (pathname.startsWith('/work/contractor')) return 'contractor'; if (pathname.startsWith('/work')) return null; return 'social'; }
 function nameOf(account: RegisteredAccount) { return account.displayName.trim() || account.email.split('@')[0] || 'Work Social account'; }
 
