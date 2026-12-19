@@ -101,7 +101,14 @@ export function rollDice(state: LudoState, forcedValue?: number): LudoState {
 
 function advanceTurn(state: LudoState): LudoState {
   const current = state.players[state.currentPlayer];
-  const nextIndex = (state.currentPlayer + 1) % state.players.length;
+  let nextIndex = (state.currentPlayer + 1) % state.players.length;
+  for (let offset = 0; offset < state.players.length; offset++) {
+    const candidate = (state.currentPlayer + 1 + offset) % state.players.length;
+    if (!state.players[candidate].tokens.every(token => token.progress === FINISHED_PROGRESS)) {
+      nextIndex = candidate;
+      break;
+    }
+  }
   const nextTurn = state.turnNumber + 1;
   const players = state.players.map(player => ({
     ...player,
@@ -139,13 +146,16 @@ export function moveToken(state: LudoState, tokenId: number): MoveResult {
   const actualProgress = blockedByShield ? token.progress : progress;
   players[state.currentPlayer].tokens = players[state.currentPlayer].tokens.map(item => item.id === tokenId
     ? { ...item, progress: actualProgress, shieldedUntilTurn: item.shieldedUntilTurn } : item);
-  const finished = players[state.currentPlayer].tokens.every(item => item.progress === FINISHED_PROGRESS);
+  const playerFinished = players[state.currentPlayer].tokens.every(item => item.progress === FINISHED_PROGRESS);
+  const teamFinished = state.matchFormat === 'team-2v2'
+    && players.filter(player => player.team === current.team).every(player => player.tokens.every(item => item.progress === FINISHED_PROGRESS));
+  const finished = state.matchFormat === 'team-2v2' ? teamFinished : playerFinished;
   const nextState: LudoState = {
     ...state, players, dice: null, phase: finished ? 'finished' : 'roll',
     winner: finished ? (state.mode === 'two-player' || state.matchFormat === 'free-for-all' ? current.color : current.team) : null,
     lastAction: blockedByShield ? current.color + ' attack blocked by shield' : current.color + ' token ' + tokenId + ' moved',
   };
-  const extraTurn = !blockedByShield && (state.dice === 6 || captured.length > 0 || progress === FINISHED_PROGRESS);
+  const extraTurn = !blockedByShield && !playerFinished && (state.dice === 6 || captured.length > 0 || progress === FINISHED_PROGRESS);
   const collected = null;
   if (nextState.phase !== 'finished' && extraTurn) {
     return { state: { ...nextState, phase: 'roll', lastAction: nextState.lastAction + ' · extra turn' }, legalTokenIds: [], extraTurn: true, captured, collected };
