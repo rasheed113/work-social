@@ -32,7 +32,7 @@ assert.equal(blockedAttack.state.players[1].tokens[0].shieldedUntilTurn, null, '
 assert.equal(blockedAttack.extraTurn, false, 'shield collision does not grant an extra turn');
 console.log('Power Ludo shield collision tests passed');
 
-const teamWinBase = createLudoGame('four-player', ['green-human','blue-bot','red-bot','yellow-bot'], 'team-2v2');
+const teamWinBase = createLudoGame('four-player', ['green-human','red-bot','blue-bot','yellow-bot'], 'team-2v2');
 const teamWinState = {
   ...teamWinBase,
   phase: 'move' as const,
@@ -49,7 +49,7 @@ const teamWon = moveToken(teamWinState, 0).state;
 assert.equal(teamWon.phase, 'finished', '2V2 ends only when both teammates finish all four tokens');
 assert.equal(teamWon.winner, 'A');
 
-const skipFinishedBase = createLudoGame('four-player', ['green-human','blue-bot','red-bot','yellow-bot'], 'team-2v2');
+const skipFinishedBase = createLudoGame('four-player', ['green-human','red-bot','blue-bot','yellow-bot'], 'team-2v2');
 const skipFinishedState = {
   ...skipFinishedBase,
   phase: 'move' as const,
@@ -67,7 +67,7 @@ assert.equal(afterFinishedSeat.currentPlayer, 2, 'finished teammate seat is skip
 
 
 const four = createLudoGame('four-player', ['g', 'b', 'r', 'y']);
-assert.deepEqual(four.players.map(p => p.team), ['A', 'B', 'A', 'B']);
+assert.deepEqual(four.players.map(p => p.team), ['A', 'A', 'B', 'B']);
 assert.throws(() => createLudoGame('four-player', ['one', 'two']), /does not match/);
 const firstSix = moveToken(rollDice(two, 6), 0).state;
 const secondSix = moveToken(rollDice(firstSix, 6), 0).state;
@@ -94,7 +94,7 @@ assert.throws(() => calculateFreeForAllPayouts(['same', 'same'], 100_000), /uniq
 assert.throws(() => calculateFreeForAllPayouts(['a', 'b'], -1), /Invalid Ludo prize pot/);
 console.log('Power Ludo bet and payout tests passed');
 
-const teamGame = createLudoGame('four-player', ['g', 'b', 'r', 'y'], 'team-2v2');
+const teamGame = createLudoGame('four-player', ['g', 'r', 'b', 'y'], 'team-2v2');
 assert.equal(teamGame.matchFormat, 'team-2v2');
 assert.equal(four.matchFormat, 'free-for-all');
 assert.throws(() => createLudoGame('two-player', ['p1', 'p2'], 'team-2v2'), /Two-player games use Free-for-All/);
@@ -109,13 +109,13 @@ assert.equal(canJoinClassic2v2PaidMatch(-1), false);
 assert.equal(canJoinClassic2v2PaidMatch(25_000.5), false);
 assert.deepEqual(calculateClassic2v2Settlement([
   { playerId: 'green', team: 'A' },
-  { playerId: 'blue', team: 'B' },
-  { playerId: 'red', team: 'A' },
+  { playerId: 'blue', team: 'A' },
+  { playerId: 'red', team: 'B' },
   { playerId: 'yellow', team: 'B' },
 ], 'A'), [
   { playerId: 'green', team: 'A', deltaCoins: 25_000 },
-  { playerId: 'blue', team: 'B', deltaCoins: -25_000 },
-  { playerId: 'red', team: 'A', deltaCoins: 25_000 },
+  { playerId: 'blue', team: 'A', deltaCoins: 25_000 },
+  { playerId: 'red', team: 'B', deltaCoins: -25_000 },
   { playerId: 'yellow', team: 'B', deltaCoins: -25_000 },
 ]);
 assert.throws(() => calculateClassic2v2Settlement([
