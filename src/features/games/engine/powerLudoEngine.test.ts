@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { absoluteTrackCell, activatePower, addKillBonusToPot, calculateFreeForAllPayouts, createLudoGame, DEFAULT_LUDO_BET, FINISHED_PROGRESS, isValidLudoBet, legalTokenIds, LUDO_BET_OPTIONS, moveToken, rollDice } from './powerLudoEngine';
+import { absoluteTrackCell, activatePower, addKillBonusToPot, calculateFreeForAllPayouts, createLudoGame, DEFAULT_LUDO_BET, FINISHED_PROGRESS, isValidLudoBet, legalTokenIds, LUDO_BET_OPTIONS, moveToken, rollDice, START_OFFSET, TRACK_DIRECTION } from './powerLudoEngine';
+
+for (const color of ['green', 'blue', 'red', 'yellow'] as const) {
+  assert.equal(TRACK_DIRECTION[color], -1, color + ' must move in the shared right-to-left track direction');
+  assert.equal(absoluteTrackCell(color, 1), (START_OFFSET[color] + 51) % 52, color + ' next cell must follow the shared direction');
+}
 
 const two = createLudoGame('two-player', ['p1', 'p2']);
 assert.equal(two.players.length, 2);
@@ -18,7 +23,7 @@ assert.equal(shielded.players[0].tokens[0].shieldedUntilTurn, 2);
 assert.equal(shielded.players[0].powers.shields, 0);
 
 const shieldTargetCell = absoluteTrackCell('green', 3)!;
-const redShieldProgress = (shieldTargetCell - 39 + 52) % 52;
+const redShieldProgress = (START_OFFSET.red - shieldTargetCell + 52) % 52;
 const shieldCollision: typeof two = {
   ...two,
   phase: 'move',
