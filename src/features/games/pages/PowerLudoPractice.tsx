@@ -23,7 +23,8 @@ const TRACK: Array<[number, number]> = [
 const COLORS: Record<LudoColor, string> = { green:'#16A34A', blue:'#2563EB', red:'#DC2626', yellow:'#EAB308' };
 const HOME: Record<LudoColor, [number,number]> = { green:[2.5,11.5], red:[11.5,2.5], blue:[11.5,11.5], yellow:[2.5,2.5] };
 const START: Record<LudoColor, number> = { green:13, blue:26, red:39, yellow:0 };
-const DIRECTION: Record<LudoColor, number> = { green:-1, blue:1, red:1, yellow:1 };
+// Keep the board animation aligned with the engine: every color moves counter-clockwise.
+const DIRECTION: Record<LudoColor, number> = { green:-1, blue:-1, red:-1, yellow:-1 };
 const xy = (cell:number):[number,number] => [40 + TRACK[cell][0]*37.14,40 + TRACK[cell][1]*37.14];
 
 function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number,number] {
