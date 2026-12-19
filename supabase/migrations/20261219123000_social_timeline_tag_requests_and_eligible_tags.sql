@@ -178,7 +178,13 @@ grant select on public.post_timeline_tag_requests to authenticated;
 drop policy if exists post_timeline_tag_requests_read_accepted_own on public.post_timeline_tag_requests;
 create policy post_timeline_tag_requests_read_accepted_own
   on public.post_timeline_tag_requests for select to authenticated
-  using (requester_profile_id = (select auth.uid()) and status = 'accepted');
+  using (
+    status = 'accepted'
+    and exists (
+      select 1 from public.posts p
+      where p.id = post_timeline_tag_requests.post_id
+    )
+  );
 
 alter table public.notifications drop constraint if exists notifications_type_check;
 alter table public.notifications add constraint notifications_type_check check (type = any (array[
