@@ -8,6 +8,8 @@ import {
   rollDice,
   type LudoState,
   type LudoColor,
+  type LudoMode,
+  type LudoMatchFormat,
 } from '../engine/powerLudoEngine';
 import { chooseBotMove } from '../engine/powerLudoBot';
 
@@ -39,14 +41,18 @@ function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number
   return [40+x*37.14,40+y*37.14];
 }
 
-export function PowerLudoPractice({ onExit }: { onExit:()=>void }) {
-  const [game,setGame]=useState<LudoState>(()=>createLudoGame('two-player',['You','Bot']));
+type Props = { mode:LudoMode; matchFormat:LudoMatchFormat; onExit:()=>void };
+
+export function PowerLudoPractice({ mode, matchFormat, onExit }: Props) {
+  const playerIds = mode === 'two-player' ? ['You','Bot 2'] : ['You','Bot 2','Bot 3','Bot 4'];
+  const [game,setGame]=useState<LudoState>(()=>createLudoGame(mode,playerIds,matchFormat));
   const [message,setMessage]=useState('Your turn. Roll the dice.');
   const [busy,setBusy]=useState(false);
   const current=game.players[game.currentPlayer];
   const humanTurn=current.id==='You';
   const legal=useMemo(()=>game.phase==='move'&&game.dice!==null?legalTokenIds(game,game.dice):[],[game]);
   const allTokens=game.players.flatMap(player=>player.tokens.map(token=>({player,token})));
+  const modeLabel = matchFormat === 'team-2v2' ? '2V2 Team Practice' : mode === 'two-player' ? '2P Practice' : '4P Free-for-All Practice';
 
   useEffect(()=>{
     if(humanTurn||game.phase==='finished') return;
@@ -59,14 +65,14 @@ export function PowerLudoPractice({ onExit }: { onExit:()=>void }) {
           if(choice){
             const moved=moveToken(rolled,choice.tokenId);
             setGame(moved.state);
-            setMessage('Bot rolled '+rolled.dice+' and chose '+choice.reason+'.');
-          } else { setGame(rolled); setMessage('Bot rolled '+rolled.dice+'.'); }
+            setMessage(current.id+' rolled '+rolled.dice+' and chose '+choice.reason+'.');
+          } else { setGame(rolled); setMessage(current.id+' rolled '+rolled.dice+'.'); }
         } else { setGame(rolled); setMessage(rolled.lastAction); }
       } catch { setMessage('Bot turn could not be completed.'); }
       setBusy(false);
-    },850);
+    },700);
     return ()=>window.clearTimeout(timer);
-  },[game,humanTurn]);
+  },[game,humanTurn,current.id]);
 
   const roll=()=>{
     if(!humanTurn||game.phase!=='roll'||busy) return;
@@ -81,22 +87,22 @@ export function PowerLudoPractice({ onExit }: { onExit:()=>void }) {
     try {
       const result=moveToken(game,tokenId);
       setGame(result.state);
-      setMessage(result.captured.length?'You captured an opponent token!':result.extraTurn?'Extra turn — roll again.':result.state.phase==='finished'?'You won the match!':'Token moved.');
+      setMessage(result.captured.length?'You captured an opponent token!':result.extraTurn?'Extra turn — roll again.':result.state.phase==='finished'?'You won the match!':result.state.winner?'Your team won!':'Token moved.');
     } catch { setMessage('That token cannot move.'); }
   };
 
   return <section style={{marginTop:18,padding:14,border:'1px solid #DBEAFE',borderRadius:16,background:'#F8FAFF'}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,marginBottom:10}}>
-      <div><strong style={{fontSize:16}}>Power Ludo · Practice</strong><p style={{margin:'3px 0 0',fontSize:11,color:'#64748B'}}>You vs Bot · No coins used</p></div>
+      <div><strong style={{fontSize:16}}>Power Ludo · {modeLabel}</strong><p style={{margin:'3px 0 0',fontSize:11,color:'#64748B'}}>You vs {mode==='two-player'?'1 bot':'3 bots'} · No coins used</p></div>
       <button type="button" onClick={onExit} style={{border:'1px solid #D1D5DB',borderRadius:8,padding:'8px 11px',background:'#fff',fontWeight:700}}>Exit</button>
     </div>
-    <div style={{display:'flex',justifyContent:'space-between',gap:8,marginBottom:10}}>
-      {game.players.map(p=><div key={p.id} style={{display:'flex',alignItems:'center',gap:6,fontSize:12,fontWeight:800,color:COLORS[p.color]}}><span style={{width:9,height:9,borderRadius:99,background:COLORS[p.color]}}/>{p.id}{game.currentPlayer===game.players.indexOf(p)?' · Turn':''}</div>)}
+    <div style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:8,marginBottom:10}}>
+      {game.players.map((p,index)=><div key={p.id} style={{display:'flex',alignItems:'center',gap:6,fontSize:11,fontWeight:800,color:COLORS[p.color]}}><span style={{width:9,height:9,borderRadius:99,background:COLORS[p.color]}}/>{p.id}{game.currentPlayer===index?' · Turn':''}{matchFormat==='team-2v2'?' · Team '+p.team:''}</div>)}
     </div>
-    <svg viewBox="0 0 600 600" role="img" aria-label="Power Ludo board with green and red player tokens" style={{display:'block',width:'100%',maxWidth:560,margin:'0 auto',borderRadius:12,background:'#F1F5F9',border:'1px solid #CBD5E1'}}>
+    <svg viewBox="0 0 600 600" role="img" aria-label={modeLabel+' board'} style={{display:'block',width:'100%',maxWidth:560,margin:'0 auto',borderRadius:12,background:'#F1F5F9',border:'1px solid #CBD5E1'}}>
       <rect x="20" y="20" width="224" height="224" rx="20" fill="#DCFCE7"/><rect x="356" y="20" width="224" height="224" rx="20" fill="#DBEAFE"/>
       <rect x="356" y="356" width="224" height="224" rx="20" fill="#FEE2E2"/><rect x="20" y="356" width="224" height="224" rx="20" fill="#FEF9C3"/>
-      {TRACK.map(([gx,gy],i)=>{const [x,y]=xy(i);const safe=[0,8,13,21,26,34,39,47].includes(i);return <rect key={i} x={x-16} y={y-16} width="32" height="32" rx="5" fill={safe?'#E0E7FF':'#FFFFFF'} stroke="#CBD5E1" strokeWidth="1.5"/>;})}
+      {TRACK.map((_,i)=>{const [x,y]=xy(i);const safe=[0,8,13,21,26,34,39,47].includes(i);return <rect key={i} x={x-16} y={y-16} width="32" height="32" rx="5" fill={safe?'#E0E7FF':'#FFFFFF'} stroke="#CBD5E1" strokeWidth="1.5"/>;})}
       <path d="M244 244 L356 244 L356 356 L244 356 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2"/>
       <path d="M244 244 L300 300 L244 356 Z" fill="#16A34A"/><path d="M244 244 L356 244 L300 300 Z" fill="#DC2626"/>
       <path d="M356 244 L356 356 L300 300 Z" fill="#2563EB"/><path d="M244 356 L356 356 L300 300 Z" fill="#EAB308"/>
@@ -108,6 +114,6 @@ export function PowerLudoPractice({ onExit }: { onExit:()=>void }) {
       <button type="button" onClick={roll} disabled={!humanTurn||game.phase!=='roll'||busy} style={{minWidth:104,minHeight:46,border:0,borderRadius:10,background:!humanTurn||game.phase!=='roll'||busy?'#94A3B8':'#2563EB',color:'#fff',fontSize:15,fontWeight:900,cursor:!humanTurn||game.phase!=='roll'||busy?'not-allowed':'pointer'}}>{busy?'Bot…':game.phase==='finished'?'Finished':'🎲 Roll'}</button>
     </div>
     {game.phase==='move'&&humanTurn&&<p style={{margin:'9px 0 0',fontSize:11,color:'#1D4ED8'}}>Choose a highlighted token on the board to move it.</p>}
-    <p style={{margin:'10px 0 0',fontSize:10,lineHeight:1.5,color:'#64748B'}}>Practice mode is local to this device. Online matchmaking, server-authoritative dice, multiplayer sync and coin settlement are not enabled yet.</p>
+    <p style={{margin:'10px 0 0',fontSize:10,lineHeight:1.5,color:'#64748B'}}>Local practice only. Bots run in this browser and this board does not represent online multiplayer. No coins are deducted and no wallet transaction is created. Online matchmaking, server-authoritative dice and secure settlement are not enabled.</p>
   </section>;
 }
