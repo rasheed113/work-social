@@ -41,9 +41,9 @@ function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number
   return [40+x*37.14,40+y*37.14];
 }
 
-type Props = { mode:LudoMode; matchFormat:LudoMatchFormat; onExit:()=>void };
+type Props = { mode:LudoMode; matchFormat:LudoMatchFormat; onExit:()=>void; gameTitle?: string };
 
-export function PowerLudoPractice({ mode, matchFormat, onExit }: Props) {
+export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Power Ludo' }: Props) {
   const playerIds = mode === 'two-player' ? ['You','Bot 2'] : ['You','Bot 2','Bot 3','Bot 4'];
   const [game,setGame]=useState<LudoState>(()=>createLudoGame(mode,playerIds,matchFormat));
   const [message,setMessage]=useState('Your turn. Roll the dice.');
@@ -93,7 +93,7 @@ export function PowerLudoPractice({ mode, matchFormat, onExit }: Props) {
 
   return <section style={{marginTop:18,padding:14,border:'1px solid #DBEAFE',borderRadius:16,background:'#F8FAFF'}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,marginBottom:10}}>
-      <div><strong style={{fontSize:16}}>Power Ludo · {modeLabel}</strong><p style={{margin:'3px 0 0',fontSize:11,color:'#64748B'}}>You vs {mode==='two-player'?'1 bot':'3 bots'} · No coins used</p></div>
+      <div><strong style={{fontSize:16}}>{gameTitle} · {modeLabel}</strong><p style={{margin:'3px 0 0',fontSize:11,color:'#64748B'}}>You vs {mode==='two-player'?'1 bot':'3 bots'} · No coins used</p></div>
       <button type="button" onClick={onExit} style={{border:'1px solid #D1D5DB',borderRadius:8,padding:'8px 11px',background:'#fff',fontWeight:700}}>Exit</button>
     </div>
     <div style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:8,marginBottom:10}}>
