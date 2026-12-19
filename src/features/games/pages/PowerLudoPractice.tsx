@@ -23,16 +23,17 @@ const TRACK: Array<[number, number]> = [
 const COLORS: Record<LudoColor, string> = { green:'#16A34A', blue:'#2563EB', red:'#DC2626', yellow:'#EAB308' };
 const HOME: Record<LudoColor, [number,number]> = { green:[2.5,11.5], red:[11.5,2.5], blue:[11.5,11.5], yellow:[2.5,2.5] };
 const START: Record<LudoColor, number> = { green:13, blue:26, red:39, yellow:0 };
+const DIRECTION: Record<LudoColor, number> = { green:-1, blue:1, red:1, yellow:1 };
 const xy = (cell:number):[number,number] => [40 + TRACK[cell][0]*37.14,40 + TRACK[cell][1]*37.14];
 
 function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number,number] {
   const [hx,hy]=HOME[color];
   if(progress < 0) return [40+hx*37.14+(tokenId%2?17:-17),40+hy*37.14+(tokenId>1?17:-17)];
   if(progress === FINISHED_PROGRESS) return [300+(tokenId%2?8:-8),300+(tokenId>1?8:-8)];
-  if(progress < 52) return xy((START[color]+progress)%52);
+  if(progress < 52) return xy((START[color]+DIRECTION[color]*progress+52*2)%52);
   const lane=progress-52;
   const lanes:Record<LudoColor,Array<[number,number]>>={
-    green:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+    green:[[4,8],[5,8],[6,8],[7,8],[8,8],[9,8]],
     blue:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
     red:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],
     yellow:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
