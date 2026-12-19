@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { activatePower, createLudoGame, legalTokenIds, moveToken, rollDice } from './powerLudoEngine';
+import { activatePower, addKillBonusToPot, calculateFreeForAllPayouts, createLudoGame, DEFAULT_LUDO_BET, isValidLudoBet, legalTokenIds, LUDO_BET_OPTIONS, moveToken, rollDice } from './powerLudoEngine';
 
 const two = createLudoGame('two-player', ['p1', 'p2']);
 assert.equal(two.players.length, 2);
@@ -25,3 +25,21 @@ const tripleSix = rollDice(secondSix, 6);
 assert.equal(tripleSix.currentPlayer, 1);
 assert.equal(tripleSix.phase, 'roll');
 console.log('Power Ludo engine tests passed');
+
+assert.deepEqual(LUDO_BET_OPTIONS, [3_800, 50_000, 100_000, 200_000]);
+assert.equal(DEFAULT_LUDO_BET, 50_000);
+assert.equal(isValidLudoBet(50_000), true);
+assert.equal(isValidLudoBet(38_000), false);
+assert.equal(addKillBonusToPot(100_000), 110_000);
+assert.deepEqual(calculateFreeForAllPayouts(['winner', 'second'], 210_000), [
+  { playerId: 'winner', place: 1, coins: 210_000 },
+  { playerId: 'second', place: 2, coins: 50_000 },
+]);
+assert.deepEqual(calculateFreeForAllPayouts(['first', 'second', 'third', 'fourth'], 240_000), [
+  { playerId: 'first', place: 1, coins: 240_000 },
+  { playerId: 'second', place: 2, coins: 50_000 },
+  { playerId: 'third', place: 3, coins: 25_000 },
+]);
+assert.throws(() => calculateFreeForAllPayouts(['same', 'same'], 100_000), /unique players/);
+assert.throws(() => calculateFreeForAllPayouts(['a', 'b'], -1), /Invalid Ludo prize pot/);
+console.log('Power Ludo bet and payout tests passed');
