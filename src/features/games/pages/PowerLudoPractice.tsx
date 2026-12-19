@@ -33,7 +33,7 @@ function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number
   if(progress < 52) return xy((START[color]+DIRECTION[color]*progress+52*2)%52);
   const lane=progress-52;
   const lanes:Record<LudoColor,Array<[number,number]>>={
-    green:[[4,8],[5,8],[6,8],[7,8],[8,8],[9,8]],
+    green:[[4,8],[5,8],[6,8],[7,8],[8,8],[7,7]],
     blue:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
     red:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],
     yellow:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
