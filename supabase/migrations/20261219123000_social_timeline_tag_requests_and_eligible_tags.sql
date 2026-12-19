@@ -179,7 +179,8 @@ drop policy if exists post_timeline_tag_requests_read_accepted_own on public.pos
 create policy post_timeline_tag_requests_read_accepted_own
   on public.post_timeline_tag_requests for select to authenticated
   using (
-    status = 'accepted'
+    requester_profile_id = (select auth.uid())
+    and status = 'accepted'
     and exists (
       select 1 from public.posts p
       where p.id = post_timeline_tag_requests.post_id
