@@ -120,29 +120,33 @@ export function moveToken(state: LudoState, tokenId: number): MoveResult {
   const progress = token.progress === -1 ? 0 : token.progress + state.dice;
   const targetCell = absoluteTrackCell(current.color, progress);
   const captured: string[] = [];
+  let blockedByShield = false;
   let players = state.players.map(player => ({ ...player, tokens: player.tokens.map(item => ({ ...item })) }));
   if (targetCell !== null && !SAFE_TRACK_CELLS.has(targetCell)) {
     for (let p = 0; p < players.length; p++) {
       if (state.matchFormat === 'team-2v2' && players[p].team === current.team) continue;
       players[p].tokens = players[p].tokens.map(other => {
-        if (absoluteTrackCell(players[p].color, other.progress) === targetCell && other.progress >= 0 && other.progress < TRACK_LENGTH && other.shieldedUntilTurn === null) {
-          captured.push(players[p].id + ':' + other.id);
-          return { ...other, progress: -1, shieldedUntilTurn: null };
+        if (absoluteTrackCell(players[p].color, other.progress) !== targetCell || other.progress < 0 || other.progress >= TRACK_LENGTH) return other;
+        if (other.shieldedUntilTurn !== null) {
+          blockedByShield = true;
+          return { ...other, shieldedUntilTurn: null };
         }
-        return other;
+        captured.push(players[p].id + ':' + other.id);
+        return { ...other, progress: -1, shieldedUntilTurn: null };
       });
     }
   }
+  const actualProgress = blockedByShield ? token.progress : progress;
   players[state.currentPlayer].tokens = players[state.currentPlayer].tokens.map(item => item.id === tokenId
-    ? { ...item, progress, shieldedUntilTurn: item.shieldedUntilTurn } : item);
+    ? { ...item, progress: actualProgress, shieldedUntilTurn: item.shieldedUntilTurn } : item);
   const finished = players[state.currentPlayer].tokens.every(item => item.progress === FINISHED_PROGRESS);
   const nextState: LudoState = {
     ...state, players, dice: null, phase: finished ? 'finished' : 'roll',
     winner: finished ? (state.mode === 'two-player' || state.matchFormat === 'free-for-all' ? current.color : current.team) : null,
-    lastAction: current.color + ' token ' + tokenId + ' moved',
+    lastAction: blockedByShield ? current.color + ' attack blocked by shield' : current.color + ' token ' + tokenId + ' moved',
   };
-  const extraTurn = state.dice === 6 || captured.length > 0 || progress === FINISHED_PROGRESS;
-  const collected = captured.length > 0 ? 'plus' : null;
+  const extraTurn = !blockedByShield && (state.dice === 6 || captured.length > 0 || progress === FINISHED_PROGRESS);
+  const collected = null;
   if (nextState.phase !== 'finished' && extraTurn) {
     return { state: { ...nextState, phase: 'roll', lastAction: nextState.lastAction + ' · extra turn' }, legalTokenIds: [], extraTurn: true, captured, collected };
   }
