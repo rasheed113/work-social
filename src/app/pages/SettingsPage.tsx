@@ -90,5 +90,10 @@ export function SettingsPage() {
       <p style={{ margin: '0 0 12px', color: '#6B7280', fontSize: 13 }}>Manage who can interact with you.</p>
       <button type="button" onClick={() => navigate('/blocked-users')} style={{ minHeight: 42, padding: '9px 14px', border: '1px solid #E5E7EB', borderRadius: 10, background: '#F8F9FA', color: '#111827', fontWeight: 750, cursor: 'pointer' }}>🚫 Blocked Users</button>
     </section>
+    <section className="foundation-card" style={{ marginTop: 14, padding: 18, border: '1px solid #DBEAFE', borderRadius: 16, background: '#FFFFFF' }}>
+      <h2 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 850 }}>Install Work Social</h2>
+      <p style={{ margin: '0 0 13px', color: '#6B7280', fontSize: 13, lineHeight: 1.5 }}>Add Work Social to your phone’s home screen for quick, app-like access.</p>
+      <button type="button" onClick={() => window.dispatchEvent(new Event('work-social:request-install'))} style={{ minHeight: 44, padding: '10px 16px', border: '1px solid #2563EB', borderRadius: 10, background: '#2563EB', color: '#FFFFFF', fontWeight: 800, cursor: 'pointer' }}>Install Work Social</button>
+    </section>
   </main>;
 }
