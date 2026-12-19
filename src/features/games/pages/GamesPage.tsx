@@ -82,11 +82,11 @@ export function GamesPage() {
   if (selectedGameType === 'classic') return <ClassicLudoSetup walletBalance={wallet.balance} onBack={() => setSelectedGameType(null)} />;
 
   if (selectedGameType !== 'power') {
-    const title = selectedGameType === 'classic' ? 'Classic Ludo' : selectedGameType === 'local' ? 'Local Ludo' : 'Computer Ludo';
+    const title = selectedGameType === 'local' ? 'Local Ludo' : 'Computer Ludo';
     return <main style={pageStyle}>
       <button type="button" onClick={() => setSelectedGameType(null)} style={backButtonStyle}>← All Games</button>
       <section style={{ marginTop: 16, padding: 22, border: '1px solid #E5E7EB', borderRadius: 18, background: '#FFFFFF' }}>
-        <div aria-hidden="true" style={{ width: 54, height: 54, display: 'grid', placeItems: 'center', borderRadius: 16, background: '#EFF6FF', fontSize: 30, marginBottom: 12 }}>{selectedGameType === 'classic' ? '🎲' : selectedGameType === 'local' ? '📱' : '🤖'}</div>
+        <div aria-hidden="true" style={{ width: 54, height: 54, display: 'grid', placeItems: 'center', borderRadius: 16, background: '#EFF6FF', fontSize: 30, marginBottom: 12 }}>{selectedGameType === 'local' ? '📱' : '🤖'}</div>
         <h1 style={{ margin: 0, fontSize: 23 }}>{title}</h1>
         <p style={{ margin: '9px 0 0', color: '#6B7280', fontSize: 13, lineHeight: 1.6 }}>Setup screen created. We will define this mode's rules and settings together, one step at a time, before implementing its gameplay.</p>
       </section>
