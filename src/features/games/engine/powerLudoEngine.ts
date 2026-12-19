@@ -63,7 +63,7 @@ export function createLudoGame(mode: LudoMode, playerIds: string[], matchFormat:
   const players = colors.map((color, index): PlayerState => ({
     id: playerIds[index],
     color,
-    team: color === 'green' || color === 'blue' ? 'A' : 'B',
+    team: color === 'green' || color === 'red' ? 'A' : 'B',
     tokens: Array.from({ length: 4 }, (_, id) => ({ id, progress: -1, shieldedUntilTurn: null })),
     powers: { doubleDice: 0, bonusDice: 0, shields: 0 },
   }));
