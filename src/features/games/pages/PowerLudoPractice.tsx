@@ -22,7 +22,7 @@ const TRACK: Array<[number, number]> = [
 ];
 const COLORS: Record<LudoColor, string> = { green:'#16A34A', blue:'#2563EB', red:'#DC2626', yellow:'#EAB308' };
 const HOME: Record<LudoColor, [number,number]> = { green:[2.5,11.5], red:[11.5,2.5], blue:[11.5,11.5], yellow:[2.5,2.5] };
-const START: Record<LudoColor, number> = { green:39, blue:13, red:26, yellow:0 };
+const START: Record<LudoColor, number> = { green:13, blue:26, red:39, yellow:0 };
 const xy = (cell:number):[number,number] => [40 + TRACK[cell][0]*37.14,40 + TRACK[cell][1]*37.14];
 
 function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number,number] {
@@ -32,10 +32,10 @@ function tokenPosition(color:LudoColor, progress:number, tokenId:number):[number
   if(progress < 52) return xy((START[color]+progress)%52);
   const lane=progress-52;
   const lanes:Record<LudoColor,Array<[number,number]>>={
-    green:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
-    blue:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+    green:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+    blue:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
     red:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],
-    yellow:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+    yellow:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
   };
   const [x,y]=lanes[color][lane];
   return [40+x*37.14,40+y*37.14];
@@ -160,8 +160,8 @@ export function PowerLudoPractice({ mode, matchFormat, onExit, gameTitle = 'Powe
       <rect x="356" y="356" width="224" height="224" rx="20" fill="#DBEAFE"/><rect x="20" y="356" width="224" height="224" rx="20" fill="#DCFCE7"/>
       {TRACK.map((_,i)=>{const [x,y]=xy(i);const safe=[0,8,13,21,26,34,39,47].includes(i);return <rect key={i} x={x-16} y={y-16} width="32" height="32" rx="5" fill={safe?'#E0E7FF':'#FFFFFF'} stroke="#CBD5E1" strokeWidth="1.5"/>;})}
       <path d="M244 244 L356 244 L356 356 L244 356 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2"/>
-      <path d="M244 244 L300 300 L244 356 Z" fill="#EAB308"/><path d="M244 244 L356 244 L300 300 Z" fill="#DC2626"/>
-      <path d="M356 244 L356 356 L300 300 Z" fill="#2563EB"/><path d="M244 356 L356 356 L300 300 Z" fill="#16A34A"/>
+      <path d="M244 244 L300 300 L244 356 Z" fill="#16A34A"/><path d="M244 244 L356 244 L300 300 Z" fill="#DC2626"/>
+      <path d="M356 244 L356 356 L300 300 Z" fill="#2563EB"/><path d="M244 356 L356 356 L300 300 Z" fill="#EAB308"/>
       {game.players.map(p=>{const [hx,hy]=HOME[p.color];return <g key={p.id}><rect x={40+hx*37.14-55} y={40+hy*37.14-55} width="110" height="110" rx="16" fill="#FFFFFF" stroke={COLORS[p.color]} strokeWidth="4"/><text x={40+hx*37.14} y={40+hy*37.14-68} textAnchor="middle" fontSize="12" fontWeight="800" fill={COLORS[p.color]}>{p.id}</text></g>;})}
       {allTokens.map(({player,token})=>{const [x,y]=tokenPosition(player.color,token.progress,token.id);const selectable=humanTurn&&player.id==='You'&&legal.includes(token.id);return <g key={player.id+'-'+token.id} onClick={()=>selectToken(token.id)} style={{cursor:selectable?'pointer':'default'}}><circle cx={x} cy={y} r={selectable?14:11} fill={COLORS[player.color]} stroke={selectable?'#111827':'#FFFFFF'} strokeWidth={selectable?4:2}/><text x={x} y={y+4} textAnchor="middle" fontSize="10" fontWeight="900" fill={player.color==='yellow'?'#422006':'#FFFFFF'}>{token.id+1}</text></g>;})}
     </svg>
