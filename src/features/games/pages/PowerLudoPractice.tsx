@@ -105,7 +105,7 @@ export function PowerLudoPractice({ onExit }: { onExit:()=>void }) {
     </svg>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginTop:12}}>
       <div style={{fontSize:12,color:'#334155',fontWeight:700}} aria-live="polite">{message}</div>
-      <button type="button" onClick={roll} disabled={!humanTurn||game.phase!=='roll'||busy||game.phase==='finished'} style={{minWidth:104,minHeight:46,border:0,borderRadius:10,background:!humanTurn||game.phase!=='roll'||busy?'#94A3B8':'#2563EB',color:'#fff',fontSize:15,fontWeight:900,cursor:!humanTurn||game.phase!=='roll'||busy?'not-allowed':'pointer'}}>{busy?'Bot…':game.phase==='finished'?'Finished':'🎲 Roll'}</button>
+      <button type="button" onClick={roll} disabled={!humanTurn||game.phase!=='roll'||busy} style={{minWidth:104,minHeight:46,border:0,borderRadius:10,background:!humanTurn||game.phase!=='roll'||busy?'#94A3B8':'#2563EB',color:'#fff',fontSize:15,fontWeight:900,cursor:!humanTurn||game.phase!=='roll'||busy?'not-allowed':'pointer'}}>{busy?'Bot…':game.phase==='finished'?'Finished':'🎲 Roll'}</button>
     </div>
     {game.phase==='move'&&humanTurn&&<p style={{margin:'9px 0 0',fontSize:11,color:'#1D4ED8'}}>Choose a highlighted token on the board to move it.</p>}
     <p style={{margin:'10px 0 0',fontSize:10,lineHeight:1.5,color:'#64748B'}}>Practice mode is local to this device. Online matchmaking, server-authoritative dice, multiplayer sync and coin settlement are not enabled yet.</p>
