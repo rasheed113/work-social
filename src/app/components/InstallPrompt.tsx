@@ -5,17 +5,11 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 };
 
-const DISMISSED_UNTIL_KEY = 'work-social-install-dismissed-until';
-const DISMISS_DAYS = 7;
+const INSTALL_REQUEST_EVENT = 'work-social:request-install';
 
 function isIosDevice() {
   return /iPhone|iPad|iPod/i.test(navigator.userAgent)
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-}
-
-function isMobileDevice() {
-  return isIosDevice() || /Android/i.test(navigator.userAgent)
-    || window.matchMedia('(max-width: 767px)').matches;
 }
 
 function isRunningInstalled() {
@@ -30,40 +24,28 @@ export function InstallPrompt() {
   const ios = isIosDevice();
 
   useEffect(() => {
-    if (!isMobileDevice() || isRunningInstalled()) return;
-    try {
-      const dismissedUntil = Number(localStorage.getItem(DISMISSED_UNTIL_KEY) || 0);
-      if (dismissedUntil > Date.now()) return;
-    } catch {
-      // Storage can be unavailable in private browsing.
-    }
+    if (isRunningInstalled()) return;
+    const onRequestInstall = () => {
+      setShowInstructions(false);
+      setVisible(true);
+    };
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallEvent(event as InstallPromptEvent);
-      setVisible(true);
     };
     const onInstalled = () => {
       setVisible(false);
       setInstallEvent(null);
     };
+    window.addEventListener(INSTALL_REQUEST_EVENT, onRequestInstall);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onInstalled);
-    const timer = window.setTimeout(() => setVisible(true), 1800);
     return () => {
-      window.clearTimeout(timer);
+      window.removeEventListener(INSTALL_REQUEST_EVENT, onRequestInstall);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
-
-  const dismiss = () => {
-    setVisible(false);
-    try {
-      localStorage.setItem(DISMISSED_UNTIL_KEY, String(Date.now() + DISMISS_DAYS * 24 * 60 * 60 * 1000));
-    } catch {
-      // Dismiss for this mounted session if storage is unavailable.
-    }
-  };
 
   const install = async () => {
     if (installEvent) {
@@ -82,7 +64,7 @@ export function InstallPrompt() {
   return (
     <div className="ws-install-backdrop" role="presentation">
       <section className="ws-install-card" role="dialog" aria-modal="true" aria-labelledby="ws-install-title">
-        <button className="ws-install-close" type="button" aria-label="Close install prompt" onClick={dismiss}>×</button>
+        <button className="ws-install-close" type="button" aria-label="Close install prompt" onClick={() => setVisible(false)}>×</button>
         <div className="ws-install-icon" aria-hidden="true">WS</div>
         <p className="ws-install-eyebrow">YOUR WORKSPACE, ONE TAP AWAY</p>
         <h2 id="ws-install-title">Install Work Social</h2>
@@ -107,7 +89,7 @@ export function InstallPrompt() {
         <button className="ws-install-primary" type="button" onClick={() => void install()}>
           {showInstructions ? 'Got it' : installEvent ? 'Install app' : 'How to install'}
         </button>
-        <button className="ws-install-later" type="button" onClick={dismiss}>Maybe later</button>
+        <button className="ws-install-later" type="button" onClick={() => setVisible(false)}>Close</button>
       </section>
     </div>
   );
