@@ -41,7 +41,7 @@ const teamWinState = {
     ...player,
     tokens: player.tokens.map((token, tokenIndex) => ({
       ...token,
-      progress: index === 0 && tokenIndex === 0 ? 57 : index < 2 ? FINISHED_PROGRESS : -1,
+      progress: index === 0 && tokenIndex === 0 ? 57 : index === 0 || index === 2 ? FINISHED_PROGRESS : -1,
     })),
   })),
 };
@@ -67,7 +67,7 @@ assert.equal(afterFinishedSeat.currentPlayer, 2, 'finished teammate seat is skip
 
 
 const four = createLudoGame('four-player', ['g', 'b', 'r', 'y']);
-assert.deepEqual(four.players.map(p => p.team), ['A', 'A', 'B', 'B']);
+assert.deepEqual(four.players.map(p => p.team), ['A', 'B', 'A', 'B']);
 assert.throws(() => createLudoGame('four-player', ['one', 'two']), /does not match/);
 const firstSix = moveToken(rollDice(two, 6), 0).state;
 const secondSix = moveToken(rollDice(firstSix, 6), 0).state;
@@ -109,13 +109,13 @@ assert.equal(canJoinClassic2v2PaidMatch(-1), false);
 assert.equal(canJoinClassic2v2PaidMatch(25_000.5), false);
 assert.deepEqual(calculateClassic2v2Settlement([
   { playerId: 'green', team: 'A' },
-  { playerId: 'blue', team: 'A' },
-  { playerId: 'red', team: 'B' },
+  { playerId: 'blue', team: 'B' },
+  { playerId: 'red', team: 'A' },
   { playerId: 'yellow', team: 'B' },
 ], 'A'), [
   { playerId: 'green', team: 'A', deltaCoins: 25_000 },
-  { playerId: 'blue', team: 'A', deltaCoins: 25_000 },
-  { playerId: 'red', team: 'B', deltaCoins: -25_000 },
+  { playerId: 'blue', team: 'B', deltaCoins: -25_000 },
+  { playerId: 'red', team: 'A', deltaCoins: 25_000 },
   { playerId: 'yellow', team: 'B', deltaCoins: -25_000 },
 ]);
 assert.throws(() => calculateClassic2v2Settlement([
