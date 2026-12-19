@@ -134,6 +134,7 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
       <div style={{ width: 'min(380px, calc(100vw - 36px))', padding: 20, boxSizing: 'border-box', borderRadius: 20, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 18px 48px rgba(17,24,39,.2)' }}>
         <h3 id="tag-anyone-title" style={{ margin: 0, color: '#111827', fontSize: 19 }}>Tag anyone?</h3>
         <p style={{ margin: '7px 0 16px', color: '#6B7280', fontSize: 13, lineHeight: 1.45 }}>Your post is published. You can now tag friends, or skip this step.</p>
+        {error && <p role="alert" style={{ margin: '0 0 12px', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <button type="button" onClick={skipTagging} style={{ ...actionStyle, minHeight: 40, padding: '0 15px' }}>Skip</button>
           <button type="button" onClick={() => void openTagPicker()} disabled={tagLoading} style={{ minHeight: 40, padding: '0 15px', border: 0, borderRadius: 10, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 850 }}>{tagLoading ? 'Loading…' : 'Tag people'}</button>
@@ -144,6 +145,7 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
       <div style={{ width: 'min(440px, calc(100vw - 36px))', maxHeight: 'min(650px, calc(100dvh - 36px))', display: 'flex', flexDirection: 'column', padding: 18, boxSizing: 'border-box', borderRadius: 20, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 18px 48px rgba(17,24,39,.2)' }}>
         <h3 id="tag-people-title" style={{ margin: 0, color: '#111827', fontSize: 18 }}>Tag people</h3>
         <p style={{ margin: '6px 0 12px', color: '#6B7280', fontSize: 12 }}>Only friends and followers are available here. Each person must approve the tag.</p>
+        {error && <p role="alert" style={{ margin: '0 0 10px', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7, padding: 4, borderRadius: 12, background: '#F3F4F6' }}>
           <button type="button" onClick={() => chooseTagScope('friends')} style={{ minHeight: 36, border: 0, borderRadius: 9, background: tagScope === 'friends' ? '#FFFFFF' : 'transparent', color: tagScope === 'friends' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>Friends</button>
           <button type="button" onClick={() => chooseTagScope('everyone')} style={{ minHeight: 36, border: 0, borderRadius: 9, background: tagScope === 'everyone' ? '#FFFFFF' : 'transparent', color: tagScope === 'everyone' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>Everyone ({tagEveryone.length})</button>
