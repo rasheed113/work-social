@@ -112,8 +112,29 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
    <button type="button" className="edit-cancel" onClick={()=>setPrivacySettingsOpen(false)} style={{minHeight:38,marginBottom:12,border:'1px solid #E5E7EB',borderRadius:999,padding:'7px 13px',background:'#F8F9FA',color:'#1D4ED8',fontWeight:800}}>← Back to Edit Profile</button>
    <h2>Privacy Settings</h2>
    {privacyLoading?<p>Loading privacy settings…</p>:<>
-    <section className="privacy-setting"><strong>Tag Privacy</strong><p>Choose who is allowed to tag you in posts. Tag requests still need your approval before they appear on your profile.</p><select value={tagPrivacy} disabled={privacySaving} onChange={e=>setTagPrivacy(e.target.value as 'everyone'|'friends'|'followers'|'off')}><option value="everyone">Everyone</option><option value="friends">Friends only</option><option value="followers">Followers only</option><option value="off">Tagging Off</option></select></section>
-    <section className="privacy-setting"><label><input type="checkbox" checked={showOnlineStatus} disabled={privacySaving} onChange={e=>setShowOnlineStatus(e.target.checked)}/> Online Status Privacy — On / Off</label><p>{showOnlineStatus?'People can see your online status and Last Seen when mutual visibility allows it.':'Your online status and Last Seen are hidden, and you cannot see other people’s status.'}</p></section>
+    <section className="privacy-setting">
+      <strong style={{display:'block',fontSize:14,fontWeight:850,color:'#111827'}}>Tag Privacy</strong>
+      <p>Choose who is allowed to send you a tag request. Every tag still needs your approval before it appears on your profile.</p>
+      <select aria-label="Who can tag you" value={tagPrivacy} disabled={privacySaving} onChange={e=>setTagPrivacy(e.target.value as 'everyone'|'friends'|'followers'|'off')} style={{appearance:'none',backgroundImage:'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236B7280%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")',backgroundRepeat:'no-repeat',backgroundPosition:'right 12px center',paddingRight:38}}>
+        <option value="everyone">Everyone — any Work Social member</option>
+        <option value="friends">Friends only</option>
+        <option value="followers">Followers only</option>
+        <option value="off">No one — tagging off</option>
+      </select>
+      <p style={{fontSize:11}}>Your choice controls who can request a tag; it does not automatically publish tags.</p>
+    </section>
+    <section className="privacy-setting">
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
+        <div style={{minWidth:0,flex:1}}>
+          <strong style={{display:'block',fontSize:14,fontWeight:850,color:'#111827'}}>Online Status Privacy</strong>
+          <p style={{marginTop:5}}>{showOnlineStatus?'People can see your online status and Last Seen when mutual visibility allows it.':'Your online status and Last Seen are hidden. You also cannot see other people’s status or Last Seen.'}</p>
+        </div>
+        <button type="button" role="switch" aria-checked={showOnlineStatus} aria-label="Online Status Privacy" disabled={privacySaving} onClick={()=>setShowOnlineStatus(value=>!value)} style={{position:'relative',width:50,height:29,flex:'0 0 50px',padding:3,border:0,borderRadius:999,background:showOnlineStatus?'#2563EB':'#9CA3AF',cursor:privacySaving?'default':'pointer',transition:'background .18s ease'}}>
+          <span style={{display:'block',width:23,height:23,borderRadius:'50%',background:'#FFFFFF',boxShadow:'0 1px 3px rgba(0,0,0,.2)',transform:showOnlineStatus?'translateX(21px)':'translateX(0)',transition:'transform .18s ease'}} />
+        </button>
+      </div>
+      <small style={{display:'block',marginTop:7,color:'#6B7280',fontSize:11,fontWeight:750}}>{showOnlineStatus?'ON':'OFF'}</small>
+    </section>
     {privacyError&&<p role="alert" style={{color:'#B91C1C',fontSize:12}}>{privacyError}</p>}{privacySaved&&<p role="status" style={{color:'#15803D',fontSize:12}}>Privacy settings saved.</p>}
     <div className="edit-profile-actions"><button className="edit-save" type="button" onClick={()=>void savePrivacySettings()} disabled={privacySaving}>{privacySaving?'Saving…':'Save Privacy Settings'}</button></div>
    </>}
