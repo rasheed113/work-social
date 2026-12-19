@@ -52,7 +52,7 @@ export type MoveResult = { state: LudoState; legalTokenIds: number[]; extraTurn:
 export const TRACK_LENGTH = 52;
 export const HOME_LENGTH = 6;
 export const FINISHED_PROGRESS = TRACK_LENGTH + HOME_LENGTH;
-export const START_OFFSET: Record<LudoColor, number> = { green: 39, blue: 13, red: 26, yellow: 0 };
+export const START_OFFSET: Record<LudoColor, number> = { green: 13, blue: 26, red: 39, yellow: 0 };
 export const SAFE_TRACK_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 
 export function createLudoGame(mode: LudoMode, playerIds: string[], matchFormat: LudoMatchFormat = 'free-for-all'): LudoState {
