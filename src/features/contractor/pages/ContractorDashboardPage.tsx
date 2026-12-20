@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import '../../work-dashboards-light-glass-2027.css';
 import type { CSSProperties } from 'react';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
@@ -73,7 +74,7 @@ export function ContractorDashboardPage() {
   const completion = taken > 0 ? Math.min(100, Math.max(0, completed / taken * 100)) : null;
 
   return (
-    <main style={{ minHeight: '100dvh', padding: '16px 12px 112px', background: '#F8F9FA', color: '#111827', boxSizing: 'border-box' }}>
+    <main className="ws-contractor-personal-dashboard" style={{ minHeight: '100dvh', padding: '16px 12px 112px', background: '#F8F9FA', color: '#111827', boxSizing: 'border-box' }}>
       <div style={{ width: '100%', maxWidth: 900, margin: '0 auto', display: 'grid', gap: 14 }}>
         <header style={{ ...panel, padding: 18 }}>
           <div style={{ color: '#2563EB', fontSize: 10, fontWeight: 950, letterSpacing: '.16em' }}>CONTRACTOR · DASHBOARD</div>
