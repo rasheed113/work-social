@@ -69,7 +69,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       const [followerResult, followResult, postResult, showcaseResult, reviewResult, memberResult] = await Promise.all([
         supabase.from('page_followers').select('id', { count: 'exact', head: true }).eq('page_id', loaded.id),
         supabase.from('page_followers').select('id').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
-        supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending']).order('created_at', { ascending: false }),
+        supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending', 'rejected']).order('created_at', { ascending: false }),
         
         supabase.from('page_showcase').select('id,title,description,image_url,price').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         supabase.from('page_reviews').select('id,rating,comment,created_at').eq('page_id', loaded.id).order('created_at', { ascending: false }),
@@ -161,6 +161,12 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       setShowcaseMessage('Showcase item added.'); await loadPage();
     } catch (error) { setShowcaseMessage(error instanceof Error ? error.message : 'Could not add showcase item.'); }
     finally { setShowcaseBusy(false); }
+  };
+
+  const moderatePost = async (postId: string, status: 'approved'|'rejected') => {
+    if (!page || (memberRole !== 'owner' && memberRole !== 'admin')) return;
+    const { error } = await supabase.from('page_posts').update({ status }).eq('id', postId).eq('page_id', page.id);
+    if (error) setPostMessage('Could not update post approval status.'); else await loadPage();
   };
 
   const deleteShowcaseItem = async (itemId: string) => {
@@ -283,7 +289,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             {postMessage && <p className="ws-profile-muted" role="status">{postMessage}</p>}
             <button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button>
           </form>}
-          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.status==='pending' && canManageContent && <small style={{color:'#B45309',fontWeight:700}}>Pending approval</small>}{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
+          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.status==='pending' && canManageContent && <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><small style={{color:'#B45309',fontWeight:700}}>Pending approval</small>{(memberRole==='owner'||memberRole==='admin') && <><button className="ws-profile-action primary" type="button" onClick={()=>void moderatePost(post.id,'approved')}>Approve</button><button className="ws-profile-action" type="button" onClick={()=>void moderatePost(post.id,'rejected')}>Reject</button></>}</div>}{post.status==='rejected' && canManageContent && <small style={{color:'#B91C1C',fontWeight:700}}>Rejected</small>}{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
         </>}
         {tab === 'Showcase' && <>
           {canManageContent && <form className="ws-profile-edit" onSubmit={createShowcase}><h2>Add to Showcase</h2>
