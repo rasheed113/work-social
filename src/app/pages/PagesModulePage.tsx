@@ -139,7 +139,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       .ws-pages-create{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 16px;border:0;border-radius:12px;background:#2563EB;color:#fff;font-size:16px;line-height:1.2;font-weight:700;cursor:pointer;box-shadow:0 3px 8px rgba(37,99,235,.18);transition:background .15s ease,transform .15s ease}
       .ws-pages-create:hover,.ws-pages-save:hover{background:#1D4ED8}
       .ws-pages-create:disabled,.ws-pages-save:disabled{opacity:.65;cursor:wait}
-      .ws-pages-input{display:block;width:100%;min-height:48px;padding:12px 13px;border:1px solid #D1D5DB;border-radius:10px;background:#fff;color:#111827;font:500 16px/1.35 inherit;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+      .ws-pages-input{display:block;width:100%;min-height:48px;padding:12px 13px;border:1px solid #D1D5DB;border-radius:10px;background:#fff;color:#111827;font-size:16px;font-weight:500;line-height:1.35;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
       .ws-pages-input:focus{border-color:#60A5FA;box-shadow:0 0 0 3px #DBEAFE}
       .ws-pages-label{display:block;margin:0 0 7px;color:#374151;font-size:14px;line-height:1.3;font-weight:650}
       .ws-pages-search-wrap{position:relative;margin-top:18px}
