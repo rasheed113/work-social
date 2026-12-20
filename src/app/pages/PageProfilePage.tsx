@@ -142,7 +142,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       await loadPage();
     } catch (error) {
       setPostMessage(error instanceof Error ? error.message : 'Could not create the Page post.');
-      if (uploaded.length) await supabase.storage.from('avatars').remove(uploaded.map(url => url.split('/avatars/')[1]).filter(Boolean));
+      if (uploaded.length) await supabase.storage.from('avatars').remove(uploaded.map(url => url.split('/avatars/')[1]).filter((path): path is string => Boolean(path)));
     } finally { setPostBusy(false); }
   };
 
