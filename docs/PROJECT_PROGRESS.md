@@ -172,3 +172,29 @@ Append a dated entry for each substantial task:
 - Protected behavior: listing search/load, categories, create/edit/delete, photo upload, availability/status changes, applications/inquiries, profile navigation, and Marketplace API calls are unchanged. No database, RLS, auth, or business logic change intended.
 - Verification: source-level changes committed; GitHub Actions for the latest Marketplace commit is pending. No browser/Android screenshots or runtime keyboard/file-picker evidence available yet.
 - Next: inspect latest CI, then continue module-by-module through Friends, Notifications, Profile, Inbox, and Worker/Contractor/Finance/Diary/Expenses/Settings while keeping the same unmerged full-app Modern 2027 PR.
+
+
+### Modern 2027 transformation — Mobile composer keyboard fix
+- Date: 2026-12-20.
+- File: `src/features/posts/components/CreatePostForm.tsx`.
+- Implemented: the full-screen composer now tracks the mobile `visualViewport` height and constrains its own height/scroll area to the visible viewport. This is intended to keep Publish post reachable by scrolling while the keyboard remains open; no sticky publish bar or forced focus auto-scroll was introduced.
+- Existing publishing, attachments, location and tagging logic is unchanged.
+- Commit: `10bdae9aaeb357345118f51efbacdac2a731f651`.
+- Verification: source update committed. No workflow run was returned for this commit by the workflow-run lookup; real Android keyboard-open testing remains pending.
+
+### Modern 2027 transformation — Module 3: Friends
+- Date: 2026-12-20.
+- File: `src/app/pages/FriendsPage.tsx`.
+- Implemented: simplified hero/search, clean neutral cards, consistent avatar sizing, typography and action buttons; friend request rows and people rows now use responsive action layouts on narrow screens.
+- Protected behavior: profile navigation, presence, search, follow/unfollow, send/cancel friend requests, accept/reject and Supabase queries/mutations retained without intended behavior changes.
+- Commit: `1ef800c72de47d05348efaab10d8a67d5d2b124d`.
+- Verification: source update committed; workflow-run lookup returned no runs for this commit. No device screenshots or live interaction verification claimed.
+
+### Modern 2027 transformation — Module 4: Notifications
+- Date: 2026-12-20.
+- File: `src/app/pages/NotificationsPage.tsx`.
+- Implemented: consistent page width/spacing, neutral heading and unread indicator, modern Mark all read control, and cleaner notification surfaces with responsive mobile spacing.
+- Protected behavior: notification loading/realtime updates, unread state, grouped messages, tag requests, team invitations, contractor reports, Marketplace availability actions, attendance reminders and navigation handlers retained without intended behavior changes.
+- Commit: `b3203e8b006ebecc4b13e07ed8eb05d630f1be20`.
+- Verification: source update committed; workflow-run lookups for push and pull_request returned no runs for this commit. No runtime screenshots or live action verification claimed.
+- PR #288 remains Draft, unmerged and undeployed. Next module: Profile, followed by Inbox and remaining work modules. Full app verification and explicit user approval are required before any merge/deploy.
