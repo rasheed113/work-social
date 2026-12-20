@@ -45,7 +45,12 @@ function routeFromPath(pathname: string): Route {
   return 'home';
 }
 
-function pageKeyFromPath(pathname: string): string {\n  if (!pathname.startsWith('/pages/')) return '';\n  try { return decodeURIComponent(pathname.slice('/pages/'.length)).split('/')[0] || ''; } catch { return ''; }\n}\n\nfunction viewedProfileId(pathname: string): string | null {
+function pageKeyFromPath(pathname: string): string {
+  if (!pathname.startsWith('/pages/')) return '';
+  try { return decodeURIComponent(pathname.slice('/pages/'.length)).split('/')[0] || ''; } catch { return ''; }
+}
+
+function viewedProfileId(pathname: string): string | null {
   if (!pathname.startsWith('/profile/')) return null;
   try { return decodeURIComponent(pathname.slice('/profile/'.length)) || null; } catch { return null; }
 }
