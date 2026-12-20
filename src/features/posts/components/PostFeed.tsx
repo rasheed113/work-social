@@ -39,8 +39,8 @@ function findSharedPageLink(content:string):{key:string;before:string;after:stri
  return null;
 }
 
-const glassCard: React.CSSProperties = { background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 2px 12px rgba(17,24,39,.035)' };
-const softButton: React.CSSProperties = { border: '1px solid #E5E7EB', borderRadius: 11, background: '#FFFFFF', color: '#4B5563', boxShadow: 'none', cursor: 'pointer', fontWeight: 650, fontFamily: 'inherit' };
+const glassCard: React.CSSProperties = { background: 'linear-gradient(150deg,rgba(255,255,255,.98),rgba(246,251,255,.94))', border: '1px solid rgba(148,183,220,.28)', boxShadow: '0 10px 26px rgba(31,76,128,.065),inset 0 1px 0 rgba(255,255,255,.96)', backdropFilter: 'blur(12px)' };
+const softButton: React.CSSProperties = { border: '1px solid rgba(37,99,235,.15)', borderRadius: 12, background: 'linear-gradient(135deg,rgba(255,255,255,.98),rgba(239,248,255,.92))', color: '#36516F', boxShadow: '0 3px 10px rgba(37,99,235,.045)', cursor: 'pointer', fontWeight: 650, fontFamily: 'inherit', transition: 'border-color .18s ease, box-shadow .18s ease, transform .18s ease' };
 
 export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profile' }: PostFeedProps) {
   const [posts, setPosts] = useState<any[]>([]);
