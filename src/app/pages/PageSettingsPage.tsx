@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { navigate } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 
@@ -14,7 +15,7 @@ type PageMember = { id: string; user_id: string; role: 'owner' | 'admin' | 'edit
 type LightSelectOption = { value: string; label: string };
 function LightSelect({ value, options, onChange, ariaLabel, className = 'ws-settings-select', style }: {
   value: string; options: LightSelectOption[]; onChange: (value: string) => void;
-  ariaLabel: string; className?: string; style?: React.CSSProperties;
+  ariaLabel: string; className?: string; style?: CSSProperties;
 }) {
   const [open, setOpen] = useState(false);
   const selected = options.find(option => option.value === value) ?? options[0];
