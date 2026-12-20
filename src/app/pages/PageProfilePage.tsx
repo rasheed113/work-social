@@ -44,8 +44,15 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [showcaseDescription, setShowcaseDescription] = useState('');
   const [showcasePrice, setShowcasePrice] = useState('');
   const [showcaseFile, setShowcaseFile] = useState<File|null>(null);
+  const [showcasePhotoPreview, setShowcasePhotoPreview] = useState('');
+  const [showcaseFormOpen, setShowcaseFormOpen] = useState(false);
+  const showcasePhotoInput = useRef<HTMLInputElement>(null);
   const [showcaseBusy, setShowcaseBusy] = useState(false);
   const [showcaseMessage, setShowcaseMessage] = useState('');
+  useEffect(() => {
+    if (!showcasePhotoPreview) return;
+    return () => URL.revokeObjectURL(showcasePhotoPreview);
+  }, [showcasePhotoPreview]);
   const [reviewRating, setReviewRating] = useState('5');
   const [reviewComment, setReviewComment] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
@@ -203,7 +210,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       if (showcaseFile) imageUrl = await uploadPageMedia(showcaseFile, 'showcase');
       const { error } = await supabase.from('page_showcase').insert({ page_id: page.id, title: showcaseTitle.trim(), description: showcaseDescription.trim() || null, image_url: imageUrl, price });
       if (error) throw error;
-      setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null);
+      setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview('');
+      if (showcasePhotoInput.current) showcasePhotoInput.current.value = '';
+      setShowcaseFormOpen(false);
       setShowcaseMessage('Showcase item added.'); await loadPage();
     } catch (error) { setShowcaseMessage(error instanceof Error ? error.message : 'Could not add showcase item.'); }
     finally { setShowcaseBusy(false); }
@@ -353,7 +362,36 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-post-textarea{border-color:#E1E7F0;border-radius:12px;background:#FAFBFD;color-scheme:light}
       .ws-post-add-photo{border-color:#A9C9FF;border-radius:12px;background:#F5F9FF}
       .ws-post-photo-thumb{border-radius:12px}
-      @media(max-width:420px){.ws-profile-panel{padding:13px}.ws-profile-edit{padding:13px}}
+      .ws-showcase-trigger{width:100%;min-height:70px;display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid #DCE7F6;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#F6F9FF 100%);color:#111827;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.06);transition:transform .18s,border-color .18s,box-shadow .18s}
+      .ws-showcase-trigger:hover{transform:translateY(-1px);border-color:#93BDF8;box-shadow:0 7px 20px rgba(37,99,235,.11)}
+      .ws-showcase-trigger-icon{width:43px;height:43px;display:grid;place-items:center;flex:0 0 43px;border-radius:13px;background:linear-gradient(145deg,#EAF2FF,#DCEAFF);color:#2563EB}
+      .ws-showcase-trigger-copy{display:grid;gap:4px;min-width:0;flex:1}
+      .ws-showcase-trigger-copy strong{font-size:14px;font-weight:800;color:#172033}
+      .ws-showcase-trigger-copy small{font-size:12px;line-height:1.35;color:#64748B}
+      .ws-showcase-trigger-arrow{color:#64748B;flex:0 0 auto}
+      .ws-showcase-feedback{margin:10px 2px;color:#15803D;font-size:13px;font-weight:650}
+      .ws-showcase-form{gap:13px}
+      .ws-showcase-form-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+      .ws-showcase-form-head h2{margin:0;color:#172033;font-size:17px}
+      .ws-showcase-form-head p{margin:4px 0 0;color:#64748B;font-size:12px}
+      .ws-showcase-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+      .ws-showcase-upload{min-width:0}
+      .ws-showcase-choose-file{width:100%;min-height:88px;display:flex;align-items:center;gap:12px;padding:13px;border:1.5px dashed #AFC9EF;border-radius:14px;background:#F8FBFF;color:#1D4ED8;text-align:left;cursor:pointer;transition:border-color .18s,background .18s}
+      .ws-showcase-choose-file:hover{border-color:#5795EA;background:#F1F7FF}
+      .ws-showcase-upload-icon{width:44px;height:44px;display:grid;place-items:center;flex:0 0 44px;border-radius:12px;background:#EAF2FF;color:#2563EB}
+      .ws-showcase-choose-file>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+      .ws-showcase-choose-file strong{font-size:13px;font-weight:750}
+      .ws-showcase-choose-file small{font-size:11px;color:#64748B}
+      .ws-showcase-browse{padding:8px 11px;border:1px solid #D5E4FA;border-radius:9px;background:#fff;color:#1D4ED8;font-size:12px;font-weight:750}
+      .ws-showcase-photo-preview{display:flex;align-items:center;gap:12px;padding:9px;border:1px solid #DCE7F6;border-radius:13px;background:#fff}
+      .ws-showcase-photo-preview img{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:10px;background:#F1F5F9}
+      .ws-showcase-photo-preview>div{display:grid;gap:5px;min-width:0}
+      .ws-showcase-photo-preview strong{overflow:hidden;color:#172033;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+      .ws-showcase-photo-preview small{color:#64748B;font-size:11px}
+      .ws-showcase-photo-preview button{justify-self:start;padding:0;border:0;background:transparent;color:#B91C1C;font-size:12px;font-weight:700;cursor:pointer}
+      .ws-showcase-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+      @media(max-width:420px){.ws-profile-panel{padding:13px}.ws-profile-edit{padding:13px}.ws-showcase-trigger{padding:12px}.ws-showcase-photo-preview img{width:68px;height:68px;flex-basis:68px}.ws-showcase-browse{padding:7px 9px}}
+
     `}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
     {loading ? <p className="ws-profile-muted" role="status">Loading Page…</p> : !page ? <section className="ws-profile-panel" role="alert"><h2>Page not found</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
@@ -429,13 +467,34 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
           {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.status==='pending' && canManageContent && <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><small style={{color:'#B45309',fontWeight:700}}>Pending approval</small>{(memberRole==='owner'||memberRole==='admin') && <><button className="ws-profile-action primary" type="button" onClick={()=>void moderatePost(post.id,'approved')}>Approve</button><button className="ws-profile-action" type="button" onClick={()=>void moderatePost(post.id,'rejected')}>Reject</button></>}</div>}{post.status==='rejected' && canManageContent && <small style={{color:'#B91C1C',fontWeight:700}}>Rejected</small>}{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
         </>}
         {tab === 'Showcase' && <>
-          {canManageContent && <form className="ws-profile-edit" onSubmit={createShowcase}><h2>Add to Showcase</h2>
-            <label>Title<input value={showcaseTitle} onChange={event=>setShowcaseTitle(event.target.value)} maxLength={100} required/></label>
-            <label>Description<textarea value={showcaseDescription} onChange={event=>setShowcaseDescription(event.target.value)} maxLength={1000}/></label>
+          {canManageContent && !showcaseFormOpen && <button className="ws-showcase-trigger" type="button" onClick={() => { setShowcaseMessage(''); setShowcaseFormOpen(true); }}>
+            <span className="ws-showcase-trigger-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14"/><path d="M19 4v4M17 6h4"/></svg></span>
+            <span className="ws-showcase-trigger-copy"><strong>Add to Showcase</strong><small>Highlight your products, services or work</small></span>
+            <svg className="ws-showcase-trigger-arrow" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>}
+          {showcaseMessage && !showcaseFormOpen && <p className="ws-showcase-feedback" role="status">{showcaseMessage}</p>}
+          {canManageContent && showcaseFormOpen && <form className="ws-profile-edit ws-showcase-form" onSubmit={createShowcase}>
+            <div className="ws-showcase-form-head"><div><h2>Add to Showcase</h2><p>Share a product, service or work sample.</p></div><button className="ws-post-close" type="button" aria-label="Close Showcase form" onClick={() => { setShowcaseFormOpen(false); setShowcaseMessage(''); }}>×</button></div>
+            <label>Title<input value={showcaseTitle} onChange={event=>setShowcaseTitle(event.target.value)} maxLength={100} placeholder="Enter a title" required/></label>
+            <label>Description<textarea value={showcaseDescription} onChange={event=>setShowcaseDescription(event.target.value)} maxLength={1000} placeholder="Describe what you are showcasing…"/></label>
             <label>Price (optional)<input value={showcasePrice} onChange={event=>setShowcasePrice(event.target.value)} inputMode="decimal" placeholder="Enter price"/></label>
-            <label>Photo (optional)<input type="file" accept="image/*" onChange={event=>setShowcaseFile(event.target.files?.[0] ?? null)}/></label>
+            <div className="ws-showcase-upload">
+              <input ref={showcasePhotoInput} className="ws-showcase-file-input" type="file" accept="image/*" aria-label="Choose Showcase photo" onChange={event=>{
+                const file = event.target.files?.[0] ?? null;
+                if (!file) return;
+                if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
+                  setShowcaseMessage('Choose an image up to 10 MB.');
+                  event.target.value = '';
+                  return;
+                }
+                setShowcaseMessage('');
+                setShowcaseFile(file);
+                setShowcasePhotoPreview(URL.createObjectURL(file));
+              }}/>
+              {showcasePhotoPreview ? <div className="ws-showcase-photo-preview"><img src={showcasePhotoPreview} alt="Selected Showcase photo"/><div><strong>{showcaseFile?.name}</strong><small>Ready to upload · Up to 10 MB</small><button type="button" onClick={() => { setShowcaseFile(null); setShowcasePhotoPreview(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Remove photo</button></div></div> : <button className="ws-showcase-choose-file" type="button" onClick={() => showcasePhotoInput.current?.click()}><span className="ws-showcase-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span><strong>Choose a photo</strong><small>JPG, PNG or other image · Max 10 MB</small></span><span className="ws-showcase-browse">Browse</span></button>}
+            </div>
             {showcaseMessage && <p className="ws-profile-muted" role="status">{showcaseMessage}</p>}
-            <button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button>
+            <div className="ws-showcase-form-actions"><button className="ws-post-cancel" type="button" onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview(''); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button></div>
           </form>}
           {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <button className="ws-profile-action" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
         </>}
