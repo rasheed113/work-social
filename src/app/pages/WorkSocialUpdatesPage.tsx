@@ -10,11 +10,11 @@ const BUCKET = 'work-social-status-media';
 const timeLabel = (value: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 const expiryLabel = (value: string) => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 function renderUpdateText(value: string) {
-  return value.split(/(https?:\\/\\/[^\\s]+)/g).map((part,index) => {
-    if (!/^https?:\\/\\//i.test(part)) return part;
+  return value.split(/(https?:\/\/[^\s]+)/g).map((part,index) => {
+    if (!/^https?:\/\//i.test(part)) return part;
     try {
       const url = new URL(part);
-      const match = url.origin === window.location.origin ? url.pathname.match(/^\\/pages\\/([^/]+)\\/?$/) : null;
+      const match = url.origin === window.location.origin ? url.pathname.match(/^\/pages\/([^/]+)\/?$/) : null;
       if (match) return <button key={index} type="button" onClick={() => navigate('/pages/'+encodeURIComponent(decodeURIComponent(match[1])))} style={{display:'inline',padding:0,border:0,background:'transparent',color:'#93C5FD',textDecoration:'underline',overflowWrap:'anywhere',font:'inherit',cursor:'pointer'}}>Open shared Page</button>;
       return <a key={index} href={url.toString()} target="_blank" rel="noopener noreferrer" style={{color:'#93C5FD',overflowWrap:'anywhere'}}>{part}</a>;
     } catch { return part; }
@@ -35,7 +35,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [deleteConfirm, setDeleteConfirm] = useState<StatusRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { const raw=new URLSearchParams(window.location.search).get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\\/pages\\/[^/]+\\/?$/.test(url.pathname))setDraft('A Page update from Work Social:\\n'+url.toString());}catch{} }, []);
+  useEffect(() => { const raw=new URLSearchParams(window.location.search).get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(url.pathname))setDraft('A Page update from Work Social:\n'+url.toString());}catch{} }, []);
   const swipeStartX = useRef<number | null>(null);
 
   const load = useCallback(async () => {
