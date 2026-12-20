@@ -264,9 +264,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const deleteShowcaseItem = async (itemId: string) => {
     if (!page || !canManageContent) return;
     setPendingRemoval({ kind: 'showcase', id: itemId });
-    return;
-    const { error } = await supabase.from('page_showcase').delete().eq('id', itemId).eq('page_id', page.id);
-    if (error) setShowcaseMessage('Could not remove this showcase item.'); else await loadPage();
   };
 
   const startPostEdit = (post: typeof posts[number]) => {
@@ -284,10 +281,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const deletePagePost = async (postId: string) => {
     if (!page || !canManageContent) return;
     setPendingRemoval({ kind: 'post', id: postId });
-    return;
-    const { error } = await supabase.from('page_posts').delete().eq('id', postId).eq('page_id', page.id);
-    if (error) setPostMessage('Could not remove this post. Please try again.');
-    else { setPostMessage('Post removed.'); await loadPage(); }
   };
   const startShowcaseEdit = (item: typeof showcase[number]) => {
     setEditingShowcaseId(item.id); setEditingShowcaseTitle(item.title); setEditingShowcaseDescription(item.description ?? '');
