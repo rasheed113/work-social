@@ -193,3 +193,12 @@ For every inventoried route and every nested/conditional surface, add a visual r
 - Reduced-motion preferences and low-end Android performance are respected.
 
 Do not mark a module visually verified based only on a styled outer page wrapper. Verify its cards, rows, controls, overlays and responsive states at 360px and 390px. Record screenshot/runtime evidence and regressions in docs/PROJECT_PROGRESS.md. Existing interaction, keyboard, Android Back, upload and backend acceptance criteria remain mandatory.
+
+## Home Posts and Marketplace — mandatory nested-surface coverage
+- Home feed: post card shell, author/avatar/online state, timestamp, audience/privacy label, content, media collage/video/file/location, tagged people, and all overflow actions.
+- Post interactions: each reaction option and selected/count state; reaction popover placement and touch response; share action; latest-comment preview; full comments; reply threads; edit/save/cancel; comment reactions; comment overflow menu; delete confirmation.
+- Post privacy and safety: Public/Friends/Only Me audience menu, hide post, tag people prompt and picker, report reason dropdown/details/submission states, owner-only controls, error/success states, and media lightbox.
+- Composer: compact and full-screen layouts; author identity; text field/focus; camera/gallery/file/location actions; attachment previews/removal; publish disabled/loading/error/success; tag prompt and tag selection.
+- Marketplace discovery: header, tabs, search, category filters, result/empty/loading/error states, listing cards, status badges and all card actions.
+- Marketplace nested journeys: listing details, image gallery/thumbnails/full-screen viewer, create/edit listing form, all fields and dropdown menus, validation/optional states, image upload/preview/removal, inquiry/application response dialog, manage listing, status transitions and destructive confirmation.
+- Verify all surfaces at 360px and 390px, keyboard open, Android touch, focus-visible, reduced-motion, overflow, scroll containment and Android Back. No route is considered visually verified until runtime evidence is attached.
