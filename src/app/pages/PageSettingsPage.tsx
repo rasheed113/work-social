@@ -1,0 +1,187 @@
+import { useEffect, useState } from 'react';
+import { navigate } from '../navigationHistory';
+import { supabase } from '../../lib/supabase/client';
+
+type PageSettings = {
+  post_approval: boolean;
+  reviews_enabled: boolean;
+  comments_enabled: boolean;
+  who_can_publish: 'owner_only' | 'admin_editor';
+  [key: string]: unknown;
+};
+type PageMember = { id: string; user_id: string; role: 'owner' | 'admin' | 'editor' };
+
+const defaults: PageSettings = {
+  post_approval: true,
+  reviews_enabled: true,
+  comments_enabled: true,
+  who_can_publish: 'admin_editor',
+};
+
+export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewerId: string }) {
+  const [pageId, setPageId] = useState('');
+  const [pageName, setPageName] = useState('');
+  const [settings, setSettings] = useState<PageSettings>(defaults);
+  const [members, setMembers] = useState<PageMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [memberUserId, setMemberUserId] = useState('');
+  const [memberRole, setMemberRole] = useState<'admin' | 'editor'>('editor');
+  const [memberBusy, setMemberBusy] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    setError('');
+    const bySlug = await supabase.from('pages').select('id,owner_id,name,settings').eq('slug', pageKey).maybeSingle();
+    const result = bySlug.data || bySlug.error ? bySlug : await supabase.from('pages').select('id,owner_id,name,settings').eq('id', pageKey).maybeSingle();
+    if (result.error || !result.data) {
+      setError('Page not found or unavailable.');
+      setLoading(false);
+      return;
+    }
+    if (result.data.owner_id !== viewerId) {
+      setError('Only the Page owner can manage settings.');
+      setLoading(false);
+      return;
+    }
+    setPageId(result.data.id);
+    setPageName(result.data.name);
+    setSettings({ ...defaults, ...(result.data.settings as Partial<PageSettings> | null) });
+    const memberResult = await supabase.from('page_members').select('id,user_id,role').eq('page_id', result.data.id).order('created_at', { ascending: true });
+    if (memberResult.error) setError('Could not load Page roles. Please try again.');
+    else setMembers((memberResult.data ?? []) as PageMember[]);
+    setLoading(false);
+  };
+
+  useEffect(() => { void load(); }, [pageKey, viewerId]);
+
+  const saveSettings = async () => {
+    if (!pageId || saving) return;
+    setSaving(true);
+    setError('');
+    setNotice('');
+    const { error: saveError } = await supabase.from('pages').update({ settings }).eq('id', pageId).eq('owner_id', viewerId);
+    if (saveError) setError('Could not save Page settings. Please try again.');
+    else setNotice('Settings saved.');
+    setSaving(false);
+  };
+
+  const addMember = async () => {
+    const userId = memberUserId.trim();
+    if (!pageId || !userId || memberBusy) return;
+    setMemberBusy(true);
+    setError('');
+    const { error: insertError } = await supabase.from('page_members').insert({
+      page_id: pageId, user_id: userId, role: memberRole, invited_by: viewerId,
+    });
+    if (insertError) setError(insertError.code === '23505' ? 'This person is already a Page member.' : 'Could not add this member. Check the User ID and try again.');
+    else { setMemberUserId(''); setNotice('Page role added.'); await load(); }
+    setMemberBusy(false);
+  };
+
+  const changeRole = async (member: PageMember, role: 'admin' | 'editor') => {
+    if (member.role === 'owner' || memberBusy) return;
+    setMemberBusy(true);
+    const { error: updateError } = await supabase.from('page_members').update({ role }).eq('id', member.id).eq('page_id', pageId);
+    if (updateError) setError('Could not update this Page role.');
+    else await load();
+    setMemberBusy(false);
+  };
+
+  const removeMember = async (member: PageMember) => {
+    if (member.role === 'owner' || memberBusy) return;
+    if (!window.confirm('Remove this person from the Page?')) return;
+    setMemberBusy(true);
+    const { error: deleteError } = await supabase.from('page_members').delete().eq('id', member.id).eq('page_id', pageId);
+    if (deleteError) setError('Could not remove this Page member.');
+    else await load();
+    setMemberBusy(false);
+  };
+
+  const deletePage = async () => {
+    if (!pageId || !window.confirm('Delete this Page permanently? Its posts, showcase items, followers, reviews and Page roles will also be deleted. This cannot be undone.')) return;
+    setSaving(true);
+    const { error: deleteError } = await supabase.from('pages').delete().eq('id', pageId).eq('owner_id', viewerId);
+    if (deleteError) {
+      setError('Could not delete this Page. Please try again.');
+      setSaving(false);
+      return;
+    }
+    navigate('/pages');
+  };
+
+  const toggle = (key: 'post_approval' | 'reviews_enabled' | 'comments_enabled') =>
+    setSettings(current => ({ ...current, [key]: !current[key] }));
+
+  return <main className="ws-page-settings">
+    <style>{`
+      .ws-page-settings{width:100%;max-width:760px;margin:0 auto;padding:12px 12px 32px;color:#111827;box-sizing:border-box}
+      .ws-page-settings *{box-sizing:border-box}
+      .ws-settings-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+      .ws-settings-back{width:44px;height:44px;flex:0 0 44px;border:1px solid #E5E7EB;border-radius:12px;background:#fff;color:#1D4ED8;font-size:24px;cursor:pointer}
+      .ws-settings-title{margin:0;font-size:26px;line-height:1.15;font-weight:800}
+      .ws-settings-sub{margin:4px 0 0;color:#6B7280;font-size:13px}
+      .ws-settings-section{margin:14px 0;padding:15px;border:1px solid #E5E7EB;border-radius:13px;background:#fff}
+      .ws-settings-section h2{margin:0 0 12px;font-size:17px}
+      .ws-settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;border-bottom:1px solid #F3F4F6}
+      .ws-settings-row:last-child{border-bottom:0}
+      .ws-settings-label{font-size:14px;font-weight:650}
+      .ws-settings-hint{margin:3px 0 0;color:#6B7280;font-size:12px;line-height:1.4}
+      .ws-settings-switch{width:48px;height:28px;flex:0 0 48px;border:0;border-radius:999px;background:#D1D5DB;padding:3px;cursor:pointer}
+      .ws-settings-switch[aria-checked=true]{background:#2563EB}
+      .ws-settings-switch span{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+      .ws-settings-switch[aria-checked=true] span{transform:translateX(20px)}
+      .ws-settings-select,.ws-settings-input{width:100%;min-height:46px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:9px;background:#fff;color:#111827;font-size:16px}
+      .ws-settings-primary{width:100%;min-height:48px;border:0;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:750;cursor:pointer}
+      .ws-settings-danger{width:100%;min-height:48px;border:1px solid #FECACA;border-radius:10px;background:#FEF2F2;color:#B91C1C;font-size:16px;font-weight:750;cursor:pointer}
+      .ws-settings-member{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #F3F4F6}
+      .ws-settings-member-id{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#4B5563}
+      .ws-settings-error{color:#B91C1C;font-size:14px}
+      .ws-settings-notice{color:#166534;font-size:14px}
+      @media(max-width:420px){.ws-settings-section{padding:12px}.ws-settings-title{font-size:23px}}
+    `}</style>
+    <header className="ws-settings-head">
+      <button className="ws-settings-back" type="button" aria-label="Back to Page" onClick={() => navigate('/pages/' + encodeURIComponent(pageKey))}>‹</button>
+      <div><h1 className="ws-settings-title">Page Settings</h1><p className="ws-settings-sub">{pageName || 'Manage your Page'}</p></div>
+    </header>
+    {loading ? <p role="status">Loading Page settings…</p> : error && !pageId ? <section className="ws-settings-section"><p className="ws-settings-error">{error}</p></section> : <>
+      <section className="ws-settings-section">
+        <h2>Post Settings</h2>
+        <div className="ws-settings-row"><div><div className="ws-settings-label">Post Approval</div><p className="ws-settings-hint">New posts wait for owner or admin approval.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.post_approval} onClick={() => toggle('post_approval')}><span/></button></div>
+        <div className="ws-settings-row"><div><div className="ws-settings-label">Comments</div><p className="ws-settings-hint">Enable comments on Page posts when comment support is available.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} onClick={() => toggle('comments_enabled')}><span/></button></div>
+        <div className="ws-settings-row"><div><div className="ws-settings-label">Reviews</div><p className="ws-settings-hint">Allow visitors to review this Page.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
+        <label className="ws-settings-label" htmlFor="ws-who-publish" style={{display:'block',marginTop:14,marginBottom:7}}>Who Can Publish</label>
+        <select className="ws-settings-select" id="ws-who-publish" value={settings.who_can_publish} onChange={event => setSettings(current => ({...current,who_can_publish:event.target.value as PageSettings['who_can_publish']}))}>
+          <option value="owner_only">Owner Only</option><option value="admin_editor">Owner, Admin and Editor</option>
+        </select>
+      </section>
+      <section className="ws-settings-section">
+        <h2>Page Roles</h2>
+        <p className="ws-settings-hint">Only the Page owner can add, change or remove Admin and Editor roles. Enter the person's Work Social User ID.</p>
+        <div style={{display:'grid',gap:8,marginTop:12}}>
+          <input className="ws-settings-input" value={memberUserId} onChange={event=>setMemberUserId(event.target.value)} placeholder="Member User ID" aria-label="Member User ID"/>
+          <select className="ws-settings-select" value={memberRole} onChange={event=>setMemberRole(event.target.value as 'admin'|'editor')}><option value="editor">Editor</option><option value="admin">Admin</option></select>
+          <button className="ws-settings-primary" type="button" disabled={memberBusy || !memberUserId.trim()} onClick={() => void addMember()}>{memberBusy ? 'Please wait…' : 'Add Page Member'}</button>
+        </div>
+        <div style={{marginTop:12}}>
+          {members.map(member=><div className="ws-settings-member" key={member.id}><span className="ws-settings-member-id">{member.user_id}</span>{member.role==='owner' ? <strong style={{fontSize:12}}>Owner</strong> : <><select aria-label={'Role for '+member.user_id} className="ws-settings-select" style={{width:104,minHeight:38,padding:6,fontSize:13}} value={member.role} disabled={memberBusy} onChange={event=>void changeRole(member,event.target.value as 'admin'|'editor')}><option value="admin">Admin</option><option value="editor">Editor</option></select><button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>Remove</button></>}</div>)}
+          {!members.length && <p className="ws-settings-hint">No Page roles found.</p>}
+        </div>
+      </section>
+      <section className="ws-settings-section">
+        <h2>Privacy</h2>
+        <p className="ws-settings-hint">Public access rules for contact details, follower lists and Page discovery require matching database security policies. Those policies are intentionally unchanged in this PR, so privacy controls are not shown as active settings.</p>
+      </section>
+      {error && <p className="ws-settings-error" role="alert">{error}</p>}
+      {notice && <p className="ws-settings-notice" role="status">{notice}</p>}
+      <button className="ws-settings-primary" type="button" disabled={saving} onClick={() => void saveSettings()}>{saving ? 'Saving…' : 'Save Settings'}</button>
+      <section className="ws-settings-section" style={{borderColor:'#FECACA',marginTop:20}}>
+        <h2 style={{color:'#B91C1C'}}>Danger Zone</h2>
+        <p className="ws-settings-hint" style={{marginBottom:12}}>Permanently delete this Page and its associated content.</p>
+        <button className="ws-settings-danger" type="button" disabled={saving} onClick={() => void deletePage()}>Delete Page</button>
+      </section>
+    </>}
+  </main>;
+}
