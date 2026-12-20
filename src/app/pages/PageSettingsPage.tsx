@@ -4,7 +4,6 @@ import { navigate } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 
 type PageSettings = {
-  post_approval: boolean;
   reviews_enabled: boolean;
   comments_enabled: boolean;
   who_can_publish: 'owner_only' | 'admin_editor';
@@ -33,7 +32,6 @@ function LightSelect({ value, options, onChange, ariaLabel, className = 'ws-sett
 }
 
 const defaults: PageSettings = {
-  post_approval: true,
   reviews_enabled: true,
   comments_enabled: true,
   who_can_publish: 'admin_editor',
@@ -149,7 +147,7 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     navigate('/pages');
   };
 
-  const toggle = (key: 'post_approval' | 'reviews_enabled' | 'comments_enabled') =>
+  const toggle = (key: 'reviews_enabled' | 'comments_enabled') =>
     setSettings(current => ({ ...current, [key]: !current[key] }));
 
   return <main className="ws-page-settings">
@@ -238,7 +236,6 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       </section>
       <section className="ws-settings-section">
         <h2>Post Settings</h2>
-        <div className="ws-settings-row"><div><div className="ws-settings-label">Post Approval</div><p className="ws-settings-hint">New posts wait for owner or admin approval.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.post_approval} onClick={() => toggle('post_approval')}><span/></button></div>
         <div className="ws-settings-row"><div><div className="ws-settings-label">Comments</div><p className="ws-settings-hint">Not active yet. Page comments require a database feature that is outside this no-migration change.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} disabled aria-label="Comments setting unavailable"><span/></button></div>
         <div className="ws-settings-row"><div><div className="ws-settings-label">Reviews</div><p className="ws-settings-hint">Allow visitors to review this Page.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
       </section>
