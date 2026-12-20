@@ -8,6 +8,7 @@ const contractor = readFileSync('src/features/contractor/pages/ContractorDashboa
 const contractorTeam = readFileSync('src/features/contractor/components/ContractorPersonalDashboard.tsx', 'utf8');
 const workerTeam = readFileSync('src/features/worker/pages/WorkerTeamDashboardWorkPageV2.tsx', 'utf8');
 const workerEntry = readFileSync('src/features/worker/components/WorkerNewWorkEntryModal.tsx', 'utf8');
+const customize = readFileSync('src/features/worker/components/WorkerDashboardCustomize.tsx', 'utf8');
 const contractorEntry = readFileSync('src/features/contractor/components/ContractorNewEntryModal.tsx', 'utf8');
 const contractorEdit = readFileSync('src/features/contractor/components/ContractorEntryEditModal.tsx', 'utf8');
 
@@ -27,6 +28,7 @@ assert.match(salary, /saveOvertimeEntry|saveOvertime/, 'Salary dashboard must re
 assert.match(contractorTeam, /ContractorNewEntryModal/, 'Contractor Team Dashboard must retain its real New Entry flow');
 assert.match(contractorTeam, /ContractorEntryEditModal/, 'Contractor Team Dashboard must retain its real Edit Entry flow');
 assert.match(workerTeam, /NEW TEAM WORK ENTRY|Add New Entry/, 'Worker Team Dashboard must retain its New Entry flow');
+assert.match(customize, /ws-dashboard-customize-backdrop[\\s\\S]*ws-dashboard-customize-modal/, 'Dashboard card customization must use the scoped responsive dialog');
 assert.match(workerEntry, /new-entry-surface ws-keyboard-scroll-space/, 'Worker New Entry modal must remain keyboard-aware');
 assert.match(contractorEntry, /contractor-entry ws-keyboard-scroll-space/, 'Contractor New Entry modal must remain keyboard-aware');
 assert.match(contractorEdit, /cex-modal ws-keyboard-scroll-space/, 'Contractor Edit Entry modal must remain keyboard-aware');
@@ -37,6 +39,7 @@ for (const selector of [
   'ws-contractor-personal-dashboard',
   'contractor-dashboard .cd-card',
   'twd-card',
+  'ws-dashboard-customize-modal',
   '.new-entry-surface',
   '.contractor-entry',
   '.cex-modal',
