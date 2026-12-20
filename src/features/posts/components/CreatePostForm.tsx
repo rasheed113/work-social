@@ -43,6 +43,22 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
   }, [profileId]);
   useEffect(() => () => selectedFilesRef.current.forEach((item) => URL.revokeObjectURL(item.preview)), []);
   useEffect(() => { if (initialContent) { setContent(initialContent); setIsComposerOpen(true); } }, [initialContent]);
+  useEffect(() => {
+    if (!fullScreen) return;
+    const viewport = window.visualViewport;
+    const updateViewportHeight = () => {
+      const height = viewport?.height ?? window.innerHeight;
+      document.documentElement.style.setProperty('--ws-create-post-viewport-height', `${Math.round(height)}px`);
+    };
+    updateViewportHeight();
+    viewport?.addEventListener('resize', updateViewportHeight);
+    window.addEventListener('resize', updateViewportHeight);
+    return () => {
+      viewport?.removeEventListener('resize', updateViewportHeight);
+      window.removeEventListener('resize', updateViewportHeight);
+      document.documentElement.style.removeProperty('--ws-create-post-viewport-height');
+    };
+  }, [fullScreen]);
 
   function chooseMedia() { mediaInputRef.current?.click(); }
   function chooseFile() { fileInputRef.current?.click(); }
@@ -126,9 +142,9 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
   }
   const canPost = Boolean(content.trim() || selectedFiles.length || location);
   const visibleTagPeople = tagScope === 'friends' ? tagFriends : tagEveryone;
-  return <section className={fullScreen ? 'ws-create-post-screen' : undefined} style={fullScreen ? { minHeight: '100dvh', width: '100%', maxWidth: 900, margin: '0 auto', boxSizing: 'border-box', padding: 0, background: '#FFFFFF', color: '#111827', border: '1px solid #E5E7EB', borderRadius: 24, overflow: 'hidden', boxShadow: '0 18px 55px rgba(15,23,42,.07)' } : cardStyle}>
+  return <section className={fullScreen ? 'ws-create-post-screen' : undefined} style={fullScreen ? { height: 'var(--ws-create-post-viewport-height, 100dvh)', minHeight: 'var(--ws-create-post-viewport-height, 100dvh)', maxHeight: 'var(--ws-create-post-viewport-height, 100dvh)', width: '100%', maxWidth: 900, margin: '0 auto', boxSizing: 'border-box', padding: 0, background: '#FFFFFF', color: '#111827', border: '1px solid #E5E7EB', borderRadius: 24, overflowX: 'hidden', overflowY: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'contain', boxShadow: '0 18px 55px rgba(15,23,42,.07)' } : cardStyle}>
     {fullScreen && <style>{`\
-      .ws-create-post-screen{font-family:inherit;color:#111827}\
+      .ws-create-post-screen{font-family:inherit;color:#111827;scrollbar-gutter:stable}\
       .ws-create-post-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;border-bottom:1px solid #EEF0F4}\
       .ws-create-post-brand{display:flex;align-items:center;gap:11px;min-width:0}\
       .ws-create-post-mark{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:#EFF6FF;color:#2563EB;font-size:21px;font-weight:900}\
@@ -147,7 +163,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
       .ws-create-post-publish{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid #EEF0F4}\
       .ws-create-post-publish button{min-height:46px!important;padding:0 20px!important;border-radius:12px!important;font-size:13px!important;font-weight:800!important}\
       .ws-create-post-publish button:last-child{background:#2563EB!important;box-shadow:0 5px 14px rgba(37,99,235,.18)}\
-      @media(max-width:560px){.ws-create-post-screen{min-height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}.ws-create-post-top{padding:14px 16px}.ws-create-post-body{padding:20px 16px calc(26px + env(safe-area-inset-bottom))}.ws-create-post-screen textarea{min-height:210px!important}.ws-create-post-publish{flex-wrap:wrap}.ws-create-post-publish button{flex:1 1 120px}}\
+      @media(max-width:560px){.ws-create-post-screen{height:var(--ws-create-post-viewport-height,100dvh)!important;min-height:var(--ws-create-post-viewport-height,100dvh)!important;max-height:var(--ws-create-post-viewport-height,100dvh)!important;overflow-y:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}.ws-create-post-top{padding:14px 16px}.ws-create-post-body{padding:20px 16px calc(26px + env(safe-area-inset-bottom))}.ws-create-post-screen textarea{min-height:210px!important}.ws-create-post-publish{flex-wrap:wrap}.ws-create-post-publish button{flex:1 1 120px}}\
       @media(min-width:561px){.ws-create-post-screen{margin-top:clamp(22px,5vh,56px)!important;margin-bottom:32px!important}}\
     `}</style>}
     {fullScreen && <><div className="ws-create-post-top"><div className="ws-create-post-brand"><span className="ws-create-post-mark" aria-hidden="true">＋</span><div><p className="ws-create-post-eyebrow">WORK SOCIAL · NEW UPDATE</p><h1 className="ws-create-post-title">Create a post</h1></div></div><button type="button" className="ws-create-post-close" onClick={() => onExit?.()} disabled={saving} aria-label="Close and return Home">×</button></div><div className="ws-create-post-author"><span className="ws-create-post-author-icon" aria-hidden="true">{authorProfile?.avatar_url ? <img src={authorProfile.avatar_url} alt="" /> : (authorProfile?.display_name ?? authorProfile?.username ?? 'U').slice(0, 1).toUpperCase()}</span><div><strong style={{display:'block',fontSize:13,color:'#0F172A'}}>{authorProfile?.display_name ?? authorProfile?.username ?? 'Your profile'}</strong><span className="ws-create-post-audience">● Public feed</span></div></div></>}
