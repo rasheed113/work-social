@@ -161,3 +161,37 @@ main.ws-contractor-personal-dashboard{
     transition-duration:.01ms!important;
   }
 }
+
+/* Entry/edit overlays mounted through portals are styled independently of their dashboard ancestor. */
+.new-entry-surface,.contractor-entry,.cex-modal{
+  max-height:calc(var(--ws-visual-viewport-height,100dvh) - 16px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding-bottom:max(14px,env(safe-area-inset-bottom))!important;
+  background:var(--ws-dash-glass)!important;
+  border:1px solid var(--ws-dash-border)!important;
+  border-radius:16px!important;
+}
+.new-entry-surface .new-entry-actions button,.contractor-entry button,.cex-modal .cex-save,.cex-modal .cex-close{
+  touch-action:manipulation;
+}
+.new-entry-surface input,.new-entry-surface textarea,.contractor-entry input,.cex-modal input,.cex-modal textarea{
+  scroll-margin-block:16px!important;
+}
+.work-size-picker-backdrop,.cex-overlay{
+  position:fixed;
+  top:var(--ws-visual-viewport-offset-top,0px)!important;
+  height:var(--ws-visual-viewport-height,100dvh)!important;
+  bottom:auto!important;
+  overflow-y:auto!important;
+  align-items:flex-start!important;
+  padding:8px 10px calc(20px + env(safe-area-inset-bottom))!important;
+}
+.work-size-picker-panel{
+  max-height:calc(var(--ws-visual-viewport-height,100dvh) - 20px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
+.contractor-entry,.cex-modal,.new-entry-surface{
+  -webkit-overflow-scrolling:touch;
+}
