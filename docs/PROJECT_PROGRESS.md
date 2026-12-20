@@ -108,6 +108,7 @@ The source inventory does **not** establish that these behaviors work. They rema
 - Task: record actual latest-main routes, screen components, conditional flows, forms, menus, dialogs, upload entry points and verification gaps.
 - Base main SHA: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405`.
 - Branch: `docs/phase-2-source-ui-inventory`.
+- Draft PR: #287 — https://github.com/rasheed113/work-social/pull/287 (open, not merged).
 - Changed file: `docs/PROJECT_PROGRESS.md` only.
 - Source inspected: `src/app/Router.tsx`, `src/app/App.tsx`, global navigation, Home/Profile/Settings/Inbox/Chat/Pages/Updates/Notifications/Friends/Blocked Users/Calls pages, worker/contractor/expense-manager/marketplace/auth/AI page and component entry points, shared photo attachments, and recursive source tree at the base SHA.
 - Verified: PR #286 merged; PR #285 merged; #283/#284 diverged and not reused; #282 separate Games draft; no Games route found on latest main source inventory.
