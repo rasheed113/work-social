@@ -241,3 +241,18 @@ Append a dated entry for each substantial task:
 - Correction committed in `f08deb00ed0b2cb35d2cf5da16bc125a73654f2e`: the viewport effect now depends on the underlying `profiles.length` and `search` inputs rather than the later-declared derived `filtered` value. This preserves recalculation when the filtered result changes and does not alter friend data/query behavior.
 - New GitHub Actions run `50638404606` is running for the correction commit; it was still in dependency installation at last check. Do not claim the build is fixed until this run completes.
 - Cloudflare preview for the correction commit has not yet reported a result. No merge or deployment.
+
+
+### Modern 2027 transformation — Home, Marketplace, Friends, Notifications and Profile visual pass
+- Date: 2026-12-20.
+- Working branch / PR: `feat/modern-2027-social-home-posts` / Draft PR #288.
+- Home: added a shared Light Glass 2027 treatment and explicit finger-down feedback to the Pages shortcut and Create a post entry surface. Existing route navigation, shared-Page query handling and PostFeed behavior are unchanged.
+- Marketplace: strengthened the header, tabs, search panel and listing cards with translucent light surfaces, blue/cyan edge accents, layered elevation and visible touch-down feedback. Existing listing, photo, inquiry/application and status workflows remain unchanged.
+- Friends: retained the already implemented glass hero/search/people/request surfaces and viewport-aware keyboard result scrolling. The shared touch feedback in `src/app/styles.css` also targets `.ws-friends-row`; friend/follow/request behavior is unchanged.
+- Notifications: compacted notification cards (reduced padding/gaps, avatar/icon footprint, text spacing and action-button height) while retaining distinct unread/read glass surfaces and the existing notification actions/realtime loading.
+- Profile: applied the same translucent light glass surface, cyan ambient highlight, layered depth and touch feedback to profile hero/state/joined surfaces and action controls. Existing profile editing, avatar upload, date/gender pickers, privacy controls, follow/friend/block/chat actions and profile feed logic are unchanged.
+- Changed source files: `src/app/pages/HomePage.tsx`, `src/features/marketplace/pages/MarketplacePage.tsx`, `src/app/pages/NotificationsPage.tsx`, `src/features/profile/components/ProfilePanel.tsx`. Friends glass/touch implementation remains in `src/app/pages/FriendsPage.tsx` and `src/app/styles.css` from earlier PR #288 commits.
+- Verification: fetched the updated branch files after commits and confirmed the intended style selectors are present. This is source-level verification only. No local build, current-head GitHub Actions result, Cloudflare preview result, browser screenshots, 360px/390px viewport check, or Android touch/keyboard test is claimed yet.
+- Profile scope is now visually styled, but its edit, upload, privacy, picker, public-view and owner-only interaction audit remains pending.
+- PR #288 remains Draft, open, unmerged and undeployed. No auth, database, RLS, schema, finance calculation or production data changes. No merge/deploy.
+- Next exact action: inspect current-head Actions/Cloudflare checks, fix any build failures, then complete runtime verification and continue the remaining modules in this same PR.
