@@ -2,15 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { createPost, type PostAttachmentInput, type PostLocationInput } from '../api/createPost';
 import { supabase } from '../../../lib/supabase/client';
 
-interface CreatePostFormProps { profileId: string; onCreated: () => void; initialContent?: string; }
+interface CreatePostFormProps { profileId: string; onCreated?: () => void; initialContent?: string; fullScreen?: boolean; onExit?: () => void; }
 type SelectedFile = PostAttachmentInput & { preview: string };
 type TagProfile = { id: string; display_name: string | null; avatar_url: string | null };
+type AuthorProfile = { display_name: string | null; username: string | null; avatar_url: string | null };
 
-const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden', padding: 10, border: '1px solid #E5E7EB', borderRadius: 16, background: '#FFFFFF', boxShadow: '0 2px 8px rgba(17,24,39,.06)' };
-const actionStyle: React.CSSProperties = { minHeight: 30, padding: '0 9px', border: '1px solid #E5E7EB', borderRadius: 10, background: '#F8F9FA', color: '#4B5563', fontWeight: 800, fontSize: 12, boxShadow: '0 1px 2px rgba(17,24,39,.04)', cursor: 'pointer' };
+const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden', padding: 14, border: '1px solid rgba(148,183,220,.32)', borderRadius: 20, background: 'linear-gradient(145deg,rgba(255,255,255,.98),rgba(242,249,255,.93))', boxShadow: '0 12px 30px rgba(37,99,235,.075),inset 0 1px 0 #fff', backdropFilter: 'blur(13px)' };
+const actionStyle: React.CSSProperties = { minHeight: 42, padding: '0 12px', border: '1px solid rgba(148,183,220,.38)', borderRadius: 12, background: 'linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,247,255,.92))', color: '#36516F', boxShadow: '0 4px 12px rgba(37,99,235,.045)', fontWeight: 700, fontSize: 12, cursor: 'pointer', transition: 'transform .15s ease,box-shadow .15s ease,border-color .15s ease' };
 
-export function CreatePostForm({ profileId, onCreated, initialContent = '' }: CreatePostFormProps) {
+export function CreatePostForm({ profileId, onCreated, initialContent = '', fullScreen = false, onExit }: CreatePostFormProps) {
   const [content, setContent] = useState('');
+  const [authorProfile, setAuthorProfile] = useState<AuthorProfile | null>(null);
+  const [isComposerOpen, setIsComposerOpen] = useState(true);
   const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([]);
   const [location, setLocation] = useState<PostLocationInput | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
@@ -28,9 +31,34 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
   const [tagSubmitting, setTagSubmitting] = useState(false);
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const selectedFilesRef = useRef<SelectedFile[]>([]);
 
-  useEffect(() => () => selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview)), [selectedFiles]);
-  useEffect(() => { if (initialContent) setContent(initialContent); }, [initialContent]);
+  useEffect(() => { selectedFilesRef.current = selectedFiles; }, [selectedFiles]);
+  useEffect(() => {
+    let active = true;
+    void supabase.from('profiles').select('display_name, username, avatar_url').eq('id', profileId).maybeSingle().then(({ data }) => {
+      if (active && data) setAuthorProfile(data as AuthorProfile);
+    });
+    return () => { active = false; };
+  }, [profileId]);
+  useEffect(() => () => selectedFilesRef.current.forEach((item) => URL.revokeObjectURL(item.preview)), []);
+  useEffect(() => { if (initialContent) { setContent(initialContent); setIsComposerOpen(true); } }, [initialContent]);
+  useEffect(() => {
+    if (!fullScreen) return;
+    const viewport = window.visualViewport;
+    const updateViewportHeight = () => {
+      const height = viewport?.height ?? window.innerHeight;
+      document.documentElement.style.setProperty('--ws-create-post-viewport-height', `${Math.round(height)}px`);
+    };
+    updateViewportHeight();
+    viewport?.addEventListener('resize', updateViewportHeight);
+    window.addEventListener('resize', updateViewportHeight);
+    return () => {
+      viewport?.removeEventListener('resize', updateViewportHeight);
+      window.removeEventListener('resize', updateViewportHeight);
+      document.documentElement.style.removeProperty('--ws-create-post-viewport-height');
+    };
+  }, [fullScreen]);
 
   function chooseMedia() { mediaInputRef.current?.click(); }
   function chooseFile() { fileInputRef.current?.click(); }
@@ -41,6 +69,11 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
   function onMedia(event: React.ChangeEvent<HTMLInputElement>) {
     const next = Array.from(event.target.files ?? []).map((file) => ({ file, kind: file.type.startsWith('video/') ? 'video' as const : 'image' as const, preview: URL.createObjectURL(file) }));
     setSelectedFiles((current) => [...current, ...next]); event.target.value = '';
+  }
+  function removeSelectedFile(index: number) {
+    const item = selectedFiles[index];
+    if (item) URL.revokeObjectURL(item.preview);
+    setSelectedFiles((current) => current.filter((_, currentIndex) => currentIndex !== index));
   }
   function getLocation() {
     if (!navigator.geolocation) return setError('Location is not supported by this browser.');
@@ -57,14 +90,14 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
     const { data: createdPost, error: createError } = await createPost(profileId, content, selectedFiles.map(({ file, kind }) => ({ file, kind })), location);
     if (createError || !createdPost) { setError(createError?.message ?? 'Post could not be created.'); setSaving(false); return; }
     selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview));
-    setSelectedFiles([]); setLocation(null); setContent('');
+    setSelectedFiles([]); setLocation(null); setContent(''); setIsComposerOpen(false);
     setCreatedPostId(createdPost.id);
     setShowTagPrompt(true);
     setShowTagPicker(false);
     setTaggedProfileIds([]);
     setTagScope('friends');
     setSaving(false);
-    onCreated();
+    onCreated?.();
   }
   async function openTagPicker() {
     if (!createdPostId || tagLoading) return;
@@ -101,36 +134,102 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
     if (tagError) { setError(tagError.message); return; }
     setShowTagPicker(false); setCreatedPostId(null); setTaggedProfileIds([]);
     setFeedback('Tag requests sent. People will appear on the post after they accept.');
+    onExit?.();
   }
   function skipTagging() {
     setShowTagPrompt(false); setShowTagPicker(false); setCreatedPostId(null); setTaggedProfileIds([]);
+    onExit?.();
   }
   const canPost = Boolean(content.trim() || selectedFiles.length || location);
   const visibleTagPeople = tagScope === 'friends' ? tagFriends : tagEveryone;
-  return <section style={cardStyle}>
-    <div aria-hidden="true" style={{ position: 'absolute', top: -75, right: -65, width: 155, height: 155, borderRadius: '50%', background: 'none', pointerEvents: 'none' }} />
-    <header style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
-      <div style={{ minWidth: 0 }}><h2 style={{ margin: 0, fontSize: 15, lineHeight: 1.1, fontWeight: 900, color: '#111827', letterSpacing: '-.015em', textShadow: 'none' }}>Create post</h2><small style={{ display: 'block', marginTop: 2, color: '#6B7280', fontWeight: 650, fontSize: 10.5, lineHeight: 1.2 }}>Share something with your community</small></div>
-      <span aria-hidden="true" style={{ width: 27, height: 27, flexShrink: 0, display: 'grid', placeItems: 'center', border: '1px solid #BFDBFE', borderRadius: 9, color: '#2563EB', fontSize: 13, background: '#EFF6FF', boxShadow: '0 1px 2px rgba(37,99,235,.08)' }}>✦</span>
-    </header>
-    <textarea value={content} onChange={(event) => setContent(event.target.value)} placeholder="What's happening?" disabled={saving} style={{ width: '100%', minHeight: 46, height: 50, boxSizing: 'border-box', resize: 'vertical', padding: '7px 9px', border: '1px solid #E5E7EB', borderRadius: 11, outline: 'none', background: '#FFFFFF', color: '#111827', fontSize: 13, lineHeight: 1.3, boxShadow: '0 1px 2px rgba(17,24,39,.04)' }} />
-    <input ref={mediaInputRef} type="file" accept="image/*,video/*" multiple hidden onChange={onMedia} />
-    <input ref={fileInputRef} type="file" hidden onChange={(event) => addFiles(event, 'file')} />
-    <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', margin: '6px 0 0' }}>
-      <button type="button" onClick={chooseMedia} disabled={saving} style={actionStyle}>📷 Photo / Video</button>
-      <button type="button" onClick={chooseFile} disabled={saving} style={actionStyle}>📎 File</button>
-      <button type="button" onClick={getLocation} disabled={saving || locationLoading} style={actionStyle}>📍 {locationLoading ? 'Getting location…' : 'Location'}</button>
-      <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ marginLeft: 'auto', minHeight: 30, padding: '0 13px', border: '1px solid #1D4ED8', borderRadius: 10, color: saving || !canPost ? '#6B7280' : '#FFFFFF', fontWeight: 900, fontSize: 12, background: saving || !canPost ? '#E5E7EB' : '#2563EB', boxShadow: saving || !canPost ? 'none' : '0 2px 6px rgba(37,99,235,.16)', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? 'Posting…' : 'Post'}</button>
-    </div>
-    {selectedFiles.length > 0 && <div style={{ display: 'grid', gap: 6, marginTop: 7, marginBottom: 7 }}>
-      {selectedFiles.map((item, index) => <div key={item.file.name + '-' + index} style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0, padding: 6, borderRadius: 11, background: '#F8F9FA' }}>
-        {item.kind === 'image' ? <img src={item.preview} alt={item.file.name} width={64} height={64} style={{ objectFit: 'cover', borderRadius: 9, flexShrink: 0 }} /> : item.kind === 'video' ? <video src={item.preview} width={110} height={64} controls style={{ maxWidth: '100%', borderRadius: 9, flexShrink: 0 }} /> : <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>📎 {item.file.name}</span>}
-        <button type="button" className="ws-destructive-action" onClick={() => setSelectedFiles((current) => current.filter((_, i) => i !== index))} disabled={saving} style={{ ...actionStyle, marginLeft: 'auto', minHeight: 28, padding: '0 8px', flexShrink: 0 }}>Remove</button>
-      </div>)}
-    </div>}
-    {location && <p style={{ margin: '6px 0 0', padding: '7px 9px', borderRadius: 10, background: 'rgba(16,185,129,.08)', color: '#047857', fontSize: 11, fontWeight: 700 }}>📍 Location attached ({location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}) <button type="button" onClick={() => setLocation(null)} disabled={saving} style={{ ...actionStyle, minHeight: 27, marginLeft: 5, padding: '0 8px', color: '#047857' }}>Remove</button></p>}
-    {feedback && <p role="status" style={{ margin: '7px 0 0', padding: '8px 10px', borderRadius: 10, background: '#ECFDF5', color: '#047857', fontSize: 11, fontWeight: 750 }}>{feedback}</p>}
-    {error && <p role="alert" style={{ margin: '6px 0 0', padding: '7px 9px', borderRadius: 10, background: 'rgba(239,68,68,.08)', color: '#b91c1c', fontSize: 11, fontWeight: 700 }}>{error}</p>}
+  return <section className={fullScreen ? 'ws-create-post-screen ws-create-post-composer' : 'ws-create-post-composer'} style={fullScreen ? { height: 'var(--ws-create-post-viewport-height, 100dvh)', minHeight: 'var(--ws-create-post-viewport-height, 100dvh)', maxHeight: 'var(--ws-create-post-viewport-height, 100dvh)', width: '100%', maxWidth: 900, margin: '0 auto', boxSizing: 'border-box', padding: 0, background: 'linear-gradient(145deg,#FFFFFF,#F2F8FF 68%,#ECFEFF)', color: '#111827', border: '1px solid rgba(148,183,220,.36)', borderRadius: 24, overflowX: 'hidden', overflowY: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'contain', boxShadow: '0 18px 55px rgba(15,23,42,.07)' } : cardStyle}>
+    <style>{`
+      .ws-create-post-composer{border-color:rgba(148,183,220,.34)!important;background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(242,249,255,.96) 68%,rgba(236,254,255,.92))!important;box-shadow:0 14px 34px rgba(37,99,235,.08),inset 0 1px 0 #fff!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+      .ws-create-post-composer button{-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+      .ws-create-post-composer button:active{transform:scale(.975)}
+      .ws-create-post-composer textarea,.ws-create-post-composer input{border-color:rgba(148,183,220,.42)!important;border-radius:13px!important;background:rgba(255,255,255,.92)!important;box-shadow:inset 0 1px 2px rgba(15,23,42,.025),0 4px 12px rgba(37,99,235,.035)!important}
+      .ws-create-post-composer .ws-create-post-author,.ws-create-post-composer .ws-create-post-tools{border-color:rgba(148,183,220,.30)!important;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(239,248,255,.82))!important;box-shadow:0 7px 18px rgba(37,99,235,.04),inset 0 1px 0 #fff!important}
+      .ws-create-post-composer .ws-create-post-audience{border-color:rgba(37,99,235,.20)!important;background:linear-gradient(120deg,#EFF6FF,#ECFEFF)!important}
+      .ws-create-post-composer .ws-create-post-tools button{border-color:rgba(148,183,220,.36)!important;background:linear-gradient(145deg,#fff,#F1F8FF)!important;box-shadow:0 4px 12px rgba(37,99,235,.045)!important}
+      .ws-create-post-composer .ws-create-post-publish{border-top-color:rgba(148,183,220,.28)!important}
+      .ws-create-post-composer [role=dialog]>div{border-color:rgba(148,183,220,.40)!important;background:linear-gradient(145deg,#fff,#F1F8FF 72%,#ECFEFF)!important;box-shadow:0 22px 60px rgba(15,35,65,.20),inset 0 1px 0 #fff!important}
+      .ws-create-post-composer .ws-destructive-action{color:#B91C1C!important}
+      @media(prefers-reduced-motion:reduce){.ws-create-post-composer button{transition:none!important}}
+    `}</style>
+    {fullScreen && <style>{`\
+      .ws-create-post-screen{font-family:inherit;color:#111827;scrollbar-gutter:stable}\
+      .ws-create-post-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;border-bottom:1px solid #EEF0F4}\
+      .ws-create-post-brand{display:flex;align-items:center;gap:11px;min-width:0}\
+      .ws-create-post-mark{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:#EFF6FF;color:#2563EB;font-size:21px;font-weight:900}\
+      .ws-create-post-eyebrow{margin:0 0 3px;color:#64748B;font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}\
+      .ws-create-post-title{margin:0;color:#111827;font-size:clamp(20px,3vw,25px);line-height:1.15;font-weight:850;letter-spacing:-.04em}\
+      .ws-create-post-close{width:42px;height:42px;display:grid;place-items:center;border:1px solid #E5E7EB;border-radius:13px;background:#FFFFFF;color:#475569;font-size:22px;cursor:pointer}\
+      .ws-create-post-body{padding:clamp(18px,3.5vw,32px)}\
+      .ws-create-post-author{display:flex;align-items:center;gap:11px;margin-bottom:20px;padding:13px 15px;border:1px solid #E8EDF5;border-radius:16px;background:#F8FAFC}\
+       .ws-create-post-author-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;overflow:hidden;border-radius:50%;background:#DBEAFE;color:#1D4ED8;font-size:16px;font-weight:850}.ws-create-post-author-icon img{width:100%;height:100%;object-fit:cover}\
+      .ws-create-post-audience{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 9px;border:1px solid #DBEAFE;border-radius:999px;background:#EFF6FF;color:#1D4ED8;font-size:11px;font-weight:750}\
+      .ws-create-post-screen textarea{min-height:190px!important;padding:18px!important;border:1px solid #E2E8F0!important;border-radius:17px!important;background:#FFFFFF!important;font-size:16px!important;line-height:1.65!important;resize:vertical}\
+      .ws-create-post-screen textarea:focus{outline:3px solid rgba(37,99,235,.12)!important;border-color:#93C5FD!important}\
+      .ws-create-post-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px;padding:14px;border:1px solid #E8EDF5;border-radius:16px;background:#FAFBFD}\
+      .ws-create-post-tools button{min-height:44px!important;padding:0 14px!important;border:1px solid #E2E8F0!important;border-radius:12px!important;background:#FFFFFF!important;color:#334155!important;font-size:12px!important;font-weight:750!important}\
+      .ws-create-post-tools button:hover{border-color:#BFDBFE!important;background:#EFF6FF!important;color:#1D4ED8!important}\
+      .ws-create-post-publish{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid #EEF0F4}\
+      .ws-create-post-publish button{min-height:46px!important;padding:0 20px!important;border-radius:12px!important;font-size:13px!important;font-weight:800!important}\
+      .ws-create-post-publish button:last-child{background:#2563EB!important;box-shadow:0 5px 14px rgba(37,99,235,.18)}\
+      @media(max-width:560px){.ws-create-post-screen{height:var(--ws-create-post-viewport-height,100dvh)!important;min-height:var(--ws-create-post-viewport-height,100dvh)!important;max-height:var(--ws-create-post-viewport-height,100dvh)!important;overflow-y:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}.ws-create-post-top{padding:14px 16px}.ws-create-post-body{padding:20px 16px calc(26px + env(safe-area-inset-bottom))}.ws-create-post-screen textarea{min-height:210px!important}.ws-create-post-publish{flex-wrap:wrap}.ws-create-post-publish button{flex:1 1 120px}}\
+      @media(min-width:561px){.ws-create-post-screen{margin-top:clamp(22px,5vh,56px)!important;margin-bottom:32px!important}}\
+    `}</style>}
+    {fullScreen && <><div className="ws-create-post-top"><div className="ws-create-post-brand"><span className="ws-create-post-mark" aria-hidden="true">＋</span><div><p className="ws-create-post-eyebrow">WORK SOCIAL · NEW UPDATE</p><h1 className="ws-create-post-title">Create a post</h1></div></div><button type="button" className="ws-create-post-close" onClick={() => onExit?.()} disabled={saving} aria-label="Close and return Home">×</button></div><div className="ws-create-post-author"><span className="ws-create-post-author-icon" aria-hidden="true">{authorProfile?.avatar_url ? <img src={authorProfile.avatar_url} alt="" /> : (authorProfile?.display_name ?? authorProfile?.username ?? 'U').slice(0, 1).toUpperCase()}</span><div><strong style={{display:'block',fontSize:13,color:'#0F172A'}}>{authorProfile?.display_name ?? authorProfile?.username ?? 'Your profile'}</strong><span className="ws-create-post-audience">● Public feed</span></div></div></>}
+    <div className={fullScreen ? 'ws-create-post-body' : undefined}>
+    {!fullScreen && !isComposerOpen ? <button
+      type="button"
+      onClick={() => setIsComposerOpen(true)}
+      aria-label="Create a post"
+      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 54, padding: '4px 2px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
+    >
+      <span aria-hidden="true" style={{ width: 42, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 19, fontWeight: 700 }}>＋</span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <strong style={{ display: 'block', color: '#111827', fontSize: 14, fontWeight: 750 }}>Create a post</strong>
+        <small style={{ display: 'block', marginTop: 3, color: '#6B7280', fontSize: 12 }}>Share something with your community</small>
+      </span>
+      <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 36, padding: '0 13px', borderRadius: 11, background: '#2563EB', color: '#FFFFFF', fontSize: 12, fontWeight: 750 }}>Create</span>
+    </button> : <>
+      {!fullScreen && <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ margin: 0, color: '#111827', fontSize: 16, lineHeight: 1.25, fontWeight: 750, letterSpacing: '-.02em' }}>Create a post</h2>
+          <p style={{ margin: '3px 0 0', color: '#6B7280', fontSize: 12 }}>Share something with your community</p>
+        </div>
+        <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ width: 36, height: 36, flexShrink: 0, border: '1px solid #E5E7EB', borderRadius: 11, background: '#FFFFFF', color: '#6B7280', fontSize: 20, cursor: 'pointer' }} aria-label="Close composer">×</button>
+      </header>}
+      <textarea
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+        placeholder="What's happening?"
+        disabled={saving}
+        style={{ display: 'block', width: '100%', minHeight: 112, boxSizing: 'border-box', resize: 'vertical', padding: '13px 14px', border: '1px solid #E5E7EB', borderRadius: 14, outline: 'none', background: '#F9FAFB', color: '#111827', fontSize: 14, lineHeight: 1.5 }}
+      />
+      <input ref={mediaInputRef} type="file" accept="image/*,video/*" multiple hidden onChange={onMedia} />
+      <input ref={fileInputRef} type="file" hidden onChange={(event) => addFiles(event, 'file')} />
+      {selectedFiles.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 8, marginTop: 10 }}>
+        {selectedFiles.map((item, index) => <div key={item.file.name + '-' + index} style={{ position: 'relative', minWidth: 0, overflow: 'hidden', border: '1px solid #E5E7EB', borderRadius: 12, background: '#F9FAFB' }}>
+          {item.kind === 'image' ? <img src={item.preview} alt={item.file.name} style={{ display: 'block', width: '100%', height: 112, objectFit: 'cover' }} /> : item.kind === 'video' ? <video src={item.preview} controls style={{ display: 'block', width: '100%', height: 112, objectFit: 'cover' }} /> : <div style={{ minHeight: 70, display: 'flex', alignItems: 'center', padding: 9, color: '#374151', fontSize: 11, overflowWrap: 'anywhere' }}>📎 {item.file.name}</div>}
+          <button type="button" className="ws-destructive-action" onClick={() => removeSelectedFile(index)} disabled={saving} style={{ display: 'block', width: '100%', minHeight: 34, border: 0, borderTop: '1px solid #E5E7EB', background: '#FFFFFF', color: '#B91C1C', fontSize: 11, fontWeight: 750, cursor: 'pointer' }}>Remove</button>
+        </div>)}
+      </div>}
+      <div className={fullScreen ? 'ws-create-post-tools' : undefined} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginTop: 11 }}>
+        <button type="button" onClick={chooseMedia} disabled={saving} style={actionStyle}>＋ Photo / Video</button>
+        <button type="button" onClick={chooseFile} disabled={saving} style={actionStyle}>＋ File</button>
+        <button type="button" onClick={getLocation} disabled={saving || locationLoading} style={actionStyle}>{locationLoading ? 'Getting location…' : '＋ Location'}</button>
+        <span style={{ flex: '1 1 auto' }} />
+      </div>
+      <div className={fullScreen ? 'ws-create-post-publish' : undefined} style={fullScreen ? undefined : { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
+        <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ ...actionStyle, minWidth: 76 }}>{fullScreen ? 'Discard' : 'Cancel'}</button>
+        <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ minHeight: 42, padding: '0 18px', border: 0, borderRadius: 12, color: '#FFFFFF', fontWeight: 750, fontSize: 13, background: saving || !canPost ? '#9CA3AF' : '#2563EB', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? 'Publishing…' : 'Publish post'}</button>
+      </div>
+      {location && <p style={{ margin: '10px 0 0', padding: '9px 11px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 650 }}>Location attached ({location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}) <button type="button" onClick={() => setLocation(null)} disabled={saving} style={{ marginLeft: 6, border: 0, background: 'transparent', color: '#047857', fontWeight: 800, cursor: 'pointer' }}>Remove</button></p>}
+    </>}
+    {feedback && <p role="status" style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 700 }}>{feedback}</p>}
+    {error && <p role="alert" style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 11, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
     {showTagPrompt && <div role="dialog" aria-modal="true" aria-labelledby="tag-anyone-title" style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'grid', placeItems: 'center', padding: 18, boxSizing: 'border-box', background: 'rgba(10,18,32,.48)', backdropFilter: 'blur(6px)' }}>
       <div style={{ width: 'min(380px, calc(100vw - 36px))', padding: 20, boxSizing: 'border-box', borderRadius: 20, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 18px 48px rgba(17,24,39,.2)' }}>
         <h3 id="tag-anyone-title" style={{ margin: 0, color: '#111827', fontSize: 19 }}>Tag anyone?</h3>
@@ -165,5 +264,6 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
         </div>
       </div>
     </div>}
+    </div>
   </section>;
 }

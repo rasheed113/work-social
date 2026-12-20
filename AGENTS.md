@@ -33,7 +33,7 @@ This file is the repository-level operating contract for Codex and every coding 
 
 ## Design contract
 - Follow `docs/UI_DESIGN_SYSTEM.md` and the complete interaction/keyboard audit in `docs/FULL_UI_COVERAGE.md`.
-- Design target: modern 2026-quality, compact, readable, mobile-first; not oversized/dated and not cramped.
+- Design target: premium Light Glass 2027, compact, readable and mobile-first; adapt ERGS Dynamics' glass language while retaining Work Social's light theme.
 - Existing Work Social visual DNA: light Coco appearance; primary `#2563EB`, hover `#1D4ED8`, soft `#EFF6FF`, background `#FFFFFF`, surface `#F8F9FA`, text `#111827`, border `#E5E7EB`; Poppins; typical card radius 12px, control radius 8px, pill radius 999px, minimum comfortable touch target about 44px.
 - No Tailwind. Do not introduce a dark theme or dark native controls where the established light UI is required.
 - Compact does not mean tiny: preserve readability, accessible contrast, and touch targets.
@@ -81,3 +81,14 @@ Stop and report before proceeding if:
 - a test/build failure is unrelated and its impact is unclear;
 - a UI flow cannot be traced end-to-end;
 - the task would require production merge/deploy without explicit approval.
+
+
+### Work Social Light Glass 2027 direction
+- The user explicitly approved ERGS Dynamics as the visual quality benchmark and asked for its glass-card/effect language across Work Social.
+- Work Social MUST remain light theme. Adapt ERGS Dynamics' glass surfaces, cyan edge accents, layered depth, restrained glow and polished interactions; do not copy its dark background/theme or brand-specific assets.
+- Keep Work Social's established white/light Coco base and blue primary (#2563EB); cyan (#00E5FF) is a secondary accent only.
+- Apply the treatment across the complete UI inventory, not just page headers: cards, rows, navigation, buttons, inputs, dropdowns, dialogs, upload surfaces, empty/loading/error states and nested/conditional screens.
+- Follow docs/UI_DESIGN_SYSTEM.md section 'Work Social — Light Glass 2027 visual direction'. Update the design document and progress ledger whenever the approved direction or implementation status changes.
+- A module is not complete when only its outer wrapper is styled. Review the actual visible child surfaces and interaction states.
+- Use backdrop blur as progressive enhancement with a solid light fallback; avoid expensive blur on long lists and low-end Android; respect reduced motion.
+- Preserve all existing business logic, auth, RLS, data and navigation. Visual direction does not authorize functional or backend changes.

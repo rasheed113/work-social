@@ -19,10 +19,10 @@ const categories: Array<{ id: MarketplaceCategory | 'all'; label: string; icon: 
 ];
 const kindLabels: Record<MarketplaceKind, string> = { job: 'Job opening', sale: 'For sale', wanted: 'Wanted', rental: 'For rent', service: 'Service offer', business_opportunity: 'Opportunity' };
 const statusLabels: Record<MarketplaceStatus, string> = { available: 'Available', sold: 'Sold out', rented_out: 'Rented out', filled: 'Position filled', completed: 'Completed', closed: 'Closed', availability_unconfirmed: 'Availability unconfirmed' };
-const card: React.CSSProperties = { border: '1px solid #E5E7EB', borderRadius: 14, background: '#FFFFFF', boxShadow: '0 2px 8px rgba(17,24,39,.045)' };
-const control: React.CSSProperties = { width: '100%', minHeight: 42, boxSizing: 'border-box', border: '1px solid #D1D5DB', borderRadius: 8, background: '#FFFFFF', color: '#111827', padding: '9px 11px', fontSize: 13, outlineColor: '#2563EB' };
-const primary: React.CSSProperties = { minHeight: 42, padding: '0 15px', border: '1px solid #1D4ED8', borderRadius: 8, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 800, cursor: 'pointer' };
-const secondary: React.CSSProperties = { minHeight: 38, padding: '0 12px', border: '1px solid #D1D5DB', borderRadius: 8, background: '#FFFFFF', color: '#374151', fontSize: 12, fontWeight: 750, cursor: 'pointer' };
+const card: React.CSSProperties = { border: '1px solid rgba(148,183,220,.28)', borderRadius: 20, background: 'linear-gradient(150deg,rgba(255,255,255,.98),rgba(245,251,255,.92))', boxShadow: '0 10px 26px rgba(31,76,128,.065),inset 0 1px 0 rgba(255,255,255,.96)', backdropFilter: 'blur(12px)' };
+const control: React.CSSProperties = { width: '100%', minHeight: 46, boxSizing: 'border-box', border: '1px solid rgba(37,99,235,.16)', borderRadius: 13, background: 'rgba(255,255,255,.9)', color: '#111827', boxShadow: 'inset 0 1px 3px rgba(15,23,42,.03)', padding: '10px 13px', fontSize: 13, outlineColor: '#2563EB' };
+const primary: React.CSSProperties = { minHeight: 46, padding: '0 17px', border: '1px solid #1D4ED8', borderRadius: 12, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 800, cursor: 'pointer' };
+const secondary: React.CSSProperties = { minHeight: 42, padding: '0 14px', border: '1px solid rgba(37,99,235,.15)', borderRadius: 12, background: 'linear-gradient(135deg,#FFFFFF,#F4FAFF)', color: '#344054', boxShadow: '0 3px 10px rgba(37,99,235,.045)', fontSize: 12, fontWeight: 750, cursor: 'pointer' };
 
 function MarketplaceDropdown({ value, onChange, options, label }: { value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }>; label: string }) {
   const [open, setOpen] = useState(false);
@@ -34,6 +34,20 @@ function MarketplaceDropdown({ value, onChange, options, label }: { value: strin
     {open && <div className="ws-marketplace-dropdown-menu" role="listbox" aria-label={label}>
       {options.map((option) => <button key={option.value} type="button" role="option" aria-selected={option.value === value} onClick={() => { onChange(option.value); setOpen(false); }} style={{ display: 'block', width: '100%', minHeight: 42, padding: '10px 12px', border: 0, borderBottom: '1px solid #F3F4F6', background: option.value === value ? '#EFF6FF' : '#FFFFFF', color: option.value === value ? '#1D4ED8' : '#111827', textAlign: 'left', fontSize: 13, fontWeight: option.value === value ? 800 : 600, cursor: 'pointer' }}>{option.label}</button>)}
     </div>}
+  </div>;
+}
+
+function MarketplaceSelectedPhoto({ file, index, onRemove }: { file: File; index: number; onRemove: () => void }) {
+  const [previewUrl, setPreviewUrl] = useState('');
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return <div style={{ position: 'relative', minWidth: 0, border: '1px solid #E5EAF2', borderRadius: 13, overflow: 'hidden', background: '#F8FAFC' }}>
+    {previewUrl && <img src={previewUrl} alt={file.name} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />}
+    <button type="button" onClick={onRemove} aria-label={'Remove ' + file.name} style={{ position: 'absolute', top: 6, right: 6, width: 27, height: 27, border: '1px solid rgba(255,255,255,.8)', borderRadius: 999, background: 'rgba(17,24,39,.78)', color: '#FFFFFF', fontSize: 15, cursor: 'pointer' }}>×</button>
+    <span title={file.name} style={{ display: 'block', padding: '6px 7px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#475467', fontSize: 10 }}>{index + 1}. {file.name}</span>
   </div>;
 }
 
@@ -97,13 +111,9 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const [condition, setCondition] = useState('');
   const [phone, setPhone] = useState('');
   const [images, setImages] = useState<File[]>([]);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
-
-  function keepFocusedFieldVisible(event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const field = event.currentTarget;
-    window.setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 180);
-  }
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -192,9 +202,43 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     await load();
   }
 
-  return <main className="ws-marketplace" style={{ width: '100%', maxWidth: 1120, margin: '0 auto', padding: '12px 14px 110px', boxSizing: 'border-box', color: '#111827' }}>
+  return <main className="ws-marketplace" style={{ width: '100%', maxWidth: 1240, margin: '0 auto', padding: 'clamp(12px,2.4vw,28px) clamp(12px,2.4vw,24px) 110px', boxSizing: 'border-box', color: '#111827' }}>
     <style>{`
       .ws-marketplace *{box-sizing:border-box}.ws-marketplace button:focus-visible,.ws-marketplace input:focus-visible,.ws-marketplace select:focus-visible,.ws-marketplace textarea:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+      .ws-marketplace{--ws-marketplace-ink:#101828;--ws-marketplace-muted:#667085;--ws-marketplace-line:#E7ECF3;--ws-marketplace-blue:#2563EB;--ws-marketplace-soft:#F4F7FC}
+      .ws-marketplace-header{position:relative;overflow:hidden!important;border:1px solid rgba(37,99,235,.18)!important;border-radius:22px!important;background:linear-gradient(125deg,rgba(255,255,255,.98),rgba(239,248,255,.94) 62%,rgba(236,254,255,.90))!important;box-shadow:0 14px 34px rgba(37,99,235,.09),0 2px 8px rgba(15,23,42,.035),inset 0 1px 0 rgba(255,255,255,.98)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:clamp(18px,3vw,28px)!important}
+      .ws-marketplace-header:after{content:'';position:absolute;width:190px;height:190px;right:-65px;top:-95px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.10),rgba(37,99,235,0));pointer-events:none}
+      .ws-marketplace-header h1{font-size:clamp(26px,4vw,34px)!important;letter-spacing:-.045em!important}
+      .ws-marketplace-header p{font-size:13px!important;line-height:1.55!important;max-width:520px}
+      .ws-marketplace-header button{position:relative;z-index:1;min-height:46px!important;padding:0 18px!important;border-radius:13px!important;box-shadow:0 5px 14px rgba(37,99,235,.17)}
+      .ws-marketplace-tabs{display:flex;gap:5px;width:max-content;max-width:100%;padding:5px;border:1px solid rgba(148,183,220,.32);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.90),rgba(239,246,255,.82));box-shadow:0 6px 18px rgba(37,99,235,.055),inset 0 1px 0 #fff;backdrop-filter:blur(10px);margin-bottom:16px;overflow-x:auto}
+      .ws-marketplace-tabs button{min-height:40px!important;padding:0 15px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#667085!important;font-size:12px!important;font-weight:750!important}
+      .ws-marketplace-tabs button[aria-pressed=true]{background:#FFFFFF!important;color:#1D4ED8!important;box-shadow:0 2px 8px rgba(16,24,40,.09)!important}
+      .ws-marketplace-search-panel{padding:13px!important;border:1px solid rgba(148,183,220,.32)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(245,250,255,.88))!important;box-shadow:0 9px 24px rgba(37,99,235,.065),inset 0 1px 0 #fff!important;backdrop-filter:blur(12px)}
+      .ws-marketplace-search-panel input{min-height:48px!important;padding:0 15px!important;border:1px solid #E4EAF2!important;border-radius:13px!important;background:#F9FAFC!important;font-size:13px!important}
+      .ws-marketplace-cat{min-height:40px!important;padding:0 14px!important;border-radius:12px!important;font-size:11.5px!important;transition:background .16s ease,border-color .16s ease,color .16s ease}
+      .ws-marketplace-cat[aria-pressed=true]{border-color:#C7D9FF!important;background:#EFF5FF!important;color:#1D4ED8!important}
+      .ws-marketplace-card{border:1px solid rgba(148,183,220,.32)!important;border-radius:19px!important;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(245,250,255,.91))!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 9px 24px rgba(31,76,128,.075),inset 0 1px 0 rgba(255,255,255,.98)!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease;-webkit-tap-highlight-color:transparent}
+      .ws-marketplace-card:hover{transform:translateY(-2px);border-color:rgba(0,180,220,.38)!important;box-shadow:0 14px 30px rgba(37,99,235,.12),inset 0 1px 0 #fff!important}.ws-marketplace-card:active{transform:scale(.985) translateY(1px);border-color:rgba(37,99,235,.50)!important;box-shadow:inset 0 2px 8px rgba(37,99,235,.10),0 0 0 2px rgba(0,229,255,.12),0 6px 16px rgba(37,99,235,.13)!important;filter:saturate(1.08)}
+      .ws-marketplace-image{height:190px!important;background:#F1F4F9!important}
+      .ws-marketplace-placeholder{height:160px!important;background:linear-gradient(135deg,#EFF5FF,#F7F9FC)!important}
+      .ws-marketplace-dialog{border:1px solid #E7ECF3!important;border-radius:20px!important;box-shadow:0 28px 90px rgba(16,24,40,.24)!important}
+      .ws-marketplace-dialog--composer{height:auto!important;max-height:90dvh!important;overflow-y:auto!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding:20px 22px 15px!important;background:linear-gradient(110deg,#FFFFFF,#F8FAFF)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-body{flex:0 0 auto!important;overflow:visible!important;padding:16px 22px 20px!important;scroll-padding-bottom:24px}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{position:static!important;bottom:auto!important;box-shadow:none!important;background:#FFFFFF!important;padding:14px 22px calc(16px + env(safe-area-inset-bottom))!important}
+      .ws-marketplace-dialog--composer input,.ws-marketplace-dialog--composer textarea{min-height:46px!important;border-color:#E1E7F0!important;border-radius:12px!important;background:#FFFFFF!important;font-size:13px!important}
+      .ws-marketplace-dialog--composer label{font-size:12px!important;color:#344054!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header h2{font-size:21px!important;letter-spacing:-.035em}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer button{min-height:46px!important;border-radius:12px!important}
+      .ws-marketplace-modal{overflow-y:auto!important;place-items:start center!important;padding:clamp(10px,3vh,28px) 12px!important}
+      .ws-marketplace-required-empty{border-color:#DC2626!important;background:#FFF8F8!important}
+      .ws-marketplace-optional-empty{border-color:#DCE5F1!important;background:#FFFFFF!important}
+      .ws-marketplace .ws-marketplace-card h2{letter-spacing:-.02em}
+      @media(hover:none){.ws-marketplace-card:hover{transform:none;box-shadow:0 3px 14px rgba(16,24,40,.045)!important}}
+      @media(max-width:560px){.ws-marketplace-header{padding:18px!important;border-radius:18px!important}.ws-marketplace-header button{width:100%}.ws-marketplace-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.ws-marketplace-tabs button{padding:0 8px!important;font-size:11px!important}.ws-marketplace-search-panel{padding:10px!important}.ws-marketplace-grid{gap:12px!important}.ws-marketplace-image{height:220px!important}.ws-marketplace-dialog--composer{width:100%;max-height:calc(100dvh - 20px)!important;border-radius:18px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding:16px 16px 12px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding:14px 16px 18px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{padding:12px 16px calc(14px + env(safe-area-inset-bottom))!important}}
+      @media(min-width:561px) and (max-width:820px){.ws-marketplace-image{height:170px!important}}@media(prefers-reduced-motion:reduce){.ws-marketplace-card{transition:none!important}}
+      
       .ws-marketplace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ws-marketplace-cats{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
       .ws-marketplace-cat{flex:0 0 auto;min-height:38px;padding:0 12px;border:1px solid #E5E7EB;border-radius:999px;background:#FFFFFF;color:#4B5563;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}
       .ws-marketplace-cat[aria-pressed=true]{border-color:#BFDBFE;background:#EFF6FF;color:#1D4ED8}
@@ -211,16 +255,43 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       .ws-marketplace-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ws-marketplace-dropdown{position:relative;min-width:0}.ws-marketplace-dropdown-menu{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:20;max-height:220px;overflow-y:auto;border:1px solid #D1D5DB;border-radius:10px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.16)}
       @media(max-width:820px){.ws-marketplace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       @media(max-width:560px){.ws-marketplace-grid{grid-template-columns:1fr}.ws-marketplace-image{height:210px}.ws-marketplace-form-grid{grid-template-columns:1fr}.ws-marketplace-dialog{padding:14px}.ws-marketplace-dialog--composer{width:100%;height:min(86dvh,900px);max-height:86dvh;padding:0;border-radius:16px 16px 12px 12px}.ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding:14px 14px 10px}.ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding:4px 14px 12px}.ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}.ws-marketplace-header{align-items:flex-start!important;flex-direction:column}}
+      /* Full Light Glass 2027 treatment for Marketplace's nested and conditional surfaces */
+      .ws-marketplace .ws-marketplace-card{border:1px solid rgba(148,183,220,.32)!important;border-radius:19px!important;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(245,250,255,.91))!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 9px 24px rgba(31,76,128,.075),inset 0 1px 0 #fff!important}
+      .ws-marketplace .ws-marketplace-card>div:not(.ws-marketplace-gallery){background:transparent}
+      .ws-marketplace .ws-marketplace-card button:not(.ws-marketplace-gallery-arrow):not(.ws-marketplace-gallery-open):not(.ws-marketplace-viewer-zone){transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent}
+      .ws-marketplace .ws-marketplace-card button:active{transform:scale(.975)}
+      .ws-marketplace-dialog{border:1px solid rgba(148,183,220,.40)!important;border-radius:22px!important;background:linear-gradient(150deg,rgba(255,255,255,.99),rgba(242,249,255,.97) 68%,rgba(236,254,255,.94))!important;box-shadow:0 24px 64px rgba(15,35,65,.22),inset 0 1px 0 #fff!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      .ws-marketplace-modal{background:rgba(17,32,54,.38)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+      .ws-marketplace-dialog-header{border-bottom-color:rgba(148,183,220,.25)!important;background:linear-gradient(120deg,rgba(255,255,255,.96),rgba(239,248,255,.92))!important}
+      .ws-marketplace-dialog-body{background:transparent!important}
+      .ws-marketplace-dialog-footer{border-top-color:rgba(148,183,220,.28)!important;background:rgba(248,251,255,.94)!important;box-shadow:0 -5px 18px rgba(37,99,235,.045)!important}
+      .ws-marketplace-dialog input:not([type=file]),.ws-marketplace-dialog textarea,.ws-marketplace-dialog select,.ws-marketplace-dropdown>button{border:1px solid rgba(148,183,220,.42)!important;border-radius:12px!important;background:rgba(255,255,255,.92)!important;color:#111827!important;box-shadow:inset 0 1px 2px rgba(15,23,42,.025),0 4px 12px rgba(37,99,235,.035)!important}
+      .ws-marketplace-dialog input:focus,.ws-marketplace-dialog textarea:focus,.ws-marketplace-dialog select:focus,.ws-marketplace-dropdown>button:focus{outline:3px solid rgba(37,99,235,.12)!important;border-color:#93C5FD!important}
+      .ws-marketplace-dropdown-menu{border:1px solid rgba(148,183,220,.42)!important;border-radius:14px!important;background:linear-gradient(145deg,#fff,#F1F8FF)!important;box-shadow:0 16px 34px rgba(37,99,235,.14)!important;backdrop-filter:blur(16px)}
+      .ws-marketplace-dropdown-menu button{border-radius:9px!important}
+      .ws-marketplace-dropdown-menu button[aria-selected=true],.ws-marketplace-dropdown-menu button:hover{background:#EFF6FF!important;color:#1D4ED8!important}
+      .ws-marketplace-cat{border-color:rgba(148,183,220,.38)!important;background:linear-gradient(145deg,#fff,#F3F8FF)!important;box-shadow:0 3px 9px rgba(37,99,235,.035)!important}
+      .ws-marketplace-cat[aria-pressed=true]{border-color:rgba(37,99,235,.28)!important;background:linear-gradient(120deg,#EFF6FF,#ECFEFF)!important;box-shadow:0 4px 12px rgba(37,99,235,.08)!important}
+      .ws-marketplace-gallery,.ws-marketplace-thumbnails{background:linear-gradient(145deg,#F7FAFF,#EFF8FF)!important}
+      .ws-marketplace-thumbnails button{border-color:rgba(148,183,220,.40)!important;border-radius:9px!important}
+      .ws-marketplace-thumbnails button.is-active{border-color:#2563EB!important;box-shadow:0 0 0 2px rgba(0,229,255,.14)!important}
+      .ws-marketplace-photo-viewer{background:rgba(8,18,34,.94)!important}
+      .ws-marketplace-viewer-dots{border-color:rgba(255,255,255,.20)!important;background:rgba(255,255,255,.12)!important}
+      .ws-marketplace-dialog button{-webkit-tap-highlight-color:transparent}
+      .ws-marketplace-dialog button:active{transform:scale(.975)}
+      .ws-marketplace-dialog button:disabled{filter:saturate(.65)}
+      @media(prefers-reduced-motion:reduce){.ws-marketplace .ws-marketplace-card,.ws-marketplace .ws-marketplace-card button,.ws-marketplace-dialog button{transition:none!important}}
+
     `}</style>
     <header className="ws-marketplace-header" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '17px 18px', marginBottom: 13 }}>
       <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>Marketplace</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>Jobs, machinery, products, rentals and business opportunities.</p></div>
       <button type="button" style={primary} onClick={() => { setEditingListing(null); setShowComposer(true); setError(''); }}>＋ Post an Ad</button>
     </header>
-    <div style={{ display: 'flex', gap: 7, overflowX: 'auto', marginBottom: 12 }}>
+    <div className="ws-marketplace-tabs">
       {([{ id: 'browse', label: 'Explore' }, { id: 'mine', label: 'My Listings' }, { id: 'applications', label: 'My Applications' }] as const).map((tab) => <button key={tab.id} type="button" onClick={() => setView(tab.id)} aria-pressed={view === tab.id} style={{ ...secondary, borderColor: view === tab.id ? '#BFDBFE' : '#E5E7EB', background: view === tab.id ? '#EFF6FF' : '#FFFFFF', color: view === tab.id ? '#1D4ED8' : '#4B5563', whiteSpace: 'nowrap' }}>{tab.label}</button>)}
     </div>
     {view === 'browse' && <>
-      <div style={{ ...card, padding: 12, marginBottom: 12 }}>
+      <div className="ws-marketplace-search-panel">
         <input aria-label="Search marketplace" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search jobs, machines, space, products or services…" style={control}/>
         <div className="ws-marketplace-cats" style={{ marginTop: 10 }}>
           {counts.map((item) => <button key={item.id} type="button" className="ws-marketplace-cat" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.icon} {item.label}</button>)}
@@ -262,17 +333,29 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Listing type<MarketplaceDropdown label="Listing type" value={kind} onChange={(value) => setKind(value as MarketplaceKind)} options={Object.entries(kindLabels).map(([value, label]) => ({ value, label }))}/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Category<MarketplaceDropdown label="Category" value={newCategory} onChange={(value) => setNewCategory(value as MarketplaceCategory)} options={categories.filter((item) => item.id !== 'all').map((item) => ({ value: item.id, label: item.label }))}/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title <span style={{ color: '#B91C1C' }}>* required</span><input ref={titleInputRef} className={submitAttempted && title.trim().length < 4 ? 'ws-marketplace-required-empty' : ''} style={control} maxLength={140} value={title} onFocus={keepFocusedFieldVisible} onChange={(event) => { setTitle(event.target.value); if (event.target.value.trim().length >= 4) setError(''); }} placeholder="e.g. Industrial overlock machine for sale"/></label>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><textarea className={!description ? 'ws-marketplace-optional-empty' : ''} style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onFocus={keepFocusedFieldVisible} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title <span style={{ color: '#B91C1C' }}>* required</span><input ref={titleInputRef} className={submitAttempted && title.trim().length < 4 ? 'ws-marketplace-required-empty' : ''} style={control} maxLength={140} value={title} onChange={(event) => { setTitle(event.target.value); if (event.target.value.trim().length >= 4) setError(''); }} placeholder="e.g. Industrial overlock machine for sale"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><textarea className={!description ? 'ws-marketplace-optional-empty' : ''} style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/></label>
       <div className="ws-marketplace-form-grid" style={{ marginTop: 10 }}>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!location ? 'ws-marketplace-optional-empty' : ''} style={control} maxLength={200} value={location} onFocus={keepFocusedFieldVisible} onChange={(event) => setLocation(event.target.value)} placeholder="City / area"/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!price ? 'ws-marketplace-optional-empty' : ''} style={control} type="number" min="0" value={price} onFocus={keepFocusedFieldVisible} onChange={(event) => setPrice(event.target.value)} placeholder="Leave blank for negotiable"/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!location ? 'ws-marketplace-optional-empty' : ''} style={control} maxLength={200} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City / area"/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!price ? 'ws-marketplace-optional-empty' : ''} style={control} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="Leave blank for negotiable"/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price period <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><MarketplaceDropdown label="Price period" value={pricePeriod} onChange={setPricePeriod} options={[{ value: '', label: 'Not specified' }, { value: 'one_time', label: 'One-time' }, { value: 'hour', label: 'Per hour' }, { value: 'day', label: 'Per day' }, { value: 'week', label: 'Per week' }, { value: 'month', label: 'Per month' }]}/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input className={!condition ? 'ws-marketplace-optional-empty' : ''} style={control} value={condition} onFocus={keepFocusedFieldVisible} onChange={(event) => setCondition(event.target.value)} placeholder="New / used / refurbished"/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input className={!condition ? 'ws-marketplace-optional-empty' : ''} style={control} value={condition} onChange={(event) => setCondition(event.target.value)} placeholder="New / used / refurbished"/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onFocus={keepFocusedFieldVisible} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Photos <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional, 0–10 total, JPG / PNG / WebP, max 10 MB each</span><input style={{ ...control, padding: 8 }} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => { const selected = Array.from(event.target.files ?? []); const remaining = 10 - (editingListing?.media.length ?? 0); if (selected.length > remaining) setError('You can attach up to 10 photos total. ' + remaining + ' more photo(s) can be added.'); else setError(''); setImages(selected.slice(0, Math.max(0, remaining))); event.target.value = ''; }}/></label>
-      {editingListing && <p style={{ margin: '6px 0 0', color: '#4B5563', fontSize: 11 }}>{editingListing.media.length} existing photo(s) will be kept.</p>}<p style={{ margin: '6px 0 0', color: '#4B5563', fontSize: 11 }}>{(editingListing?.media.length ?? 0) + images.length} / 10 photos selected.</p>{images.length > 0 && <p style={{ margin: '6px 0 0', color: '#047857', fontSize: 11 }}>{images.length} new photo(s) selected.</p>}{error && <p role="alert" style={{ margin: '12px 0 0', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 750 }}>{error}</p>}
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
+      <div style={{ display: 'grid', gap: 9, marginTop: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <span style={{ color: '#1F2937', fontSize: 12, fontWeight: 850 }}>Photos <span style={{ color: '#98A2B3', fontWeight: 600 }}>· optional</span></span>
+          <span style={{ color: '#667085', fontSize: 10, fontWeight: 750 }}>{(editingListing?.media.length ?? 0) + images.length} / 10</span>
+        </div>
+        <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Choose Marketplace photos" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} onChange={(event) => { const selected = Array.from(event.target.files ?? []); const remaining = 10 - (editingListing?.media.length ?? 0) - images.length; if (selected.length > remaining) setError('You can attach up to 10 photos total. ' + remaining + ' more photo(s) can be added.'); else { setError(''); setImages((current) => [...current, ...selected]); } event.target.value = ''; }} />
+        <button type="button" onClick={() => photoInputRef.current?.click()} disabled={(editingListing?.media.length ?? 0) + images.length >= 10} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); photoInputRef.current?.click(); } }} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', minHeight: 112, padding: '16px', border: '1.5px dashed #AFC7F5', borderRadius: 16, background: 'linear-gradient(135deg,#F8FBFF 0%,#EFF5FF 100%)', color: '#1D4ED8', textAlign: 'left', cursor: (editingListing?.media.length ?? 0) + images.length >= 10 ? 'not-allowed' : 'pointer', opacity: (editingListing?.media.length ?? 0) + images.length >= 10 ? .55 : 1 }}>
+          <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', flex: '0 0 48px', width: 48, height: 48, borderRadius: 14, background: '#FFFFFF', boxShadow: '0 2px 10px rgba(37,99,235,.10)', fontSize: 25, fontWeight: 500 }}>＋</span>
+          <span style={{ display: 'grid', gap: 4 }}><strong style={{ color: '#1747A6', fontSize: 13 }}>Add photos</strong><span style={{ color: '#667085', fontSize: 11, fontWeight: 500, lineHeight: 1.45 }}>Tap to open your camera or gallery. JPG, PNG or WebP · up to 10 MB each.</span></span>
+        </button>
+        {images.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>{images.map((file, index) => <MarketplaceSelectedPhoto key={file.name + file.lastModified + index} file={file} index={index} onRemove={() => setImages((current) => current.filter((_, fileIndex) => fileIndex !== index))} />)}</div>}
+        {editingListing && <p style={{ margin: 0, color: '#667085', fontSize: 10 }}>{editingListing.media.length} existing photo(s) will be kept.</p>}
+      </div>
+      {error && <p role="alert" style={{ margin: '12px 0 0', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 750 }}>{error}</p>}
       </div>
       <div className="ws-marketplace-dialog-footer"><button type="button" style={secondary} onClick={() => { setShowComposer(false); setEditingListing(null); }}>Cancel</button><button type="button" style={primary} disabled={saving} onClick={() => void submitListing()}>{saving ? (editingListing ? 'Saving…' : 'Publishing…') : (editingListing ? 'Save changes' : 'Publish listing')}</button></div>
     </section></div>}

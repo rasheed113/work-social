@@ -108,7 +108,7 @@ The source inventory does **not** establish that these behaviors work. They rema
 - Task: record actual latest-main routes, screen components, conditional flows, forms, menus, dialogs, upload entry points and verification gaps.
 - Base main SHA: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405`.
 - Branch: `docs/phase-2-source-ui-inventory`.
-- Draft PR: #287 — https://github.com/rasheed113/work-social/pull/287 (open, not merged).
+- PR #287 — https://github.com/rasheed113/work-social/pull/287 (MERGED on 2026-12-20; merge commit `4a74da03ba352968e59a1c4adcb0cce14a412b02`).
 - Changed file: `docs/PROJECT_PROGRESS.md` only.
 - Source inspected: `src/app/Router.tsx`, `src/app/App.tsx`, global navigation, Home/Profile/Settings/Inbox/Chat/Pages/Updates/Notifications/Friends/Blocked Users/Calls pages, worker/contractor/expense-manager/marketplace/auth/AI page and component entry points, shared photo attachments, and recursive source tree at the base SHA.
 - Verified: PR #286 merged; PR #285 merged; #283/#284 diverged and not reused; #282 separate Games draft; no Games route found on latest main source inventory.
@@ -144,3 +144,135 @@ Append a dated entry for each substantial task:
 - **Blocked:** dependency or failure prevents completion; explain why.
 - **Verified:** all applicable checks and evidence in the coverage standard passed.
 - **Not applicable:** explain why a check does not apply.
+
+
+### Modern 2027 transformation — Module 1 started
+- Date: 2026-12-20.
+- Latest verified main/base SHA: `4a74da03ba352968e59a1c4adcb0cce14a412b02` (PR #287 documentation inventory merged).
+- Branch: `feat/modern-2027-social-home-posts`.
+- PR: #288 — https://github.com/rasheed113/work-social/pull/288 (Draft; not merged/deployed).
+- Scope: begin Social Home + Posts modernization as the first module of the full-app Modern 2027 transformation.
+- Implemented in this increment: `src/app/pages/HomePage.tsx`, `src/app/Router.tsx`, `src/features/posts/components/CreatePostForm.tsx`, and `src/features/posts/components/PostFeed.tsx`. Home now opens a dedicated `/create-post` full-screen route instead of expanding the composer inline. The composer has a dedicated branded header, signed-in profile identity (loaded from the existing profiles table), responsive writing area, audience context, modern media/file/location action panel, attachment previews, and distinct discard/publish actions. The global app header and bottom navigation are hidden on this focused screen; browser/Android Back returns through the existing route history. Shared-Page posting continues to carry its validated Page URL into the composer. Feed heading and shared action-button/card styling simplified.
+- Protected behavior: existing `createPost` API, Supabase tag RPCs, post listing, privacy, reactions, comments, replies, sharing and navigation logic retained. No auth, schema, migrations, RLS, or business calculation changes. Fixed an existing object-URL lifecycle issue in the composer: adding/removing a file no longer revokes previews for other selected files; removed previews are revoked immediately and remaining previews on unmount.
+- Source review: HomePage, CreatePostForm and PostFeed updated and reviewed at source level. Found and removed an ineffective HomePage CSS selector that did not match the actual nested PostFeed heading; heading is now styled at its owning component.
+- CI: GitHub Actions run `50634363561` for head `9dc0aaaf233fb379bd42d2e9354bef01423a9232` completed successfully. `npm install`, `npm test`, `npm run build`, service-worker syntax check, Deno checks, and shared-function tests all passed.
+- Runtime verification: browser/Android screenshots, keyboard-open scrolling, file-picker behavior, touch interactions, and visual regression checks are still pending; no device/browser evidence is claimed. Latest run result pending.
+- Runtime/manual audit: NOT completed. This session has no connected interactive Android device/browser session, so no real 360px/390px screenshots, keyboard, upload, dropdown/dialog or Android Back claims are made. These gates remain pending and must be completed with a supported browser/device session or supplied device evidence.
+- No merge, deployment, production DB migration, auth/RLS/schema change, or production data change.
+- Next exact action: finish review of feed menus/comments/reaction states, inspect Cloudflare PR preview build status, and complete actual 360px/390px viewport + keyboard/upload/dialog/Android Back verification before requesting review/merge.
+
+
+### Modern 2027 transformation — Module 2 started: Marketplace
+- Date: 2026-12-20.
+- Branch / PR: `feat/modern-2027-social-home-posts` / Draft PR #288.
+- Source reviewed: `src/features/marketplace/pages/MarketplacePage.tsx` and existing route wiring in `src/app/Router.tsx`.
+- Implemented: updated Marketplace page shell and hero header, segmented Explore / My Listings / My Applications navigation, refined search/category panel, listing cards, image placeholder and gallery presentation, modal surfaces, form fields, and action controls.
+- Mobile: retained single-column listing cards at narrow widths, added compact responsive header/tabs, and improved safe-area spacing.
+- Keyboard/form behavior: removed the automatic smooth `scrollIntoView` on every field focus; removed the sticky composer footer so Publish/Cancel remain in normal page flow and can be reached by ordinary scrolling while the keyboard is open.
+- Protected behavior: listing search/load, categories, create/edit/delete, photo upload, availability/status changes, applications/inquiries, profile navigation, and Marketplace API calls are unchanged. No database, RLS, auth, or business logic change intended.
+- Verification: source-level changes committed; GitHub Actions for the latest Marketplace commit is pending. No browser/Android screenshots or runtime keyboard/file-picker evidence available yet.
+- Next: inspect latest CI, then continue module-by-module through Friends, Notifications, Profile, Inbox, and Worker/Contractor/Finance/Diary/Expenses/Settings while keeping the same unmerged full-app Modern 2027 PR.
+
+
+### Modern 2027 transformation — Mobile composer keyboard fix
+- Date: 2026-12-20.
+- File: `src/features/posts/components/CreatePostForm.tsx`.
+- Implemented: the full-screen composer now tracks the mobile `visualViewport` height and constrains its own height/scroll area to the visible viewport. This is intended to keep Publish post reachable by scrolling while the keyboard remains open; no sticky publish bar or forced focus auto-scroll was introduced.
+- Existing publishing, attachments, location and tagging logic is unchanged.
+- Commit: `10bdae9aaeb357345118f51efbacdac2a731f651`.
+- Verification: source update committed. No workflow run was returned for this commit by the workflow-run lookup; real Android keyboard-open testing remains pending.
+
+### Modern 2027 transformation — Module 3: Friends
+- Date: 2026-12-20.
+- File: `src/app/pages/FriendsPage.tsx`.
+- Implemented: simplified hero/search, clean neutral cards, consistent avatar sizing, typography and action buttons; friend request rows and people rows now use responsive action layouts on narrow screens.
+- Protected behavior: profile navigation, presence, search, follow/unfollow, send/cancel friend requests, accept/reject and Supabase queries/mutations retained without intended behavior changes.
+- Commit: `1ef800c72de47d05348efaab10d8a67d5d2b124d`.
+- Verification: source update committed; workflow-run lookup returned no runs for this commit. No device screenshots or live interaction verification claimed.
+
+### Modern 2027 transformation — Module 4: Notifications
+- Date: 2026-12-20.
+- File: `src/app/pages/NotificationsPage.tsx`.
+- Implemented: consistent page width/spacing, neutral heading and unread indicator, modern Mark all read control, and cleaner notification surfaces with responsive mobile spacing.
+- Protected behavior: notification loading/realtime updates, unread state, grouped messages, tag requests, team invitations, contractor reports, Marketplace availability actions, attendance reminders and navigation handlers retained without intended behavior changes.
+- Commit: `b3203e8b006ebecc4b13e07ed8eb05d630f1be20`.
+- Verification: source update committed; workflow-run lookups for push and pull_request returned no runs for this commit. No runtime screenshots or live action verification claimed.
+- PR #288 remains Draft, unmerged and undeployed. Next module: Profile, followed by Inbox and remaining work modules. Full app verification and explicit user approval are required before any merge/deploy.
+
+### Modern 2027 transformation — Marketplace photo uploader correction
+- Date: 2026-12-20.
+- File: `src/features/marketplace/pages/MarketplacePage.tsx`.
+- Issue found: the Marketplace listing composer still rendered the browser-native `input[type=file]`, exposing the legacy “Choose a file” control. The broader Marketplace card/form styling did not make this upload interaction Modern 2027.
+- Implemented: replaced the visible native control with a branded, dashed “Add photos” upload surface. The control still opens the native device picker through the real file input, preserving Android camera/gallery/file selection support. Added selected-image thumbnail previews, individual remove controls, cumulative 10-photo count, and additive selection up to the remaining capacity.
+- Resource handling: each preview component creates and revokes its own object URL on mount/unmount.
+- Existing backend validation confirmed in `src/features/marketplace/api/marketplace.ts`: JPG/PNG/WebP only, 10 MB maximum per image, up to 10 photos per listing (including existing photos during edit). API/upload/storage/database behavior was not changed.
+- Commit: `ec7d6719ec3523493378e06f6f101febf3ba907b`.
+- Verification: source change committed. GitHub Actions lookup for this commit returned no workflow runs; build/CI is therefore unverified. No Android/browser runtime screenshots or real camera/gallery interaction evidence are available yet.
+- PR #288 remains Draft, unmerged and undeployed. Do not describe this upload as device-verified until the native picker, preview/remove, edit flow, 360px/390px layout and keyboard-open behavior are exercised.
+
+### Modern 2027 transformation — Friends search keyboard visibility fix
+- Date: 2026-12-20.
+- File: `src/app/pages/FriendsPage.tsx`.
+- User-reported issue: when searching Friends with the Android keyboard open, lower search results (for example, the third contact) were obscured and required dismissing the keyboard.
+- Implemented: track the visible `visualViewport` height; when the search field is focused, compact the Friends hero (hide its brand/title/description while retaining the search field) and constrain the people-results section to the remaining visible viewport height with independent vertical scrolling and touch momentum.
+- Existing friend/follow/request queries and mutations were not changed.
+- Commits: `9f3d503e1a47c65910495e9869dbb82f8507f8e6` (viewport-aware results scroll); `de50bfb2f998b62d8fc9499e0091d09d64bd6862` (compact search header).
+- Verification: source change committed. No workflow run/build or Android device test has yet been confirmed. Must test with keyboard open, multiple matching contacts, 360px/390px widths, result tapping, clearing search and Android Back before marking Verified.
+
+
+
+### Modern 2027 transformation — Light Glass 2027 direction and covered-module styling
+- Date: 2026-12-20.
+- Working branch / PR: `feat/modern-2027-social-home-posts` / Draft PR #288.
+- Documentation source: PR #287 is confirmed MERGED. Its existing engineering documents and source-derived UI inventory are being extended on this implementation branch; no duplicate documentation PR was created.
+- Design decision: approved ERGS Dynamics as the visual benchmark. Adapt its translucent glass surfaces, cyan-tinted highlights, layered depth, restrained glow and polished interaction feedback while retaining Work Social's light Coco theme. ERGS dark page/background tokens and brand-specific assets are explicitly excluded.
+- Documentation updated: `docs/UI_DESIGN_SYSTEM.md` (Light Glass 2027 section and visual acceptance checklist); `AGENTS.md` (permanent design direction and scope boundary); `docs/FULL_UI_COVERAGE.md` (mandatory visual coverage checks).
+- Application files updated: `src/app/pages/FriendsPage.tsx`, `src/app/pages/HomePage.tsx`, `src/features/posts/components/PostFeed.tsx`, `src/features/marketplace/pages/MarketplacePage.tsx`, and `src/app/pages/NotificationsPage.tsx`.
+- Applied styling: Friends hero/search/results/request surfaces, avatar treatment and row feedback; Home Pages shortcut and Create a post entry; feed card/action surfaces; Marketplace shared card/control tokens; Notifications read/unread card surfaces.
+- Preserved by scope: no intended changes to Supabase queries/mutations, APIs, auth, RLS, schema, finance calculations, post interactions, friend/follow/request actions, Marketplace workflows, notification actions, or keyboard-aware Friends result scrolling.
+- Verification status: GitHub Actions run `50638259858` started for code-and-progress commit `14d2dcbfd54a9a7ae1b07ca4a920cadcb030d4e8`; `npm install` and `npm test` passed, while `npm run build` was still in progress at last check. The two later commits changed documentation only. Cloudflare preview for the current head has not yet reported a new result; the prior preview on `421e669...` failed and was not deployed. No browser/Android screenshot or real-device visual/keyboard verification is claimed.
+- Remaining: inspect the rendered results at 360px and 390px; validate reduced-motion and blur fallback; inspect every nested child state in these modules; run tests/build/CI and diagnose any failure before expanding to the remaining inventoried modules.
+- Release status: PR #288 remains Draft, unmerged and undeployed. No production action or migration performed.
+
+
+### Build failure diagnosis and source correction — Friends viewport effect
+- The Actions run `50638259858` failed during `npm run build` after `npm install` and `npm test` passed.
+- Exact TypeScript errors: `src/app/pages/FriendsPage.tsx(102,45): TS2448` and `TS2454` — `filtered` was referenced in a hook dependency array before its declaration.
+- Correction committed in `f08deb00ed0b2cb35d2cf5da16bc125a73654f2e`: the viewport effect now depends on the underlying `profiles.length` and `search` inputs rather than the later-declared derived `filtered` value. This preserves recalculation when the filtered result changes and does not alter friend data/query behavior.
+- New GitHub Actions run `50638404606` is running for the correction commit; it was still in dependency installation at last check. Do not claim the build is fixed until this run completes.
+- Cloudflare preview for the correction commit has not yet reported a result. No merge or deployment.
+
+
+### Modern 2027 transformation — Home, Marketplace, Friends, Notifications and Profile visual pass
+- Date: 2026-12-20.
+- Working branch / PR: `feat/modern-2027-social-home-posts` / Draft PR #288.
+- Home: added a shared Light Glass 2027 treatment and explicit finger-down feedback to the Pages shortcut and Create a post entry surface. Existing route navigation, shared-Page query handling and PostFeed behavior are unchanged.
+- Marketplace: strengthened the header, tabs, search panel and listing cards with translucent light surfaces, blue/cyan edge accents, layered elevation and visible touch-down feedback. Existing listing, photo, inquiry/application and status workflows remain unchanged.
+- Friends: retained the already implemented glass hero/search/people/request surfaces and viewport-aware keyboard result scrolling. The shared touch feedback in `src/app/styles.css` also targets `.ws-friends-row`; friend/follow/request behavior is unchanged.
+- Notifications: compacted notification cards (reduced padding/gaps, avatar/icon footprint, text spacing and action-button height) while retaining distinct unread/read glass surfaces and the existing notification actions/realtime loading.
+- Profile: applied the same translucent light glass surface, cyan ambient highlight, layered depth and touch feedback to profile hero/state/joined surfaces and action controls. Existing profile editing, avatar upload, date/gender pickers, privacy controls, follow/friend/block/chat actions and profile feed logic are unchanged.
+- Changed source files: `src/app/pages/HomePage.tsx`, `src/features/marketplace/pages/MarketplacePage.tsx`, `src/app/pages/NotificationsPage.tsx`, `src/features/profile/components/ProfilePanel.tsx`. Friends glass/touch implementation remains in `src/app/pages/FriendsPage.tsx` and `src/app/styles.css` from earlier PR #288 commits.
+- Verification: fetched the updated branch files after commits and confirmed the intended style selectors are present. This is source-level verification only. No local build, current-head GitHub Actions result, Cloudflare preview result, browser screenshots, 360px/390px viewport check, or Android touch/keyboard test is claimed yet.
+- Profile scope is now visually styled, but its edit, upload, privacy, picker, public-view and owner-only interaction audit remains pending.
+- PR #288 remains Draft, open, unmerged and undeployed. No auth, database, RLS, schema, finance calculation or production data changes. No merge/deploy.
+- Next exact action: inspect current-head Actions/Cloudflare checks, fix any build failures, then complete runtime verification and continue the remaining modules in this same PR.
+
+
+### Expanded Home Posts + full Marketplace interaction surfaces — 2026-12-20
+- User clarified that Home modernization must cover the complete feed experience, not only the Create a post shortcut; Marketplace modernization must cover more than the Create a post/listing entry.
+- `src/features/posts/components/PostFeed.tsx`: added a scoped Light Glass 2027 visual layer for post feed cards, author headers, post audience/actions menus, post reaction picker, comment/reply threads, comment reaction picker, comment composer, report reason selector, tag-people dialogs, report dialog and delete confirmation. Existing reactions, counts, comment/reply mutations, privacy updates, hide/report/tag actions, media viewing and navigation handlers were not rewritten.
+- `src/features/posts/components/CreatePostForm.tsx`: modernized the compact composer and full-screen composer, attachment previews/remove controls, media/file/location actions, tag prompt and tag selection dialog. Existing upload/create/tag APIs and confirmation flow were not rewritten.
+- `src/features/marketplace/pages/MarketplacePage.tsx`: extended the glass styling to listing details/actions, composer/edit form, form controls, category selectors, dropdown menus, photo gallery/thumbnails, photo viewer, and status/manage dialogs. Existing listing APIs, upload, status and inquiry/application handlers were not rewritten.
+- These are scoped presentation changes only; no Supabase schema, RLS, RPC, database migration, storage contract, post privacy policy, or Marketplace business logic change is intended.
+- Verification: source files were fetched and inspected before editing; changes are committed to the PR branch. Latest-head CI/build and runtime checks are pending. No claim of a successful current-head build, browser screenshot, Android interaction or 360px/390px visual test is made.
+- Scope now explicitly includes the entire visible and conditional Home Posts and Marketplace interaction journeys, not only top-level entry cards.
+
+
+### Modern 2027 transformation — Profile complete visual pass started
+- Date: 2026-12-20.
+- Branch / PR: `feat/modern-2027-social-home-posts` / Draft PR #288.
+- Files updated: `src/features/profile/components/ProfilePanel.tsx`, `src/features/profile/components/AvatarUploader.tsx`, `docs/FULL_UI_COVERAGE.md`.
+- Applied Light Glass 2027 styling across the owner/public profile shell, edit-profile fields and controls, privacy surface, date/gender/tag pickers, avatar crop/upload panel, action buttons, feedback states, and responsive action layout. Added stronger light-glass gradients, blue/cyan edge treatment, layered elevation, focus-visible states and reduced-motion handling.
+- Existing profile APIs, Supabase queries/RPCs, avatar storage bucket, crop/upload flow, privacy settings persistence, follow/friend/chat/block actions and PostFeed integration were not intentionally changed.
+- Verification: source changes committed only. Current-head build/CI, browser rendering, 360px/390px layout, keyboard-open editing, avatar picker/crop/upload, privacy save, public-profile actions and Android Back remain pending. Profile is NOT marked Verified.
+- No auth, schema, RLS, migration, production data, merge or deployment changes.

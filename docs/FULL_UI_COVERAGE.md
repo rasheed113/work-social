@@ -175,3 +175,40 @@ Copy this template into the relevant PR/task record:
 | Example only | Create Post | Composer button / component path | Picker, preview, validation, publish, failure | N/A or tested | 360/390 | Test + screenshots | Not inventoried |
 
 Use one row per independently testable screen or flow. Split rows when a dialog, form, dropdown, or nested flow has independent behavior.
+
+
+## 9. Light Glass 2027 visual coverage — mandatory
+
+The approved Work Social visual target is **Light Glass 2027**, adapted from ERGS Dynamics' glass-card language. This is a light-theme adaptation, not a dark-theme port.
+
+For every inventoried route and every nested/conditional surface, add a visual review alongside the interaction matrix:
+- Page background and shell remain light and readable.
+- Header, navigation, tabs and shortcuts follow shared spacing, typography and blue/cyan accent rules.
+- Every meaningful card/list row is checked for intentional translucent-white surface, fine border, soft elevation and hierarchy.
+- Buttons and icon actions have consistent primary/secondary/destructive states, focus rings and touch feedback.
+- Inputs, dropdowns, popovers, dialogs, upload previews and confirmations follow the same light surface language.
+- Empty, loading, error, success, selected, unread and disabled states are included.
+- Cyan is a secondary accent; preserve blue primary and text contrast.
+- Backdrop blur has a solid fallback and is not applied indiscriminately to long lists.
+- Reduced-motion preferences and low-end Android performance are respected.
+
+Do not mark a module visually verified based only on a styled outer page wrapper. Verify its cards, rows, controls, overlays and responsive states at 360px and 390px. Record screenshot/runtime evidence and regressions in docs/PROJECT_PROGRESS.md. Existing interaction, keyboard, Android Back, upload and backend acceptance criteria remain mandatory.
+
+## Home Posts and Marketplace — mandatory nested-surface coverage
+- Home feed: post card shell, author/avatar/online state, timestamp, audience/privacy label, content, media collage/video/file/location, tagged people, and all overflow actions.
+- Post interactions: each reaction option and selected/count state; reaction popover placement and touch response; share action; latest-comment preview; full comments; reply threads; edit/save/cancel; comment reactions; comment overflow menu; delete confirmation.
+- Post privacy and safety: Public/Friends/Only Me audience menu, hide post, tag people prompt and picker, report reason dropdown/details/submission states, owner-only controls, error/success states, and media lightbox.
+- Composer: compact and full-screen layouts; author identity; text field/focus; camera/gallery/file/location actions; attachment previews/removal; publish disabled/loading/error/success; tag prompt and tag selection.
+- Marketplace discovery: header, tabs, search, category filters, result/empty/loading/error states, listing cards, status badges and all card actions.
+- Marketplace nested journeys: listing details, image gallery/thumbnails/full-screen viewer, create/edit listing form, all fields and dropdown menus, validation/optional states, image upload/preview/removal, inquiry/application response dialog, manage listing, status transitions and destructive confirmation.
+- Verify all surfaces at 360px and 390px, keyboard open, Android touch, focus-visible, reduced-motion, overflow, scroll containment and Android Back. No route is considered visually verified until runtime evidence is attached.
+
+
+### Profile — complete Light Glass 2027 visual and interaction coverage
+- Owner profile: hero/avatar/identity/bio/location, Friends and settings navigation, blocked-users navigation, profile feed and joined metadata.
+- Public profile: presence, chat, follow/unfollow, friend request state, block confirmation and blocked/unavailable states.
+- Edit Profile: avatar picker, crop/zoom/pan, upload progress/error, display name, bio, date-of-birth calendar, gender picker, location, website, save/cancel and validation.
+- Privacy Settings: tag audience selector, online-status switch, loading/error/saved states and return navigation.
+- Required viewport checks: 360px and 390px, keyboard-open form scrolling, picker/popover placement, avatar camera/gallery/file selection, crop gestures, upload success/failure, profile-feed interactions, touch feedback, reduced-motion and Android Back.
+- Design requirement: Work Social remains light; apply translucent white/light glass, blue primary and restrained cyan accents. Do not import ERGS dark surfaces or branding.
+- Verification status: source styling committed in PR #288; runtime interaction and viewport evidence remains pending. Do not mark Profile Verified until all applicable checks above pass.

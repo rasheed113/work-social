@@ -1,42 +1,35 @@
 import { WorkSocialPremiumLoader } from '../components/WorkSocialPremiumLoader';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { navigate } from '../Router';
 import { useOnlinePresence } from '../../features/presence/useOnlinePresence';
 import { OnlineStatusLabel } from '../../features/presence/OnlineStatusLabel';
 
 const styles = {
-  page: {
-    width: '100%', maxWidth: 920, margin: '0 auto', padding: '18px 16px 96px', boxSizing: 'border-box', color: '#111827',
-  } as React.CSSProperties,
-  hero: {
-    position: 'relative', overflow: 'hidden', borderRadius: 26, padding: '24px 22px', marginBottom: 18,
-    background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 52%, #f8fafc 100%)',
-    boxShadow: '0 12px 30px rgba(37, 99, 235, .10), inset 0 1px 0 rgba(255,255,255,.95)',
-    border: '1px solid #bfdbfe',
-  } as React.CSSProperties,
-  glow: { position: 'absolute', width: 180, height: 180, borderRadius: '50%', right: -70, top: -80, background: 'rgba(37, 99, 235, .12)', filter: 'blur(18px)', pointerEvents: 'none' } as React.CSSProperties,
-  title: { margin: 0, fontSize: 30, lineHeight: 1.05, fontWeight: 900, letterSpacing: '-.04em', textShadow: 'none', color: '#111827' } as React.CSSProperties,
-  subtitle: { margin: '8px 0 0', color: '#4b5563', fontSize: 14 } as React.CSSProperties,
-  searchWrap: { display: 'flex', alignItems: 'center', gap: 10, marginTop: 18, padding: '11px 14px', borderRadius: 17, background: '#ffffff', border: '1px solid #dbeafe', boxShadow: '0 3px 10px rgba(37,99,235,.05)' } as React.CSSProperties,
-  search: { flex: 1, minWidth: 0, border: 0, outline: 0, background: 'transparent', color: '#111827', fontSize: 15 } as React.CSSProperties,
-  section: { marginTop: 16, padding: 16, borderRadius: 22, background: 'linear-gradient(180deg, #ffffff, #f8fafc)', color: '#111827', border: '1px solid #e5e7eb', boxShadow: '0 8px 22px rgba(17,24,39,.06)' } as React.CSSProperties,
-  sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '0 0 12px', fontSize: 17, fontWeight: 850 } as React.CSSProperties,
-  row: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 7, padding: 11, marginTop: 8, borderRadius: 17, background: '#fff', border: '1px solid rgba(37,99,235,.10)', boxShadow: '0 7px 20px rgba(17,24,39,.06)', transition: 'transform .18s ease, box-shadow .18s ease' } as React.CSSProperties,
-  identity: { display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 } as React.CSSProperties,
-  avatar: { width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '2px solid rgba(37,99,235,.18)', boxShadow: '0 5px 14px rgba(37,99,235,.12)' } as React.CSSProperties,
-  avatarFallback: { width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#eff6ff,#dbeafe)', flexShrink: 0, fontSize: 20, boxShadow: '0 5px 14px rgba(37,99,235,.10)' } as React.CSSProperties,
-  nameButton: { flex: 1, minWidth: 0, border: 0, background: 'transparent', textAlign: 'left', padding: 0, cursor: 'pointer', color: '#111827', fontSize: 15 } as React.CSSProperties,
-  buttonBase: { border: 0, borderRadius: 12, padding: '7px 10px', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' } as React.CSSProperties,
-  actions: { display: 'flex', gap: 7, flexWrap: 'wrap', paddingLeft: 59 } as React.CSSProperties,
-  follow: { background: '#eff6ff', color: '#1d4ed8' } as React.CSSProperties,
-  add: { background: 'linear-gradient(135deg,#2563eb,#0ea5e9)', color: '#fff', boxShadow: '0 7px 16px rgba(37,99,235,.20)' } as React.CSSProperties,
-  pending: { background: '#f1f2f6', color: '#666b7c' } as React.CSSProperties,
-  friend: { background: 'linear-gradient(135deg,#dff9ed,#c9f3df)', color: '#147447' } as React.CSSProperties,
-  accept: { background: 'linear-gradient(135deg,#18a86b,#39c98b)', color: '#fff', boxShadow: '0 7px 16px rgba(24,168,107,.22)' } as React.CSSProperties,
-  reject: { background: '#f2f3f7', color: '#626777' } as React.CSSProperties,
-  alert: { margin: '12px 0 0', padding: '10px 12px', borderRadius: 13, background: '#fff0f2', color: '#b4233c', border: '1px solid #ffd3da' } as React.CSSProperties,
-  empty: { padding: '24px 10px', textAlign: 'center', color: '#777b8d' } as React.CSSProperties,
+  page: { width: '100%', maxWidth: 920, margin: '0 auto', padding: '18px 16px 96px', boxSizing: 'border-box', color: '#111827' } as React.CSSProperties,
+  hero: { position: 'relative', overflow: 'hidden', borderRadius: 22, padding: '22px', marginBottom: 16, background: 'linear-gradient(145deg, rgba(255,255,255,.96), rgba(239,248,255,.88))', border: '1px solid rgba(37,99,235,.16)', boxShadow: '0 12px 32px rgba(37,99,235,.075), inset 0 1px 0 rgba(255,255,255,.95)' , backdropFilter: 'blur(14px)' } as React.CSSProperties,
+  glow: { position: 'absolute', width: 190, height: 190, borderRadius: '50%', right: -92, top: -118, background: 'radial-gradient(circle, rgba(0,229,255,.20), rgba(37,99,235,.08) 48%, transparent 72%)', filter: 'blur(4px)', pointerEvents: 'none' } as React.CSSProperties,
+  title: { margin: 0, fontSize: 26, lineHeight: 1.15, fontWeight: 850, letterSpacing: '-.035em', color: '#111827' } as React.CSSProperties,
+  subtitle: { margin: '7px 0 0', color: '#64748B', fontSize: 13, lineHeight: 1.5 } as React.CSSProperties,
+  searchWrap: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, boxSizing: 'border-box', marginTop: 16, padding: '0 14px', borderRadius: 14, background: 'rgba(255,255,255,.82)', border: '1px solid rgba(37,99,235,.17)', boxShadow: 'inset 0 1px 3px rgba(15,23,42,.035), 0 4px 12px rgba(37,99,235,.045)', backdropFilter: 'blur(10px)' } as React.CSSProperties,
+  search: { flex: 1, minWidth: 0, border: 0, outline: 0, background: 'transparent', color: '#111827', fontSize: 14 } as React.CSSProperties,
+  section: { marginTop: 14, padding: 15, borderRadius: 20, background: 'linear-gradient(150deg, rgba(255,255,255,.97), rgba(248,252,255,.90))', color: '#111827', border: '1px solid rgba(148,183,220,.28)', boxShadow: '0 9px 26px rgba(31,76,128,.065), inset 0 1px 0 rgba(255,255,255,.96)', backdropFilter: 'blur(12px)' } as React.CSSProperties,
+  sectionTitle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '0 0 12px', fontSize: 15, fontWeight: 800 } as React.CSSProperties,
+  row: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', alignItems: 'center', gap: 12, padding: 12, marginTop: 9, borderRadius: 16, background: 'rgba(255,255,255,.88)', border: '1px solid rgba(148,183,220,.25)', boxShadow: '0 3px 12px rgba(31,76,128,.035), inset 0 1px 0 rgba(255,255,255,.9)', transition: 'transform .18s ease, border-color .18s ease, box-shadow .18s ease', backdropFilter: 'blur(8px)' } as React.CSSProperties,
+  identity: { display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 } as React.CSSProperties,
+  avatar: { width: 46, height: 46, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '2px solid #FFFFFF', outline: '2px solid rgba(0,229,255,.30)', boxShadow: '0 3px 10px rgba(37,99,235,.12)' } as React.CSSProperties,
+  avatarFallback: { width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#EFF6FF', color: '#1D4ED8', flexShrink: 0, fontSize: 18 } as React.CSSProperties,
+  nameButton: { flex: 1, minWidth: 0, border: 0, background: 'transparent', textAlign: 'left', padding: 0, cursor: 'pointer', color: '#111827', fontSize: 14 } as React.CSSProperties,
+  buttonBase: { minHeight: 38, border: '1px solid transparent', borderRadius: 10, padding: '0 12px', fontSize: 12, fontWeight: 750, cursor: 'pointer', whiteSpace: 'nowrap' } as React.CSSProperties,
+  actions: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 7, flexWrap: 'wrap' } as React.CSSProperties,
+  follow: { background: '#EFF6FF', color: '#1D4ED8', borderColor: '#DBEAFE' } as React.CSSProperties,
+  add: { background: '#2563EB', color: '#FFFFFF', borderColor: '#2563EB' } as React.CSSProperties,
+  pending: { background: '#F8FAFC', color: '#475569', borderColor: '#E2E8F0' } as React.CSSProperties,
+  friend: { background: '#ECFDF5', color: '#047857', borderColor: '#A7F3D0' } as React.CSSProperties,
+  accept: { background: '#059669', color: '#FFFFFF', borderColor: '#059669' } as React.CSSProperties,
+  reject: { background: '#FEF2F2', color: '#B91C1C', borderColor: '#FECACA' } as React.CSSProperties,
+  alert: { margin: '12px 0 0', padding: '11px 13px', borderRadius: 12, background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA', fontSize: 13 } as React.CSSProperties,
+  empty: { padding: '28px 12px', textAlign: 'center', color: '#64748B' } as React.CSSProperties,
 } satisfies Record<string, React.CSSProperties>;
 
 export function FriendsPage() {
@@ -50,6 +43,12 @@ export function FriendsPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const resultsSectionRef = useRef<HTMLElement | null>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [visibleViewportHeight, setVisibleViewportHeight] = useState(0);
+  const [resultsAvailableHeight, setResultsAvailableHeight] = useState<number | null>(null);
+
 
   const load = async () => {
     setLoading(true); setError(null);
@@ -74,6 +73,34 @@ export function FriendsPage() {
     setLoading(false);
   };
   useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const updateViewport = () => {
+      const height = viewport?.height ?? window.innerHeight;
+      setVisibleViewportHeight(height);
+    };
+    updateViewport();
+    viewport?.addEventListener('resize', updateViewport);
+    viewport?.addEventListener('scroll', updateViewport);
+    window.addEventListener('resize', updateViewport);
+    return () => {
+      viewport?.removeEventListener('resize', updateViewport);
+      viewport?.removeEventListener('scroll', updateViewport);
+      window.removeEventListener('resize', updateViewport);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!searchFocused || !visibleViewportHeight) {
+      setResultsAvailableHeight(null);
+      return;
+    }
+    const section = resultsSectionRef.current;
+    if (!section) return;
+    const top = section.getBoundingClientRect().top;
+    setResultsAvailableHeight(Math.max(112, Math.floor(visibleViewportHeight - Math.max(0, top) - 12)));
+  }, [searchFocused, visibleViewportHeight, profiles.length, search, requests.length]);
+
   const presence = useOnlinePresence(me, profiles.map((profile) => profile.id));
   const filtered = useMemo(() => { const q = search.trim().toLowerCase(); return q ? profiles.filter((p) => `${p.display_name ?? ''}`.toLowerCase().includes(q)) : profiles; }, [profiles, search]);
   const sendRequest = async (receiverId: string) => { if (!me || friendIds.has(receiverId) || pendingIds.has(receiverId)) return; const { data, error: e } = await supabase.from('friend_requests').insert({ sender_id: me, receiver_id: receiverId, status: 'pending' }).select('id').single(); if (e) return setError(e.message); setPendingIds((s) => new Set(s).add(receiverId)); setPendingRequestIds((m) => ({ ...m, [receiverId]: data.id })); };
@@ -83,12 +110,13 @@ export function FriendsPage() {
 
   return (
     <main style={{ minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
-      <div style={styles.page}>
-        <section style={styles.hero}><div style={styles.glow} /><div style={{ position: 'relative', zIndex: 1 }}><div style={{ fontSize: 12, fontWeight: 900, letterSpacing: '.16em', textTransform: 'uppercase', color: '#2563eb' }}>WORK SOCIAL</div><h1 style={styles.title}>Friends</h1><p style={styles.subtitle}>Connect with people, manage requests and build your circle.</p><div style={styles.searchWrap}><span aria-hidden="true" style={{ fontSize: 18 }}>⌕</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people..." aria-label="Search people" style={styles.search} />{search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" style={{ border: 0, background: '#eff6ff', color: '#1d4ed8', borderRadius: 9, width: 30, height: 30, cursor: 'pointer' }}>×</button>}</div></div></section>
+      <style>{`@media(hover:hover){.ws-friends-row:hover{transform:translateY(-2px);border-color:rgba(0,180,220,.34)!important;box-shadow:0 9px 22px rgba(37,99,235,.09),inset 0 1px 0 rgba(255,255,255,.95)!important}}.ws-friends-row:focus-within{border-color:rgba(37,99,235,.42)!important;box-shadow:0 0 0 3px rgba(37,99,235,.08)!important}@media(prefers-reduced-motion:reduce){.ws-friends-row{transition:none!important}}@media(max-width:560px){.ws-friends-page{padding-left:12px!important;padding-right:12px!important}.ws-friends-row{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}.ws-friends-actions{justify-content:flex-start!important}.ws-friends-actions button{flex:1 1 auto}}`}</style>
+      <div className="ws-friends-page" style={styles.page}>
+        <section style={{ ...styles.hero, ...(searchFocused ? { padding: '10px 12px', marginBottom: 8, borderRadius: 14 } : {}) }}><div style={styles.glow} /><div style={{ position: 'relative', zIndex: 1 }}><div style={{ display: searchFocused ? 'none' : 'block', fontSize: 12, fontWeight: 900, letterSpacing: '.16em', textTransform: 'uppercase', color: '#2563eb' }}>WORK SOCIAL</div><h1 style={{ ...styles.title, ...(searchFocused ? { display: 'none' } : {}) }}>Friends</h1><p style={{ ...styles.subtitle, ...(searchFocused ? { display: 'none' } : {}) }}>Connect with people, manage requests and build your circle.</p><div style={{ ...styles.searchWrap, marginTop: searchFocused ? 0 : 16 }}><span aria-hidden="true" style={{ fontSize: 18 }}>⌕</span><input ref={searchInputRef} value={search} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onChange={(e) => setSearch(e.target.value)} placeholder="Search people..." aria-label="Search people" style={styles.search} />{search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" style={{ border: 0, background: '#eff6ff', color: '#1d4ed8', borderRadius: 9, width: 30, height: 30, cursor: 'pointer' }}>×</button>}</div></div></section>
         {error && <p role="alert" style={styles.alert}>{error}</p>}
         {loading && <section style={styles.section}><WorkSocialPremiumLoader title="Friends" message="Loading your social circle…" /></section>}
-        {!loading && requests.length > 0 && <section style={styles.section}><h2 style={styles.sectionTitle}><span>🤝 Friend Requests</span><span style={{ fontSize: 12, padding: '5px 9px', borderRadius: 999, background: '#eff6ff', color: '#1d4ed8' }}>{requests.length}</span></h2>{requests.map((request) => { const sender = profiles.find((p) => p.id === request.sender_id); return <article key={request.id} style={styles.row}><div style={styles.identity}>{sender?.avatar_url ? <img src={sender.avatar_url} alt="" style={styles.avatar} /> : <div aria-hidden="true" style={styles.avatarFallback}>👤</div>}<div style={{ flex: 1, minWidth: 0 }}><strong style={{ display: 'block', fontSize: 15 }}>{sender?.display_name ?? 'User'}</strong><span style={{ color: '#85899a', fontSize: 12 }}>wants to connect with you</span></div></div><div style={styles.actions}><button type="button" onClick={() => void respond(request, 'accepted')} style={{ ...styles.buttonBase, ...styles.accept }}>Accept</button><button type="button" onClick={() => void respond(request, 'rejected')} style={{ ...styles.buttonBase, ...styles.reject }}>Reject</button></div></article>; })}</section>}
-        {!loading && <section style={styles.section}><h2 style={styles.sectionTitle}><span>{search.trim() ? '🔎 Search results' : '✨ People'}</span><span style={{ fontSize: 12, color: '#888c9d' }}>{filtered.length} people</span></h2>{filtered.map((p) => { const isFriend = friendIds.has(p.id); const isPending = pendingIds.has(p.id); const isFollowing = followingIds.has(p.id); return <article key={p.id} style={styles.row}><div style={styles.identity}><button type="button" onClick={() => navigate(`/profile/${encodeURIComponent(p.id)}`)} aria-label={`Open ${p.display_name ?? 'User'} profile`} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', flexShrink: 0 }}>{p.avatar_url ? <img src={p.avatar_url} alt="" style={styles.avatar} /> : <div aria-hidden="true" style={styles.avatarFallback}>👤</div>}</button><button type="button" onClick={() => navigate(`/profile/${encodeURIComponent(p.id)}`)} style={styles.nameButton}><strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.display_name ?? 'User'}</strong><span style={{ display: 'block', marginTop: 3, color: '#8a8e9f', fontSize: 12 }}>{isFriend ? 'Friend' : isFollowing ? 'Following you' : 'Work Social member'}</span><span style={{ display: 'block', marginTop: 3 }}><OnlineStatusLabel status={presence[p.id]} /></span></button></div><div style={styles.actions}><button type="button" onClick={() => void toggleFollow(p.id)} style={{ ...styles.buttonBase, ...(isFollowing ? styles.pending : styles.follow) }}>{isFollowing ? 'Following' : 'Follow'}</button><button type="button" onClick={() => isPending ? void cancelRequest(p.id) : void sendRequest(p.id)} disabled={isFriend} style={{ ...styles.buttonBase, ...(isFriend ? styles.friend : isPending ? styles.pending : styles.add), opacity: isFriend ? 1 : undefined }}>{isFriend ? '✓ Friends' : isPending ? 'Cancel' : 'Add friend'}</button></div></article>; })}{!filtered.length && <div style={styles.empty}><div style={{ fontSize: 30, marginBottom: 8 }}>🫶</div><strong>No people found</strong><div style={{ marginTop: 4, fontSize: 13 }}>Try a different name.</div></div>}</section>}
+        {!loading && requests.length > 0 && <section style={styles.section}><h2 style={styles.sectionTitle}><span>🤝 Friend Requests</span><span style={{ fontSize: 12, padding: '5px 9px', borderRadius: 999, background: '#eff6ff', color: '#1d4ed8' }}>{requests.length}</span></h2>{requests.map((request) => { const sender = profiles.find((p) => p.id === request.sender_id); return <article key={request.id} className="ws-friends-row" style={styles.row}><div style={styles.identity}>{sender?.avatar_url ? <img src={sender.avatar_url} alt="" style={styles.avatar} /> : <div aria-hidden="true" style={styles.avatarFallback}>👤</div>}<div style={{ flex: 1, minWidth: 0 }}><strong style={{ display: 'block', fontSize: 15 }}>{sender?.display_name ?? 'User'}</strong><span style={{ color: '#85899a', fontSize: 12 }}>wants to connect with you</span></div></div><div className="ws-friends-actions" style={styles.actions}><button type="button" onClick={() => void respond(request, 'accepted')} style={{ ...styles.buttonBase, ...styles.accept }}>Accept</button><button type="button" onClick={() => void respond(request, 'rejected')} style={{ ...styles.buttonBase, ...styles.reject }}>Reject</button></div></article>; })}</section>}
+        {!loading && <section ref={resultsSectionRef} aria-label={search.trim() ? 'Search results' : 'People'} style={{ ...styles.section, ...(searchFocused && resultsAvailableHeight !== null ? { maxHeight: resultsAvailableHeight, overflowY: 'auto', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', scrollPaddingBottom: 16 } : {}) }}><h2 style={styles.sectionTitle}><span>{search.trim() ? '🔎 Search results' : '✨ People'}</span><span style={{ fontSize: 12, color: '#888c9d' }}>{filtered.length} people</span></h2>{filtered.map((p) => { const isFriend = friendIds.has(p.id); const isPending = pendingIds.has(p.id); const isFollowing = followingIds.has(p.id); return <article key={p.id} className="ws-friends-row" style={styles.row}><div style={styles.identity}><button type="button" onClick={() => navigate(`/profile/${encodeURIComponent(p.id)}`)} aria-label={`Open ${p.display_name ?? 'User'} profile`} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', flexShrink: 0 }}>{p.avatar_url ? <img src={p.avatar_url} alt="" style={styles.avatar} /> : <div aria-hidden="true" style={styles.avatarFallback}>👤</div>}</button><button type="button" onClick={() => navigate(`/profile/${encodeURIComponent(p.id)}`)} style={styles.nameButton}><strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.display_name ?? 'User'}</strong><span style={{ display: 'block', marginTop: 3, color: '#8a8e9f', fontSize: 12 }}>{isFriend ? 'Friend' : isFollowing ? 'Following you' : 'Work Social member'}</span><span style={{ display: 'block', marginTop: 3 }}><OnlineStatusLabel status={presence[p.id]} /></span></button></div><div style={styles.actions}><button type="button" onClick={() => void toggleFollow(p.id)} style={{ ...styles.buttonBase, ...(isFollowing ? styles.pending : styles.follow) }}>{isFollowing ? 'Following' : 'Follow'}</button><button type="button" onClick={() => isPending ? void cancelRequest(p.id) : void sendRequest(p.id)} disabled={isFriend} style={{ ...styles.buttonBase, ...(isFriend ? styles.friend : isPending ? styles.pending : styles.add), opacity: isFriend ? 1 : undefined }}>{isFriend ? '✓ Friends' : isPending ? 'Cancel' : 'Add friend'}</button></div></article>; })}{!filtered.length && <div style={styles.empty}><div style={{ fontSize: 30, marginBottom: 8 }}>🫶</div><strong>No people found</strong><div style={{ marginTop: 4, fontSize: 13 }}>Try a different name.</div></div>}</section>}
       </div>
     </main>
   );
