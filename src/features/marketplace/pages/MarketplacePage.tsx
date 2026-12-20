@@ -37,6 +37,20 @@ function MarketplaceDropdown({ value, onChange, options, label }: { value: strin
   </div>;
 }
 
+function MarketplaceSelectedPhoto({ file, index, onRemove }: { file: File; index: number; onRemove: () => void }) {
+  const [previewUrl, setPreviewUrl] = useState('');
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return <div style={{ position: 'relative', minWidth: 0, border: '1px solid #E5EAF2', borderRadius: 13, overflow: 'hidden', background: '#F8FAFC' }}>
+    {previewUrl && <img src={previewUrl} alt={file.name} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />}
+    <button type="button" onClick={onRemove} aria-label={'Remove ' + file.name} style={{ position: 'absolute', top: 6, right: 6, width: 27, height: 27, border: '1px solid rgba(255,255,255,.8)', borderRadius: 999, background: 'rgba(17,24,39,.78)', color: '#FFFFFF', fontSize: 15, cursor: 'pointer' }}>×</button>
+    <span title={file.name} style={{ display: 'block', padding: '6px 7px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#475467', fontSize: 10 }}>{index + 1}. {file.name}</span>
+  </div>;
+}
+
 function MarketplacePhotoGallery({ media, title }: { media: MarketplaceListing['media']; title: string }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -97,6 +111,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const [condition, setCondition] = useState('');
   const [phone, setPhone] = useState('');
   const [images, setImages] = useState<File[]>([]);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -300,8 +315,20 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input className={!condition ? 'ws-marketplace-optional-empty' : ''} style={control} value={condition} onChange={(event) => setCondition(event.target.value)} placeholder="New / used / refurbished"/></label>
       </div>
       <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Photos <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional, 0–10 total, JPG / PNG / WebP, max 10 MB each</span><input style={{ ...control, padding: 8 }} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => { const selected = Array.from(event.target.files ?? []); const remaining = 10 - (editingListing?.media.length ?? 0); if (selected.length > remaining) setError('You can attach up to 10 photos total. ' + remaining + ' more photo(s) can be added.'); else setError(''); setImages(selected.slice(0, Math.max(0, remaining))); event.target.value = ''; }}/></label>
-      {editingListing && <p style={{ margin: '6px 0 0', color: '#4B5563', fontSize: 11 }}>{editingListing.media.length} existing photo(s) will be kept.</p>}<p style={{ margin: '6px 0 0', color: '#4B5563', fontSize: 11 }}>{(editingListing?.media.length ?? 0) + images.length} / 10 photos selected.</p>{images.length > 0 && <p style={{ margin: '6px 0 0', color: '#047857', fontSize: 11 }}>{images.length} new photo(s) selected.</p>}{error && <p role="alert" style={{ margin: '12px 0 0', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 750 }}>{error}</p>}
+      <div style={{ display: 'grid', gap: 9, marginTop: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <span style={{ color: '#1F2937', fontSize: 12, fontWeight: 850 }}>Photos <span style={{ color: '#98A2B3', fontWeight: 600 }}>· optional</span></span>
+          <span style={{ color: '#667085', fontSize: 10, fontWeight: 750 }}>{(editingListing?.media.length ?? 0) + images.length} / 10</span>
+        </div>
+        <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Choose Marketplace photos" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} onChange={(event) => { const selected = Array.from(event.target.files ?? []); const remaining = 10 - (editingListing?.media.length ?? 0) - images.length; if (selected.length > remaining) setError('You can attach up to 10 photos total. ' + remaining + ' more photo(s) can be added.'); else { setError(''); setImages((current) => [...current, ...selected]); } event.target.value = ''; }} />
+        <button type="button" onClick={() => photoInputRef.current?.click()} disabled={(editingListing?.media.length ?? 0) + images.length >= 10} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); photoInputRef.current?.click(); } }} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', minHeight: 112, padding: '16px', border: '1.5px dashed #AFC7F5', borderRadius: 16, background: 'linear-gradient(135deg,#F8FBFF 0%,#EFF5FF 100%)', color: '#1D4ED8', textAlign: 'left', cursor: (editingListing?.media.length ?? 0) + images.length >= 10 ? 'not-allowed' : 'pointer', opacity: (editingListing?.media.length ?? 0) + images.length >= 10 ? .55 : 1 }}>
+          <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', flex: '0 0 48px', width: 48, height: 48, borderRadius: 14, background: '#FFFFFF', boxShadow: '0 2px 10px rgba(37,99,235,.10)', fontSize: 25, fontWeight: 500 }}>＋</span>
+          <span style={{ display: 'grid', gap: 4 }}><strong style={{ color: '#1747A6', fontSize: 13 }}>Add photos</strong><span style={{ color: '#667085', fontSize: 11, fontWeight: 500, lineHeight: 1.45 }}>Tap to open your camera or gallery. JPG, PNG or WebP · up to 10 MB each.</span></span>
+        </button>
+        {images.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>{images.map((file, index) => <MarketplaceSelectedPhoto key={file.name + file.lastModified + index} file={file} index={index} onRemove={() => setImages((current) => current.filter((_, fileIndex) => fileIndex !== index))} />)}</div>}
+        {editingListing && <p style={{ margin: 0, color: '#667085', fontSize: 10 }}>{editingListing.media.length} existing photo(s) will be kept.</p>}
+      </div>
+      {error && <p role="alert" style={{ margin: '12px 0 0', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 750 }}>{error}</p>}
       </div>
       <div className="ws-marketplace-dialog-footer"><button type="button" style={secondary} onClick={() => { setShowComposer(false); setEditingListing(null); }}>Cancel</button><button type="button" style={primary} disabled={saving} onClick={() => void submitListing()}>{saving ? (editingListing ? 'Saving…' : 'Publishing…') : (editingListing ? 'Save changes' : 'Publish listing')}</button></div>
     </section></div>}
