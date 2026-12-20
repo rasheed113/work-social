@@ -21,7 +21,7 @@ function renderUpdateText(value: string) {
   });
 }
 
-export function WorkSocialUpdatesPage({ profileId, initialText = '' }: { profileId: string; initialText?: string }) {
+export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [statuses, setStatuses] = useState<StatusRow[]>([]);
   const [profiles, setProfiles] = useState<Record<string, ProfileRow>>({});
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -35,7 +35,7 @@ export function WorkSocialUpdatesPage({ profileId, initialText = '' }: { profile
   const [deleteConfirm, setDeleteConfirm] = useState<StatusRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (initialText) setDraft(initialText); }, [initialText]);
+  useEffect(() => { const raw=new URLSearchParams(window.location.search).get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\\/pages\\/[^/]+\\/?$/.test(url.pathname))setDraft('A Page update from Work Social:\\n'+url.toString());}catch{} }, []);
   const swipeStartX = useRef<number | null>(null);
 
   const load = useCallback(async () => {
