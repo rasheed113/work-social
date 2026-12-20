@@ -16,7 +16,6 @@ const visibilityOptions: Array<{value: ContentVisibility; label: string}> = [
   { value: 'followers', label: 'Only Followers' },
   { value: 'private', label: 'Only Me' },
 ];
-const visibilityLabel = (value: ContentVisibility) => visibilityOptions.find(option => option.value === value)?.label ?? 'Public';
 
 const tabs: Tab[] = ['Posts', 'Showcase', 'Reviews', 'About'];
 
@@ -40,7 +39,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [postVisibility, setPostVisibility] = useState<ContentVisibility>('public');
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [editingPostText, setEditingPostText] = useState('');
-  const [editingPostVisibility, setEditingPostVisibility] = useState<ContentVisibility>('public');
   const [contentEditBusy, setContentEditBusy] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState<{ kind: 'post' | 'showcase'; id: string } | null>(null);
   const [removalBusy, setRemovalBusy] = useState(false);
@@ -78,7 +76,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [editingShowcaseTitle, setEditingShowcaseTitle] = useState('');
   const [editingShowcaseDescription, setEditingShowcaseDescription] = useState('');
   const [editingShowcasePrice, setEditingShowcasePrice] = useState('');
-  const [editingShowcaseVisibility, setEditingShowcaseVisibility] = useState<ContentVisibility>('public');
   const [reviews, setReviews] = useState<Array<{id:string;rating:number;comment:string|null;created_at:string}>>([]);
   const [photoViewer, setPhotoViewer] = useState<{ kind: 'profile' | 'cover'; url: string } | null>(null);
   const [photoBusy, setPhotoBusy] = useState<'profile' | 'cover' | null>(null);
@@ -266,12 +263,12 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   };
 
   const startPostEdit = (post: typeof posts[number]) => {
-    setEditingPostId(post.id); setEditingPostText(post.content); setEditingPostVisibility(post.visibility ?? 'public');
+    setEditingPostId(post.id); setEditingPostText(post.content);
   };
   const savePostEdit = async (postId: string) => {
     if (!page || contentEditBusy) return;
     setContentEditBusy(true);
-    const postUpdate = { content: editingPostText.trim(), ...(visibilitySchemaAvailable ? { visibility: editingPostVisibility } : {}) };
+    const postUpdate = { content: editingPostText.trim() };
     const { error } = await supabase.from('page_posts').update(postUpdate).eq('id', postId).eq('page_id', page.id);
     if (error) setPostMessage('Could not update this post. Please try again.');
     else { setEditingPostId(null); setPostMessage('Post updated.'); await loadPage(); }
@@ -299,7 +296,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   };
   const startShowcaseEdit = (item: typeof showcase[number]) => {
     setEditingShowcaseId(item.id); setEditingShowcaseTitle(item.title); setEditingShowcaseDescription(item.description ?? '');
-    setEditingShowcasePrice(item.price === null ? '' : String(item.price)); setEditingShowcaseVisibility(item.visibility ?? 'public');
+    setEditingShowcasePrice(item.price === null ? '' : String(item.price));
   };
   const saveShowcaseEdit = async (itemId: string) => {
     if (!page || contentEditBusy) return;
@@ -307,7 +304,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     if (price !== null && (!Number.isFinite(price) || price < 0)) { setShowcaseMessage('Enter a valid price.'); return; }
     if (!editingShowcaseTitle.trim()) { setShowcaseMessage('Enter a title.'); return; }
     setContentEditBusy(true);
-    const showcaseUpdate = { title: editingShowcaseTitle.trim(), description: editingShowcaseDescription.trim() || null, price, ...(visibilitySchemaAvailable ? { visibility: editingShowcaseVisibility } : {}) };
+    const showcaseUpdate = { title: editingShowcaseTitle.trim(), description: editingShowcaseDescription.trim() || null, price };
     const { error } = await supabase.from('page_showcase').update(showcaseUpdate).eq('id', itemId).eq('page_id', page.id);
     if (error) setShowcaseMessage('Could not update this Showcase item. Please try again.');
     else { setEditingShowcaseId(null); setShowcaseMessage('Showcase item updated.'); await loadPage(); }
