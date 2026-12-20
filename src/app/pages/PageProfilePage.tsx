@@ -10,6 +10,13 @@ type PageRecord = {
   settings: { reviews_enabled?: boolean; post_approval?: boolean; comments_enabled?: boolean; who_can_publish?: string } | null;
 };
 type Tab = 'Posts' | 'Showcase' | 'Reviews' | 'About';
+type ContentVisibility = 'public' | 'followers' | 'private';
+const visibilityOptions: Array<{value: ContentVisibility; label: string}> = [
+  { value: 'public', label: 'Public' },
+  { value: 'followers', label: 'Only Followers' },
+  { value: 'private', label: 'Only Me' },
+];
+const visibilityLabel = (value: ContentVisibility) => visibilityOptions.find(option => option.value === value)?.label ?? 'Public';
 
 const tabs: Tab[] = ['Posts', 'Showcase', 'Reviews', 'About'];
 
@@ -28,7 +35,12 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [shareMessage, setShareMessage] = useState('');
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
-  const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string}>>([]);
+  const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string;visibility:ContentVisibility}>>([]);
+  const [postVisibility, setPostVisibility] = useState<ContentVisibility>('public');
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editingPostText, setEditingPostText] = useState('');
+  const [editingPostVisibility, setEditingPostVisibility] = useState<ContentVisibility>('public');
+  const [contentEditBusy, setContentEditBusy] = useState(false);
   const [memberRole, setMemberRole] = useState<'owner'|'admin'|'editor'|null>(null);
   const [postText, setPostText] = useState('');
   const [postFiles, setPostFiles] = useState<File[]>([]);
@@ -57,7 +69,13 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [reviewComment, setReviewComment] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewMessage, setReviewMessage] = useState('');
-  const [showcase, setShowcase] = useState<Array<{id:string;title:string;description:string|null;image_url:string|null;price:number|null}>>([]);
+  const [showcase, setShowcase] = useState<Array<{id:string;title:string;description:string|null;image_url:string|null;price:number|null;visibility:ContentVisibility;created_by:string}>>([]);
+  const [showcaseVisibility, setShowcaseVisibility] = useState<ContentVisibility>('public');
+  const [editingShowcaseId, setEditingShowcaseId] = useState<string | null>(null);
+  const [editingShowcaseTitle, setEditingShowcaseTitle] = useState('');
+  const [editingShowcaseDescription, setEditingShowcaseDescription] = useState('');
+  const [editingShowcasePrice, setEditingShowcasePrice] = useState('');
+  const [editingShowcaseVisibility, setEditingShowcaseVisibility] = useState<ContentVisibility>('public');
   const [reviews, setReviews] = useState<Array<{id:string;rating:number;comment:string|null;created_at:string}>>([]);
   const [photoViewer, setPhotoViewer] = useState<{ kind: 'profile' | 'cover'; url: string } | null>(null);
   const [photoBusy, setPhotoBusy] = useState<'profile' | 'cover' | null>(null);
@@ -84,9 +102,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       const [followerResult, followResult, postResult, showcaseResult, reviewResult, memberResult] = await Promise.all([
         supabase.from('page_followers').select('id', { count: 'exact', head: true }).eq('page_id', loaded.id),
         supabase.from('page_followers').select('id').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
-        supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending', 'rejected']).order('created_at', { ascending: false }),
+        supabase.from('page_posts').select('id,content,media_urls,created_at,status,visibility').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending', 'rejected']).order('created_at', { ascending: false }),
         
-        supabase.from('page_showcase').select('id,title,description,image_url,price').eq('page_id', loaded.id).order('created_at', { ascending: false }),
+        supabase.from('page_showcase').select('id,title,description,image_url,price,visibility,created_by').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         supabase.from('page_reviews').select('id,rating,comment,created_at').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         supabase.from('page_members').select('role').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
       ]);
@@ -188,9 +206,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     const uploaded: string[] = [];
     try {
       for (const file of postFiles) uploaded.push(await uploadPageMedia(file, 'posts'));
-      const { error } = await supabase.from('page_posts').insert({ page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded });
+      const { error } = await supabase.from('page_posts').insert({ page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded, visibility: postVisibility });
       if (error) throw error;
-      setPostText(''); setPostFiles([]); postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setPostPhotoPreviews([]); setShowPostComposer(false);
+      setPostText(''); setPostVisibility('public'); setPostFiles([]); postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setPostPhotoPreviews([]); setShowPostComposer(false);
       setPostMessage(page.settings?.post_approval === false ? 'Post published.' : 'Post sent for approval.');
       await loadPage();
     } catch (error) {
@@ -208,9 +226,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     let imageUrl: string | null = null;
     try {
       if (showcaseFile) imageUrl = await uploadPageMedia(showcaseFile, 'showcase');
-      const { error } = await supabase.from('page_showcase').insert({ page_id: page.id, title: showcaseTitle.trim(), description: showcaseDescription.trim() || null, image_url: imageUrl, price });
+      const { error } = await supabase.from('page_showcase').insert({ page_id: page.id, title: showcaseTitle.trim(), description: showcaseDescription.trim() || null, image_url: imageUrl, price, visibility: showcaseVisibility, created_by: viewerId });
       if (error) throw error;
-      setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview('');
+      setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseVisibility('public'); setShowcaseFile(null); setShowcasePhotoPreview('');
       if (showcasePhotoInput.current) showcasePhotoInput.current.value = '';
       setShowcaseFormOpen(false);
       setShowcaseMessage('Showcase item added.'); await loadPage();
@@ -228,6 +246,39 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     if (!page || !canManageContent || !window.confirm('Remove this showcase item?')) return;
     const { error } = await supabase.from('page_showcase').delete().eq('id', itemId).eq('page_id', page.id);
     if (error) setShowcaseMessage('Could not remove this showcase item.'); else await loadPage();
+  };
+
+  const startPostEdit = (post: typeof posts[number]) => {
+    setEditingPostId(post.id); setEditingPostText(post.content); setEditingPostVisibility(post.visibility ?? 'public');
+  };
+  const savePostEdit = async (postId: string) => {
+    if (!page || contentEditBusy) return;
+    setContentEditBusy(true);
+    const { error } = await supabase.from('page_posts').update({ content: editingPostText.trim(), visibility: editingPostVisibility }).eq('id', postId).eq('page_id', page.id);
+    if (error) setPostMessage('Could not update this post. Please try again.');
+    else { setEditingPostId(null); setPostMessage('Post updated.'); await loadPage(); }
+    setContentEditBusy(false);
+  };
+  const deletePagePost = async (postId: string) => {
+    if (!page || !window.confirm('Remove this Page post? This cannot be undone.')) return;
+    const { error } = await supabase.from('page_posts').delete().eq('id', postId).eq('page_id', page.id);
+    if (error) setPostMessage('Could not remove this post. Please try again.');
+    else { setPostMessage('Post removed.'); await loadPage(); }
+  };
+  const startShowcaseEdit = (item: typeof showcase[number]) => {
+    setEditingShowcaseId(item.id); setEditingShowcaseTitle(item.title); setEditingShowcaseDescription(item.description ?? '');
+    setEditingShowcasePrice(item.price === null ? '' : String(item.price)); setEditingShowcaseVisibility(item.visibility ?? 'public');
+  };
+  const saveShowcaseEdit = async (itemId: string) => {
+    if (!page || contentEditBusy) return;
+    const price = editingShowcasePrice.trim() ? Number(editingShowcasePrice) : null;
+    if (price !== null && (!Number.isFinite(price) || price < 0)) { setShowcaseMessage('Enter a valid price.'); return; }
+    if (!editingShowcaseTitle.trim()) { setShowcaseMessage('Enter a title.'); return; }
+    setContentEditBusy(true);
+    const { error } = await supabase.from('page_showcase').update({ title: editingShowcaseTitle.trim(), description: editingShowcaseDescription.trim() || null, price, visibility: editingShowcaseVisibility }).eq('id', itemId).eq('page_id', page.id);
+    if (error) setShowcaseMessage('Could not update this Showcase item. Please try again.');
+    else { setEditingShowcaseId(null); setShowcaseMessage('Showcase item updated.'); await loadPage(); }
+    setContentEditBusy(false);
   };
 
   const submitReview = async (event: FormEvent<HTMLFormElement>) => {
@@ -309,6 +360,13 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-profile-item{padding:12px 0;border-bottom:1px solid #F3F4F6}
       .ws-profile-item:last-child{border-bottom:0}
       .ws-profile-item p{margin:5px 0 0;color:#4B5563;font-size:14px;line-height:1.5;white-space:pre-wrap}
+      .ws-content-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+      .ws-content-action{min-height:36px;padding:7px 11px;border:1px solid #D7E5FA;border-radius:9px;background:#F1F6FF;color:#1D4ED8;font-size:12px;font-weight:750;cursor:pointer}
+      .ws-content-action.danger{border-color:#FECACA;background:#FEF2F2;color:#B91C1C}
+      .ws-content-editor{display:grid;gap:10px;margin-top:10px;padding:12px;border:1px solid #DCE8FA;border-radius:12px;background:#F8FBFF}
+      .ws-content-editor textarea,.ws-content-editor input,.ws-content-editor select{width:100%;min-height:42px;padding:9px 10px;border:1px solid #D9E1EC;border-radius:9px;background:#fff;color:#111827;font:inherit;font-size:14px}
+      .ws-content-editor textarea{min-height:85px;resize:vertical}
+      .ws-visibility-field{display:grid;gap:5px;color:#344054;font-size:12px;font-weight:700}
       .ws-profile-image{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:9px}
       .ws-profile-edit{display:grid;gap:12px;margin-top:12px;padding:14px;border:1px solid #BFDBFE;border-radius:12px;background:#F8FBFF}
       .ws-profile-edit label{display:grid;gap:6px;color:#374151;font-size:13px;font-weight:650}
@@ -440,6 +498,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             </button> : <form className="ws-post-composer" onSubmit={createPost}>
               <div className="ws-post-composer-head"><h2>Create a Post</h2><button className="ws-post-close" type="button" aria-label="Close post editor" onClick={() => setShowPostComposer(false)}>×</button></div>
               <textarea className="ws-post-textarea" aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
+              <label className="ws-visibility-field">Who can see this?
+                <select value={postVisibility} onChange={event=>setPostVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
+              </label>
               <input ref={postPhotoInput} aria-label="Add up to 4 photos" type="file" accept="image/*" multiple hidden onChange={event=>{
                 const selected=Array.from(event.target.files ?? []);
                 const remaining=4-postFiles.length;
@@ -478,6 +539,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             <label>Title<input value={showcaseTitle} onChange={event=>setShowcaseTitle(event.target.value)} maxLength={100} placeholder="Enter a title" required/></label>
             <label>Description<textarea value={showcaseDescription} onChange={event=>setShowcaseDescription(event.target.value)} maxLength={1000} placeholder="Describe what you are showcasing…"/></label>
             <label>Price (optional)<input value={showcasePrice} onChange={event=>setShowcasePrice(event.target.value)} inputMode="decimal" placeholder="Enter price"/></label>
+            <label className="ws-visibility-field">Who can see this?
+              <select value={showcaseVisibility} onChange={event=>setShowcaseVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
+            </label>
             <div className="ws-showcase-upload">
               <input ref={showcasePhotoInput} className="ws-showcase-file-input" type="file" accept="image/*" aria-label="Choose Showcase photo" onChange={event=>{
                 const file = event.target.files?.[0] ?? null;
