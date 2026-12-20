@@ -6,10 +6,18 @@ declare
   v_trigger_source text;
   v_policy_qual text;
   v_policy_check text;
+  v_settings_default text;
 begin
   if (select column_default from information_schema.columns
       where table_schema='public' and table_name='page_posts' and column_name='status') not ilike '%published%' then
     raise exception 'Page publishing test failed: new post status default is not published';
+  end if;
+
+  select column_default into v_settings_default
+  from information_schema.columns
+  where table_schema='public' and table_name='pages' and column_name='settings';
+  if v_settings_default ilike '%post_approval%' then
+    raise exception 'Page publishing test failed: new Page settings default still contains post_approval';
   end if;
 
   if exists (select 1 from public.page_posts where status = 'pending') then
@@ -28,6 +36,11 @@ begin
   if v_trigger_source not ilike '%page_can_publish%'
      or v_trigger_source not ilike '%new.status := ''published''%' then
     raise exception 'Page publishing test failed: insert trigger does not enforce fixed permissions and publish directly';
+  end if;
+
+  if has_function_privilege('anon','private.prepare_page_post()','EXECUTE')
+     or has_function_privilege('authenticated','private.prepare_page_post()','EXECUTE') then
+    raise exception 'Page publishing test failed: trigger-only function is executable by client roles';
   end if;
 
   select qual, with_check into v_policy_qual, v_policy_check
