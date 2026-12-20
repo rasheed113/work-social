@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { goBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 
@@ -106,7 +107,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     }
   };
 
-  const savePage = async (event: React.FormEvent<HTMLFormElement>) => {
+  const savePage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!page || !isOwner || saving) return;
     setSaving(true);
@@ -188,7 +189,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       <div className="ws-profile-tabs" role="tablist" aria-label="Page sections">{tabs.map(item=><button key={item} type="button" role="tab" className="ws-profile-tab" aria-selected={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</div>
       <section className="ws-profile-panel" role="tabpanel">
         {tab === 'Posts' && (posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</article>) : <p className="ws-profile-muted">No published posts yet.</p>)}
-        {tab === 'Showcase' && (showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title}/ >}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>)}
+        {tab === 'Showcase' && (showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>)}
         {tab === 'Reviews' && (reviews.length ? reviews.map(review=><article className="ws-profile-item" key={review.id}><strong>{review.rating} / 5</strong>{review.comment && <p>{review.comment}</p>}</article>) : <p className="ws-profile-muted">No reviews yet.</p>)}
         {tab === 'About' && <><h2>About</h2><p className="ws-profile-muted">{page.bio || 'No Page description has been added yet.'}</p><div className="ws-profile-item"><strong>City</strong><p>{page.location || 'Not provided'}</p></div><div className="ws-profile-item"><strong>WhatsApp</strong><p>{page.whatsapp || 'Not provided'}</p></div><div className="ws-profile-item"><strong>Rate</strong><p>{formatRate(page.rate)}</p></div></>}
       </section>
