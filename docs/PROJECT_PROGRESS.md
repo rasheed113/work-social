@@ -144,3 +144,18 @@ Append a dated entry for each substantial task:
 - **Blocked:** dependency or failure prevents completion; explain why.
 - **Verified:** all applicable checks and evidence in the coverage standard passed.
 - **Not applicable:** explain why a check does not apply.
+
+
+### Modern 2027 transformation — Module 1 started
+- Date: 2026-12-20.
+- Latest verified main/base SHA: `4a74da03ba352968e59a1c4adcb0cce14a412b02` (PR #287 documentation inventory merged).
+- Branch: `feat/modern-2027-social-home-posts`.
+- PR: #288 — https://github.com/rasheed113/work-social/pull/288 (Draft; not merged/deployed).
+- Scope: begin Social Home + Posts modernization as the first module of the full-app Modern 2027 transformation.
+- Implemented in this increment: `src/app/pages/HomePage.tsx` only. Removed the gradient/shadow Home heading, tightened the content container and vertical rhythm, simplified the feed section heading, and restyled the Pages shortcut as a compact light-theme control.
+- Protected behavior: no changes to authentication, Supabase queries, post creation, uploads, tagging, comments, reactions, navigation logic, schema, migrations, RLS, or business calculations.
+- Source review: completed for HomePage. CreatePostForm and PostFeed were inspected as the next module surfaces; they have not yet been changed.
+- Build/tests: not run locally because this session has no checked-out project runtime. GitHub Actions build run `50632787240` was created for the PR and was queued at last check; result pending.
+- Runtime/manual audit: NOT completed. This session has no connected interactive Android device/browser session, so no real 360px/390px screenshots, keyboard, upload, dropdown/dialog or Android Back claims are made. These gates remain pending and must be completed with a supported browser/device session or supplied device evidence.
+- No merge, deployment, production DB migration, auth/RLS/schema change, or production data change.
+- Next exact action: complete the remaining Social Home + Posts implementation in CreatePostForm/PostFeed, then run CI/build and finish real viewport + hidden-flow verification before requesting review/merge.
