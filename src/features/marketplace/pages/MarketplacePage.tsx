@@ -19,10 +19,10 @@ const categories: Array<{ id: MarketplaceCategory | 'all'; label: string; icon: 
 ];
 const kindLabels: Record<MarketplaceKind, string> = { job: 'Job opening', sale: 'For sale', wanted: 'Wanted', rental: 'For rent', service: 'Service offer', business_opportunity: 'Opportunity' };
 const statusLabels: Record<MarketplaceStatus, string> = { available: 'Available', sold: 'Sold out', rented_out: 'Rented out', filled: 'Position filled', completed: 'Completed', closed: 'Closed', availability_unconfirmed: 'Availability unconfirmed' };
-const card: React.CSSProperties = { border: '1px solid #E7ECF3', borderRadius: 18, background: '#FFFFFF', boxShadow: '0 3px 14px rgba(16,24,40,.045)' };
-const control: React.CSSProperties = { width: '100%', minHeight: 46, boxSizing: 'border-box', border: '1px solid #E1E7F0', borderRadius: 12, background: '#FFFFFF', color: '#111827', padding: '10px 13px', fontSize: 13, outlineColor: '#2563EB' };
+const card: React.CSSProperties = { border: '1px solid rgba(148,183,220,.28)', borderRadius: 20, background: 'linear-gradient(150deg,rgba(255,255,255,.98),rgba(245,251,255,.92))', boxShadow: '0 10px 26px rgba(31,76,128,.065),inset 0 1px 0 rgba(255,255,255,.96)', backdropFilter: 'blur(12px)' };
+const control: React.CSSProperties = { width: '100%', minHeight: 46, boxSizing: 'border-box', border: '1px solid rgba(37,99,235,.16)', borderRadius: 13, background: 'rgba(255,255,255,.9)', color: '#111827', boxShadow: 'inset 0 1px 3px rgba(15,23,42,.03)', padding: '10px 13px', fontSize: 13, outlineColor: '#2563EB' };
 const primary: React.CSSProperties = { minHeight: 46, padding: '0 17px', border: '1px solid #1D4ED8', borderRadius: 12, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 800, cursor: 'pointer' };
-const secondary: React.CSSProperties = { minHeight: 42, padding: '0 14px', border: '1px solid #E1E7F0', borderRadius: 12, background: '#FFFFFF', color: '#344054', fontSize: 12, fontWeight: 750, cursor: 'pointer' };
+const secondary: React.CSSProperties = { minHeight: 42, padding: '0 14px', border: '1px solid rgba(37,99,235,.15)', borderRadius: 12, background: 'linear-gradient(135deg,#FFFFFF,#F4FAFF)', color: '#344054', boxShadow: '0 3px 10px rgba(37,99,235,.045)', fontSize: 12, fontWeight: 750, cursor: 'pointer' };
 
 function MarketplaceDropdown({ value, onChange, options, label }: { value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }>; label: string }) {
   const [open, setOpen] = useState(false);
