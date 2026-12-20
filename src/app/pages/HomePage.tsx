@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { CreatePostForm } from '../../features/posts/components/CreatePostForm';
 import { PostFeed } from '../../features/posts/components/PostFeed';
 import { supabase } from '../../lib/supabase/client';
 import { navigate } from '../navigationHistory';
@@ -83,15 +82,13 @@ async function focusNotificationTarget(target: NotificationTarget) {
 }
 
 export function HomePage({ profileId }: HomePageProps) {
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [refreshKey] = useState(0);
   const sharedPageUrl = (() => {
     const raw = new URLSearchParams(window.location.search).get('sharePage');
     if (!raw) return '';
     try { const parsed = new URL(raw); return parsed.origin === window.location.origin && /^\/pages\/[^/]+\/?$/.test(parsed.pathname) ? parsed.toString() : ''; }
     catch { return ''; }
   })();
-  const initialShareContent = sharedPageUrl ? 'Sharing this Page on Work Social:\n' + sharedPageUrl : '';
-
   useEffect(() => {
     const target = readNotificationTarget();
     if (!target.postId) return;
@@ -123,7 +120,7 @@ export function HomePage({ profileId }: HomePageProps) {
             <span>Pages</span>
           </button>
         </nav>
-        <CreatePostForm profileId={profileId} initialContent={initialShareContent} onCreated={() => { setRefreshKey((key) => key + 1); if (new URLSearchParams(window.location.search).has('sharePage')) window.history.replaceState(window.history.state, '', '/'); }} />
+        <button type="button" onClick={() => navigate(sharedPageUrl ? '/create-post?sharePage=' + encodeURIComponent(sharedPageUrl) : '/create-post')} aria-label="Create a post" style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 66, padding: '10px 14px', border: '1px solid #E5E7EB', borderRadius: 16, background: '#FFFFFF', boxShadow: '0 2px 10px rgba(15,23,42,.035)', textAlign: 'left', cursor: 'pointer' }}><span aria-hidden="true" style={{ width: 42, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 13, background: '#EFF6FF', color: '#2563EB', fontSize: 23, fontWeight: 750 }}>＋</span><span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: 'block', color: '#111827', fontSize: 14, fontWeight: 800 }}>Create a post</strong><small style={{ display: 'block', marginTop: 3, color: '#6B7280', fontSize: 12 }}>Share an update with your community</small></span><span aria-hidden="true" style={{ color: '#2563EB', fontSize: 20, fontWeight: 700 }}>→</span></button>
         <div className="home-post-feed" style={{ marginTop: 14 }}>
           <PostFeed refreshKey={refreshKey} profileId={profileId} scope="public" />
         </div>
