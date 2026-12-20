@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { useMyOnlinePresence } from '../features/presence/useOnlinePresence';
 import { HomePage } from './pages/HomePage';
+import { PagesModulePage } from './pages/PagesModulePage';
 import { MarketplacePage } from '../features/marketplace/pages/MarketplacePage';
 import { FriendsPage } from './pages/FriendsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -26,9 +27,10 @@ import { consumeOverlayBack, navigate } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
-type Route = 'home' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
+type Route = 'home' | 'pages' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
 
 function routeFromPath(pathname: string): Route {
+  if (pathname === '/pages' || pathname.startsWith('/pages/')) return 'pages';
   if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
   if (pathname === '/expense-manager' || pathname.startsWith('/expense-manager/')) return 'expenseManager';
   if (pathname === '/work' || pathname.startsWith('/work/')) return 'work';
@@ -69,7 +71,8 @@ function restoreLastVisitedRoute(): void {
     if (!saved) return;
     const target = new URL(saved, window.location.origin);
     if (target.origin !== window.location.origin || target.pathname === '/') return;
-    const supported = target.pathname === '/marketplace'
+    const supported = target.pathname === '/pages' || target.pathname.startsWith('/pages/')
+      || target.pathname === '/marketplace'
       || target.pathname.startsWith('/marketplace/')
       || target.pathname === '/friends'
       || target.pathname === '/notifications'
@@ -182,7 +185,8 @@ export function Router({ profileId, accountMode }: RouterProps) {
               ?<WorkerWorkHistoryPage/>
               :<WorkerWorkHousePage/>;
   const pages:Record<Route,ReactNode>={
-    home:<HomePage profileId={profileId}/>,
+    home:<HomePage profileId={profileId}/> ,
+    pages:<PagesModulePage profileId={profileId} onNavigate={navigate}/>,
     marketplace:<MarketplacePage profileId={profileId}/>,
     friends:<FriendsPage/>,
     notifications:<NotificationsPage/>,
