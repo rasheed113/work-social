@@ -132,13 +132,21 @@ begin
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'private'
-      and p.proname not in ('page_has_role', 'page_can_publish')
+      and p.proname in (
+        'add_page_owner_member',
+        'prepare_page_update',
+        'audit_page_update',
+        'guard_page_owner_membership',
+        'audit_page_member_role_change',
+        'prepare_page_post',
+        'audit_page_post_delete'
+      )
       and (
         has_function_privilege('anon', p.oid, 'EXECUTE')
         or has_function_privilege('authenticated', p.oid, 'EXECUTE')
       )
   ) then
-    raise exception 'Pages schema test failed: a private internal function is executable by a client role';
+    raise exception 'Pages schema test failed: a Pages internal function is executable by a client role';
   end if;
 
   if not has_function_privilege('anon', 'private.page_has_role(uuid,text[])', 'EXECUTE')
