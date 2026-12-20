@@ -65,9 +65,11 @@ begin
   end loop;
 
   if not exists (
-    select 1 from pg_indexes
-    where schemaname = 'public'
-      and indexname = 'page_members_one_owner_per_page_uidx'
+    select 1 from pg_index i
+    join pg_class idx on idx.oid = i.indexrelid
+    join pg_namespace n on n.oid = idx.relnamespace
+    where n.nspname = 'public' and idx.relname = 'page_members_one_owner_per_page_uidx'
+      and i.indisunique and i.indpred is not null
   ) then
     raise exception 'Pages schema test failed: one-owner partial unique index missing';
   end if;
@@ -97,6 +99,16 @@ begin
       and not tgisinternal
   ) then
     raise exception 'Pages schema test failed: post delete audit trigger missing';
+  end if;
+
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.pages'::regclass and tgname = 'pages_prepare_update_before' and not tgisinternal) then
+    raise exception 'Pages schema test failed: updated_at trigger missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.page_members'::regclass and tgname = 'page_members_audit_role_after' and not tgisinternal) then
+    raise exception 'Pages schema test failed: member role audit trigger missing';
+  end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.page_posts'::regclass and tgname = 'page_posts_prepare_insert_before' and not tgisinternal) then
+    raise exception 'Pages schema test failed: post approval trigger missing';
   end if;
 
   if exists (
