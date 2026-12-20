@@ -39,10 +39,13 @@ jobs:
       - name: Checkout PR #283
         uses: actions/checkout@v4
 
-      - name: Install Supabase CLI
+      - name: Prepare CI log directory
+        run: mkdir -p artifacts/pages-security
+
+      - name: Install pinned Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.34.3
 
       - name: Prepare isolated temporary Supabase project
         shell: bash
