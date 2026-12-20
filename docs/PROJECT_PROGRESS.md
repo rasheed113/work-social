@@ -198,3 +198,15 @@ Append a dated entry for each substantial task:
 - Commit: `b3203e8b006ebecc4b13e07ed8eb05d630f1be20`.
 - Verification: source update committed; workflow-run lookups for push and pull_request returned no runs for this commit. No runtime screenshots or live action verification claimed.
 - PR #288 remains Draft, unmerged and undeployed. Next module: Profile, followed by Inbox and remaining work modules. Full app verification and explicit user approval are required before any merge/deploy.
+
+### Modern 2027 transformation — Marketplace photo uploader correction
+- Date: 2026-12-20.
+- File: `src/features/marketplace/pages/MarketplacePage.tsx`.
+- Issue found: the Marketplace listing composer still rendered the browser-native `input[type=file]`, exposing the legacy “Choose a file” control. The broader Marketplace card/form styling did not make this upload interaction Modern 2027.
+- Implemented: replaced the visible native control with a branded, dashed “Add photos” upload surface. The control still opens the native device picker through the real file input, preserving Android camera/gallery/file selection support. Added selected-image thumbnail previews, individual remove controls, cumulative 10-photo count, and additive selection up to the remaining capacity.
+- Resource handling: each preview component creates and revokes its own object URL on mount/unmount.
+- Existing backend validation confirmed in `src/features/marketplace/api/marketplace.ts`: JPG/PNG/WebP only, 10 MB maximum per image, up to 10 photos per listing (including existing photos during edit). API/upload/storage/database behavior was not changed.
+- Commit: `ec7d6719ec3523493378e06f6f101febf3ba907b`.
+- Verification: source change committed. GitHub Actions lookup for this commit returned no workflow runs; build/CI is therefore unverified. No Android/browser runtime screenshots or real camera/gallery interaction evidence are available yet.
+- PR #288 remains Draft, unmerged and undeployed. Do not describe this upload as device-verified until the native picker, preview/remove, edit flow, 360px/390px layout and keyboard-open behavior are exercised.
+
