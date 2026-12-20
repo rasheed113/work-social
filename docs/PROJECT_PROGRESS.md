@@ -266,3 +266,13 @@ Append a dated entry for each substantial task:
 - These are scoped presentation changes only; no Supabase schema, RLS, RPC, database migration, storage contract, post privacy policy, or Marketplace business logic change is intended.
 - Verification: source files were fetched and inspected before editing; changes are committed to the PR branch. Latest-head CI/build and runtime checks are pending. No claim of a successful current-head build, browser screenshot, Android interaction or 360px/390px visual test is made.
 - Scope now explicitly includes the entire visible and conditional Home Posts and Marketplace interaction journeys, not only top-level entry cards.
+
+
+### Modern 2027 transformation — Profile complete visual pass started
+- Date: 2026-12-20.
+- Branch / PR: `feat/modern-2027-social-home-posts` / Draft PR #288.
+- Files updated: `src/features/profile/components/ProfilePanel.tsx`, `src/features/profile/components/AvatarUploader.tsx`, `docs/FULL_UI_COVERAGE.md`.
+- Applied Light Glass 2027 styling across the owner/public profile shell, edit-profile fields and controls, privacy surface, date/gender/tag pickers, avatar crop/upload panel, action buttons, feedback states, and responsive action layout. Added stronger light-glass gradients, blue/cyan edge treatment, layered elevation, focus-visible states and reduced-motion handling.
+- Existing profile APIs, Supabase queries/RPCs, avatar storage bucket, crop/upload flow, privacy settings persistence, follow/friend/chat/block actions and PostFeed integration were not intentionally changed.
+- Verification: source changes committed only. Current-head build/CI, browser rendering, 360px/390px layout, keyboard-open editing, avatar picker/crop/upload, privacy save, public-profile actions and Android Back remain pending. Profile is NOT marked Verified.
+- No auth, schema, RLS, migration, production data, merge or deployment changes.
