@@ -26,6 +26,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [followers, setFollowers] = useState(0);
   const [following, setFollowing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string}>>([]);
   const [memberRole, setMemberRole] = useState<'owner'|'admin'|'editor'|null>(null);
@@ -101,23 +102,42 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const isOwner = page?.owner_id === viewerId;
   const canManageContent = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
   const canCreatePost = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
-  const sharePage = async () => {
-    if (!page) return;
-    const url = window.location.origin + '/pages/' + encodeURIComponent(page.slug || page.id);
-    setShareMessage('');
+  const pageShareUrl = () => page ? window.location.origin + '/pages/' + encodeURIComponent(page.slug || page.id) : '';
+  const copyPageLink = async () => {
+    const url = pageShareUrl();
+    if (!url) return;
     try {
-      if (navigator.share) {
-        await navigator.share({ title: page.name, text: 'View this Page on Work Social', url });
-      } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-        setShareMessage('Page link copied.');
-      } else {
-        window.prompt('Copy this Page link', url);
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+      else {
+        const input = document.createElement('textarea'); input.value = url; input.setAttribute('readonly','');
+        input.style.position='fixed'; input.style.opacity='0'; document.body.appendChild(input); input.select();
+        const copied=document.execCommand('copy'); input.remove(); if(!copied) throw new Error('Clipboard unavailable');
       }
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return;
-      setShareMessage('Could not share this Page. Please try again.');
-    }
+      setShareMessage('Page link copied.'); setShareMenuOpen(false);
+    } catch { setShareMessage('Could not copy the Page link. Please try again.'); }
+  };
+  const sharePageToHome = () => {
+    const url=pageShareUrl(); if(!url) return;
+    setShareMenuOpen(false);
+    navigate('/?sharePage='+encodeURIComponent(url));
+  };
+  const sharePageToInbox = () => {
+    const url=pageShareUrl(); if(!url) return;
+    setShareMenuOpen(false);
+    navigate('/inbox?sharePage='+encodeURIComponent(url));
+  };
+  const sharePageOnWhatsApp = () => {
+    const url=pageShareUrl(); if(!url) return;
+    setShareMenuOpen(false);
+    window.open('https://wa.me/?text='+encodeURIComponent('View '+page?.name+' on Work Social: '+url),'_blank','noopener,noreferrer');
+  };
+  const sharePageMore = async () => {
+    const url=pageShareUrl(); if(!url) return;
+    setShareMenuOpen(false);
+    try {
+      if(navigator.share) await navigator.share({title:page?.name??'Work Social Page',text:'View this Page on Work Social',url});
+      else setShareMessage('Your device does not provide a native share sheet. Use Copy Link instead.');
+    } catch(error) { if(error instanceof Error && error.name!=='AbortError') setShareMessage('Could not open the device share sheet.'); }
   };
 
   const toggleFollow = async () => {
@@ -261,6 +281,13 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-profile-name{margin:0;color:#111827;font-size:23px;line-height:1.15;font-weight:800;overflow-wrap:anywhere}
       .ws-profile-category{display:block;margin-top:5px;color:#6B7280;font-size:13px;font-weight:600}
       .ws-profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:0 4px}
+      .ws-page-share-menu-wrap{position:relative;z-index:40}
+      .ws-page-share-dismiss{position:fixed;inset:0;z-index:39;border:0;padding:0;background:transparent}
+      .ws-page-share-menu{position:absolute;top:calc(100% + 7px);right:0;z-index:41;width:min(270px,calc(100vw - 36px));padding:6px;border:1px solid #E5E7EB;border-radius:13px;background:#fff;box-shadow:0 14px 32px rgba(15,23,42,.17)}
+      .ws-page-share-menu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;width:100%;min-height:43px;padding:9px 11px;border:0;border-radius:9px;background:#fff;color:#172033;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+      .ws-page-share-menu button:hover,.ws-page-share-menu button:focus-visible{background:#EFF6FF;color:#1D4ED8;outline:none}
+      .ws-page-share-menu small{font-size:11px;color:#6B7280}
+
       .ws-profile-action{min-height:42px;padding:9px 14px;border:1px solid #BFDBFE;border-radius:9px;background:#EFF6FF;color:#1D4ED8;font-size:13px;font-weight:750;cursor:pointer}
       .ws-profile-action.primary{border-color:#2563EB;background:#2563EB;color:#fff}
       .ws-profile-stats{display:flex;gap:18px;flex-wrap:wrap;margin:5px 4px 16px;color:#4B5563;font-size:13px}
@@ -350,8 +377,19 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       {photoMessage && <p className="ws-photo-feedback" role="status">{photoMessage}</p>}
       <div className="ws-profile-actions">
         {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/settings')}>Page Settings</button> : <button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button>}
-        <button className="ws-profile-action" type="button" onClick={() => void sharePage()}>Share</button>
-        {whatsappHref && <a className="ws-profile-action" href={whatsappHref} target="_blank" rel="noopener noreferrer" style={{textDecoration:'none',display:'inline-flex',alignItems:'center'}}>WhatsApp</a>}
+        <div className="ws-page-share-menu-wrap">
+          <button className="ws-profile-action" type="button" aria-haspopup="menu" aria-expanded={shareMenuOpen} onClick={() => setShareMenuOpen(value=>!value)}>Share <span aria-hidden="true">⌄</span></button>
+          {shareMenuOpen && <>
+            <button className="ws-page-share-dismiss" type="button" aria-label="Close share menu" onClick={()=>setShareMenuOpen(false)}/>
+            <div className="ws-page-share-menu" role="menu" aria-label="Share Page">
+              <button type="button" role="menuitem" onClick={()=>void copyPageLink()}><strong>Copy Link</strong></button>
+              <button type="button" role="menuitem" onClick={sharePageToHome}><strong>Share on Work-Social Home</strong></button>
+              <button type="button" role="menuitem" onClick={sharePageToInbox}><strong>Share on Work-Social Inbox</strong></button>
+              <button type="button" role="menuitem" onClick={sharePageOnWhatsApp}><strong>Share on WhatsApp</strong></button>
+              <button type="button" role="menuitem" onClick={()=>void sharePageMore()}><strong>More…</strong><small>Other apps on your device</small></button>
+            </div>
+          </>}
+        </div>
       </div>
       {shareMessage && <p className="ws-profile-muted" role="status">{shareMessage}</p>}
       <div className="ws-profile-stats"><span><strong>{followers}</strong> Followers</span><span><strong>{page.rate === null ? '—' : formatRate(page.rate)}</strong> Rate</span>{page.location && <span>{page.location}</span>}</div>
