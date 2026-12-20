@@ -112,21 +112,27 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       const missingVisibilitySchema = [postResult.error, showcaseResult.error].some(error =>
         Boolean(error && /column .*?(visibility|created_by).*?does not exist|could not find.*?(visibility|created_by).*?(column|schema cache)|(visibility|created_by).*?schema cache/i.test(error.message))
       );
+      let postRows = (postResult.data ?? []) as Array<typeof posts[number]>;
+      let showcaseRows = (showcaseResult.data ?? []) as Array<typeof showcase[number]>;
+      let contentLoadFailed = Boolean(postResult.error || showcaseResult.error);
       if (missingVisibilitySchema) {
         // Preserve existing content until the reviewed visibility migration is applied.
-        [postResult, showcaseResult] = await Promise.all([
+        const [legacyPosts, legacyShowcase] = await Promise.all([
           supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending', 'rejected']).order('created_at', { ascending: false }),
           supabase.from('page_showcase').select('id,title,description,image_url,price').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         ]);
+        postRows = (legacyPosts.data ?? []) as Array<typeof posts[number]>;
+        showcaseRows = (legacyShowcase.data ?? []) as Array<typeof showcase[number]>;
+        contentLoadFailed = Boolean(legacyPosts.error || legacyShowcase.error);
         setVisibilitySchemaAvailable(false);
       } else {
         setVisibilitySchemaAvailable(!postResult.error && !showcaseResult.error);
       }
-      if (postResult.error || showcaseResult.error) setLoadError('Could not load Page content. Please refresh and try again.');
+      if (contentLoadFailed) setLoadError('Could not load Page content. Please refresh and try again.');
       setFollowers(followerResult.count ?? 0);
       setFollowing(Boolean(followResult.data));
-      setPosts(((postResult.data ?? []) as Array<typeof posts[number]>).map(post => ({ ...post, visibility: post.visibility ?? 'public' })));
-      setShowcase(((showcaseResult.data ?? []) as Array<typeof showcase[number]>).map(item => ({ ...item, visibility: item.visibility ?? 'public', created_by: item.created_by ?? '' })));
+      setPosts(postRows.map(post => ({ ...post, visibility: post.visibility ?? 'public' })));
+      setShowcase(showcaseRows.map(item => ({ ...item, visibility: item.visibility ?? 'public', created_by: item.created_by ?? '' })));
       setReviews((reviewResult.data ?? []) as typeof reviews);
       setMemberRole((memberResult.data?.role as 'owner'|'admin'|'editor'|undefined) ?? null);
     } catch {
