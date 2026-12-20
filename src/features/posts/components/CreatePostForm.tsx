@@ -29,8 +29,10 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
   const [tagSubmitting, setTagSubmitting] = useState(false);
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const selectedFilesRef = useRef<SelectedFile[]>([]);
 
-  useEffect(() => () => selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview)), [selectedFiles]);
+  useEffect(() => { selectedFilesRef.current = selectedFiles; }, [selectedFiles]);
+  useEffect(() => () => selectedFilesRef.current.forEach((item) => URL.revokeObjectURL(item.preview)), []);
   useEffect(() => { if (initialContent) { setContent(initialContent); setIsComposerOpen(true); } }, [initialContent]);
 
   function chooseMedia() { mediaInputRef.current?.click(); }
@@ -42,6 +44,11 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
   function onMedia(event: React.ChangeEvent<HTMLInputElement>) {
     const next = Array.from(event.target.files ?? []).map((file) => ({ file, kind: file.type.startsWith('video/') ? 'video' as const : 'image' as const, preview: URL.createObjectURL(file) }));
     setSelectedFiles((current) => [...current, ...next]); event.target.value = '';
+  }
+  function removeSelectedFile(index: number) {
+    const item = selectedFiles[index];
+    if (item) URL.revokeObjectURL(item.preview);
+    setSelectedFiles((current) => current.filter((_, currentIndex) => currentIndex !== index));
   }
   function getLocation() {
     if (!navigator.geolocation) return setError('Location is not supported by this browser.');
@@ -141,7 +148,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
       {selectedFiles.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 8, marginTop: 10 }}>
         {selectedFiles.map((item, index) => <div key={item.file.name + '-' + index} style={{ position: 'relative', minWidth: 0, overflow: 'hidden', border: '1px solid #E5E7EB', borderRadius: 12, background: '#F9FAFB' }}>
           {item.kind === 'image' ? <img src={item.preview} alt={item.file.name} style={{ display: 'block', width: '100%', height: 112, objectFit: 'cover' }} /> : item.kind === 'video' ? <video src={item.preview} controls style={{ display: 'block', width: '100%', height: 112, objectFit: 'cover' }} /> : <div style={{ minHeight: 70, display: 'flex', alignItems: 'center', padding: 9, color: '#374151', fontSize: 11, overflowWrap: 'anywhere' }}>📎 {item.file.name}</div>}
-          <button type="button" className="ws-destructive-action" onClick={() => setSelectedFiles((current) => current.filter((_, i) => i !== index))} disabled={saving} style={{ display: 'block', width: '100%', minHeight: 34, border: 0, borderTop: '1px solid #E5E7EB', background: '#FFFFFF', color: '#B91C1C', fontSize: 11, fontWeight: 750, cursor: 'pointer' }}>Remove</button>
+          <button type="button" className="ws-destructive-action" onClick={() => removeSelectedFile(index)} disabled={saving} style={{ display: 'block', width: '100%', minHeight: 34, border: 0, borderTop: '1px solid #E5E7EB', background: '#FFFFFF', color: '#B91C1C', fontSize: 11, fontWeight: 750, cursor: 'pointer' }}>Remove</button>
         </div>)}
       </div>}
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginTop: 11 }}>
