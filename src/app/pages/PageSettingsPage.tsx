@@ -20,8 +20,8 @@ function LightSelect({ value, options, onChange, ariaLabel, className = 'ws-sett
   const [open, setOpen] = useState(false);
   const selected = options.find(option => option.value === value) ?? options[0];
   return <div className="ws-light-select" style={style}>
-    <button type="button" className={className + ' ws-light-select-trigger'} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(current => !current)}>
-      <span>{selected?.label ?? value}</span><span className="ws-light-select-chevron" aria-hidden="true">⌄</span>
+    <button type="button" className={className + ' ws-light-select-trigger' + (open ? ' is-open' : '')} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(current => !current)}>
+      <span>{selected?.label ?? value}</span><span className="ws-light-select-chevron" aria-hidden="true"/>
     </button>
     {open && <><button type="button" className="ws-light-select-dismiss" aria-label="Close options" onClick={() => setOpen(false)}/>
       <div className="ws-light-select-menu" role="listbox" aria-label={ariaLabel}>
@@ -193,7 +193,11 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       .ws-settings-select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
       .ws-light-select{position:relative;width:100%;min-width:0}
       .ws-light-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-family:inherit;cursor:pointer;color:#111827!important;background:#fff!important}
-      .ws-light-select-chevron{color:#64748B;font-size:20px;line-height:1}
+      .ws-light-select-chevron{width:8px;height:8px;flex:0 0 8px;margin:0 3px 3px 10px;border-right:1.8px solid #64748B;border-bottom:1.8px solid #64748B;border-radius:0 0 1px 0;transform:rotate(45deg);transition:transform .18s ease,border-color .18s ease}
+      .ws-light-select-trigger:hover .ws-light-select-chevron{border-color:#2563EB}
+      .ws-light-select-trigger.is-open .ws-light-select-chevron{margin-bottom:-3px;transform:rotate(225deg);border-color:#2563EB}
+      .ws-light-select-trigger:focus-visible{outline:none;border-color:#60A5FA!important;box-shadow:0 0 0 3px #EFF6FF!important}
+      .ws-light-select-option:focus-visible{outline:2px solid #93C5FD;outline-offset:-2px}
       .ws-light-select-dismiss{position:fixed;inset:0;z-index:80;border:0;background:transparent;padding:0}
       .ws-light-select-menu{position:absolute;z-index:81;top:calc(100% + 7px);left:0;right:0;max-height:240px;overflow:auto;padding:6px;border:1px solid #DCE5F0;border-radius:13px;background:#fff!important;box-shadow:0 14px 32px rgba(15,23,42,.16);color:#111827!important;color-scheme:light}
       .ws-light-select-option{display:flex;width:100%;min-height:42px;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:0;border-radius:9px;background:#fff!important;color:#273449!important;text-align:left;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
