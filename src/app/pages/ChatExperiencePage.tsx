@@ -14,7 +14,7 @@ const tabs: {id:Tab;label:string;icon:string}[] = [
  {id:'ai-chat',label:'AI Chat',icon:'✦'},
 ];
 function readTab():Tab { const value=new URLSearchParams(window.location.search).get('tab');return value==='updates'||value==='calls'||value==='ai-chat'?value:'chats'; }
-function readSharedPageUrl():string { const raw=new URLSearchParams(window.location.search).get('shareUpdate');if(!raw)return '';try{const parsed=new URL(raw);return parsed.origin===window.location.origin&&/^\\/pages\\/[^/]+\\/?$/.test(parsed.pathname)?parsed.toString():''}catch{return ''} }
+function readSharedPageUrl():string { const raw=new URLSearchParams(window.location.search).get('shareUpdate');if(!raw)return '';try{const parsed=new URL(raw);return parsed.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(parsed.pathname)?parsed.toString():''}catch{return ''} }
 
 export function ChatExperiencePage({profileId,accountMode}:{profileId:string;accountMode:'salary_person'|'contract'|'contractor'}){
  const [tab,setTab]=useState<Tab>(readTab);
@@ -83,7 +83,7 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
   `}</style>
   <div className={`ws-chat-experience__content${tab==='chats'?' ws-chat-experience__content--chats':''}`} data-active-chat-tab={tab}>
    {tab==='chats'&&<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/></>}
-   {tab==='updates'&&<WorkSocialUpdatesPage profileId={profileId} initialText={readSharedPageUrl() ? 'A Page update from Work Social:\\n'+readSharedPageUrl() : ''}/ >}
+   {tab==='updates'&&<WorkSocialUpdatesPage profileId={profileId} initialText={readSharedPageUrl() ? 'A Page update from Work Social:\n'+readSharedPageUrl() : ''}/>}
    {tab==='calls'&&<WorkSocialCallsPage profileId={profileId}/>}
    <div style={{display:tab==='ai-chat'?'flex':'none',height:'100%',minHeight:0,flexDirection:'column'}}><WorkSocialAiAssistant profileId={profileId} accountMode={accountMode} embedded active={tab==='ai-chat'}/></div>
   </div>
