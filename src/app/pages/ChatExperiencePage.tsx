@@ -84,7 +84,7 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
   `}</style>
   <div className={`ws-chat-experience__content${tab==='chats'?' ws-chat-experience__content--chats':''}`} data-active-chat-tab={tab}>
    {tab==='chats'&&<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/></>}
-   {tab==='updates'&&<WorkSocialUpdatesPage profileId={profileId} initialText={readSharedPageUrl() ? 'A Page update from Work Social:\n'+readSharedPageUrl() : ''}/>}
+   {tab==='updates'&&<WorkSocialUpdatesPage profileId={profileId}/>}
    {tab==='calls'&&<WorkSocialCallsPage profileId={profileId}/>}
    <div style={{display:tab==='ai-chat'?'flex':'none',height:'100%',minHeight:0,flexDirection:'column'}}><WorkSocialAiAssistant profileId={profileId} accountMode={accountMode} embedded active={tab==='ai-chat'}/></div>
   </div>
