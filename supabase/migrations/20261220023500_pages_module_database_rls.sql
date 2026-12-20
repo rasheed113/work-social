@@ -175,10 +175,6 @@ as $function$
     );
 $function$;
 
-revoke all on all functions in schema private from public, anon, authenticated;
-grant execute on function private.page_has_role(uuid, text[]) to anon, authenticated;
-grant execute on function private.page_can_publish(uuid) to authenticated;
-
 -- Initial page owner is always materialized as the single owner membership.
 create or replace function private.add_page_owner_member()
 returns trigger
@@ -374,6 +370,12 @@ begin
   return old;
 end;
 $function$;
+
+-- PostgreSQL grants EXECUTE to PUBLIC on newly created functions by default.
+-- Revoke after ALL private functions exist, then expose only the two RLS helpers.
+revoke all on all functions in schema private from public, anon, authenticated;
+grant execute on function private.page_has_role(uuid, text[]) to anon, authenticated;
+grant execute on function private.page_can_publish(uuid) to authenticated;
 
 create trigger pages_add_owner_member_after_insert
   after insert on public.pages
