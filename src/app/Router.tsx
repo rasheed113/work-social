@@ -26,7 +26,7 @@ import { WorkerSettingsPage } from '../features/worker/pages/WorkerSettingsPage'
 import { WorkerNavigation } from '../features/worker/components/WorkerNavigation';
 import { ContractorAccountPage } from '../features/contractor/pages/ContractorAccountPage';
 import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseManagerPage';
-import { consumeOverlayBack, navigate } from './navigationHistory';
+import { consumeOverlayBack, goBack, navigate } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
@@ -199,7 +199,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
               :<WorkerWorkHousePage/>;
   const pages:Record<Route,ReactNode>={
     home:<HomePage profileId={profileId}/> ,
-    createPost:<CreatePostForm profileId={profileId} fullScreen initialContent={createPostInitialContent} onExit={()=>navigate('/')}/> ,
+    createPost:<CreatePostForm profileId={profileId} fullScreen initialContent={createPostInitialContent} onExit={()=>goBack('/')}/> ,
     pages:pathname==='/pages'?<PagesModulePage profileId={profileId} onNavigate={navigate}/>:<PageProfilePage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
     pageSettings:<PageSettingsPage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
     marketplace:<MarketplacePage profileId={profileId}/>,
