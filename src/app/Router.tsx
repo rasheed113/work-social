@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase/client';
 import { useMyOnlinePresence } from '../features/presence/useOnlinePresence';
 import { HomePage } from './pages/HomePage';
 import { PagesModulePage } from './pages/PagesModulePage';
+import { PageProfilePage } from './pages/PageProfilePage';
 import { MarketplacePage } from '../features/marketplace/pages/MarketplacePage';
 import { FriendsPage } from './pages/FriendsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -44,7 +45,7 @@ function routeFromPath(pathname: string): Route {
   return 'home';
 }
 
-function viewedProfileId(pathname: string): string | null {
+function pageKeyFromPath(pathname: string): string {\n  if (!pathname.startsWith('/pages/')) return '';\n  try { return decodeURIComponent(pathname.slice('/pages/'.length)).split('/')[0] || ''; } catch { return ''; }\n}\n\nfunction viewedProfileId(pathname: string): string | null {
   if (!pathname.startsWith('/profile/')) return null;
   try { return decodeURIComponent(pathname.slice('/profile/'.length)) || null; } catch { return null; }
 }
@@ -186,7 +187,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
               :<WorkerWorkHousePage/>;
   const pages:Record<Route,ReactNode>={
     home:<HomePage profileId={profileId}/> ,
-    pages:<PagesModulePage profileId={profileId} onNavigate={navigate}/>,
+    pages:pathname==='/pages'?<PagesModulePage profileId={profileId} onNavigate={navigate}/>:<PageProfilePage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
     marketplace:<MarketplacePage profileId={profileId}/>,
     friends:<FriendsPage/>,
     notifications:<NotificationsPage/>,
