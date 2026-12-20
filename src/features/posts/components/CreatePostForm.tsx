@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { createPost, type PostAttachmentInput, type PostLocationInput } from '../api/createPost';
 import { supabase } from '../../../lib/supabase/client';
 
-interface CreatePostFormProps { profileId: string; onCreated: () => void; initialContent?: string; }
+interface CreatePostFormProps { profileId: string; onCreated?: () => void; initialContent?: string; fullScreen?: boolean; onExit?: () => void; }
 type SelectedFile = PostAttachmentInput & { preview: string };
 type TagProfile = { id: string; display_name: string | null; avatar_url: string | null };
 
 const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden', padding: 14, border: '1px solid #E5E7EB', borderRadius: 18, background: '#FFFFFF', boxShadow: '0 3px 14px rgba(17,24,39,.045)' };
 const actionStyle: React.CSSProperties = { minHeight: 42, padding: '0 12px', border: '1px solid #E5E7EB', borderRadius: 12, background: '#FFFFFF', color: '#374151', fontWeight: 700, fontSize: 12, cursor: 'pointer' };
 
-export function CreatePostForm({ profileId, onCreated, initialContent = '' }: CreatePostFormProps) {
+export function CreatePostForm({ profileId, onCreated, initialContent = '', fullScreen = false, onExit }: CreatePostFormProps) {
   const [content, setContent] = useState('');
-  const [isComposerOpen, setIsComposerOpen] = useState(Boolean(initialContent));
+  const [isComposerOpen, setIsComposerOpen] = useState(true);
   const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([]);
   const [location, setLocation] = useState<PostLocationInput | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
@@ -72,7 +72,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
     setTaggedProfileIds([]);
     setTagScope('friends');
     setSaving(false);
-    onCreated();
+    onCreated?.();
   }
   async function openTagPicker() {
     if (!createdPostId || tagLoading) return;
@@ -109,14 +109,41 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
     if (tagError) { setError(tagError.message); return; }
     setShowTagPicker(false); setCreatedPostId(null); setTaggedProfileIds([]);
     setFeedback('Tag requests sent. People will appear on the post after they accept.');
+    onExit?.();
   }
   function skipTagging() {
     setShowTagPrompt(false); setShowTagPicker(false); setCreatedPostId(null); setTaggedProfileIds([]);
+    onExit?.();
   }
   const canPost = Boolean(content.trim() || selectedFiles.length || location);
   const visibleTagPeople = tagScope === 'friends' ? tagFriends : tagEveryone;
-  return <section style={cardStyle}>
-    {!isComposerOpen ? <button
+  return <section className={fullScreen ? 'ws-create-post-screen' : undefined} style={fullScreen ? { minHeight: '100dvh', width: '100%', maxWidth: 900, margin: '0 auto', boxSizing: 'border-box', padding: 0, background: '#FFFFFF', color: '#111827', border: '1px solid #E5E7EB', borderRadius: 24, overflow: 'hidden', boxShadow: '0 18px 55px rgba(15,23,42,.07)' } : cardStyle}>
+    {fullScreen && <style>{`\
+      .ws-create-post-screen{font-family:inherit;color:#111827}\
+      .ws-create-post-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;border-bottom:1px solid #EEF0F4}\
+      .ws-create-post-brand{display:flex;align-items:center;gap:11px;min-width:0}\
+      .ws-create-post-mark{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:#EFF6FF;color:#2563EB;font-size:21px;font-weight:900}\
+      .ws-create-post-eyebrow{margin:0 0 3px;color:#64748B;font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}\
+      .ws-create-post-title{margin:0;color:#111827;font-size:clamp(20px,3vw,25px);line-height:1.15;font-weight:850;letter-spacing:-.04em}\
+      .ws-create-post-close{width:42px;height:42px;display:grid;place-items:center;border:1px solid #E5E7EB;border-radius:13px;background:#FFFFFF;color:#475569;font-size:22px;cursor:pointer}\
+      .ws-create-post-body{padding:clamp(18px,3.5vw,32px)}\
+      .ws-create-post-author{display:flex;align-items:center;gap:11px;margin-bottom:20px;padding:13px 15px;border:1px solid #E8EDF5;border-radius:16px;background:#F8FAFC}\
+      .ws-create-post-author-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#DBEAFE;color:#1D4ED8;font-size:17px;font-weight:850}\
+      .ws-create-post-audience{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 9px;border:1px solid #DBEAFE;border-radius:999px;background:#EFF6FF;color:#1D4ED8;font-size:11px;font-weight:750}\
+      .ws-create-post-screen textarea{min-height:190px!important;padding:18px!important;border:1px solid #E2E8F0!important;border-radius:17px!important;background:#FFFFFF!important;font-size:16px!important;line-height:1.65!important;resize:vertical}\
+      .ws-create-post-screen textarea:focus{outline:3px solid rgba(37,99,235,.12)!important;border-color:#93C5FD!important}\
+      .ws-create-post-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px;padding:14px;border:1px solid #E8EDF5;border-radius:16px;background:#FAFBFD}\
+      .ws-create-post-tools button{min-height:44px!important;padding:0 14px!important;border:1px solid #E2E8F0!important;border-radius:12px!important;background:#FFFFFF!important;color:#334155!important;font-size:12px!important;font-weight:750!important}\
+      .ws-create-post-tools button:hover{border-color:#BFDBFE!important;background:#EFF6FF!important;color:#1D4ED8!important}\
+      .ws-create-post-publish{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid #EEF0F4}\
+      .ws-create-post-publish button{min-height:46px!important;padding:0 20px!important;border-radius:12px!important;font-size:13px!important;font-weight:800!important}\
+      .ws-create-post-publish button:last-child{background:#2563EB!important;box-shadow:0 5px 14px rgba(37,99,235,.18)}\
+      @media(max-width:560px){.ws-create-post-screen{min-height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}.ws-create-post-top{padding:14px 16px}.ws-create-post-body{padding:20px 16px calc(26px + env(safe-area-inset-bottom))}.ws-create-post-screen textarea{min-height:210px!important}.ws-create-post-publish{flex-wrap:wrap}.ws-create-post-publish button{flex:1 1 120px}}\
+      @media(min-width:561px){.ws-create-post-screen{margin-top:clamp(22px,5vh,56px)!important;margin-bottom:32px!important}}\
+    `}</style>}
+    {fullScreen && <><div className="ws-create-post-top"><div className="ws-create-post-brand"><span className="ws-create-post-mark" aria-hidden="true">＋</span><div><p className="ws-create-post-eyebrow">WORK SOCIAL · NEW UPDATE</p><h1 className="ws-create-post-title">Create a post</h1></div></div><button type="button" className="ws-create-post-close" onClick={() => onExit?.()} disabled={saving} aria-label="Close and return Home">×</button></div><div className="ws-create-post-author"><span className="ws-create-post-author-icon" aria-hidden="true">✦</span><div><strong style={{display:'block',fontSize:13,color:'#0F172A'}}>Your community</strong><span className="ws-create-post-audience">● Public feed</span></div></div></>}
+    <div className={fullScreen ? 'ws-create-post-body' : undefined}>
+    {!fullScreen && !isComposerOpen ? <button
       type="button"
       onClick={() => setIsComposerOpen(true)}
       aria-label="Create a post"
@@ -129,13 +156,13 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
       </span>
       <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 36, padding: '0 13px', borderRadius: 11, background: '#2563EB', color: '#FFFFFF', fontSize: 12, fontWeight: 750 }}>Create</span>
     </button> : <>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
+      {!fullScreen && <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
         <div style={{ minWidth: 0 }}>
           <h2 style={{ margin: 0, color: '#111827', fontSize: 16, lineHeight: 1.25, fontWeight: 750, letterSpacing: '-.02em' }}>Create a post</h2>
           <p style={{ margin: '3px 0 0', color: '#6B7280', fontSize: 12 }}>Share something with your community</p>
         </div>
-        <button type="button" onClick={() => setIsComposerOpen(false)} disabled={saving} style={{ width: 36, height: 36, flexShrink: 0, border: '1px solid #E5E7EB', borderRadius: 11, background: '#FFFFFF', color: '#6B7280', fontSize: 20, cursor: 'pointer' }} aria-label="Close composer">×</button>
-      </header>
+        <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ width: 36, height: 36, flexShrink: 0, border: '1px solid #E5E7EB', borderRadius: 11, background: '#FFFFFF', color: '#6B7280', fontSize: 20, cursor: 'pointer' }} aria-label="Close composer">×</button>
+      </header>}
       <textarea
         value={content}
         onChange={(event) => setContent(event.target.value)}
@@ -151,13 +178,15 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
           <button type="button" className="ws-destructive-action" onClick={() => removeSelectedFile(index)} disabled={saving} style={{ display: 'block', width: '100%', minHeight: 34, border: 0, borderTop: '1px solid #E5E7EB', background: '#FFFFFF', color: '#B91C1C', fontSize: 11, fontWeight: 750, cursor: 'pointer' }}>Remove</button>
         </div>)}
       </div>}
-      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginTop: 11 }}>
+      <div className={fullScreen ? 'ws-create-post-tools' : undefined} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginTop: 11 }}>
         <button type="button" onClick={chooseMedia} disabled={saving} style={actionStyle}>＋ Photo / Video</button>
         <button type="button" onClick={chooseFile} disabled={saving} style={actionStyle}>＋ File</button>
         <button type="button" onClick={getLocation} disabled={saving || locationLoading} style={actionStyle}>{locationLoading ? 'Getting location…' : '＋ Location'}</button>
         <span style={{ flex: '1 1 auto' }} />
-        <button type="button" onClick={() => setIsComposerOpen(false)} disabled={saving} style={{ ...actionStyle, minWidth: 76 }}>Cancel</button>
-        <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ minHeight: 42, padding: '0 18px', border: 0, borderRadius: 12, color: '#FFFFFF', fontWeight: 750, fontSize: 13, background: saving || !canPost ? '#9CA3AF' : '#2563EB', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? 'Posting…' : 'Publish post'}</button>
+      </div>
+      <div className={fullScreen ? 'ws-create-post-publish' : undefined} style={fullScreen ? undefined : { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
+        <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ ...actionStyle, minWidth: 76 }}>{fullScreen ? 'Discard' : 'Cancel'}</button>
+        <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ minHeight: 42, padding: '0 18px', border: 0, borderRadius: 12, color: '#FFFFFF', fontWeight: 750, fontSize: 13, background: saving || !canPost ? '#9CA3AF' : '#2563EB', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? 'Publishing…' : 'Publish post'}</button>
       </div>
       {location && <p style={{ margin: '10px 0 0', padding: '9px 11px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 650 }}>Location attached ({location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}) <button type="button" onClick={() => setLocation(null)} disabled={saving} style={{ marginLeft: 6, border: 0, background: 'transparent', color: '#047857', fontWeight: 800, cursor: 'pointer' }}>Remove</button></p>}
     </>}
@@ -197,5 +226,6 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '' }: Cr
         </div>
       </div>
     </div>}
+    </div>
   </section>;
 }
