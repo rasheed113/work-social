@@ -100,11 +100,6 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
 
-  function keepFocusedFieldVisible(event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const field = event.currentTarget;
-    window.setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 180);
-  }
-
   const load = useCallback(async () => {
     setLoading(true); setError('');
     if (view === 'applications') {
@@ -192,9 +187,43 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     await load();
   }
 
-  return <main className="ws-marketplace" style={{ width: '100%', maxWidth: 1120, margin: '0 auto', padding: '12px 14px 110px', boxSizing: 'border-box', color: '#111827' }}>
+  return <main className="ws-marketplace" style={{ width: '100%', maxWidth: 1240, margin: '0 auto', padding: 'clamp(12px,2.4vw,28px) clamp(12px,2.4vw,24px) 110px', boxSizing: 'border-box', color: '#111827' }}>
     <style>{`
       .ws-marketplace *{box-sizing:border-box}.ws-marketplace button:focus-visible,.ws-marketplace input:focus-visible,.ws-marketplace select:focus-visible,.ws-marketplace textarea:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+      .ws-marketplace{--ws-marketplace-ink:#101828;--ws-marketplace-muted:#667085;--ws-marketplace-line:#E7ECF3;--ws-marketplace-blue:#2563EB;--ws-marketplace-soft:#F4F7FC}
+      .ws-marketplace-header{position:relative;overflow:hidden!important;border:1px solid #E6ECF5!important;border-radius:22px!important;background:linear-gradient(115deg,#FFFFFF 0%,#F8FAFF 62%,#EFF5FF 100%)!important;box-shadow:0 10px 32px rgba(16,24,40,.045)!important;padding:clamp(18px,3vw,28px)!important}
+      .ws-marketplace-header:after{content:'';position:absolute;width:190px;height:190px;right:-65px;top:-95px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.10),rgba(37,99,235,0));pointer-events:none}
+      .ws-marketplace-header h1{font-size:clamp(26px,4vw,34px)!important;letter-spacing:-.045em!important}
+      .ws-marketplace-header p{font-size:13px!important;line-height:1.55!important;max-width:520px}
+      .ws-marketplace-header button{position:relative;z-index:1;min-height:46px!important;padding:0 18px!important;border-radius:13px!important;box-shadow:0 5px 14px rgba(37,99,235,.17)}
+      .ws-marketplace-tabs{display:flex;gap:5px;width:max-content;max-width:100%;padding:5px;border:1px solid #E8EDF5;border-radius:15px;background:#F7F9FC;margin-bottom:16px;overflow-x:auto}
+      .ws-marketplace-tabs button{min-height:40px!important;padding:0 15px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#667085!important;font-size:12px!important;font-weight:750!important}
+      .ws-marketplace-tabs button[aria-pressed=true]{background:#FFFFFF!important;color:#1D4ED8!important;box-shadow:0 2px 8px rgba(16,24,40,.09)!important}
+      .ws-marketplace-search-panel{padding:13px!important;border:1px solid #E7ECF3!important;border-radius:18px!important;background:#FFFFFF!important;box-shadow:0 4px 16px rgba(16,24,40,.035)!important}
+      .ws-marketplace-search-panel input{min-height:48px!important;padding:0 15px!important;border:1px solid #E4EAF2!important;border-radius:13px!important;background:#F9FAFC!important;font-size:13px!important}
+      .ws-marketplace-cat{min-height:40px!important;padding:0 14px!important;border-radius:12px!important;font-size:11.5px!important;transition:background .16s ease,border-color .16s ease,color .16s ease}
+      .ws-marketplace-cat[aria-pressed=true]{border-color:#C7D9FF!important;background:#EFF5FF!important;color:#1D4ED8!important}
+      .ws-marketplace-card{border-color:#E7ECF3!important;border-radius:18px!important;box-shadow:0 3px 14px rgba(16,24,40,.045)!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+      .ws-marketplace-card:hover{transform:translateY(-2px);border-color:#D8E3F4!important;box-shadow:0 12px 28px rgba(16,24,40,.085)!important}
+      .ws-marketplace-image{height:190px!important;background:#F1F4F9!important}
+      .ws-marketplace-placeholder{height:160px!important;background:linear-gradient(135deg,#EFF5FF,#F7F9FC)!important}
+      .ws-marketplace-dialog{border:1px solid #E7ECF3!important;border-radius:20px!important;box-shadow:0 28px 90px rgba(16,24,40,.24)!important}
+      .ws-marketplace-dialog--composer{height:auto!important;max-height:90dvh!important;overflow-y:auto!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding:20px 22px 15px!important;background:linear-gradient(110deg,#FFFFFF,#F8FAFF)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-body{flex:0 0 auto!important;overflow:visible!important;padding:16px 22px 20px!important;scroll-padding-bottom:24px}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{position:static!important;bottom:auto!important;box-shadow:none!important;background:#FFFFFF!important;padding:14px 22px calc(16px + env(safe-area-inset-bottom))!important}
+      .ws-marketplace-dialog--composer input,.ws-marketplace-dialog--composer textarea{min-height:46px!important;border-color:#E1E7F0!important;border-radius:12px!important;background:#FFFFFF!important;font-size:13px!important}
+      .ws-marketplace-dialog--composer label{font-size:12px!important;color:#344054!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header h2{font-size:21px!important;letter-spacing:-.035em}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer button{min-height:46px!important;border-radius:12px!important}
+      .ws-marketplace-modal{overflow-y:auto!important;place-items:start center!important;padding:clamp(10px,3vh,28px) 12px!important}
+      .ws-marketplace-required-empty{border-color:#DC2626!important;background:#FFF8F8!important}
+      .ws-marketplace-optional-empty{border-color:#DCE5F1!important;background:#FFFFFF!important}
+      .ws-marketplace .ws-marketplace-card h2{letter-spacing:-.02em}
+      @media(hover:none){.ws-marketplace-card:hover{transform:none;box-shadow:0 3px 14px rgba(16,24,40,.045)!important}}
+      @media(max-width:560px){.ws-marketplace-header{padding:18px!important;border-radius:18px!important}.ws-marketplace-header button{width:100%}.ws-marketplace-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.ws-marketplace-tabs button{padding:0 8px!important;font-size:11px!important}.ws-marketplace-search-panel{padding:10px!important}.ws-marketplace-grid{gap:12px!important}.ws-marketplace-image{height:220px!important}.ws-marketplace-dialog--composer{width:100%;max-height:calc(100dvh - 20px)!important;border-radius:18px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding:16px 16px 12px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding:14px 16px 18px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{padding:12px 16px calc(14px + env(safe-area-inset-bottom))!important}}
+      @media(min-width:561px) and (max-width:820px){.ws-marketplace-image{height:170px!important}}
+      
       .ws-marketplace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ws-marketplace-cats{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
       .ws-marketplace-cat{flex:0 0 auto;min-height:38px;padding:0 12px;border:1px solid #E5E7EB;border-radius:999px;background:#FFFFFF;color:#4B5563;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}
       .ws-marketplace-cat[aria-pressed=true]{border-color:#BFDBFE;background:#EFF6FF;color:#1D4ED8}
@@ -216,11 +245,11 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>Marketplace</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>Jobs, machinery, products, rentals and business opportunities.</p></div>
       <button type="button" style={primary} onClick={() => { setEditingListing(null); setShowComposer(true); setError(''); }}>＋ Post an Ad</button>
     </header>
-    <div style={{ display: 'flex', gap: 7, overflowX: 'auto', marginBottom: 12 }}>
+    <div className="ws-marketplace-tabs">
       {([{ id: 'browse', label: 'Explore' }, { id: 'mine', label: 'My Listings' }, { id: 'applications', label: 'My Applications' }] as const).map((tab) => <button key={tab.id} type="button" onClick={() => setView(tab.id)} aria-pressed={view === tab.id} style={{ ...secondary, borderColor: view === tab.id ? '#BFDBFE' : '#E5E7EB', background: view === tab.id ? '#EFF6FF' : '#FFFFFF', color: view === tab.id ? '#1D4ED8' : '#4B5563', whiteSpace: 'nowrap' }}>{tab.label}</button>)}
     </div>
     {view === 'browse' && <>
-      <div style={{ ...card, padding: 12, marginBottom: 12 }}>
+      <div className="ws-marketplace-search-panel">
         <input aria-label="Search marketplace" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search jobs, machines, space, products or services…" style={control}/>
         <div className="ws-marketplace-cats" style={{ marginTop: 10 }}>
           {counts.map((item) => <button key={item.id} type="button" className="ws-marketplace-cat" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.icon} {item.label}</button>)}
@@ -262,15 +291,15 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Listing type<MarketplaceDropdown label="Listing type" value={kind} onChange={(value) => setKind(value as MarketplaceKind)} options={Object.entries(kindLabels).map(([value, label]) => ({ value, label }))}/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Category<MarketplaceDropdown label="Category" value={newCategory} onChange={(value) => setNewCategory(value as MarketplaceCategory)} options={categories.filter((item) => item.id !== 'all').map((item) => ({ value: item.id, label: item.label }))}/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title <span style={{ color: '#B91C1C' }}>* required</span><input ref={titleInputRef} className={submitAttempted && title.trim().length < 4 ? 'ws-marketplace-required-empty' : ''} style={control} maxLength={140} value={title} onFocus={keepFocusedFieldVisible} onChange={(event) => { setTitle(event.target.value); if (event.target.value.trim().length >= 4) setError(''); }} placeholder="e.g. Industrial overlock machine for sale"/></label>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><textarea className={!description ? 'ws-marketplace-optional-empty' : ''} style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onFocus={keepFocusedFieldVisible} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title <span style={{ color: '#B91C1C' }}>* required</span><input ref={titleInputRef} className={submitAttempted && title.trim().length < 4 ? 'ws-marketplace-required-empty' : ''} style={control} maxLength={140} value={title} onChange={(event) => { setTitle(event.target.value); if (event.target.value.trim().length >= 4) setError(''); }} placeholder="e.g. Industrial overlock machine for sale"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><textarea className={!description ? 'ws-marketplace-optional-empty' : ''} style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/></label>
       <div className="ws-marketplace-form-grid" style={{ marginTop: 10 }}>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!location ? 'ws-marketplace-optional-empty' : ''} style={control} maxLength={200} value={location} onFocus={keepFocusedFieldVisible} onChange={(event) => setLocation(event.target.value)} placeholder="City / area"/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!price ? 'ws-marketplace-optional-empty' : ''} style={control} type="number" min="0" value={price} onFocus={keepFocusedFieldVisible} onChange={(event) => setPrice(event.target.value)} placeholder="Leave blank for negotiable"/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!location ? 'ws-marketplace-optional-empty' : ''} style={control} maxLength={200} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City / area"/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!price ? 'ws-marketplace-optional-empty' : ''} style={control} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="Leave blank for negotiable"/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price period <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><MarketplaceDropdown label="Price period" value={pricePeriod} onChange={setPricePeriod} options={[{ value: '', label: 'Not specified' }, { value: 'one_time', label: 'One-time' }, { value: 'hour', label: 'Per hour' }, { value: 'day', label: 'Per day' }, { value: 'week', label: 'Per week' }, { value: 'month', label: 'Per month' }]}/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input className={!condition ? 'ws-marketplace-optional-empty' : ''} style={control} value={condition} onFocus={keepFocusedFieldVisible} onChange={(event) => setCondition(event.target.value)} placeholder="New / used / refurbished"/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input className={!condition ? 'ws-marketplace-optional-empty' : ''} style={control} value={condition} onChange={(event) => setCondition(event.target.value)} placeholder="New / used / refurbished"/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onFocus={keepFocusedFieldVisible} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
       <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Photos <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional, 0–10 total, JPG / PNG / WebP, max 10 MB each</span><input style={{ ...control, padding: 8 }} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => { const selected = Array.from(event.target.files ?? []); const remaining = 10 - (editingListing?.media.length ?? 0); if (selected.length > remaining) setError('You can attach up to 10 photos total. ' + remaining + ' more photo(s) can be added.'); else setError(''); setImages(selected.slice(0, Math.max(0, remaining))); event.target.value = ''; }}/></label>
       {editingListing && <p style={{ margin: '6px 0 0', color: '#4B5563', fontSize: 11 }}>{editingListing.media.length} existing photo(s) will be kept.</p>}<p style={{ margin: '6px 0 0', color: '#4B5563', fontSize: 11 }}>{(editingListing?.media.length ?? 0) + images.length} / 10 photos selected.</p>{images.length > 0 && <p style={{ margin: '6px 0 0', color: '#047857', fontSize: 11 }}>{images.length} new photo(s) selected.</p>}{error && <p role="alert" style={{ margin: '12px 0 0', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 750 }}>{error}</p>}
       </div>
