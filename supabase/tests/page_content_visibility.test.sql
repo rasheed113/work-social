@@ -35,6 +35,17 @@ begin
       and qual ilike '%page_content_visible%'
   ) then raise exception 'Page visibility test failed: visibility-aware Showcase SELECT policy missing'; end if;
 
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid='public.page_showcase'::regclass
+      and tgname='page_showcase_guard_creator_before'
+      and not tgisinternal
+  ) then raise exception 'Page visibility test failed: Showcase creator guard trigger missing'; end if;
+
+  if has_function_privilege('anon','private.guard_page_showcase_creator()','EXECUTE')
+     or has_function_privilege('authenticated','private.guard_page_showcase_creator()','EXECUTE') then
+    raise exception 'Page visibility test failed: Showcase creator trigger function is executable by client roles'; end if;
+
   if not has_function_privilege('anon','private.page_content_visible(uuid,text,uuid)','EXECUTE')
      or not has_function_privilege('authenticated','private.page_content_visible(uuid,text,uuid)','EXECUTE') then
     raise exception 'Page visibility test failed: visibility helper grants incorrect';
