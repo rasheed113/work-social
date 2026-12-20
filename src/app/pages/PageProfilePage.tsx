@@ -25,6 +25,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [tab, setTab] = useState<Tab>('Posts');
   const [followers, setFollowers] = useState(0);
   const [following, setFollowing] = useState(false);
+  const [shareMessage, setShareMessage] = useState('');
   const [followBusy, setFollowBusy] = useState(false);
   const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string}>>([]);
   const [memberRole, setMemberRole] = useState<'owner'|'admin'|'editor'|null>(null);
@@ -94,6 +95,25 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const isOwner = page?.owner_id === viewerId;
   const canManageContent = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
   const canCreatePost = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
+  const sharePage = async () => {
+    if (!page) return;
+    const url = window.location.origin + '/pages/' + encodeURIComponent(page.slug || page.id);
+    setShareMessage('');
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: page.name, text: 'View this Page on Work Social', url });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setShareMessage('Page link copied.');
+      } else {
+        window.prompt('Copy this Page link', url);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      setShareMessage('Could not share this Page. Please try again.');
+    }
+  };
+
   const toggleFollow = async () => {
     if (!page || isOwner || followBusy) return;
     setFollowBusy(true);
@@ -276,8 +296,10 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       {photoMessage && <p className="ws-photo-feedback" role="status">{photoMessage}</p>}
       <div className="ws-profile-actions">
         {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/settings')}>Page Settings</button> : <button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button>}
+        <button className="ws-profile-action" type="button" onClick={() => void sharePage()}>Share</button>
         {whatsappHref && <a className="ws-profile-action" href={whatsappHref} target="_blank" rel="noopener noreferrer" style={{textDecoration:'none',display:'inline-flex',alignItems:'center'}}>WhatsApp</a>}
       </div>
+      {shareMessage && <p className="ws-profile-muted" role="status">{shareMessage}</p>}
       <div className="ws-profile-stats"><span><strong>{followers}</strong> Followers</span><span><strong>{page.rate === null ? '—' : formatRate(page.rate)}</strong> Rate</span>{page.location && <span>{page.location}</span>}</div>
       <div className="ws-profile-tabs" role="tablist" aria-label="Page sections">{tabs.map(item=><button key={item} type="button" role="tab" className="ws-profile-tab" aria-selected={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</div>
       <section className="ws-profile-panel" role="tabpanel">
