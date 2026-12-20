@@ -60,7 +60,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
         .eq('is_active', true)
         .order('created_at', { ascending: false });
       if (queryError) {
-        setLoadError(isMissingPagesTable(queryError) ? MIGRATION_PENDING_MESSAGE : 'Could not load Pages. Please try again.');
+        setLoadError('Could not load Pages. Please try again.');
         return;
       }
       setPages((data ?? []) as PageRow[]);
@@ -176,8 +176,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       <input className="ws-pages-input ws-pages-search" id="ws-pages-search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search by name, category or city" />
     </div>
     {loading ? <p role="status" style={{padding:14,textAlign:'center',fontSize:14}}>Loading Pages…</p> : loadError ? <div role="alert" style={{marginTop:12,padding:12,border:'1px solid #FECACA',borderRadius:10,background:'#FEF2F2',color:'#991B1B'}}>
-      <p className="ws-pages-error">Could not load Pages</p>
-      {loadError === MIGRATION_PENDING_MESSAGE && <p className="ws-pages-error" style={{marginTop:5}}>{MIGRATION_PENDING_MESSAGE}</p>}
+      <p className="ws-pages-error">Could not load Pages. Please try again.</p>
       <button type="button" onClick={()=>void loadPages()} style={{display:'block',marginTop:9,minHeight:42,padding:'12px 14px',border:0,borderRadius:9,background:'#2563EB',color:'#fff',fontSize:16,fontWeight:600}}>Try Again</button>
     </div> : <>
       <section id="ws-my-pages" ref={myPagesRef}>
