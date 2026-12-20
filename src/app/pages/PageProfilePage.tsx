@@ -67,6 +67,12 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [loadError, setLoadError] = useState('');
   const [tab, setTab] = useState<Tab>('Posts');
   const [followers, setFollowers] = useState(0);
+  const [followersOpen, setFollowersOpen] = useState(false);
+  const [followerRows, setFollowerRows] = useState<Array<{id:string;username:string|null;display_name:string|null;avatar_url:string|null}>>([]);
+  const [followersLoading, setFollowersLoading] = useState(false);
+  const [followersError, setFollowersError] = useState('');
+  const [followersHasMore, setFollowersHasMore] = useState(false);
+  const [followersOffset, setFollowersOffset] = useState(0);
   const [following, setFollowing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
@@ -220,6 +226,53 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       if(navigator.share) await navigator.share({title:page?.name??'Work Social Page',text:'View this Page on Work Social',url});
       else setShareMessage('Your device does not provide a native share sheet. Use Copy Link instead.');
     } catch(error) { if(error instanceof Error && error.name!=='AbortError') setShareMessage('Could not open the device share sheet.'); }
+  };
+
+  const loadFollowers = async (reset = false) => {
+    if (!page || followersLoading) return;
+    const offset = reset ? 0 : followersOffset;
+    setFollowersLoading(true);
+    setFollowersError('');
+    try {
+      const pageSize = 20;
+      const { data: followRows, error: followError } = await supabase
+        .from('page_followers')
+        .select('user_id,created_at')
+        .eq('page_id', page.id)
+        .order('created_at', { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (followError) throw followError;
+      const ids = (followRows ?? []).map(row => row.user_id);
+      const { data: profileRows, error: profileError } = ids.length
+        ? await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id', ids)
+        : { data: [], error: null };
+      if (profileError) throw profileError;
+      const profileById = new Map((profileRows ?? []).map(profile => [profile.id, profile]));
+      const nextRows = ids.map(id => {
+        const profile = profileById.get(id);
+        return {
+          id,
+          username: profile?.username ?? null,
+          display_name: profile?.display_name ?? null,
+          avatar_url: profile?.avatar_url ?? null,
+        };
+      });
+      setFollowerRows(current => reset ? nextRows : [...current, ...nextRows]);
+      setFollowersOffset(offset + ids.length);
+      setFollowersHasMore(ids.length === pageSize);
+    } catch {
+      setFollowersError('Could not load followers. Please try again.');
+    } finally {
+      setFollowersLoading(false);
+    }
+  };
+
+  const openFollowers = () => {
+    setFollowersOpen(true);
+    setFollowerRows([]);
+    setFollowersOffset(0);
+    setFollowersHasMore(false);
+    void loadFollowers(true);
   };
 
   const toggleFollow = async () => {
@@ -431,6 +484,23 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-profile-action.primary{border-color:#2563EB;background:#2563EB;color:#fff}
       .ws-profile-stats{display:flex;gap:18px;flex-wrap:wrap;margin:5px 4px 16px;color:#4B5563;font-size:13px}
       .ws-profile-stats strong{color:#111827;font-size:15px}
+      .ws-followers-trigger{padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
+      .ws-followers-trigger strong{color:#1D4ED8;text-decoration:underline;text-decoration-color:#BFDBFE;text-underline-offset:3px}
+      .ws-followers-backdrop{position:fixed;inset:0;z-index:4200;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.46);backdrop-filter:blur(3px)}
+      .ws-followers-dialog{display:flex;flex-direction:column;width:min(100%,430px);max-height:min( min(78dvh,680px),680px);overflow:hidden;border:1px solid #E5EAF2;border-radius:18px;background:#fff;color:#111827;box-shadow:0 22px 65px rgba(15,23,42,.24)}
+      .ws-followers-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border-bottom:1px solid #EEF2F7}
+      .ws-followers-head h2{margin:0;font-size:17px;font-weight:800}
+      .ws-followers-close{width:36px;height:36px;border:0;border-radius:10px;background:#F3F6FA;color:#475467;font-size:22px;cursor:pointer}
+      .ws-followers-list{min-height:90px;overflow:auto;padding:5px 14px 12px}
+      .ws-follower-row{display:flex;align-items:center;gap:11px;min-height:65px;padding:9px 3px;border-bottom:1px solid #F1F4F8}
+      .ws-follower-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#EFF6FF;color:#2563EB;font-size:15px;font-weight:800}
+      .ws-follower-avatar img{width:100%;height:100%;object-fit:cover}
+      .ws-follower-name{min-width:0;display:grid;gap:3px}
+      .ws-follower-name strong{overflow:hidden;color:#172033;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+      .ws-follower-name small{color:#64748B;font-size:11px}
+      .ws-followers-empty,.ws-followers-error{padding:22px 8px;color:#64748B;text-align:center;font-size:13px}
+      .ws-followers-more{display:block;min-height:40px;margin:10px auto 2px;padding:0 16px;border:1px solid #D7E5FA;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:750;cursor:pointer}
+      .ws-followers-more:disabled{opacity:.6;cursor:wait}
       .ws-profile-tabs{position:sticky;top:0;z-index:100;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border:1px solid #E5E7EB;border-radius:12px;background:#F8F9FA;box-shadow:0 5px 14px rgba(15,23,42,.08)}
       .ws-profile-tab{min-width:0;min-height:42px;padding:7px 3px;border:0;border-radius:8px;background:transparent;color:#4B5563;font-size:12px;font-weight:750;cursor:pointer}
       .ws-profile-tab[aria-selected=true]{background:#fff;color:#1D4ED8;box-shadow:0 1px 4px rgba(17,24,39,.1)}
@@ -577,7 +647,23 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         </div>
       </div>
       {shareMessage && <p className="ws-profile-muted" role="status">{shareMessage}</p>}
-      <div className="ws-profile-stats"><span><strong>{followers}</strong> Followers</span><span><strong>{page.rate === null ? '—' : formatRate(page.rate)}</strong> Rate</span>{page.location && <span>{page.location}</span>}</div>
+      <div className="ws-profile-stats"><button className="ws-followers-trigger" type="button" onClick={openFollowers} aria-label={`View ${followers} Page followers`}><strong>{followers}</strong> Followers</button><span><strong>{page.rate === null ? '—' : formatRate(page.rate)}</strong> Rate</span>{page.location && <span>{page.location}</span>}</div>
+      {followersOpen && <div className="ws-followers-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setFollowersOpen(false); }}>
+        <section className="ws-followers-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-followers-title">
+          <header className="ws-followers-head"><h2 id="ws-followers-title">Followers ({followers})</h2><button className="ws-followers-close" type="button" aria-label="Close followers" onClick={() => setFollowersOpen(false)}>×</button></header>
+          <div className="ws-followers-list">
+            {followersError ? <p className="ws-followers-error" role="alert">{followersError}</p> : followerRows.length === 0 && followersLoading ? <p className="ws-followers-empty" role="status">Loading followers…</p> : followerRows.length === 0 ? <p className="ws-followers-empty">No followers yet.</p> : followerRows.map(follower => {
+              const displayName = follower.display_name?.trim() || follower.username || 'Work Social member';
+              return <div className="ws-follower-row" key={follower.id}>
+                <span className="ws-follower-avatar">{follower.avatar_url ? <img src={follower.avatar_url} alt="" /> : displayName.charAt(0).toUpperCase()}</span>
+                <span className="ws-follower-name"><strong>{displayName}</strong>{follower.username && <small>@{follower.username}</small>}</span>
+              </div>;
+            })}
+            {followersHasMore && <button className="ws-followers-more" type="button" disabled={followersLoading} onClick={() => void loadFollowers()}>{followersLoading ? 'Loading…' : 'Load more'}</button>}
+            {followersError && <button className="ws-followers-more" type="button" disabled={followersLoading} onClick={() => void loadFollowers(followerRows.length === 0)}>Try again</button>}
+          </div>
+        </section>
+      </div>}
       <div className="ws-profile-tabs" role="tablist" aria-label="Page sections">{tabs.map(item=><button key={item} type="button" role="tab" className="ws-profile-tab" aria-selected={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</div>
       <section className="ws-profile-panel" role="tabpanel">
         {tab === 'Posts' && <>
