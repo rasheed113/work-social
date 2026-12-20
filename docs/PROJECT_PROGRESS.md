@@ -160,3 +160,15 @@ Append a dated entry for each substantial task:
 - Runtime/manual audit: NOT completed. This session has no connected interactive Android device/browser session, so no real 360px/390px screenshots, keyboard, upload, dropdown/dialog or Android Back claims are made. These gates remain pending and must be completed with a supported browser/device session or supplied device evidence.
 - No merge, deployment, production DB migration, auth/RLS/schema change, or production data change.
 - Next exact action: finish review of feed menus/comments/reaction states, inspect Cloudflare PR preview build status, and complete actual 360px/390px viewport + keyboard/upload/dialog/Android Back verification before requesting review/merge.
+
+
+### Modern 2027 transformation — Module 2 started: Marketplace
+- Date: 2026-12-20.
+- Branch / PR: `feat/modern-2027-social-home-posts` / Draft PR #288.
+- Source reviewed: `src/features/marketplace/pages/MarketplacePage.tsx` and existing route wiring in `src/app/Router.tsx`.
+- Implemented: updated Marketplace page shell and hero header, segmented Explore / My Listings / My Applications navigation, refined search/category panel, listing cards, image placeholder and gallery presentation, modal surfaces, form fields, and action controls.
+- Mobile: retained single-column listing cards at narrow widths, added compact responsive header/tabs, and improved safe-area spacing.
+- Keyboard/form behavior: removed the automatic smooth `scrollIntoView` on every field focus; removed the sticky composer footer so Publish/Cancel remain in normal page flow and can be reached by ordinary scrolling while the keyboard is open.
+- Protected behavior: listing search/load, categories, create/edit/delete, photo upload, availability/status changes, applications/inquiries, profile navigation, and Marketplace API calls are unchanged. No database, RLS, auth, or business logic change intended.
+- Verification: source-level changes committed; GitHub Actions for the latest Marketplace commit is pending. No browser/Android screenshots or runtime keyboard/file-picker evidence available yet.
+- Next: inspect latest CI, then continue module-by-module through Friends, Notifications, Profile, Inbox, and Worker/Contractor/Finance/Diary/Expenses/Settings while keeping the same unmerged full-app Modern 2027 PR.
