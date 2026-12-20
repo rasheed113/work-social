@@ -31,8 +31,12 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [memberRole, setMemberRole] = useState<'owner'|'admin'|'editor'|null>(null);
   const [postText, setPostText] = useState('');
   const [postFiles, setPostFiles] = useState<File[]>([]);
+  const [showPostComposer, setShowPostComposer] = useState(false);
+  const [postPhotoPreviews, setPostPhotoPreviews] = useState<string[]>([]);
+  const postPhotoInput = useRef<HTMLInputElement>(null);
   const [postBusy, setPostBusy] = useState(false);
   const [postMessage, setPostMessage] = useState('');
+  useEffect(() => () => postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)), [postPhotoPreviews]);
   const [showcaseTitle, setShowcaseTitle] = useState('');
   const [showcaseDescription, setShowcaseDescription] = useState('');
   const [showcasePrice, setShowcasePrice] = useState('');
@@ -157,7 +161,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       for (const file of postFiles) uploaded.push(await uploadPageMedia(file, 'posts'));
       const { error } = await supabase.from('page_posts').insert({ page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded });
       if (error) throw error;
-      setPostText(''); setPostFiles([]);
+      setPostText(''); setPostFiles([]); setPostPhotoPreviews([]); setShowPostComposer(false);
       setPostMessage(page.settings?.post_approval === false ? 'Post published.' : 'Post sent for approval.');
       await loadPage();
     } catch (error) {
@@ -273,6 +277,29 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-profile-edit label{display:grid;gap:6px;color:#374151;font-size:13px;font-weight:650}
       .ws-profile-edit input,.ws-profile-edit textarea,.ws-profile-edit select{width:100%;min-height:44px;padding:10px;border:1px solid #D1D5DB;border-radius:9px;background:#fff;color:#111827;font:inherit}
       .ws-profile-edit textarea{min-height:80px;resize:vertical}
+      .ws-create-post-trigger{width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #E5E7EB;border-radius:13px;background:#fff;color:#111827;text-align:left;cursor:pointer;box-shadow:0 1px 3px rgba(17,24,39,.04);transition:border-color .18s,box-shadow .18s}
+      .ws-create-post-trigger:hover{border-color:#93C5FD;box-shadow:0 3px 12px rgba(37,99,235,.08)}
+      .ws-create-post-plus{width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;border-radius:12px;background:#EFF6FF;color:#2563EB;font-size:25px;font-weight:400}
+      .ws-create-post-copy{display:grid;gap:2px;min-width:0}
+      .ws-create-post-copy strong{font-size:14px;font-weight:700}
+      .ws-create-post-copy span{font-size:12px;color:#6B7280}
+      .ws-post-composer{display:grid;gap:13px;margin-top:10px;padding:14px;border:1px solid #E5E7EB;border-radius:14px;background:#fff;box-shadow:0 4px 18px rgba(17,24,39,.05)}
+      .ws-post-composer-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .ws-post-composer-head h2{margin:0;font-size:16px;color:#111827}
+      .ws-post-close{width:34px;height:34px;border:0;border-radius:10px;background:#F3F4F6;color:#4B5563;font-size:21px;cursor:pointer}
+      .ws-post-textarea{width:100%;min-height:104px;padding:12px;border:1px solid #E5E7EB;border-radius:11px;background:#FAFAFA;color:#111827;font:inherit;font-size:14px;resize:vertical;outline:none}
+      .ws-post-textarea:focus{border-color:#93C5FD;background:#fff;box-shadow:0 0 0 3px #EFF6FF}
+      .ws-post-media-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .ws-post-add-photo{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 13px;border:1px dashed #93C5FD;border-radius:11px;background:#F8FBFF;color:#1D4ED8;font-size:13px;font-weight:650;cursor:pointer}
+      .ws-post-add-photo:disabled{opacity:.45;cursor:not-allowed}
+      .ws-post-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      .ws-post-photo-thumb{position:relative;aspect-ratio:1;overflow:hidden;border-radius:11px;background:#F3F4F6}
+      .ws-post-photo-thumb img{width:100%;height:100%;object-fit:cover}
+      .ws-post-photo-remove{position:absolute;top:5px;right:5px;width:25px;height:25px;border:0;border-radius:50%;background:rgba(17,24,39,.78);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+      .ws-post-publish-row{display:flex;justify-content:flex-end;gap:8px;align-items:center}
+      .ws-post-cancel{min-height:42px;padding:0 13px;border:1px solid #E5E7EB;border-radius:9px;background:#fff;color:#4B5563;font-weight:600;cursor:pointer}
+      @media(max-width:420px){.ws-post-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ws-post-composer{padding:12px}}
+
       @media(max-width:420px){.ws-profile-cover{height:150px}.ws-profile-avatar{width:86px;height:86px;flex-basis:86px}.ws-profile-identity{gap:9px;padding:0 8px;margin-top:-34px}.ws-profile-name{font-size:19px}.ws-profile-category{font-size:12px}.ws-profile-actions{margin-top:12px}.ws-profile-tab{font-size:11px}.ws-profile-panel{padding:12px}}
     `}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
@@ -304,13 +331,37 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       <div className="ws-profile-tabs" role="tablist" aria-label="Page sections">{tabs.map(item=><button key={item} type="button" role="tab" className="ws-profile-tab" aria-selected={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</div>
       <section className="ws-profile-panel" role="tabpanel">
         {tab === 'Posts' && <>
-          {canCreatePost && <form className="ws-profile-edit" onSubmit={createPost}>
-            <h2>Create a Post</h2><textarea aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
-            <input aria-label="Add up to 4 photos" type="file" accept="image/*" multiple onChange={event=>setPostFiles(Array.from(event.target.files ?? []).slice(0,4))}/>
-            <p className="ws-profile-muted">{postFiles.length} / 4 photos selected. Maximum 10 MB per photo.</p>
-            {postMessage && <p className="ws-profile-muted" role="status">{postMessage}</p>}
-            <button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button>
-          </form>}
+          {canCreatePost && <>
+            {!showPostComposer ? <button className="ws-create-post-trigger" type="button" onClick={() => { setPostMessage(''); setShowPostComposer(true); }}>
+              <span className="ws-create-post-plus" aria-hidden="true">＋</span>
+              <span className="ws-create-post-copy"><strong>Create a Post</strong><span>Share an update with your followers</span></span>
+            </button> : <form className="ws-post-composer" onSubmit={createPost}>
+              <div className="ws-post-composer-head"><h2>Create a Post</h2><button className="ws-post-close" type="button" aria-label="Close post editor" onClick={() => setShowPostComposer(false)}>×</button></div>
+              <textarea className="ws-post-textarea" aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
+              <input ref={postPhotoInput} aria-label="Add up to 4 photos" type="file" accept="image/*" multiple hidden onChange={event=>{
+                const selected=Array.from(event.target.files ?? []);
+                const remaining=4-postFiles.length;
+                const accepted=selected.slice(0,Math.max(0,remaining)).filter(file=>file.size<=10*1024*1024);
+                const tooLarge=selected.some(file=>file.size>10*1024*1024);
+                if(tooLarge) setPostMessage('Each photo must be 10 MB or smaller.');
+                else if(selected.length>remaining) setPostMessage('You can add up to 4 photos.');
+                else setPostMessage('');
+                setPostFiles(current=>[...current,...accepted]);
+                setPostPhotoPreviews(current=>[...current,...accepted.map(file=>URL.createObjectURL(file))]);
+                event.target.value='';
+              }}/>
+              <div className="ws-post-media-tools">
+                <button className="ws-post-add-photo" type="button" disabled={postFiles.length>=4} onClick={()=>postPhotoInput.current?.click()}>
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+                  Add photos
+                </button>
+                <span className="ws-profile-muted">{postFiles.length}/4 photos · Up to 10 MB each</span>
+              </div>
+              {postPhotoPreviews.length>0 && <div className="ws-post-photo-grid">{postPhotoPreviews.map((url,index)=><div className="ws-post-photo-thumb" key={url}><img src={url} alt={`Selected photo ${index+1}`}/><button className="ws-post-photo-remove" type="button" aria-label={`Remove photo ${index+1}`} onClick={()=>{setPostFiles(current=>current.filter((_,i)=>i!==index));setPostPhotoPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>}
+              {postMessage && <p className="ws-profile-muted" role="status">{postMessage}</p>}
+              <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
+            </form>}
+          </>}
           {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.status==='pending' && canManageContent && <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><small style={{color:'#B45309',fontWeight:700}}>Pending approval</small>{(memberRole==='owner'||memberRole==='admin') && <><button className="ws-profile-action primary" type="button" onClick={()=>void moderatePost(post.id,'approved')}>Approve</button><button className="ws-profile-action" type="button" onClick={()=>void moderatePost(post.id,'rejected')}>Reject</button></>}</div>}{post.status==='rejected' && canManageContent && <small style={{color:'#B91C1C',fontWeight:700}}>Rejected</small>}{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
         </>}
         {tab === 'Showcase' && <>
