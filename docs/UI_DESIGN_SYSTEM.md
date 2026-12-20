@@ -1,6 +1,6 @@
-# Work Social — 2026 UI Design System
+# Work Social — UI Design System (Light Glass 2027)
 
-**Status:** Engineering standard for new UI work and approved UI polish. This document does not authorize a global redesign by itself.
+**Status:** Approved engineering standard for the full-app Modern 2027 transformation under PR #288 and subsequent explicitly authorized implementation work.
 
 ## 1. Product quality target
 Work Social should feel like a current, carefully engineered mobile-first social and work platform. Avoid dated, oversized, card-heavy layouts and excessive empty space. The target is **compact + readable + premium + responsive**, not simply making every element smaller.
