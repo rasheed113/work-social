@@ -1,4 +1,5 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
+import '../../work-dashboards-light-glass-2027.css';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
