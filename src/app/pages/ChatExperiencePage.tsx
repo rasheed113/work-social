@@ -21,8 +21,9 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
  useEffect(()=>{
   const sync=()=>setTab(readTab());
   window.addEventListener('popstate',sync);
+  window.addEventListener('work-social:navigation',sync);
   document.body.classList.add('ws-chat-experience-active');
-  return()=>{window.removeEventListener('popstate',sync);document.body.classList.remove('ws-chat-experience-active')};
+  return()=>{window.removeEventListener('popstate',sync);window.removeEventListener('work-social:navigation',sync);document.body.classList.remove('ws-chat-experience-active')};
  },[]);
  const select=(next:Tab)=>{
   // Chat tabs are local view state, not application routes. Keep Router's
