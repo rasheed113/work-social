@@ -142,13 +142,12 @@ export function InboxPage({profileId}:{profileId:string}){
   conversationLongPressed.current=false;
   conversationPress.current=window.setTimeout(()=>{
    conversationLongPressed.current=true;
-   window.setTimeout(()=>{conversationLongPressed.current=false},900);
    setShareSelectionMode(true);
    setSelectedShareIds(current=>current.includes(id)?current:[id]);
    setShareLimitMessage('');
   },520);
  };
- const endConversationPress=()=>{if(conversationPress.current){window.clearTimeout(conversationPress.current);conversationPress.current=null}};
+ const endConversationPress=()=>{if(conversationPress.current){window.clearTimeout(conversationPress.current);conversationPress.current=null}if(conversationLongPressed.current)window.setTimeout(()=>{conversationLongPressed.current=false},300)};
  const toggleShareConversation=(id:string)=>{
   setShareLimitMessage('');
   setSelectedShareIds(current=>{
