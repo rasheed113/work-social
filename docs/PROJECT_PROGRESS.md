@@ -276,3 +276,29 @@ Append a dated entry for each substantial task:
 - Existing profile APIs, Supabase queries/RPCs, avatar storage bucket, crop/upload flow, privacy settings persistence, follow/friend/chat/block actions and PostFeed integration were not intentionally changed.
 - Verification: source changes committed only. Current-head build/CI, browser rendering, 360px/390px layout, keyboard-open editing, avatar picker/crop/upload, privacy save, public-profile actions and Android Back remain pending. Profile is NOT marked Verified.
 - No auth, schema, RLS, migration, production data, merge or deployment changes.
+
+
+### Five Work Dashboard modernization — Light Glass 2027 (in progress)
+- Date: 2026-12-20.
+- Repository: `rasheed113/work-social`.
+- Verified base `main`: `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`.
+- Branch: `feat/modern-2027-five-work-dashboards` (created directly from the verified main SHA).
+- Scope: five dashboard variants, distinct from the three Overview pages covered by Draft PR #289:
+  1. Worker Personal Dashboard — `/work/dashboard` in `contract` mode; `WorkerWorkHouse` → `WorkerHome`.
+  2. Salary Dashboard — `/work/dashboard` in `salary_person` mode; `SalaryDashboardPage`.
+  3. Contractor Personal Dashboard — `/work/contractor?view=dashboard`; `ContractorDashboardPage`.
+  4. Contractor Team Dashboard — `/work/contractor?view=team-dashboard&team=:teamNumber`; `ContractorPersonalDashboard` with team context.
+  5. Worker Team Dashboard — `/work/team-work/:teamNumber` or `/dashboard`; `WorkerTeamDashboardWorkPageV2`.
+- Implemented source changes:
+  - Added `src/features/work-dashboards-light-glass-2027.css` with shared light-glass surfaces, compact card/typography rules, blue/cyan accents, responsive refinements, focus feedback and reduced-motion handling.
+  - Imported the shared stylesheet into all five dashboard components and added explicit root scope classes to Salary and Contractor Personal Dashboard pages.
+  - Added visual-viewport-aware modal max heights and manual overflow scrolling for Worker New Work Entry, Contractor New/Edit Entry, Contractor team dashboard overlays and Worker Team New/Edit/Trash/history dialogs. Added safe-area bottom padding so final actions remain within scrollable content.
+  - Kept Salary attendance/overtime forms in normal page flow with additional bottom scroll space; no sticky action bar was added.
+  - Added `src/features/workDashboardsLightGlass2027.test.mjs` and wired it into `npm test`.
+  - Added the exact five-route and hidden-state matrix to `docs/FULL_UI_COVERAGE.md`.
+- Hidden surfaces explicitly inventoried: Worker entry modal and size picker, dashboard customization, salary attendance/overtime and allowance expansion, Contractor Team New/Edit/commission/detail/history/delete/trash, Worker Team New/Edit/report/revision/trash/owner-only permanent removal.
+- Protected scope: presentation and scroll layout only. No intentional changes to authentication, account-mode resolution, database schema, RLS, RPC/API contracts, financial calculations, work-entry ownership, payment rules, or navigation behavior.
+- Verification: source edits and regression assertions are committed; current task-branch CI has not yet completed. `npm test` and `npm run build` are pending CI evidence. No browser screenshots, 360px/390px checks, keyboard-open first/middle/last field checks, Android Back, or real-device verification are claimed.
+- Related PR #289 remains a separate Draft for the three Overview pages; it is not merged or deployed. This dashboard task is a separate branch/PR.
+- Release status: no merge, deployment, production migration, or production data change.
+- Next exact action: open a Draft PR for this branch to trigger CI; fix any genuine test/build failures, then complete browser and Android keyboard/hidden-state verification before requesting review.
