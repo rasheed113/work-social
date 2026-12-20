@@ -7,8 +7,8 @@ type SelectedFile = PostAttachmentInput & { preview: string };
 type TagProfile = { id: string; display_name: string | null; avatar_url: string | null };
 type AuthorProfile = { display_name: string | null; username: string | null; avatar_url: string | null };
 
-const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden', padding: 14, border: '1px solid #E5E7EB', borderRadius: 18, background: '#FFFFFF', boxShadow: '0 3px 14px rgba(17,24,39,.045)' };
-const actionStyle: React.CSSProperties = { minHeight: 42, padding: '0 12px', border: '1px solid #E5E7EB', borderRadius: 12, background: '#FFFFFF', color: '#374151', fontWeight: 700, fontSize: 12, cursor: 'pointer' };
+const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden', padding: 14, border: '1px solid rgba(148,183,220,.32)', borderRadius: 20, background: 'linear-gradient(145deg,rgba(255,255,255,.98),rgba(242,249,255,.93))', boxShadow: '0 12px 30px rgba(37,99,235,.075),inset 0 1px 0 #fff', backdropFilter: 'blur(13px)' };
+const actionStyle: React.CSSProperties = { minHeight: 42, padding: '0 12px', border: '1px solid rgba(148,183,220,.38)', borderRadius: 12, background: 'linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,247,255,.92))', color: '#36516F', boxShadow: '0 4px 12px rgba(37,99,235,.045)', fontWeight: 700, fontSize: 12, cursor: 'pointer', transition: 'transform .15s ease,box-shadow .15s ease,border-color .15s ease' };
 
 export function CreatePostForm({ profileId, onCreated, initialContent = '', fullScreen = false, onExit }: CreatePostFormProps) {
   const [content, setContent] = useState('');
@@ -142,7 +142,20 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
   }
   const canPost = Boolean(content.trim() || selectedFiles.length || location);
   const visibleTagPeople = tagScope === 'friends' ? tagFriends : tagEveryone;
-  return <section className={fullScreen ? 'ws-create-post-screen' : undefined} style={fullScreen ? { height: 'var(--ws-create-post-viewport-height, 100dvh)', minHeight: 'var(--ws-create-post-viewport-height, 100dvh)', maxHeight: 'var(--ws-create-post-viewport-height, 100dvh)', width: '100%', maxWidth: 900, margin: '0 auto', boxSizing: 'border-box', padding: 0, background: '#FFFFFF', color: '#111827', border: '1px solid #E5E7EB', borderRadius: 24, overflowX: 'hidden', overflowY: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'contain', boxShadow: '0 18px 55px rgba(15,23,42,.07)' } : cardStyle}>
+  return <section className={fullScreen ? 'ws-create-post-screen ws-create-post-composer' : 'ws-create-post-composer'} style={fullScreen ? { height: 'var(--ws-create-post-viewport-height, 100dvh)', minHeight: 'var(--ws-create-post-viewport-height, 100dvh)', maxHeight: 'var(--ws-create-post-viewport-height, 100dvh)', width: '100%', maxWidth: 900, margin: '0 auto', boxSizing: 'border-box', padding: 0, background: 'linear-gradient(145deg,#FFFFFF,#F2F8FF 68%,#ECFEFF)', color: '#111827', border: '1px solid rgba(148,183,220,.36)', borderRadius: 24, overflowX: 'hidden', overflowY: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'contain', boxShadow: '0 18px 55px rgba(15,23,42,.07)' } : cardStyle}>
+    <style>{`
+      .ws-create-post-composer{border-color:rgba(148,183,220,.34)!important;background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(242,249,255,.96) 68%,rgba(236,254,255,.92))!important;box-shadow:0 14px 34px rgba(37,99,235,.08),inset 0 1px 0 #fff!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+      .ws-create-post-composer button{-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+      .ws-create-post-composer button:active{transform:scale(.975)}
+      .ws-create-post-composer textarea,.ws-create-post-composer input{border-color:rgba(148,183,220,.42)!important;border-radius:13px!important;background:rgba(255,255,255,.92)!important;box-shadow:inset 0 1px 2px rgba(15,23,42,.025),0 4px 12px rgba(37,99,235,.035)!important}
+      .ws-create-post-composer .ws-create-post-author,.ws-create-post-composer .ws-create-post-tools{border-color:rgba(148,183,220,.30)!important;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(239,248,255,.82))!important;box-shadow:0 7px 18px rgba(37,99,235,.04),inset 0 1px 0 #fff!important}
+      .ws-create-post-composer .ws-create-post-audience{border-color:rgba(37,99,235,.20)!important;background:linear-gradient(120deg,#EFF6FF,#ECFEFF)!important}
+      .ws-create-post-composer .ws-create-post-tools button{border-color:rgba(148,183,220,.36)!important;background:linear-gradient(145deg,#fff,#F1F8FF)!important;box-shadow:0 4px 12px rgba(37,99,235,.045)!important}
+      .ws-create-post-composer .ws-create-post-publish{border-top-color:rgba(148,183,220,.28)!important}
+      .ws-create-post-composer [role=dialog]>div{border-color:rgba(148,183,220,.40)!important;background:linear-gradient(145deg,#fff,#F1F8FF 72%,#ECFEFF)!important;box-shadow:0 22px 60px rgba(15,35,65,.20),inset 0 1px 0 #fff!important}
+      .ws-create-post-composer .ws-destructive-action{color:#B91C1C!important}
+      @media(prefers-reduced-motion:reduce){.ws-create-post-composer button{transition:none!important}}
+    `}</style>
     {fullScreen && <style>{`\
       .ws-create-post-screen{font-family:inherit;color:#111827;scrollbar-gutter:stable}\
       .ws-create-post-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;border-bottom:1px solid #EEF0F4}\
