@@ -156,7 +156,12 @@ export function HomePage({ profileId }: HomePageProps) {
         <header style={{ marginBottom: 16, padding: '4px 4px 2px' }}>
           <h1 className="home-page-title">Home</h1>
         </header>
-        <button type="button" onClick={() => navigate('/pages')} style={{ width: '100%', minHeight: 76, display: 'flex', alignItems: 'center', gap: 14, margin: '0 0 16px', padding: '12px 16px', border: '1px solid #BFDBFE', borderRadius: 16, background: '#EFF6FF', color: '#1D4ED8', textAlign: 'left', cursor: 'pointer' }}><span aria-hidden="true" style={{ width: 52, height: 52, flex: '0 0 52px', display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#2563EB', color: '#fff', fontSize: 25 }}><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 21V4"/><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0"/></svg></span><span style={{ minWidth: 0, flex: 1 }}><strong style={{ display: 'block', fontSize: 19, lineHeight: 1.25, fontWeight: 900 }}>Pages</strong><span style={{ display: 'block', marginTop: 3, color: '#374151', fontSize: 14, fontWeight: 600 }}>Create your Page and connect with people</span></span><span aria-hidden="true" style={{ fontSize: 28, fontWeight: 800 }}>›</span></button>
+        <nav aria-label="Social shortcuts" style={{ display: 'flex', alignItems: 'center', gap: 22, margin: '0 0 16px', padding: '2px 4px' }}>
+          <button type="button" onClick={() => navigate('/pages')} aria-label="Open Pages" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, minHeight: 36, padding: '4px 2px', border: 0, borderRadius: 8, background: 'transparent', color: '#374151', fontSize: 13, lineHeight: 1, fontWeight: 700, cursor: 'pointer' }}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#D4A017" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 21V4"/><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0"/></svg>
+            <span>Pages</span>
+          </button>
+        </nav>
         <CreatePostForm profileId={profileId} onCreated={() => setRefreshKey((key) => key + 1)} />
         <div className="home-post-feed" style={{ marginTop: 18 }}>
           <PostFeed refreshKey={refreshKey} profileId={profileId} scope="public" />
