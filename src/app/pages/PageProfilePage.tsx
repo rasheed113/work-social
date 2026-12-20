@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ChangeEvent, FormEvent } from 'react';
 import { goBack, navigate } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
@@ -26,21 +27,48 @@ function formatRate(rate: number | null) {
 
 function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = false, ariaLabel = 'Content privacy' }: { value: ContentVisibility; onChange: (value: ContentVisibility) => void; disabledValues?: ContentVisibility[]; disabled?: boolean; ariaLabel?: string }) {
   const [open, setOpen] = useState(false);
+  const [menuPosition, setMenuPosition] = useState<{top:number;left:number;maxHeight:number}>({top:0,left:0,maxHeight:220});
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    const placeMenu = () => {
+      const trigger = rootRef.current?.querySelector('button');
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
+      const menuHeight = Math.min(220, Math.max(120, visibilityOptions.length * 52 + 10));
+      const spaceBelow = viewportHeight - rect.bottom - 10;
+      const top = spaceBelow >= menuHeight || spaceBelow >= rect.top - 10
+        ? Math.min(rect.bottom + 6, viewportHeight - Math.min(menuHeight, spaceBelow) - 10)
+        : Math.max(10, rect.top - menuHeight - 6);
+      const left = Math.max(10, Math.min(rect.left, viewportWidth - Math.max(170, rect.width) - 10));
+      setMenuPosition({top, left, maxHeight: Math.max(96, Math.min(220, viewportHeight - 20))});
+    };
     const closeOnOutside = (event: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
     };
+    placeMenu();
     document.addEventListener('pointerdown', closeOnOutside);
     document.addEventListener('keydown', closeOnEscape);
+    window.addEventListener('resize', placeMenu);
+    window.addEventListener('scroll', placeMenu, true);
+    window.visualViewport?.addEventListener('resize', placeMenu);
+    window.visualViewport?.addEventListener('scroll', placeMenu);
     return () => {
       document.removeEventListener('pointerdown', closeOnOutside);
       document.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('resize', placeMenu);
+      window.removeEventListener('scroll', placeMenu, true);
+      window.visualViewport?.removeEventListener('resize', placeMenu);
+      window.visualViewport?.removeEventListener('scroll', placeMenu);
     };
   }, [open]);
 
@@ -49,7 +77,7 @@ function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = f
     <button type="button" className="ws-visibility-dropdown-trigger" aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} disabled={disabled} onClick={() => setOpen(current => !current)}>
       <span>{selected.label}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </button>
-    {open && <div className="ws-visibility-dropdown-menu" role="listbox" aria-label={ariaLabel}>
+    {open && createPortal(<div ref={menuRef} className="ws-visibility-dropdown-menu" role="listbox" aria-label={ariaLabel} style={{position:'fixed',top:menuPosition.top,left:menuPosition.left,maxHeight:menuPosition.maxHeight,overflowY:'auto',overscrollBehavior:'contain'}}>
       {visibilityOptions.map(option => {
         const optionDisabled = disabledValues.includes(option.value);
         return <button key={option.value} type="button" role="option" aria-selected={value === option.value} aria-disabled={optionDisabled} disabled={optionDisabled} className={`ws-visibility-dropdown-option${value === option.value ? ' selected' : ''}`} onClick={() => { onChange(option.value); setOpen(false); }}>
@@ -57,7 +85,7 @@ function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = f
           {optionDisabled && <small>Database update required</small>}
         </button>;
       })}
-    </div>}
+    </div>, document.body)}
   </div>;
 }
 
@@ -522,7 +550,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-visibility-dropdown{position:relative;display:inline-block;min-width:118px}
       .ws-visibility-dropdown-trigger{width:100%;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:6px 10px;border:1px solid #D7E5FA;border-radius:9px;background:#FFFFFF;color:#1D4ED8;font:inherit;font-size:12px;font-weight:750;text-align:left;cursor:pointer}
       .ws-visibility-dropdown-trigger:disabled{opacity:.6;cursor:not-allowed}
-      .ws-visibility-dropdown-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:300;min-width:170px;padding:5px;border:1px solid #E5E7EB;border-radius:11px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.16);color:#111827}
+      .ws-visibility-dropdown-menu{z-index:9999;width:max-content;min-width:190px;padding:5px;border:1px solid #E5E7EB;border-radius:11px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.16);color:#111827;-webkit-overflow-scrolling:touch}
       .ws-visibility-dropdown-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:8px 10px;border:0;border-radius:7px;background:#FFFFFF;color:#111827;font:inherit;font-size:13px;text-align:left;cursor:pointer}
       .ws-visibility-dropdown-option:hover,.ws-visibility-dropdown-option.selected{background:#EFF6FF;color:#1D4ED8}
       .ws-visibility-dropdown-option:disabled{background:#FFFFFF;color:#9CA3AF;cursor:not-allowed}
