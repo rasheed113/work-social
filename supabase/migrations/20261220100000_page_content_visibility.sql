@@ -64,6 +64,29 @@ $function$;
 revoke all on function private.page_content_visible(uuid, text, uuid) from public;
 grant execute on function private.page_content_visible(uuid, text, uuid) to anon, authenticated;
 
+-- Prevent clients from assigning another user as the Showcase creator or transferring ownership.
+create or replace function private.guard_page_showcase_creator()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $function$
+begin
+  if tg_op = 'INSERT' then
+    if auth.uid() is null or new.created_by is distinct from auth.uid() then
+      raise exception 'Showcase creator must be the authenticated user';
+    end if;
+  elsif old.created_by is distinct from new.created_by then
+    raise exception 'Showcase creator cannot be changed';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_page_showcase_creator() from public, anon, authenticated;
+create trigger page_showcase_guard_creator_before
+  before insert or update on public.page_showcase
+  for each row execute function private.guard_page_showcase_creator();
+
 -- Replace the former all-public feed policy with visibility-aware access.
 drop policy if exists page_posts_visible_select on public.page_posts;
 create policy page_posts_visible_select on public.page_posts
