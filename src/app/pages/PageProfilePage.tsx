@@ -24,6 +24,43 @@ function formatRate(rate: number | null) {
   return new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 }).format(Number(rate));
 }
 
+function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = false, ariaLabel = 'Content privacy' }: { value: ContentVisibility; onChange: (value: ContentVisibility) => void; disabledValues?: ContentVisibility[]; disabled?: boolean; ariaLabel?: string }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+
+  const selected = visibilityOptions.find(option => option.value === value) ?? visibilityOptions[0];
+  return <div className="ws-visibility-dropdown" ref={rootRef}>
+    <button type="button" className="ws-visibility-dropdown-trigger" aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} disabled={disabled} onClick={() => setOpen(current => !current)}>
+      <span>{selected.label}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    </button>
+    {open && <div className="ws-visibility-dropdown-menu" role="listbox" aria-label={ariaLabel}>
+      {visibilityOptions.map(option => {
+        const optionDisabled = disabledValues.includes(option.value);
+        return <button key={option.value} type="button" role="option" aria-selected={value === option.value} aria-disabled={optionDisabled} disabled={optionDisabled} className={`ws-visibility-dropdown-option${value === option.value ? ' selected' : ''}`} onClick={() => { onChange(option.value); setOpen(false); }}>
+          <span>{option.label}</span>{value === option.value && <span aria-hidden="true">✓</span>}
+          {optionDisabled && <small>Database update required</small>}
+        </button>;
+      })}
+    </div>}
+  </div>;
+}
+
 export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewerId: string }) {
   const [page, setPage] = useState<PageRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -412,6 +449,14 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-content-editor{display:grid;gap:10px;margin-top:10px;padding:12px;border:1px solid #DCE8FA;border-radius:12px;background:#F8FBFF}
       .ws-content-editor textarea,.ws-content-editor input,.ws-content-editor select{width:100%;min-height:42px;padding:9px 10px;border:1px solid #D9E1EC;border-radius:9px;background:#fff;color:#111827;font:inherit;font-size:14px}
       .ws-content-editor textarea{min-height:85px;resize:vertical}
+      .ws-visibility-dropdown{position:relative;display:inline-block;min-width:118px}
+      .ws-visibility-dropdown-trigger{width:100%;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:6px 10px;border:1px solid #D7E5FA;border-radius:9px;background:#FFFFFF;color:#1D4ED8;font:inherit;font-size:12px;font-weight:750;text-align:left;cursor:pointer}
+      .ws-visibility-dropdown-trigger:disabled{opacity:.6;cursor:not-allowed}
+      .ws-visibility-dropdown-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:300;min-width:170px;padding:5px;border:1px solid #E5E7EB;border-radius:11px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.16);color:#111827}
+      .ws-visibility-dropdown-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:8px 10px;border:0;border-radius:7px;background:#FFFFFF;color:#111827;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+      .ws-visibility-dropdown-option:hover,.ws-visibility-dropdown-option.selected{background:#EFF6FF;color:#1D4ED8}
+      .ws-visibility-dropdown-option:disabled{background:#FFFFFF;color:#9CA3AF;cursor:not-allowed}
+      .ws-visibility-dropdown-option small{display:block;margin-left:auto;color:#9CA3AF;font-size:10px}
       .ws-visibility-field{display:grid;gap:5px;color:#344054;font-size:12px;font-weight:700}
       .ws-profile-image{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:9px}
       .ws-profile-edit{display:grid;gap:12px;margin-top:12px;padding:14px;border:1px solid #BFDBFE;border-radius:12px;background:#F8FBFF}
@@ -544,7 +589,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
               <div className="ws-post-composer-head"><h2>Create a Post</h2><button className="ws-post-close" type="button" aria-label="Close post editor" onClick={() => setShowPostComposer(false)}>×</button></div>
               <textarea className="ws-post-textarea" aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
               <label className="ws-visibility-field">Who can see this?
-                <select value={postVisibility} onChange={event=>setPostVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value} disabled={!visibilitySchemaAvailable && option.value !== 'public'}>{option.label}</option>)}</select>
+                <VisibilityDropdown value={postVisibility} onChange={setPostVisibility} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post visibility"/>
                 <small className="ws-visibility-schema-note">Public is available now. Followers-only and Only Me require the Page privacy database update.</small>
               </label>
               <input ref={postPhotoInput} aria-label="Add up to 4 photos" type="file" accept="image/*" multiple hidden onChange={event=>{
@@ -571,7 +616,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
               <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
             </form>}
           </>}
-          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><label className="ws-content-privacy"><select className="ws-content-privacy-select" aria-label="Post privacy" value={post.visibility ?? 'public'} disabled={contentEditBusy} style={{ colorScheme: 'light', backgroundColor: '#FFFFFF', color: '#111827' }} onChange={event=>void updatePostPrivacy(post.id,event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value} disabled={!visibilitySchemaAvailable && option.value !== 'public'}>{option.label}</option>)}</select></label><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
+          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={post.visibility ?? 'public'} onChange={value=>void updatePostPrivacy(post.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
         </>}
         {tab === 'Showcase' && <>
           {canManageContent && !showcaseFormOpen && <button className="ws-showcase-trigger" type="button" onClick={() => { setShowcaseMessage(''); setShowcaseFormOpen(true); }}>
@@ -586,7 +631,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             <label>Description<textarea value={showcaseDescription} onChange={event=>setShowcaseDescription(event.target.value)} maxLength={1000} placeholder="Describe what you are showcasing…"/></label>
             <label>Price (optional)<input value={showcasePrice} onChange={event=>setShowcasePrice(event.target.value)} inputMode="decimal" placeholder="Enter price"/></label>
             <label className="ws-visibility-field">Who can see this?
-              <select value={showcaseVisibility} onChange={event=>setShowcaseVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value} disabled={!visibilitySchemaAvailable && option.value !== 'public'}>{option.label}</option>)}</select>
+              <VisibilityDropdown value={showcaseVisibility} onChange={setShowcaseVisibility} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase visibility"/>
               <small className="ws-visibility-schema-note">Public is available now. Followers-only and Only Me require the Page privacy database update.</small>
             </label>
             <div className="ws-showcase-upload">
@@ -607,7 +652,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             {showcaseMessage && <p className="ws-profile-muted" role="status">{showcaseMessage}</p>}
             <div className="ws-showcase-form-actions"><button className="ws-post-cancel" type="button" onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview(''); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button></div>
           </form>}
-          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><select className="ws-content-privacy-select" aria-label="Showcase privacy" value={item.visibility ?? 'public'} disabled={contentEditBusy} style={{ colorScheme: 'light', backgroundColor: '#FFFFFF', color: '#111827' }} onChange={event=>void updateShowcasePrivacy(item.id,event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value} disabled={!visibilitySchemaAvailable && option.value !== 'public'}>{option.label}</option>)}</select></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
+          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
         </>}
         {tab === 'Reviews' && <>
           {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-profile-edit" onSubmit={submitReview}><h2>Write a Review</h2>
