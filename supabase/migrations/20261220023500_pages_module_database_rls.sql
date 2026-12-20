@@ -175,8 +175,7 @@ as $function$
     );
 $function$;
 
-revoke all on function private.page_has_role(uuid, text[]) from public, anon;
-revoke all on function private.page_can_publish(uuid) from public, anon;
+revoke all on all functions in schema private from public, anon, authenticated;
 grant execute on function private.page_has_role(uuid, text[]) to anon, authenticated;
 grant execute on function private.page_can_publish(uuid) to authenticated;
 

@@ -125,6 +125,11 @@ begin
     raise exception 'Pages schema test failed: client role has audit log INSERT privilege';
   end if;
 
+  if has_function_privilege('anon', 'private.audit_page_post_delete()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'private.audit_page_post_delete()', 'EXECUTE') then
+    raise exception 'Pages schema test failed: client can execute an internal audit trigger function';
+  end if;
+
   if not exists (
     select 1 from pg_constraint
     where conrelid = 'public.page_reviews'::regclass
