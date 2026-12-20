@@ -84,6 +84,13 @@ async function focusNotificationTarget(target: NotificationTarget) {
 
 export function HomePage({ profileId }: HomePageProps) {
   const [refreshKey, setRefreshKey] = useState(0);
+  const sharedPageUrl = (() => {
+    const raw = new URLSearchParams(window.location.search).get('sharePage');
+    if (!raw) return '';
+    try { const parsed = new URL(raw); return parsed.origin === window.location.origin && /^\\/pages\\/[^/]+\\/?$/.test(parsed.pathname) ? parsed.toString() : ''; }
+    catch { return ''; }
+  })();
+  const initialShareContent = sharedPageUrl ? 'Sharing this Page on Work Social:\\n' + sharedPageUrl : '';
 
   useEffect(() => {
     const target = readNotificationTarget();
@@ -162,7 +169,7 @@ export function HomePage({ profileId }: HomePageProps) {
             <span>Pages</span>
           </button>
         </nav>
-        <CreatePostForm profileId={profileId} onCreated={() => setRefreshKey((key) => key + 1)} />
+        <CreatePostForm profileId={profileId} initialContent={initialShareContent} onCreated={() => { setRefreshKey((key) => key + 1); if (new URLSearchParams(window.location.search).has('sharePage')) window.history.replaceState(window.history.state, '', '/'); }} />
         <div className="home-post-feed" style={{ marginTop: 18 }}>
           <PostFeed refreshKey={refreshKey} profileId={profileId} scope="public" />
         </div>
