@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CreatePostForm } from '../../features/posts/components/CreatePostForm';
 import { PostFeed } from '../../features/posts/components/PostFeed';
 import { supabase } from '../../lib/supabase/client';
+import { navigate } from '../navigationHistory';
 
 interface HomePageProps { profileId: string; }
 
@@ -155,6 +156,19 @@ export function HomePage({ profileId }: HomePageProps) {
         <header style={{ marginBottom: 16, padding: '4px 4px 2px' }}>
           <h1 className="home-page-title">Home</h1>
         </header>
+        <button
+          type="button"
+          onClick={() => navigate('/pages')}
+          aria-label="Open Pages workspace"
+          style={{ width: '100%', minHeight: 68, display: 'flex', alignItems: 'center', gap: 13, margin: '0 0 16px', padding: '12px 14px', boxSizing: 'border-box', border: '1px solid #DBEAFE', borderRadius: 13, background: 'linear-gradient(110deg, #FFFFFF, #EFF6FF)', color: '#111827', textAlign: 'left', cursor: 'pointer', boxShadow: '0 4px 14px rgba(37,99,235,.06)' }}
+        >
+          <span aria-hidden="true" style={{ width: 42, height: 42, flex: '0 0 42px', display: 'grid', placeItems: 'center', borderRadius: 11, background: '#DBEAFE', color: '#1D4ED8', fontSize: 22, fontWeight: 800 }}>▤</span>
+          <span style={{ minWidth: 0, flex: 1 }}>
+            <strong style={{ display: 'block', color: '#1D4ED8', fontSize: 14, lineHeight: 1.3, fontWeight: 850 }}>Pages</strong>
+            <span style={{ display: 'block', marginTop: 3, color: '#6B7280', fontSize: 12, lineHeight: 1.35 }}>Open your Pages workspace</span>
+          </span>
+          <span aria-hidden="true" style={{ color: '#2563EB', fontSize: 22, fontWeight: 700 }}>›</span>
+        </button>
         <CreatePostForm profileId={profileId} onCreated={() => setRefreshKey((key) => key + 1)} />
         <div className="home-post-feed" style={{ marginTop: 18 }}>
           <PostFeed refreshKey={refreshKey} profileId={profileId} scope="public" />
