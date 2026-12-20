@@ -41,9 +41,12 @@ function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = f
       const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
       const menuHeight = Math.min(220, Math.max(120, visibilityOptions.length * 52 + 10));
       const spaceBelow = viewportHeight - rect.bottom - 10;
-      const top = spaceBelow >= menuHeight || spaceBelow >= rect.top - 10
-        ? Math.min(rect.bottom + 6, viewportHeight - Math.min(menuHeight, spaceBelow) - 10)
-        : Math.max(10, rect.top - menuHeight - 6);
+      const spaceAbove = rect.top - 10;
+      const top = spaceBelow >= menuHeight
+        ? rect.bottom + 6
+        : spaceAbove >= menuHeight
+          ? rect.top - menuHeight - 6
+          : Math.max(10, viewportHeight - menuHeight - 10);
       const left = Math.max(10, Math.min(rect.left, viewportWidth - Math.max(170, rect.width) - 10));
       setMenuPosition({top, left, maxHeight: Math.max(96, Math.min(220, viewportHeight - 20))});
     };
