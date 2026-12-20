@@ -110,7 +110,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         supabase.from('page_members').select('role').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
       ]);
       const missingVisibilitySchema = [postResult.error, showcaseResult.error].some(error =>
-        Boolean(error && /column .*?(visibility|created_by).*?does not exist|could not find the .*?column .*?(visibility|created_by).*?schema cache/i.test(error.message))
+        Boolean(error && /column .*?(visibility|created_by).*?does not exist|could not find.*?(visibility|created_by).*?(column|schema cache)|(visibility|created_by).*?schema cache/i.test(error.message))
       );
       if (missingVisibilitySchema) {
         // Preserve existing content until the reviewed visibility migration is applied.
