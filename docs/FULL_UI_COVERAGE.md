@@ -175,3 +175,21 @@ Copy this template into the relevant PR/task record:
 | Example only | Create Post | Composer button / component path | Picker, preview, validation, publish, failure | N/A or tested | 360/390 | Test + screenshots | Not inventoried |
 
 Use one row per independently testable screen or flow. Split rows when a dialog, form, dropdown, or nested flow has independent behavior.
+
+
+## 9. Light Glass 2027 visual coverage — mandatory
+
+The approved Work Social visual target is **Light Glass 2027**, adapted from ERGS Dynamics' glass-card language. This is a light-theme adaptation, not a dark-theme port.
+
+For every inventoried route and every nested/conditional surface, add a visual review alongside the interaction matrix:
+- Page background and shell remain light and readable.
+- Header, navigation, tabs and shortcuts follow shared spacing, typography and blue/cyan accent rules.
+- Every meaningful card/list row is checked for intentional translucent-white surface, fine border, soft elevation and hierarchy.
+- Buttons and icon actions have consistent primary/secondary/destructive states, focus rings and touch feedback.
+- Inputs, dropdowns, popovers, dialogs, upload previews and confirmations follow the same light surface language.
+- Empty, loading, error, success, selected, unread and disabled states are included.
+- Cyan is a secondary accent; preserve blue primary and text contrast.
+- Backdrop blur has a solid fallback and is not applied indiscriminately to long lists.
+- Reduced-motion preferences and low-end Android performance are respected.
+
+Do not mark a module visually verified based only on a styled outer page wrapper. Verify its cards, rows, controls, overlays and responsive states at 360px and 390px. Record screenshot/runtime evidence and regressions in docs/PROJECT_PROGRESS.md. Existing interaction, keyboard, Android Back, upload and backend acceptance criteria remain mandatory.
