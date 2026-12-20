@@ -116,11 +116,11 @@ end;
 $test$;
 reset role;
 
--- TEST 3: A regular follower/member cannot read the page audit log.
+-- TEST 3: A real page team member with editor role cannot read the page audit log.
 set local role authenticated;
-select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000003', true);
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', true);
 select set_config('request.jwt.claims',
-  '{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated"}', true);
+  '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
 do $test$
 declare
   v_visible_rows integer;
@@ -133,7 +133,7 @@ begin
     raise exception 'FAIL: non-admin member can see % audit rows', v_visible_rows;
   end if;
 
-  raise notice 'PASS 3/4: regular follower/member sees 0 audit-log rows under RLS';
+  raise notice 'PASS 3/4: page editor member sees 0 audit-log rows under RLS';
 end;
 $test$;
 reset role;
