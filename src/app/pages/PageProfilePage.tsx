@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { goBack } from '../navigationHistory';
+import { goBack, navigate } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 
 type PageRecord = {
   id: string; owner_id: string; name: string; slug: string | null; category: string;
   bio: string | null; profile_photo_url: string | null; cover_photo_url: string | null;
   location: string | null; whatsapp: string | null; rate: number | null;
-  settings: { reviews_enabled?: boolean } | null;
+  settings: { reviews_enabled?: boolean; post_approval?: boolean; comments_enabled?: boolean; who_can_publish?: string } | null;
 };
 type Tab = 'Posts' | 'Showcase' | 'Reviews' | 'About';
 
@@ -26,18 +26,24 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [followers, setFollowers] = useState(0);
   const [following, setFollowing] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
-  const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string}>>([]);
+  const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string}>>([]);
+  const [memberRole, setMemberRole] = useState<'owner'|'admin'|'editor'|null>(null);
+  const [postText, setPostText] = useState('');
+  const [postFiles, setPostFiles] = useState<File[]>([]);
+  const [postBusy, setPostBusy] = useState(false);
+  const [postMessage, setPostMessage] = useState('');
+  const [showcaseTitle, setShowcaseTitle] = useState('');
+  const [showcaseDescription, setShowcaseDescription] = useState('');
+  const [showcasePrice, setShowcasePrice] = useState('');
+  const [showcaseFile, setShowcaseFile] = useState<File|null>(null);
+  const [showcaseBusy, setShowcaseBusy] = useState(false);
+  const [showcaseMessage, setShowcaseMessage] = useState('');
+  const [reviewRating, setReviewRating] = useState('5');
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewMessage, setReviewMessage] = useState('');
   const [showcase, setShowcase] = useState<Array<{id:string;title:string;description:string|null;image_url:string|null;price:number|null}>>([]);
   const [reviews, setReviews] = useState<Array<{id:string;rating:number;comment:string|null;created_at:string}>>([]);
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [editError, setEditError] = useState('');
-  const [editName, setEditName] = useState('');
-  const [editCategory, setEditCategory] = useState('Contractor');
-  const [editBio, setEditBio] = useState('');
-  const [editCity, setEditCity] = useState('');
-  const [editWhatsapp, setEditWhatsapp] = useState('');
-  const [editRate, setEditRate] = useState('');
   const [photoViewer, setPhotoViewer] = useState<{ kind: 'profile' | 'cover'; url: string } | null>(null);
   const [photoBusy, setPhotoBusy] = useState<'profile' | 'cover' | null>(null);
   const [photoMessage, setPhotoMessage] = useState('');
@@ -60,25 +66,21 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       }
       const loaded = result.data;
       setPage(loaded);
-      setEditName(loaded.name);
-      setEditCategory(loaded.category);
-      setEditBio(loaded.bio ?? '');
-      setEditCity(loaded.location ?? '');
-      setEditWhatsapp(loaded.whatsapp ?? '');
-      setEditRate(loaded.rate === null ? '' : String(loaded.rate));
-
-      const [followerResult, followResult, postResult, showcaseResult, reviewResult] = await Promise.all([
+      const [followerResult, followResult, postResult, showcaseResult, reviewResult, memberResult] = await Promise.all([
         supabase.from('page_followers').select('id', { count: 'exact', head: true }).eq('page_id', loaded.id),
         supabase.from('page_followers').select('id').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
-        supabase.from('page_posts').select('id,content,media_urls,created_at').eq('page_id', loaded.id).in('status', ['approved', 'published']).order('created_at', { ascending: false }),
+        supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending']).order('created_at', { ascending: false }),
+        
         supabase.from('page_showcase').select('id,title,description,image_url,price').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         supabase.from('page_reviews').select('id,rating,comment,created_at').eq('page_id', loaded.id).order('created_at', { ascending: false }),
+        supabase.from('page_members').select('role').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
       ]);
       setFollowers(followerResult.count ?? 0);
       setFollowing(Boolean(followResult.data));
       setPosts((postResult.data ?? []) as typeof posts);
       setShowcase((showcaseResult.data ?? []) as typeof showcase);
       setReviews((reviewResult.data ?? []) as typeof reviews);
+      setMemberRole((memberResult.data?.role as 'owner'|'admin'|'editor'|undefined) ?? null);
     } catch {
       setPage(null);
       setLoadError('Page not found');
@@ -90,6 +92,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   useEffect(() => { void loadPage(); }, [pageKey, viewerId]);
 
   const isOwner = page?.owner_id === viewerId;
+  const canManageContent = memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
+  const canCreatePost = memberRole === 'owner' || ((memberRole === 'admin' || memberRole === 'editor') && page?.settings?.who_can_publish === 'admin_editor');
   const toggleFollow = async () => {
     if (!page || isOwner || followBusy) return;
     setFollowBusy(true);
@@ -112,24 +116,67 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     }
   };
 
-  const savePage = async (event: FormEvent<HTMLFormElement>) => {
+  const uploadPageMedia = async (file: File, folder: 'posts'|'showcase') => {
+    if (!page) throw new Error('Page is unavailable.');
+    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) throw new Error('Choose an image up to 10 MB.');
+    const extension = file.type === 'image/jpeg' ? 'jpg' : (file.type.split('/')[1] || 'jpg').replace(/[^a-z0-9]/gi, '');
+    const path = viewerId + '/pages/' + page.id + '/' + folder + '/' + crypto.randomUUID() + '.' + extension;
+    const { error } = await supabase.storage.from('avatars').upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
+    if (error) throw error;
+    return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  };
+
+  const createPost = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!page || !isOwner || saving) return;
-    setSaving(true);
-    setEditError('');
-    const parsedRate = editRate.trim() ? Number(editRate) : null;
-    if (parsedRate !== null && (!Number.isFinite(parsedRate) || parsedRate < 0)) {
-      setEditError('Enter a valid rate of zero or more.');
-      setSaving(false);
-      return;
-    }
-    const { error } = await supabase.from('pages').update({
-      name: editName.trim(), category: editCategory, bio: editBio.trim() || null,
-      location: editCity.trim() || null, whatsapp: editWhatsapp.trim() || null, rate: parsedRate,
-    }).eq('id', page.id).eq('owner_id', viewerId);
-    if (error) setEditError('Could not save Page details. Please try again.');
-    else { setEditing(false); await loadPage(); }
-    setSaving(false);
+    if (!page || !canCreatePost || postBusy) return;
+    if (!postText.trim() && postFiles.length === 0) { setPostMessage('Add text or at least one photo.'); return; }
+    if (postFiles.length > 4) { setPostMessage('You can add up to 4 photos.'); return; }
+    setPostBusy(true); setPostMessage('');
+    const uploaded: string[] = [];
+    try {
+      for (const file of postFiles) uploaded.push(await uploadPageMedia(file, 'posts'));
+      const { error } = await supabase.from('page_posts').insert({ page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded });
+      if (error) throw error;
+      setPostText(''); setPostFiles([]);
+      setPostMessage(page.settings?.post_approval === false ? 'Post published.' : 'Post sent for approval.');
+      await loadPage();
+    } catch (error) {
+      setPostMessage(error instanceof Error ? error.message : 'Could not create the Page post.');
+      if (uploaded.length) await supabase.storage.from('avatars').remove(uploaded.map(url => url.split('/avatars/')[1]).filter(Boolean));
+    } finally { setPostBusy(false); }
+  };
+
+  const createShowcase = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!page || !canManageContent || showcaseBusy) return;
+    const price = showcasePrice.trim() ? Number(showcasePrice) : null;
+    if (price !== null && (!Number.isFinite(price) || price < 0)) { setShowcaseMessage('Enter a valid price.'); return; }
+    setShowcaseBusy(true); setShowcaseMessage('');
+    let imageUrl: string | null = null;
+    try {
+      if (showcaseFile) imageUrl = await uploadPageMedia(showcaseFile, 'showcase');
+      const { error } = await supabase.from('page_showcase').insert({ page_id: page.id, title: showcaseTitle.trim(), description: showcaseDescription.trim() || null, image_url: imageUrl, price });
+      if (error) throw error;
+      setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null);
+      setShowcaseMessage('Showcase item added.'); await loadPage();
+    } catch (error) { setShowcaseMessage(error instanceof Error ? error.message : 'Could not add showcase item.'); }
+    finally { setShowcaseBusy(false); }
+  };
+
+  const deleteShowcaseItem = async (itemId: string) => {
+    if (!page || !canManageContent || !window.confirm('Remove this showcase item?')) return;
+    const { error } = await supabase.from('page_showcase').delete().eq('id', itemId).eq('page_id', page.id);
+    if (error) setShowcaseMessage('Could not remove this showcase item.'); else await loadPage();
+  };
+
+  const submitReview = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!page || isOwner || reviewBusy || page.settings?.reviews_enabled === false) return;
+    setReviewBusy(true); setReviewMessage('');
+    const { error } = await supabase.from('page_reviews').insert({ page_id: page.id, reviewer_id: viewerId, rating: Number(reviewRating), comment: reviewComment.trim() || null });
+    if (error) setReviewMessage(error.code === '23505' ? 'You have already reviewed this Page.' : 'Could not submit your review. Please try again.');
+    else { setReviewComment(''); setReviewMessage('Your review was submitted.'); await loadPage(); }
+    setReviewBusy(false);
   };
 
   const uploadPagePhoto = async (kind: 'profile' | 'cover', event: ChangeEvent<HTMLInputElement>) => {
@@ -222,25 +269,42 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       {photoBusy && <p className="ws-photo-feedback" role="status">Uploading {photoBusy === 'profile' ? 'profile' : 'cover'} photo…</p>}
       {photoMessage && <p className="ws-photo-feedback" role="status">{photoMessage}</p>}
       <div className="ws-profile-actions">
-        {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => setEditing(value => !value)}>{editing ? 'Close Settings' : 'Edit Page / Settings'}</button> : <button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button>}
+        {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/settings')}>Page Settings</button> : <button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button>}
         {whatsappHref && <a className="ws-profile-action" href={whatsappHref} target="_blank" rel="noopener noreferrer" style={{textDecoration:'none',display:'inline-flex',alignItems:'center'}}>WhatsApp</a>}
       </div>
       <div className="ws-profile-stats"><span><strong>{followers}</strong> Followers</span><span><strong>{page.rate === null ? '—' : formatRate(page.rate)}</strong> Rate</span>{page.location && <span>{page.location}</span>}</div>
-      {editing && isOwner && <form className="ws-profile-edit" onSubmit={savePage}>
-        <label>Page Name<input value={editName} onChange={event=>setEditName(event.target.value)} required maxLength={80}/></label>
-        <label>Category<select value={editCategory} onChange={event=>setEditCategory(event.target.value)}><option>Contractor</option><option>Shop</option><option>Job</option><option>Community</option></select></label>
-        <label>About<textarea value={editBio} onChange={event=>setEditBio(event.target.value)} maxLength={500}/></label>
-        <label>City<input value={editCity} onChange={event=>setEditCity(event.target.value)} maxLength={120}/></label>
-        <label>WhatsApp<input value={editWhatsapp} onChange={event=>setEditWhatsapp(event.target.value)} inputMode="tel" maxLength={30}/></label>
-        <label>Rate<input value={editRate} onChange={event=>setEditRate(event.target.value)} inputMode="decimal" placeholder="Enter rate"/></label>
-        {editError && <p className="ws-profile-muted" role="alert" style={{color:'#B91C1C'}}>{editError}</p>}
-        <button className="ws-profile-action primary" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</button>
-      </form>}
       <div className="ws-profile-tabs" role="tablist" aria-label="Page sections">{tabs.map(item=><button key={item} type="button" role="tab" className="ws-profile-tab" aria-selected={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</div>
       <section className="ws-profile-panel" role="tabpanel">
-        {tab === 'Posts' && (posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</article>) : <p className="ws-profile-muted">No published posts yet.</p>)}
-        {tab === 'Showcase' && (showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>)}
-        {tab === 'Reviews' && (reviews.length ? reviews.map(review=><article className="ws-profile-item" key={review.id}><strong>{review.rating} / 5</strong>{review.comment && <p>{review.comment}</p>}</article>) : <p className="ws-profile-muted">No reviews yet.</p>)}
+        {tab === 'Posts' && <>
+          {canCreatePost && <form className="ws-profile-edit" onSubmit={createPost}>
+            <h2>Create a Post</h2><textarea aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
+            <input aria-label="Add up to 4 photos" type="file" accept="image/*" multiple onChange={event=>setPostFiles(Array.from(event.target.files ?? []).slice(0,4))}/>
+            <p className="ws-profile-muted">{postFiles.length} / 4 photos selected. Maximum 10 MB per photo.</p>
+            {postMessage && <p className="ws-profile-muted" role="status">{postMessage}</p>}
+            <button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button>
+          </form>}
+          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.status==='pending' && canManageContent && <small style={{color:'#B45309',fontWeight:700}}>Pending approval</small>}{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
+        </>}
+        {tab === 'Showcase' && <>
+          {canManageContent && <form className="ws-profile-edit" onSubmit={createShowcase}><h2>Add to Showcase</h2>
+            <label>Title<input value={showcaseTitle} onChange={event=>setShowcaseTitle(event.target.value)} maxLength={100} required/></label>
+            <label>Description<textarea value={showcaseDescription} onChange={event=>setShowcaseDescription(event.target.value)} maxLength={1000}/></label>
+            <label>Price (optional)<input value={showcasePrice} onChange={event=>setShowcasePrice(event.target.value)} inputMode="decimal" placeholder="Enter price"/></label>
+            <label>Photo (optional)<input type="file" accept="image/*" onChange={event=>setShowcaseFile(event.target.files?.[0] ?? null)}/></label>
+            {showcaseMessage && <p className="ws-profile-muted" role="status">{showcaseMessage}</p>}
+            <button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button>
+          </form>}
+          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <button className="ws-profile-action" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
+        </>}
+        {tab === 'Reviews' && <>
+          {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-profile-edit" onSubmit={submitReview}><h2>Write a Review</h2>
+            <label>Rating<select value={reviewRating} onChange={event=>setReviewRating(event.target.value)}><option value="5">5 - Excellent</option><option value="4">4 - Very Good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select></label>
+            <label>Review<textarea value={reviewComment} onChange={event=>setReviewComment(event.target.value)} maxLength={1000} placeholder="Share your experience…"/></label>
+            {reviewMessage && <p className="ws-profile-muted" role="status">{reviewMessage}</p>}
+            <button className="ws-profile-action primary" type="submit" disabled={reviewBusy}>{reviewBusy ? 'Submitting…' : 'Submit Review'}</button>
+          </form>}
+          {reviews.length ? reviews.map(review=><article className="ws-profile-item" key={review.id}><strong>{review.rating} / 5</strong>{review.comment && <p>{review.comment}</p>}</article>) : <p className="ws-profile-muted">No reviews yet.</p>}
+        </>}
         {tab === 'About' && <><h2>About</h2><p className="ws-profile-muted">{page.bio || 'No Page description has been added yet.'}</p><div className="ws-profile-item"><strong>City</strong><p>{page.location || 'Not provided'}</p></div><div className="ws-profile-item"><strong>WhatsApp</strong><p>{page.whatsapp || 'Not provided'}</p></div><div className="ws-profile-item"><strong>Rate</strong><p>{formatRate(page.rate)}</p></div></>}
       </section>
     </>}
