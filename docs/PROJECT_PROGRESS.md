@@ -6,14 +6,15 @@
 ## Current baseline
 - Repository: `rasheed113/work-social`
 - Default branch: `main`
-- Phase 2 source baseline: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405` (verified latest main at task start, 2026-12-20).
-- Documentation PR #286: **MERGED**. GitHub confirms merge commit `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405`.
-- Pages PR #285: **MERGED** in prior main history. Do not rebuild Pages.
-- PRs #283 and #284: open, diverged from latest main; **do not reuse** their branches.
-- PR #282: separate Games draft; not part of this task.
-- Phase 2 branch: `docs/phase-2-source-ui-inventory`, created directly from the baseline SHA above.
-- Current task scope: documentation inventory only. No application code, database schema/migration, auth, RLS, production data, secrets, or deployment changes.
-- Deployment/production migration status: not checked or changed by this task.
+- Latest verified `main` SHA for the current task: `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f` (2026-12-20).
+- PR #288 — **MERGED**. GitHub confirms merge commit `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`; its Light Glass 2027 Home/Posts, Marketplace, Friends, Notifications and Profile work is on main.
+- PR #287 — **MERGED**; source-derived UI inventory is present in this ledger.
+- PR #286 — **MERGED**; engineering standards are present on main.
+- PR #285 — **MERGED**; Pages module is already on main and is not part of the current Work House task.
+- Open Draft PRs #282 (Games), #283 (Pages database/RLS), and #284 (Pages navigation) are separate work. Do not reuse or modify their branches for this task.
+- Current task branch: `feat/worker-work-house-overview-light-glass-2027`, created directly from the verified main SHA above.
+- Current task scope: Worker Work House landing Overview visual modernization only. No database/schema/migration, auth, RLS, production data, secrets, finance calculations, or deployment changes.
+- No merge, production migration, or deployment is authorized by this task.
 
 ## Phase 2 — Source-derived UI inventory
 
@@ -276,3 +277,17 @@ Append a dated entry for each substantial task:
 - Existing profile APIs, Supabase queries/RPCs, avatar storage bucket, crop/upload flow, privacy settings persistence, follow/friend/chat/block actions and PostFeed integration were not intentionally changed.
 - Verification: source changes committed only. Current-head build/CI, browser rendering, 360px/390px layout, keyboard-open editing, avatar picker/crop/upload, privacy save, public-profile actions and Android Back remain pending. Profile is NOT marked Verified.
 - No auth, schema, RLS, migration, production data, merge or deployment changes.
+
+
+### Work House — Worker Overview Light Glass 2027 implementation
+- Date: 2026-12-20.
+- Base `main` SHA: `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`.
+- Branch: `feat/worker-work-house-overview-light-glass-2027`.
+- Scope: modernize the normal Worker Work House Overview at `/work` to the approved light-only Glass 2027 standard.
+- Changed files: `src/features/worker/pages/WorkerOverviewPage.tsx` and `src/features/worker/components/WorkerOverallHealthCard.tsx`.
+- Implemented at source level: light Coco page background; translucent white hero and section cards; blue primary and restrained cyan highlights; readable typography and metadata; responsive compact controls; glass-style real work-record constellation, six-period work-volume prism, finance summary/orbit, team rows, and health map; visible focus/pressed states; reduced-motion handling; light SVG text/surfaces.
+- Preserved: Overview React state, data hooks, Supabase queries/RPCs, work volume calculations, finance summary values, team membership and navigation handlers. The Overview page change replaces only its embedded presentation CSS; the health-card change updates its presentation CSS and SVG color/surface constants. No business logic, database, RLS, auth, upload, or finance calculation changes.
+- Coverage inventory: hero navigation (Personal Work, My Teams, Settings); live clock/ticker; recent work-field populated/empty states; six-period volume comparison and peak; earnings/received/remaining summary; generated health map and finance orbit; approved team list and empty state; loading and error states; Worker Dashboard/Finance navigation.
+- Verification: source diff reviewed. Automated tests/build and latest-head CI are not yet run; no PASS claim. Browser/device screenshots, 360px/390px and short-height layout, team navigation, Android touch, reduced-motion and visual runtime checks remain pending. Overview contains no text-entry form, so keyboard-open form testing is not applicable to this route.
+- Release state: implementation branch only; no PR merge, production deploy, production migration, or data change.
+- Next exact action: open a Draft PR to trigger repository CI, inspect its exact results and diff, then complete supported viewport/runtime checks before requesting any merge approval.
