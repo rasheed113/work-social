@@ -90,7 +90,7 @@ export function HomePage({ profileId }: HomePageProps) {
     try { const parsed = new URL(raw); return parsed.origin === window.location.origin && /^\/pages\/[^/]+\/?$/.test(parsed.pathname) ? parsed.toString() : ''; }
     catch { return ''; }
   })();
-  const initialShareContent = sharedPageUrl ? 'Sharing this Page on Work Social:\\n' + sharedPageUrl : '';
+  const initialShareContent = sharedPageUrl ? 'Sharing this Page on Work Social:\n' + sharedPageUrl : '';
 
   useEffect(() => {
     const target = readNotificationTarget();
