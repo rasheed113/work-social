@@ -160,7 +160,7 @@ export function InboxPage({profileId}:{profileId:string}){
  const sendPageToSelected=async()=>{
   if(!pageShareUrl||selectedShareIds.length<2||selectedShareIds.length>5||shareSending)return;
   setShareSending(true);setShareLimitMessage('');
-  const content='A Page has been shared with you on Work Social:\\n'+pageShareUrl;
+  const content='A Page has been shared with you on Work Social:\n'+pageShareUrl;
   const failed:string[]=[];let sent=0;
   for(const conversationId of selectedShareIds){
    const {error:sendError}=await supabase.from('messages').insert({conversation_id:conversationId,content,message_type:'text'});
