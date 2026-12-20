@@ -6,6 +6,7 @@ import { useMyOnlinePresence } from '../features/presence/useOnlinePresence';
 import { HomePage } from './pages/HomePage';
 import { PagesModulePage } from './pages/PagesModulePage';
 import { PageProfilePage } from './pages/PageProfilePage';
+import { PageSettingsPage } from './pages/PageSettingsPage';
 import { MarketplacePage } from '../features/marketplace/pages/MarketplacePage';
 import { FriendsPage } from './pages/FriendsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -28,9 +29,10 @@ import { consumeOverlayBack, navigate } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
-type Route = 'home' | 'pages' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
+type Route = 'home' | 'pages' | 'pageSettings' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
 
 function routeFromPath(pathname: string): Route {
+  if (/^\/pages\/[^/]+\/settings\/?$/.test(pathname)) return 'pageSettings';
   if (pathname === '/pages' || pathname.startsWith('/pages/')) return 'pages';
   if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
   if (pathname === '/expense-manager' || pathname.startsWith('/expense-manager/')) return 'expenseManager';
@@ -193,6 +195,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
   const pages:Record<Route,ReactNode>={
     home:<HomePage profileId={profileId}/> ,
     pages:pathname==='/pages'?<PagesModulePage profileId={profileId} onNavigate={navigate}/>:<PageProfilePage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
+    pageSettings:<PageSettingsPage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
     marketplace:<MarketplacePage profileId={profileId}/>,
     friends:<FriendsPage/>,
     notifications:<NotificationsPage/>,
@@ -235,7 +238,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
       @media (max-width:420px){.ws-invite-trigger{min-height:38px;padding:0 9px;font-size:12px}.ws-invite-menu{right:-45px;width:210px}.ws-main-header{padding-left:8px;padding-right:8px;gap:7px}.ws-main-header__brand{gap:8px}.ws-main-header__logo{width:38px;height:38px;flex-basis:38px;font-size:17px}.ws-main-header__title{font-size:16px}.ws-main-header__tagline{font-size:7px;letter-spacing:.1em}.ws-main-header__chat{padding:0 10px;font-size:13px}.ws-main-header__badge{min-width:18px;height:18px}}\
       @media (max-width:340px){.ws-invite-trigger{width:34px;height:34px;min-height:34px;padding:0}.ws-invite-label{display:none}.ws-main-header{gap:4px}.ws-main-header__brand{gap:5px;padding-left:0;padding-right:0}.ws-main-header__logo{width:34px;height:34px;flex-basis:34px;font-size:15px}.ws-main-header__title{font-size:13px}.ws-main-header__tagline{font-size:5px;letter-spacing:.065em}.ws-main-header__chat{padding:0 6px;font-size:11px;gap:3px}}\
     `}</style>
-    <header className="ws-main-header">
+    {route !== 'pageSettings' && <header className="ws-main-header">
       <button type="button" className="ws-main-header__brand" onClick={()=>navigate('/')} aria-label="Work Social home"><span className="ws-main-header__logo" aria-hidden="true">WS</span><span className="ws-main-header__brand-copy"><strong className="ws-main-header__title">Work Social</strong><span className="ws-main-header__tagline">Your Social Work Space</span></span></button>
       <div className="ws-invite-control">
         <button type="button" className="ws-invite-trigger" aria-haspopup="menu" aria-expanded={inviteMenuOpen} aria-label="Invite friends" onClick={()=>setInviteMenuOpen(open=>!open)}>
@@ -250,9 +253,9 @@ export function Router({ profileId, accountMode }: RouterProps) {
       </div>
       {route==='inbox'?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick={()=>navigate('/')}>← Home</button>:<button type="button" className="ws-main-header__chat" onClick={()=>navigate('/inbox')}>💬 Chat {chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>}
       <GlobalModuleMenu onNavigate={navigate}/>
-    </header>
+    </header>}
     <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'?0:92,overflowX:'clip'}}>{pages[route]}</div>
     <StableInboxCallControls key={profileId} profileId={profileId}/>
-    {route==='work'?<WorkerNavigation/>:route==='expenseManager'||route==='inbox'?null:<nav className="ws-global-bottom-nav" aria-label="Main navigation" style={{position:'fixed',left:10,right:10,bottom:'0px',zIndex:1000,display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:7,paddingBottom:'max(8px, env(safe-area-inset-bottom))',background:'#FFFFFF',border:'1px solid #E5E7EB',borderRadius:'16px 16px 0 0',boxShadow:'0 -2px 10px rgba(17,24,39,.06)'}}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined} style={{position:'relative',minWidth:0,width:'100%',minHeight:48,padding:'4px 1px',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,overflow:'hidden',whiteSpace:'nowrap',border:active?'1px solid #BFDBFE':'1px solid transparent',borderRadius:8,color:active?'#1D4ED8':'#4B5563',background:active?'#EFF6FF':'transparent',cursor:'pointer'}}><span aria-hidden="true" style={{display:'block',fontSize:18,lineHeight:1.1,flex:'0 0 auto'}}>{item.icon}</span><span style={{display:'block',width:'100%',maxWidth:'100%',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:'clamp(7px,2.25vw,9px)',lineHeight:1.2,letterSpacing:'-.02em',fontWeight:800,textAlign:'center'}}>{item.label}</span>{!!item.count&&<b style={{position:'absolute',top:2,right:3,minWidth:16,padding:'1px 3px',boxSizing:'border-box',borderRadius:999,background:'#db2777',color:'#fff',fontSize:8,lineHeight:1.2}}>{badge(item.count)}</b>}</button>})}</nav>}
+    {route==='work'?<WorkerNavigation/>:route==='expenseManager'||route==='inbox'||route==='pageSettings'?null:<nav className="ws-global-bottom-nav" aria-label="Main navigation" style={{position:'fixed',left:10,right:10,bottom:'0px',zIndex:1000,display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:7,paddingBottom:'max(8px, env(safe-area-inset-bottom))',background:'#FFFFFF',border:'1px solid #E5E7EB',borderRadius:'16px 16px 0 0',boxShadow:'0 -2px 10px rgba(17,24,39,.06)'}}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined} style={{position:'relative',minWidth:0,width:'100%',minHeight:48,padding:'4px 1px',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,overflow:'hidden',whiteSpace:'nowrap',border:active?'1px solid #BFDBFE':'1px solid transparent',borderRadius:8,color:active?'#1D4ED8':'#4B5563',background:active?'#EFF6FF':'transparent',cursor:'pointer'}}><span aria-hidden="true" style={{display:'block',fontSize:18,lineHeight:1.1,flex:'0 0 auto'}}>{item.icon}</span><span style={{display:'block',width:'100%',maxWidth:'100%',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:'clamp(7px,2.25vw,9px)',lineHeight:1.2,letterSpacing:'-.02em',fontWeight:800,textAlign:'center'}}>{item.label}</span>{!!item.count&&<b style={{position:'absolute',top:2,right:3,minWidth:16,padding:'1px 3px',boxSizing:'border-box',borderRadius:999,background:'#db2777',color:'#fff',fontSize:8,lineHeight:1.2}}>{badge(item.count)}</b>}</button>})}</nav>}
   </>;
 }
