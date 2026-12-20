@@ -137,21 +137,6 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     setMemberBusy(false);
   };
 
-  const pageShareUrl = () => window.location.origin + '/pages/' + encodeURIComponent(pageKey);
-  const copyPageLink = async () => {
-    try {
-      await navigator.clipboard.writeText(pageShareUrl());
-      setNotice('Page link copied.');
-      setError('');
-    } catch {
-      setError('Could not copy the Page link. Please try again.');
-    }
-  };
-  const sharePageOnWhatsApp = () => {
-    const message = 'View ' + pageName + ' on Work Social: ' + pageShareUrl();
-    window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
-  };
-
   const deletePage = async () => {
     if (!pageId || !window.confirm('Delete this Page permanently? Its posts, showcase items, followers, reviews and Page roles will also be deleted. This cannot be undone.')) return;
     setSaving(true);
@@ -189,14 +174,6 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       .ws-settings-textarea{width:100%;min-height:86px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:9px;background:#fff;color:#111827;font-size:16px;resize:vertical}\n      .ws-settings-primary{width:100%;min-height:48px;border:0;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:750;cursor:pointer}
       .ws-settings-danger{width:100%;min-height:48px;border:1px solid #FECACA;border-radius:10px;background:#FEF2F2;color:#B91C1C;font-size:16px;font-weight:750;cursor:pointer}
       .ws-settings-member{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #F3F4F6}
-      .ws-page-share-actions{display:grid;gap:9px;margin-top:14px}
-      .ws-page-share-button{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:11px 13px;border:1px solid #E5EAF2;border-radius:13px;background:#fff;color:#172033;text-align:left;cursor:pointer}
-      .ws-page-share-button:active{background:#F4F8FF}
-      .ws-page-share-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#EFF6FF;color:#2563EB;font-size:22px;font-weight:800}
-      .ws-page-share-icon.is-whatsapp{background:#E9F9EF;color:#168447}
-      .ws-page-share-button strong,.ws-page-share-button small{display:block}
-      .ws-page-share-button strong{font-size:14px;font-weight:750}
-      .ws-page-share-button small{margin-top:3px;color:#64748B;font-size:12px}
       .ws-settings-member-id{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#4B5563}
       .ws-settings-error{color:#B91C1C;font-size:14px}
       .ws-settings-notice{color:#166534;font-size:14px}
@@ -264,18 +241,6 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
         <div className="ws-settings-row"><div><div className="ws-settings-label">Post Approval</div><p className="ws-settings-hint">New posts wait for owner or admin approval.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.post_approval} onClick={() => toggle('post_approval')}><span/></button></div>
         <div className="ws-settings-row"><div><div className="ws-settings-label">Comments</div><p className="ws-settings-hint">Not active yet. Page comments require a database feature that is outside this no-migration change.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} disabled aria-label="Comments setting unavailable"><span/></button></div>
         <div className="ws-settings-row"><div><div className="ws-settings-label">Reviews</div><p className="ws-settings-hint">Allow visitors to review this Page.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
-      </section>
-      <section className="ws-settings-section">
-        <h2>Share Your Page</h2>
-        <p className="ws-settings-hint">Invite people to view and follow your Page. Page roles are managed separately.</p>
-        <div className="ws-page-share-actions">
-          <button type="button" className="ws-page-share-button is-copy" onClick={() => void copyPageLink()}>
-            <span className="ws-page-share-icon" aria-hidden="true">↗</span><span><strong>Copy Page Link</strong><small>Copy a direct link to your Page</small></span>
-          </button>
-          <button type="button" className="ws-page-share-button" onClick={sharePageOnWhatsApp}>
-            <span className="ws-page-share-icon is-whatsapp" aria-hidden="true">◉</span><span><strong>Share on WhatsApp</strong><small>Send your Page link on WhatsApp</small></span>
-          </button>
-        </div>
       </section>
       <section className="ws-settings-section">
         <h2>Page Roles</h2>
