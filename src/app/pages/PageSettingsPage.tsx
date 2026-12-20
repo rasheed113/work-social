@@ -21,6 +21,11 @@ const defaults: PageSettings = {
 export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewerId: string }) {
   const [pageId, setPageId] = useState('');
   const [pageName, setPageName] = useState('');
+  const [profileCategory, setProfileCategory] = useState('Contractor');
+  const [profileBio, setProfileBio] = useState('');
+  const [profileLocation, setProfileLocation] = useState('');
+  const [profileWhatsapp, setProfileWhatsapp] = useState('');
+  const [profileRate, setProfileRate] = useState('');
   const [settings, setSettings] = useState<PageSettings>(defaults);
   const [members, setMembers] = useState<PageMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +39,7 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
   const load = async () => {
     setLoading(true);
     setError('');
-    const bySlug = await supabase.from('pages').select('id,owner_id,name,settings').eq('slug', pageKey).maybeSingle();
+    const bySlug = await supabase.from('pages').select('id,owner_id,name,category,bio,location,whatsapp,rate,settings').eq('slug', pageKey).maybeSingle();
     const result = bySlug.data || bySlug.error ? bySlug : await supabase.from('pages').select('id,owner_id,name,settings').eq('id', pageKey).maybeSingle();
     if (result.error || !result.data) {
       setError('Page not found or unavailable.');
@@ -48,6 +53,11 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     }
     setPageId(result.data.id);
     setPageName(result.data.name);
+    setProfileCategory(result.data.category);
+    setProfileBio(result.data.bio ?? '');
+    setProfileLocation(result.data.location ?? '');
+    setProfileWhatsapp(result.data.whatsapp ?? '');
+    setProfileRate(result.data.rate === null ? '' : String(result.data.rate));
     setSettings({ ...defaults, ...(result.data.settings as Partial<PageSettings> | null) });
     const memberResult = await supabase.from('page_members').select('id,user_id,role').eq('page_id', result.data.id).order('created_at', { ascending: true });
     if (memberResult.error) setError('Could not load Page roles. Please try again.');
@@ -62,7 +72,15 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     setSaving(true);
     setError('');
     setNotice('');
-    const { error: saveError } = await supabase.from('pages').update({ settings }).eq('id', pageId).eq('owner_id', viewerId);
+    const parsedRate = profileRate.trim() ? Number(profileRate) : null;
+    if (parsedRate !== null && (!Number.isFinite(parsedRate) || parsedRate < 0)) {
+      setError('Enter a valid rate of zero or more.'); setSaving(false); return;
+    }
+    const { error: saveError } = await supabase.from('pages').update({
+      name: pageName.trim(), category: profileCategory, bio: profileBio.trim() || null,
+      location: profileLocation.trim() || null, whatsapp: profileWhatsapp.trim() || null,
+      rate: parsedRate, settings,
+    }).eq('id', pageId).eq('owner_id', viewerId);
     if (saveError) setError('Could not save Page settings. Please try again.');
     else setNotice('Settings saved.');
     setSaving(false);
@@ -133,8 +151,8 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       .ws-settings-switch[aria-checked=true]{background:#2563EB}
       .ws-settings-switch span{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
       .ws-settings-switch[aria-checked=true] span{transform:translateX(20px)}
-      .ws-settings-select,.ws-settings-input{width:100%;min-height:46px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:9px;background:#fff;color:#111827;font-size:16px}
-      .ws-settings-primary{width:100%;min-height:48px;border:0;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:750;cursor:pointer}
+      .ws-settings-select,.ws-settings-input,.ws-settings-textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:9px;background:#fff;color:#111827;font-size:16px}
+      .ws-settings-textarea{width:100%;min-height:86px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:9px;background:#fff;color:#111827;font-size:16px;resize:vertical}\n      .ws-settings-primary{width:100%;min-height:48px;border:0;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:750;cursor:pointer}
       .ws-settings-danger{width:100%;min-height:48px;border:1px solid #FECACA;border-radius:10px;background:#FEF2F2;color:#B91C1C;font-size:16px;font-weight:750;cursor:pointer}
       .ws-settings-member{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #F3F4F6}
       .ws-settings-member-id{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#4B5563}
@@ -144,13 +162,29 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     `}</style>
     <header className="ws-settings-head">
       <button className="ws-settings-back" type="button" aria-label="Back to Page" onClick={() => navigate('/pages/' + encodeURIComponent(pageKey))}>‹</button>
-      <div><h1 className="ws-settings-title">Page Settings</h1><p className="ws-settings-sub">{pageName || 'Manage your Page'}</p></div>
+      <div style={{flex:1,minWidth:0}}><h1 className="ws-settings-title">Page Settings</h1><p className="ws-settings-sub">{pageName || 'Manage your Page'}</p></div>
+      <button className="ws-settings-primary" style={{width:'auto',minWidth:68,padding:'0 13px'}} type="button" disabled={saving} onClick={() => void saveSettings()}>{saving ? 'Saving…' : 'Save'}</button>
     </header>
     {loading ? <p role="status">Loading Page settings…</p> : error && !pageId ? <section className="ws-settings-section"><p className="ws-settings-error">{error}</p></section> : <>
       <section className="ws-settings-section">
+        <h2>Profile</h2>
+        <label className="ws-settings-label" htmlFor="ws-page-name">Page Name</label>
+        <input className="ws-settings-input" id="ws-page-name" value={pageName} onChange={event=>setPageName(event.target.value)} maxLength={80}/>
+        <label className="ws-settings-label" htmlFor="ws-page-category" style={{display:'block',marginTop:12,marginBottom:7}}>Category</label>
+        <select className="ws-settings-select" id="ws-page-category" value={profileCategory} onChange={event=>setProfileCategory(event.target.value)}><option>Contractor</option><option>Shop</option><option>Job</option><option>Community</option></select>
+        <label className="ws-settings-label" htmlFor="ws-page-bio" style={{display:'block',marginTop:12,marginBottom:7}}>About</label>
+        <textarea className="ws-settings-textarea" id="ws-page-bio" value={profileBio} onChange={event=>setProfileBio(event.target.value)} maxLength={500}/>
+        <label className="ws-settings-label" htmlFor="ws-page-city" style={{display:'block',marginTop:12,marginBottom:7}}>City / Area</label>
+        <input className="ws-settings-input" id="ws-page-city" value={profileLocation} onChange={event=>setProfileLocation(event.target.value)} maxLength={120}/>
+        <label className="ws-settings-label" htmlFor="ws-page-whatsapp" style={{display:'block',marginTop:12,marginBottom:7}}>WhatsApp</label>
+        <input className="ws-settings-input" id="ws-page-whatsapp" value={profileWhatsapp} onChange={event=>setProfileWhatsapp(event.target.value)} inputMode="tel" maxLength={30}/>
+        <label className="ws-settings-label" htmlFor="ws-page-rate" style={{display:'block',marginTop:12,marginBottom:7}}>Rate</label>
+        <input className="ws-settings-input" id="ws-page-rate" value={profileRate} onChange={event=>setProfileRate(event.target.value)} inputMode="decimal" placeholder="Enter rate"/>
+      </section>
+      <section className="ws-settings-section">
         <h2>Post Settings</h2>
         <div className="ws-settings-row"><div><div className="ws-settings-label">Post Approval</div><p className="ws-settings-hint">New posts wait for owner or admin approval.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.post_approval} onClick={() => toggle('post_approval')}><span/></button></div>
-        <div className="ws-settings-row"><div><div className="ws-settings-label">Comments</div><p className="ws-settings-hint">Enable comments on Page posts when comment support is available.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} onClick={() => toggle('comments_enabled')}><span/></button></div>
+        <div className="ws-settings-row"><div><div className="ws-settings-label">Comments</div><p className="ws-settings-hint">Not active yet. Page comments require a database feature that is outside this no-migration change.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} disabled aria-label="Comments setting unavailable"><span/></button></div>
         <div className="ws-settings-row"><div><div className="ws-settings-label">Reviews</div><p className="ws-settings-hint">Allow visitors to review this Page.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
         <label className="ws-settings-label" htmlFor="ws-who-publish" style={{display:'block',marginTop:14,marginBottom:7}}>Who Can Publish</label>
         <select className="ws-settings-select" id="ws-who-publish" value={settings.who_can_publish} onChange={event => setSettings(current => ({...current,who_can_publish:event.target.value as PageSettings['who_can_publish']}))}>
@@ -176,7 +210,6 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       </section>
       {error && <p className="ws-settings-error" role="alert">{error}</p>}
       {notice && <p className="ws-settings-notice" role="status">{notice}</p>}
-      <button className="ws-settings-primary" type="button" disabled={saving} onClick={() => void saveSettings()}>{saving ? 'Saving…' : 'Save Settings'}</button>
       <section className="ws-settings-section" style={{borderColor:'#FECACA',marginTop:20}}>
         <h2 style={{color:'#B91C1C'}}>Danger Zone</h2>
         <p className="ws-settings-hint" style={{marginBottom:12}}>Permanently delete this Page and its associated content.</p>
