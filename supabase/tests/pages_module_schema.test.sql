@@ -125,9 +125,27 @@ begin
     raise exception 'Pages schema test failed: client role has audit log INSERT privilege';
   end if;
 
-  if has_function_privilege('anon', 'private.audit_page_post_delete()', 'EXECUTE')
-     or has_function_privilege('authenticated', 'private.audit_page_post_delete()', 'EXECUTE') then
-    raise exception 'Pages schema test failed: client can execute an internal audit trigger function';
+  -- Internal SECURITY DEFINER trigger functions must not inherit PostgreSQL's
+  -- default PUBLIC EXECUTE privilege. Only the two RLS helper functions are callable.
+  if exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'private'
+      and p.proname not in ('page_has_role', 'page_can_publish')
+      and (
+        has_function_privilege('anon', p.oid, 'EXECUTE')
+        or has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      )
+  ) then
+    raise exception 'Pages schema test failed: a private internal function is executable by a client role';
+  end if;
+
+  if not has_function_privilege('anon', 'private.page_has_role(uuid,text[])', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'private.page_has_role(uuid,text[])', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'private.page_can_publish(uuid)', 'EXECUTE')
+     or has_function_privilege('anon', 'private.page_can_publish(uuid)', 'EXECUTE') then
+    raise exception 'Pages schema test failed: RLS helper function grants are incorrect';
   end if;
 
   if not exists (
