@@ -21,7 +21,7 @@ test('browser back/forward at root does not override the selected history entry'
 });
 
 test('explicit deep links always take priority over saved routes', () => {
-  for (const pathname of ['/friends', '/marketplace', '/notifications', '/work', '/expense-manager']) {
+  for (const pathname of ['/pages', '/friends', '/marketplace', '/notifications', '/work', '/expense-manager']) {
     assert.equal(shouldRestoreLastVisitedRoute({
       pathname, search: '', hash: '', navigationType: 'navigate',
     }), false, pathname);
