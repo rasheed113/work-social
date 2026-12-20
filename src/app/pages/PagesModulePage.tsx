@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { supabase } from '../../lib/supabase/client';
 
 type PageCategory = 'Contractor' | 'Shop' | 'Job' | 'Community';
@@ -46,7 +47,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
     return pages.filter(page => [page.name, page.category, page.location ?? '', page.bio ?? ''].join(' ').toLocaleLowerCase().includes(term));
   }, [pages, search]);
 
-  const createPage = async (event: React.FormEvent<HTMLFormElement>) => {
+  const createPage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!name.trim() || saving) return;
     setSaving(true);
@@ -116,9 +117,9 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
     <input className="ws-pages-input" id="ws-pages-search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Naam, category ya shehar..." />
     {loading ? <p role="status" style={{padding:20,textAlign:'center',fontSize:16}}>Pages load ho rahe hain…</p> : loadError ? <div role="alert" style={{marginTop:14,padding:14,border:'1px solid #FECACA',borderRadius:12,background:'#FEF2F2',color:'#991B1B'}}>Pages load nahi ho sake: {loadError}<button type="button" onClick={()=>void loadPages()} style={{display:'block',marginTop:10,minHeight:44,padding:'0 16px',border:0,borderRadius:9,background:'#2563EB',color:'#fff',fontWeight:800}}>Dobara Koshish Karein</button></div> : <>
       <h2 className="ws-pages-section">Mere Pages ({ownPages.length})</h2>
-      {ownPages.length ? <div style={{display:'grid',gap:9}}>{ownPages.map(page=><article className="ws-pages-card" key={page.id}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? ` · ${page.location}` : ''}</small></span><span aria-hidden="true" style={{fontSize:25,color:'#2563EB'}}>›</span></article>)}</div> : <p style={{padding:'16px 14px',border:'1px dashed #BFDBFE',borderRadius:12,color:'#4B5563',fontSize:15}}>Abhi aapka koi Page nahi. Upar “Create a Page” dabayein.</p>}
+      {ownPages.length ? <div style={{display:'grid',gap:9}}>{ownPages.map(page=><article className="ws-pages-card" key={page.id}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? ` · ${page.location}` : ''}</small></span></article>)}</div> : <p style={{padding:'16px 14px',border:'1px dashed #BFDBFE',borderRadius:12,color:'#4B5563',fontSize:15}}>Abhi aapka koi Page nahi. Upar “Create a Page” dabayein.</p>}
       <h2 className="ws-pages-section">Explore Pages ({discoverPages.length})</h2>
-      {discoverPages.length ? <div style={{display:'grid',gap:9}}>{discoverPages.map(page=><article className="ws-pages-card" key={page.id}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? ` · ${page.location}` : ''}</small></span><span aria-hidden="true" style={{fontSize:25,color:'#2563EB'}}>›</span></article>)}</div> : <p style={{padding:'12px 0',color:'#6B7280',fontSize:14}}>Filhal koi aur public Page nahi mila.</p>}
+      {discoverPages.length ? <div style={{display:'grid',gap:9}}>{discoverPages.map(page=><article className="ws-pages-card" key={page.id}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? ` · ${page.location}` : ''}</small></span></article>)}</div> : <p style={{padding:'12px 0',color:'#6B7280',fontSize:14}}>Filhal koi aur public Page nahi mila.</p>}
     </>}
   </main>;
 }
