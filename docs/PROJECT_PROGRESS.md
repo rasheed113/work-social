@@ -6,59 +6,122 @@
 ## Current baseline
 - Repository: `rasheed113/work-social`
 - Default branch: `main`
-- Last inspected main SHA while creating this document: `6515423ac6fab70470a4abea9131a74ffb60c2a4`
-- Baseline commit context: Pages module PR #285.
-- Deployment/production status: **Not checked as part of this documentation task.**
-- Current documentation task branch: `docs/work-social-engineering-constitution`
-- Current documentation PR: To be recorded after creation.
-- No application code, database migration, production data, or deployment is changed by this documentation task.
+- Phase 2 source baseline: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405` (verified latest main at task start, 2026-12-20).
+- Documentation PR #286: **MERGED**. GitHub confirms merge commit `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405`.
+- Pages PR #285: **MERGED** in prior main history. Do not rebuild Pages.
+- PRs #283 and #284: open, diverged from latest main; **do not reuse** their branches.
+- PR #282: separate Games draft; not part of this task.
+- Phase 2 branch: `docs/phase-2-source-ui-inventory`, created directly from the baseline SHA above.
+- Current task scope: documentation inventory only. No application code, database schema/migration, auth, RLS, production data, secrets, or deployment changes.
+- Deployment/production migration status: not checked or changed by this task.
 
-## UI coverage audit status
-**Overall: NOT STARTED — inventory is not yet exhaustive.**
+## Phase 2 — Source-derived UI inventory
 
-| Area | Inventory status | Implementation/audit status | Evidence |
+**Inventory status: SOURCE INVENTORY RECORDED — NOT BEHAVIOR-VERIFIED.**  
+The table below was derived from the router, route-dispatch components, feature page/component source files, and the recursive source tree at the baseline SHA. "Inventoried" means the surface and source entry points were located; it does not mean the UI was manually exercised or passed the interaction matrix.
+
+### Route and screen inventory
+
+| Area / route or entry | Screen and nested/conditional surfaces found | Real source paths | Inventory status / evidence |
 |---|---|---|---|
-| Social Home and feed | Not inventoried | Not audited | None |
-| Posts, comments, share and composer flows | Not inventoried | Not audited | None |
-| Pages and all nested flows | Not inventoried | Not audited | None |
-| Profile and account switching | Not inventoried | Not audited | None |
-| Inbox and attachments | Not inventoried | Not audited | None |
-| Work/worker/contractor/team | Not inventoried | Not audited | None |
-| Finance/payment distribution | Not inventoried | Not audited | None |
-| Expense Manager | Not inventoried | Not audited | None |
-| Diary | Not inventoried | Not audited | None |
-| AI assistant and media flows | Not inventoried | Not audited | None |
-| Games/Marketplace/other routes | Not inventoried | Not audited | None |
-| Dropdowns, menus, dialogs, warnings | Not inventoried | Not audited | None |
-| Keyboard/focus/scroll behavior | Not inventoried | Not audited | None |
-| Android Back/navigation history | Not inventoried | Not audited | None |
-| Small-screen and short-height responsive checks | Not inventoried | Not audited | None |
+| App shell / auth entry | App shell; authenticated vs signed-out rendering; login and signup forms; persistent route restore; global navigation; invite menu; unread badges; notification permission prompt; install prompt | `src/app/App.tsx`, `src/app/Router.tsx`, `src/app/components/GlobalModuleMenu.tsx`, `src/app/components/InstallPrompt.tsx`, `src/features/auth/components/LoginForm.tsx`, `src/features/auth/components/SignupForm.tsx`, `src/features/auth/api/signIn.ts`, `src/features/auth/api/signUp.ts` | Inventoried from source; not manually audited |
+| Social Home `/` | Home feed; Pages shortcut; post composer; notification deep-link focus to post/comment; shared-Page prefilled composer; post cards and conditional comment threads | `src/app/pages/HomePage.tsx`, `src/features/posts/components/CreatePostForm.tsx`, `src/features/posts/components/PostFeed.tsx`, `src/features/posts/api/createPost.ts`, `src/features/posts/api/postInteractions.ts` | Inventoried; hidden states require execution |
+| Posts / composer (Home child flow) | Text, image/video/file selection; preview/removal; location request and permission error; tag prompt after successful publish; friend/everyone tag picker; tag loading/error/submit; publish failure/success; edit/delete/privacy/share/comment/reply/reaction flows surfaced by feed | `src/features/posts/components/CreatePostForm.tsx`, `src/features/posts/components/PostFeed.tsx`, `src/features/posts/api/createPost.ts`, `src/features/posts/api/updatePost.ts`, `src/features/posts/api/deletePost.ts`, `src/features/posts/api/updatePostPrivacy.ts`, `src/features/posts/api/postInteractions.ts` | Inventoried; exact menu state matrix not yet exercised |
+| Pages discovery `/pages` | My Pages and Explore Pages; search; compact Create a Page trigger; conditional create form; category listbox; cancel; duplicate-name and missing-migration errors; loading, retry, empty and success states | `src/app/pages/PagesModulePage.tsx` | Inventoried; Pages already implemented in merged PR #285 |
+| Page profile `/pages/:pageKey` | Posts / Showcase / Reviews / About tabs; profile/cover photo viewing and owner edit/upload; post and Showcase create/edit; content privacy dropdown (Public / Only Followers / Only Me); remove confirmation; followers list; Page sharing dropdown, copy link, Social Home and Inbox handoff; permission/empty/error states | `src/app/pages/PageProfilePage.tsx`, `src/app/pages/InboxPage.tsx`, `src/app/pages/HomePage.tsx`, `src/app/pages/WorkSocialUpdatesPage.tsx` | Inventoried; not rebuilding; role and migration-dependent states need manual verification |
+| Page settings `/pages/:pageKey/settings` | Owner-only settings; profile metadata editing; reviews/comments options; publishing-role controls; custom light listbox; member/role listing and save/error states | `src/app/pages/PageSettingsPage.tsx` | Inventoried; not manually audited |
+| Marketplace `/marketplace` | Browse / Mine / Applications views; category and filter dropdowns; listing detail/actions; create/edit listing; listing media gallery/lightbox; status changes; response/application flows; availability confirmation; loading/empty/error states | `src/features/marketplace/pages/MarketplacePage.tsx`, `src/features/marketplace/api/marketplace.ts` | Inventoried; child flows need execution |
+| Friends `/friends` | People discovery/search; follow/friend request states; accept/reject; profile navigation; loading/empty/error | `src/app/pages/FriendsPage.tsx` | Inventoried |
+| Notifications `/notifications` | Activity list; mark/read navigation to post/comment; follow/message/team/Marketplace notification destinations; unread state | `src/app/pages/NotificationsPage.tsx`, `src/app/Router.tsx` | Inventoried |
+| Own profile `/profile`; public profile `/profile/:id` | Profile panel; edit profile fields; avatar upload; date picker; owner-only controls vs viewer mode; sign-out entry | `src/app/pages/ProfilePage.tsx`, `src/features/profile/components/ProfilePanel.tsx`, `src/features/profile/components/AvatarUploader.tsx`, `src/features/profile/components/ModernDatePicker.tsx` | Inventoried; form and upload states need manual audit |
+| Profile settings `/profile/settings` | Online-status privacy toggle; loading/save/error/success | `src/app/pages/SettingsPage.tsx` | Inventoried |
+| Blocked users `/blocked-users` | Blocked-user list; unblock action; loading/empty/error | `src/app/pages/BlockedUsersPage.tsx` | Inventoried |
+| Inbox `/inbox`, legacy `/chat` | Chat list and conversation view; direct/group conversations; search; new group flow; group menu; message text composer; reply/edit/delete; long-press/context actions; emoji picker; reactions; image/video/file attachment; audio recording and playback; media lightbox; Page link preview and multi-recipient Page share selection (2–5 cap); unread/read states; responsive list/detail mode | `src/app/pages/ChatExperiencePage.tsx`, `src/app/pages/InboxPage.tsx`, `src/app/components/InboxGroupMaker.tsx`, `src/app/components/InboxGroupMenu.tsx`, `src/app/components/StableInboxCallControls.tsx` | Inventoried; long-press, upload, recording, Back and responsive behavior not device-verified |
+| Inbox Updates tab `/inbox?tab=updates` | 24-hour Updates list/viewer; create text/image/video update; upload progress/error; expiry; views list; delete confirmation; shared-Page prefill and Page-link open | `src/app/pages/ChatExperiencePage.tsx`, `src/app/pages/WorkSocialUpdatesPage.tsx` | Inventoried |
+| Inbox Calls tab `/inbox?tab=calls` | Calls screen; call permission/connection states; active call controls and speaker enhancement | `src/app/pages/ChatExperiencePage.tsx`, `src/app/pages/WorkSocialCallsPage.tsx`, `src/app/components/StableInboxCallControls.tsx`, `src/app/components/CallSpeakerEnhancer.tsx`, `src/app/services/callPush.ts` | Inventoried; real-device call verification pending |
+| Inbox AI Chat tab `/inbox?tab=ai-chat` | AI conversation history; message composer; online response; pending action confirmation/cancel; microphone speech recognition; speech playback; processing/listening/speaking/error states; account-mode isolation | `src/app/pages/ChatExperiencePage.tsx`, `src/features/ai/components/WorkSocialAiAssistantWithMode.tsx`, `src/features/ai/components/WorkSocialAiAssistant.tsx`, `src/features/ai/api/workSocialAi.ts` | Inventoried; optional AI photo-upload flow is not identified in current assistant source |
+| Worker base `/work`, `/work/dashboard` | Worker identity/profile resolution; worker overview or salary overview/dashboard depending on worker type; loading/error boundary | `src/app/Router.tsx`, `src/features/worker/pages/WorkerWorkHousePage.tsx`, `src/features/worker/pages/WorkerOverviewPage.tsx`, `src/features/worker/pages/SalaryOverviewPage.tsx`, `src/features/worker/pages/SalaryDashboardPage.tsx` | Inventoried; role variants need separate audit |
+| Worker work house / personal work | Work House dashboard; work entry list/details; new/edit entry modal; size multi-select/custom size; quantity/rate/total calculation; optional photo attachments; upload progress/retry/error; work history; dashboard card customization | `src/features/worker/components/WorkerWorkHouse.tsx`, `src/features/worker/components/WorkerNewWorkEntryModal.tsx`, `src/features/worker/components/WorkerWorkEntryList.tsx`, `src/features/worker/components/WorkerWorkEntryDetails.tsx`, `src/features/worker/components/WorkerDashboardCustomize.tsx`, `src/shared/attachments/RecordPhotoAttachments.tsx` | Inventoried; keyboard and upload lifecycle not tested |
+| Worker history `/work/history` | Personal work history, period/filter/detail navigation | `src/features/worker/pages/WorkerWorkHistoryPage.tsx`, `src/features/worker/hooks/useWorkerWorkHistory.ts` | Inventoried |
+| Worker finance `/work/finance` | Contract worker finance vs salary finance branch; finance entries/details; salary finance and setup query path `?setup=1`; allowance and payment views | `src/features/worker/pages/WorkerFinancePage.tsx`, `src/features/worker/components/WorkerFinance.tsx`, `src/features/worker/pages/SalaryFinancePage.tsx`, `src/features/worker/pages/SalarySetupPage.tsx` | Inventoried; financial semantics explicitly out of scope |
+| Worker settings `/work/settings`, `/work/settings/team-joining` | Worker settings and team-joining settings; profile/account mode controls | `src/features/worker/pages/WorkerSettingsPage.tsx`, `src/features/worker/components/WorkerSettings.tsx`, `src/features/account/components/AccountModeSwitchCard.tsx` | Inventoried |
+| Worker trash `/work/trash` | Worker work/finance trash; per-record actions; restore; permanent remove; empty-all confirmation; loading/empty/error states | `src/features/worker/pages/WorkerWorkHousePage.tsx`, `src/features/worker/components/WorkerTrash.tsx` | Inventoried; destructive lifecycle not manually tested |
+| Worker diary `/work/diary` | Timeline/calendar; Gregorian and alternate calendar selection; note/to-do/idea/journal/anything/event forms; event date/time/timezone; reminder modes; attachment upload/remove/retry; detail/edit/delete confirmation; notification permission/subscription settings | `src/features/worker/pages/WorkerDiaryPage.tsx`, `src/features/worker/api/diary.ts`, `src/shared/attachments/RecordPhotoAttachments.tsx` | Inventoried; all form variants and keyboard states need audit |
+| Worker teams `/work/team-work`, `/work/team-work/:teamNumber` | Team list; team dashboard/work view; team overview/settings routes; team work entry details/edit; team finance; member/team state; route-specific dashboard fallback boundary | `src/features/worker/pages/WorkerWorkHousePage.tsx`, `src/features/worker/pages/WorkerTeamWorkPage.tsx`, `src/features/worker/pages/WorkerTeamDashboardPage.tsx`, `src/features/worker/pages/WorkerTeamDashboardWorkPageV2.tsx`, `src/features/worker/pages/WorkerTeamFinancePage.tsx`, `src/features/worker/pages/WorkerTeamWorkPage.tsx` | Inventoried; source contains multiple team screen variants |
+| Contractor account `/work/contractor` | Contractor setup/edit form; commission-based choice; work type and worker/team selectors; business name; settings; account-mode switch; contractor dashboard/overview/finance/trash; query-driven team detail/dashboard/work/settings/finance screens | `src/features/contractor/pages/ContractorAccountPage.tsx`, `src/features/contractor/pages/ContractorDashboardPage.tsx`, `src/features/contractor/pages/ContractorOverviewPage.tsx`, `src/features/contractor/pages/ContractorFinancePage.tsx`, `src/features/contractor/components/ContractorPersonalDashboard.tsx` | Inventoried; query-state routes are not distinct pathname routes |
+| Contractor teams | Create Team workflow; team list menu; team detail; add/search/invite workers; members/pending invitations; remove-member confirmation; team settings; delete-team confirmation | `src/features/contractor/components/ContractorCreateTeamWorkflow.tsx`, `src/features/contractor/components/ContractorTeamListMenu.tsx`, `src/features/contractor/pages/ContractorTeamDetailPage.tsx`, `src/features/contractor/pages/ContractorTeamPage.tsx`, `src/features/contractor/components/ContractorAddMembersWorkflow.tsx`, `src/features/contractor/pages/ContractorTeamSettingsPage.tsx`, `src/features/contractor/components/ContractorDeleteTeamButton.tsx` | Inventoried; DOM-wired triggers and confirmation flows need device audit |
+| Contractor team work / trash | New/edit entry; worker selection; work report form; original-version detail; period history; contractor trash; overflow action menu; restore; permanent removal confirmation; worker dispute details | `src/features/contractor/pages/ContractorTeamPage.tsx`, `src/features/contractor/components/ContractorNewEntryModal.tsx`, `src/features/contractor/components/ContractorEntryEditModal.tsx`, `src/features/contractor/components/ContractorTeamTrash.tsx` | Inventoried; financial side effects and role access need audit, no logic change authorized |
+| Contractor finance / payment distribution | Finance overview; team finance; Team Payment Distribution; add company receipt form; pay team member form; member picker; payment/receipt histories; card detail/pagination; loading/schema error states | `src/features/contractor/pages/ContractorFinancePage.tsx`, `src/features/contractor/pages/ContractorTeamFinancePage.tsx`, `src/features/contractor/pages/TeamPaymentDistributionPanel.tsx` | Inventoried; DB function/migration readiness must be checked separately; no DB change |
+| Expense Manager `/expense-manager` | Overview; transactions; accounts; categories; budgets; reports; activity; settings; navigation; filters and account/category selectors | `src/features/expense-manager/pages/ExpenseManagerPage.tsx`, `src/features/expense-manager/components/ExpenseManagerNavigation.tsx`, `src/features/expense-manager/pages/ExpenseActivityPage.tsx`, `src/features/expense-manager/pages/ExpenseTransactionsPage.tsx`, `src/features/expense-manager/pages/ExpenseAccountsPage.tsx`, `src/features/expense-manager/pages/ExpenseCategoriesPage.tsx`, `src/features/expense-manager/pages/ExpenseBudgetsPage.tsx`, `src/features/expense-manager/pages/ExpenseReportsPage.tsx`, `src/features/expense-manager/pages/ExpenseManagerSettingsPage.tsx` | Inventoried; subforms and nested selectors need full audit |
+| Expense transaction form | Expense/income/transfer type; amount; category/subcategory/account selectors; transfer from/to account; date; note; photo attachments; nested create account/category; validation and delete/detail confirmation | `src/features/expense-manager/components/ExpenseTransactionEntry.tsx`, `src/features/expense-manager/pages/ExpenseTransactionsPage.tsx`, `src/shared/attachments/RecordPhotoAttachments.tsx` | Inventoried; keyboard and validation paths not tested |
+| Salary setup | Salary type/cycle; currency; overtime multiplier; bonus policy; allowances add/edit/remove; custom modal pickers; validation and save/error | `src/features/worker/pages/SalarySetupPage.tsx`, `src/features/worker/components/SalaryAllowanceSection.tsx`, `src/features/worker/api/salary.ts`, `src/features/worker/api/salaryAllowances.ts` | Inventoried; keyboard and date paths pending |
+| Salary dashboard | Month navigation; attendance status/date entry; overtime date/hours; allowance view; dashboard customize/reorder/hide/reset; save/error feedback | `src/features/worker/pages/SalaryDashboardPage.tsx`, `src/features/worker/components/WorkerDashboardCustomize.tsx` | Inventoried |
+| Other global surfaces | Realtime presence labels; notification sound/browser permission; PWA install prompt; call push/speaker controls; global AI floating launcher (separate from embedded AI tab) | `src/features/presence/OnlineStatusLabel.tsx`, `src/features/presence/useOnlinePresence.ts`, `src/app/services/notificationAudio.ts`, `src/app/components/InstallPrompt.tsx`, `src/app/components/StableInboxCallControls.tsx`, `src/app/components/CallSpeakerEnhancer.tsx`, `src/features/ai/components/MovableAiLauncher.tsx` | Inventoried; permission/device states not tested |
 
-Do not change any row to Verified without the evidence required by `docs/FULL_UI_COVERAGE.md`.
+### Route dispatch and navigation evidence
 
-## Existing repository documentation boundary
-- `README.md` contains the public Phase 1 architecture and product baseline; read it before architecture/deployment changes.
-- `PRIVATE_DOCUMENTATION.md` points to `rasheed113/work-social-private` for private product strategy/roadmaps. Do not copy those private materials into this public repository.
-- Existing feature blueprints in `docs/` remain authoritative for their specific domains. Do not overwrite or casually consolidate them.
+- Top-level pathname dispatch is in `src/app/Router.tsx`: `/`, `/pages`, `/pages/:pageKey`, `/pages/:pageKey/settings`, `/marketplace`, `/expense-manager/*`, `/friends`, `/notifications`, `/profile`, `/profile/settings`, `/profile/:id`, `/inbox`, legacy `/chat`, `/blocked-users`, and `/work/*`.
+- Chat subviews are query-selected inside `src/app/pages/ChatExperiencePage.tsx`: Chats, Updates, Calls and AI Chat.
+- Contractor views are selected by query parameters inside `src/features/contractor/pages/ContractorAccountPage.tsx`, not separate router route IDs.
+- Worker team and diary views are dispatched by pathname in `src/features/worker/pages/WorkerWorkHousePage.tsx`.
+- Route persistence/history and overlay Back behavior are implemented in `src/app/routePersistence.ts`, `src/app/navigationHistory.ts`, and `src/app/Router.tsx`.
+- No Games route/page source was found in the latest-main router/source tree inspected for this inventory. PR #282 remains a separate unmerged draft and is not counted as implemented UI on main.
+
+### Shared interaction, overlay, upload and keyboard source map
+
+| Interaction family | Source files / observed entry points | Status |
+|---|---|---|
+| Global menus / account switch / sign-out | `src/app/components/GlobalModuleMenu.tsx`, `src/features/account/accountSessionRegistry.ts`, `src/features/account/accountModePersistence.ts`, `src/features/auth/api/signOut.ts` | Inventoried; session-switch success/failure needs exercise |
+| Route history / overlay Back | `src/app/navigationHistory.ts`, `src/app/routePersistence.ts`; overlay consumers include Inbox, worker entry, diary, expense transaction, contractor team and Pages | Source located; Android Back not verified |
+| Shared photo attachments | `src/shared/attachments/RecordPhotoAttachments.tsx`, `src/shared/attachments/recordAttachments.ts`, `src/shared/attachments/RecordPhotoThumbnail.tsx` | Camera/gallery, file type/size/count, preview, remove and retry surfaces inventoried |
+| Social media picker | `src/features/posts/components/CreatePostForm.tsx` | Image/video/file selection, location, tags and publish states inventoried |
+| Inbox media/voice | `src/app/pages/InboxPage.tsx` | File input, media recorder, playback, reaction picker, lightbox and context actions inventoried |
+| Updates media | `src/app/pages/WorkSocialUpdatesPage.tsx` | Single media selection, progress, expiry and delete confirmation inventoried |
+| Work entry uploads | `src/features/worker/components/WorkerNewWorkEntryModal.tsx`, `src/features/contractor/components/ContractorNewEntryModal.tsx`, `src/features/contractor/components/ContractorEntryEditModal.tsx` | Upload flow identified; not executed |
+| Diary/expense uploads | `src/features/worker/pages/WorkerDiaryPage.tsx`, `src/features/expense-manager/components/ExpenseTransactionEntry.tsx` | Upload flow identified; not executed |
+| Custom dropdowns / pickers | Pages category/visibility/settings controls; Marketplace dropdown; Salary PremiumPicker; Expense selectors; diary calendar; work size picker | Individual source components inventoried; viewport/keyboard overlap not tested |
+| Dialogs / confirmations / action menus | Inbox message actions; Pages content removal; Contractor member/team/work/trash actions; Worker Trash; Expense transaction detail/delete; Salary pickers/customization | Source components inventoried; dismissal and destructive confirmation not tested |
+
+## Mandatory verification matrix — still pending
+
+The source inventory does **not** establish that these behaviors work. They remain pending for each applicable surface:
+- Initial/open/expanded/selected/dismissed states; outside click, Escape, close button and Android Back.
+- Form required/invalid states; first/middle/last field focus; native keyboard open/close; manual scroll reachability of Save/Update/Publish/Cancel/Close; no sticky action bar and no aggressive auto-scroll.
+- Dropdown/dialog/picker positioning with keyboard and short-height viewport; focus restoration; no clipping/overflow.
+- Upload permissions, file validation, preview/remove/retry, real progress, success and failure.
+- Loading, empty, permission-denied, migration/schema error, success and retry states.
+- Destructive confirmation target, cancellation, duplicate-submit prevention and persisted result.
+- 360px and 390px CSS widths, short-height viewport, wider mobile/tablet, safe areas and horizontal overflow.
+- Android Back: keyboard closes first, then overlay, then correct prior route; no duplicate history entries.
+- Automated test coverage mapping and real-device evidence.
 
 ## Task log
-### Documentation foundation — in progress
-- Goal: add permanent agent instructions, 2026 UI standards, full UI coverage rules, progress handoff, and release gates.
-- Branch: `docs/work-social-engineering-constitution`
-- Base SHA: `6515423ac6fab70470a4abea9131a74ffb60c2a4`
-- Changed files: pending PR creation.
-- Tests/build: not run; documentation-only changes.
-- Manual device verification: not applicable to documentation.
-- Merge/deploy: not authorized and not performed.
 
-## Next exact action after this PR
-1. Reconcile current `main` and the merged documentation PR SHA.
-2. Generate a source-derived route/component/interaction inventory from the actual codebase.
-3. Populate audit rows with real file paths and trigger paths; do not infer missing features.
-4. Start with one user-approved module and audit every parent screen plus hidden states, keyboard behavior, and Android Back.
-5. Update this ledger with verified evidence after each task.
+### Documentation foundation — completed / merged
+- PR: #286, merged 2026-12-20.
+- Merge commit / current main at Phase 2 start: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405`.
+- Added: `AGENTS.md`, `docs/UI_DESIGN_SYSTEM.md`, `docs/FULL_UI_COVERAGE.md`, `docs/PROJECT_PROGRESS.md`, `docs/RELEASE_GATES.md`.
+- Documentation PR merge verified from GitHub. No app code or production migration changed by PR #286.
+
+### Phase 2 — source-derived UI inventory
+- Date: 2026-12-20.
+- Task: record actual latest-main routes, screen components, conditional flows, forms, menus, dialogs, upload entry points and verification gaps.
+- Base main SHA: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405`.
+- Branch: `docs/phase-2-source-ui-inventory`.
+- Draft PR: #287 — https://github.com/rasheed113/work-social/pull/287 (open, not merged).
+- Changed file: `docs/PROJECT_PROGRESS.md` only.
+- Source inspected: `src/app/Router.tsx`, `src/app/App.tsx`, global navigation, Home/Profile/Settings/Inbox/Chat/Pages/Updates/Notifications/Friends/Blocked Users/Calls pages, worker/contractor/expense-manager/marketplace/auth/AI page and component entry points, shared photo attachments, and recursive source tree at the base SHA.
+- Verified: PR #286 merged; PR #285 merged; #283/#284 diverged and not reused; #282 separate Games draft; no Games route found on latest main source inventory.
+- Implementation status: no UI implementation performed; no Pages rebuild.
+- Tests/build: not run; documentation-only inventory change.
+- CI: pending for this Draft PR; no CI pass claimed.
+- Manual device/viewport checks: not run; all interaction matrix items remain pending.
+- Database/auth/RLS/business logic: unchanged. No migration applied. No merge/deploy.
+- Known limitation: this is a source-derived inventory, not a runtime completeness guarantee. Nested UI can be conditionally mounted and must be exercised during module-by-module audit.
+- Next exact action: select one module for runtime UI audit; follow its triggers through success, cancel, error, keyboard and Android Back before marking any row Verified.
 
 ## Handoff update template
+
 Append a dated entry for each substantial task:
 - Date:
 - Task:
