@@ -99,7 +99,7 @@ export function FriendsPage() {
     if (!section) return;
     const top = section.getBoundingClientRect().top;
     setResultsAvailableHeight(Math.max(112, Math.floor(visibleViewportHeight - Math.max(0, top) - 12)));
-  }, [searchFocused, visibleViewportHeight, filtered.length, requests.length]);
+  }, [searchFocused, visibleViewportHeight, profiles.length, search, requests.length]);
 
   const presence = useOnlinePresence(me, profiles.map((profile) => profile.id));
   const filtered = useMemo(() => { const q = search.trim().toLowerCase(); return q ? profiles.filter((p) => `${p.display_name ?? ''}`.toLowerCase().includes(q)) : profiles; }, [profiles, search]);
