@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import '../../work-dashboards-light-glass-2027.css';
 import { createPortal } from 'react-dom';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
