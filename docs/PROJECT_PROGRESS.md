@@ -256,3 +256,13 @@ Append a dated entry for each substantial task:
 - Profile scope is now visually styled, but its edit, upload, privacy, picker, public-view and owner-only interaction audit remains pending.
 - PR #288 remains Draft, open, unmerged and undeployed. No auth, database, RLS, schema, finance calculation or production data changes. No merge/deploy.
 - Next exact action: inspect current-head Actions/Cloudflare checks, fix any build failures, then complete runtime verification and continue the remaining modules in this same PR.
+
+
+### Expanded Home Posts + full Marketplace interaction surfaces — 2026-12-20
+- User clarified that Home modernization must cover the complete feed experience, not only the Create a post shortcut; Marketplace modernization must cover more than the Create a post/listing entry.
+- `src/features/posts/components/PostFeed.tsx`: added a scoped Light Glass 2027 visual layer for post feed cards, author headers, post audience/actions menus, post reaction picker, comment/reply threads, comment reaction picker, comment composer, report reason selector, tag-people dialogs, report dialog and delete confirmation. Existing reactions, counts, comment/reply mutations, privacy updates, hide/report/tag actions, media viewing and navigation handlers were not rewritten.
+- `src/features/posts/components/CreatePostForm.tsx`: modernized the compact composer and full-screen composer, attachment previews/remove controls, media/file/location actions, tag prompt and tag selection dialog. Existing upload/create/tag APIs and confirmation flow were not rewritten.
+- `src/features/marketplace/pages/MarketplacePage.tsx`: extended the glass styling to listing details/actions, composer/edit form, form controls, category selectors, dropdown menus, photo gallery/thumbnails, photo viewer, and status/manage dialogs. Existing listing APIs, upload, status and inquiry/application handlers were not rewritten.
+- These are scoped presentation changes only; no Supabase schema, RLS, RPC, database migration, storage contract, post privacy policy, or Marketplace business logic change is intended.
+- Verification: source files were fetched and inspected before editing; changes are committed to the PR branch. Latest-head CI/build and runtime checks are pending. No claim of a successful current-head build, browser screenshot, Android interaction or 360px/390px visual test is made.
+- Scope now explicitly includes the entire visible and conditional Home Posts and Marketplace interaction journeys, not only top-level entry cards.
