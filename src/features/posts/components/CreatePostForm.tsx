@@ -5,12 +5,14 @@ import { supabase } from '../../../lib/supabase/client';
 interface CreatePostFormProps { profileId: string; onCreated?: () => void; initialContent?: string; fullScreen?: boolean; onExit?: () => void; }
 type SelectedFile = PostAttachmentInput & { preview: string };
 type TagProfile = { id: string; display_name: string | null; avatar_url: string | null };
+type AuthorProfile = { display_name: string | null; username: string | null; avatar_url: string | null };
 
 const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden', padding: 14, border: '1px solid #E5E7EB', borderRadius: 18, background: '#FFFFFF', boxShadow: '0 3px 14px rgba(17,24,39,.045)' };
 const actionStyle: React.CSSProperties = { minHeight: 42, padding: '0 12px', border: '1px solid #E5E7EB', borderRadius: 12, background: '#FFFFFF', color: '#374151', fontWeight: 700, fontSize: 12, cursor: 'pointer' };
 
 export function CreatePostForm({ profileId, onCreated, initialContent = '', fullScreen = false, onExit }: CreatePostFormProps) {
   const [content, setContent] = useState('');
+  const [authorProfile, setAuthorProfile] = useState<AuthorProfile | null>(null);
   const [isComposerOpen, setIsComposerOpen] = useState(true);
   const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([]);
   const [location, setLocation] = useState<PostLocationInput | null>(null);
@@ -32,6 +34,13 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
   const selectedFilesRef = useRef<SelectedFile[]>([]);
 
   useEffect(() => { selectedFilesRef.current = selectedFiles; }, [selectedFiles]);
+  useEffect(() => {
+    let active = true;
+    void supabase.from('profiles').select('display_name, username, avatar_url').eq('id', profileId).maybeSingle().then(({ data }) => {
+      if (active && data) setAuthorProfile(data as AuthorProfile);
+    });
+    return () => { active = false; };
+  }, [profileId]);
   useEffect(() => () => selectedFilesRef.current.forEach((item) => URL.revokeObjectURL(item.preview)), []);
   useEffect(() => { if (initialContent) { setContent(initialContent); setIsComposerOpen(true); } }, [initialContent]);
 
@@ -128,7 +137,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
       .ws-create-post-close{width:42px;height:42px;display:grid;place-items:center;border:1px solid #E5E7EB;border-radius:13px;background:#FFFFFF;color:#475569;font-size:22px;cursor:pointer}\
       .ws-create-post-body{padding:clamp(18px,3.5vw,32px)}\
       .ws-create-post-author{display:flex;align-items:center;gap:11px;margin-bottom:20px;padding:13px 15px;border:1px solid #E8EDF5;border-radius:16px;background:#F8FAFC}\
-      .ws-create-post-author-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#DBEAFE;color:#1D4ED8;font-size:17px;font-weight:850}\
+       .ws-create-post-author-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;overflow:hidden;border-radius:50%;background:#DBEAFE;color:#1D4ED8;font-size:16px;font-weight:850}.ws-create-post-author-icon img{width:100%;height:100%;object-fit:cover}\
       .ws-create-post-audience{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 9px;border:1px solid #DBEAFE;border-radius:999px;background:#EFF6FF;color:#1D4ED8;font-size:11px;font-weight:750}\
       .ws-create-post-screen textarea{min-height:190px!important;padding:18px!important;border:1px solid #E2E8F0!important;border-radius:17px!important;background:#FFFFFF!important;font-size:16px!important;line-height:1.65!important;resize:vertical}\
       .ws-create-post-screen textarea:focus{outline:3px solid rgba(37,99,235,.12)!important;border-color:#93C5FD!important}\
@@ -141,7 +150,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
       @media(max-width:560px){.ws-create-post-screen{min-height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}.ws-create-post-top{padding:14px 16px}.ws-create-post-body{padding:20px 16px calc(26px + env(safe-area-inset-bottom))}.ws-create-post-screen textarea{min-height:210px!important}.ws-create-post-publish{flex-wrap:wrap}.ws-create-post-publish button{flex:1 1 120px}}\
       @media(min-width:561px){.ws-create-post-screen{margin-top:clamp(22px,5vh,56px)!important;margin-bottom:32px!important}}\
     `}</style>}
-    {fullScreen && <><div className="ws-create-post-top"><div className="ws-create-post-brand"><span className="ws-create-post-mark" aria-hidden="true">＋</span><div><p className="ws-create-post-eyebrow">WORK SOCIAL · NEW UPDATE</p><h1 className="ws-create-post-title">Create a post</h1></div></div><button type="button" className="ws-create-post-close" onClick={() => onExit?.()} disabled={saving} aria-label="Close and return Home">×</button></div><div className="ws-create-post-author"><span className="ws-create-post-author-icon" aria-hidden="true">✦</span><div><strong style={{display:'block',fontSize:13,color:'#0F172A'}}>Your community</strong><span className="ws-create-post-audience">● Public feed</span></div></div></>}
+    {fullScreen && <><div className="ws-create-post-top"><div className="ws-create-post-brand"><span className="ws-create-post-mark" aria-hidden="true">＋</span><div><p className="ws-create-post-eyebrow">WORK SOCIAL · NEW UPDATE</p><h1 className="ws-create-post-title">Create a post</h1></div></div><button type="button" className="ws-create-post-close" onClick={() => onExit?.()} disabled={saving} aria-label="Close and return Home">×</button></div><div className="ws-create-post-author"><span className="ws-create-post-author-icon" aria-hidden="true">{authorProfile?.avatar_url ? <img src={authorProfile.avatar_url} alt="" /> : (authorProfile?.display_name ?? authorProfile?.username ?? 'U').slice(0, 1).toUpperCase()}</span><div><strong style={{display:'block',fontSize:13,color:'#0F172A'}}>{authorProfile?.display_name ?? authorProfile?.username ?? 'Your profile'}</strong><span className="ws-create-post-audience">● Public feed</span></div></div></>}
     <div className={fullScreen ? 'ws-create-post-body' : undefined}>
     {!fullScreen && !isComposerOpen ? <button
       type="button"
