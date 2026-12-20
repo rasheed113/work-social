@@ -75,7 +75,9 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     setProfileLocation(result.data.location ?? '');
     setProfileWhatsapp(result.data.whatsapp ?? '');
     setProfileRate(result.data.rate === null ? '' : String(result.data.rate));
-    setSettings({ ...defaults, ...(result.data.settings as Partial<PageSettings> | null) });
+    const loadedSettings = { ...defaults, ...(result.data.settings as Partial<PageSettings> | null) };
+    delete loadedSettings.post_approval;
+    setSettings(loadedSettings);
     const memberResult = await supabase.from('page_members').select('id,user_id,role').eq('page_id', result.data.id).order('created_at', { ascending: true });
     if (memberResult.error) setError('Could not load Page roles. Please try again.');
     else {
