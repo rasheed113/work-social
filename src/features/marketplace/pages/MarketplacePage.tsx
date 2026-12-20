@@ -255,6 +255,33 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       .ws-marketplace-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ws-marketplace-dropdown{position:relative;min-width:0}.ws-marketplace-dropdown-menu{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:20;max-height:220px;overflow-y:auto;border:1px solid #D1D5DB;border-radius:10px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.16)}
       @media(max-width:820px){.ws-marketplace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       @media(max-width:560px){.ws-marketplace-grid{grid-template-columns:1fr}.ws-marketplace-image{height:210px}.ws-marketplace-form-grid{grid-template-columns:1fr}.ws-marketplace-dialog{padding:14px}.ws-marketplace-dialog--composer{width:100%;height:min(86dvh,900px);max-height:86dvh;padding:0;border-radius:16px 16px 12px 12px}.ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding:14px 14px 10px}.ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding:4px 14px 12px}.ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}.ws-marketplace-header{align-items:flex-start!important;flex-direction:column}}
+      /* Full Light Glass 2027 treatment for Marketplace's nested and conditional surfaces */
+      .ws-marketplace .ws-marketplace-card{border:1px solid rgba(148,183,220,.32)!important;border-radius:19px!important;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(245,250,255,.91))!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 9px 24px rgba(31,76,128,.075),inset 0 1px 0 #fff!important}
+      .ws-marketplace .ws-marketplace-card>div:not(.ws-marketplace-gallery){background:transparent}
+      .ws-marketplace .ws-marketplace-card button:not(.ws-marketplace-gallery-arrow):not(.ws-marketplace-gallery-open):not(.ws-marketplace-viewer-zone){transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent}
+      .ws-marketplace .ws-marketplace-card button:active{transform:scale(.975)}
+      .ws-marketplace-dialog{border:1px solid rgba(148,183,220,.40)!important;border-radius:22px!important;background:linear-gradient(150deg,rgba(255,255,255,.99),rgba(242,249,255,.97) 68%,rgba(236,254,255,.94))!important;box-shadow:0 24px 64px rgba(15,35,65,.22),inset 0 1px 0 #fff!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      .ws-marketplace-modal{background:rgba(17,32,54,.38)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+      .ws-marketplace-dialog-header{border-bottom-color:rgba(148,183,220,.25)!important;background:linear-gradient(120deg,rgba(255,255,255,.96),rgba(239,248,255,.92))!important}
+      .ws-marketplace-dialog-body{background:transparent!important}
+      .ws-marketplace-dialog-footer{border-top-color:rgba(148,183,220,.28)!important;background:rgba(248,251,255,.94)!important;box-shadow:0 -5px 18px rgba(37,99,235,.045)!important}
+      .ws-marketplace-dialog input:not([type=file]),.ws-marketplace-dialog textarea,.ws-marketplace-dialog select,.ws-marketplace-dropdown>button{border:1px solid rgba(148,183,220,.42)!important;border-radius:12px!important;background:rgba(255,255,255,.92)!important;color:#111827!important;box-shadow:inset 0 1px 2px rgba(15,23,42,.025),0 4px 12px rgba(37,99,235,.035)!important}
+      .ws-marketplace-dialog input:focus,.ws-marketplace-dialog textarea:focus,.ws-marketplace-dialog select:focus,.ws-marketplace-dropdown>button:focus{outline:3px solid rgba(37,99,235,.12)!important;border-color:#93C5FD!important}
+      .ws-marketplace-dropdown-menu{border:1px solid rgba(148,183,220,.42)!important;border-radius:14px!important;background:linear-gradient(145deg,#fff,#F1F8FF)!important;box-shadow:0 16px 34px rgba(37,99,235,.14)!important;backdrop-filter:blur(16px)}
+      .ws-marketplace-dropdown-menu button{border-radius:9px!important}
+      .ws-marketplace-dropdown-menu button[aria-selected=true],.ws-marketplace-dropdown-menu button:hover{background:#EFF6FF!important;color:#1D4ED8!important}
+      .ws-marketplace-cat{border-color:rgba(148,183,220,.38)!important;background:linear-gradient(145deg,#fff,#F3F8FF)!important;box-shadow:0 3px 9px rgba(37,99,235,.035)!important}
+      .ws-marketplace-cat[aria-pressed=true]{border-color:rgba(37,99,235,.28)!important;background:linear-gradient(120deg,#EFF6FF,#ECFEFF)!important;box-shadow:0 4px 12px rgba(37,99,235,.08)!important}
+      .ws-marketplace-gallery,.ws-marketplace-thumbnails{background:linear-gradient(145deg,#F7FAFF,#EFF8FF)!important}
+      .ws-marketplace-thumbnails button{border-color:rgba(148,183,220,.40)!important;border-radius:9px!important}
+      .ws-marketplace-thumbnails button.is-active{border-color:#2563EB!important;box-shadow:0 0 0 2px rgba(0,229,255,.14)!important}
+      .ws-marketplace-photo-viewer{background:rgba(8,18,34,.94)!important}
+      .ws-marketplace-viewer-dots{border-color:rgba(255,255,255,.20)!important;background:rgba(255,255,255,.12)!important}
+      .ws-marketplace-dialog button{-webkit-tap-highlight-color:transparent}
+      .ws-marketplace-dialog button:active{transform:scale(.975)}
+      .ws-marketplace-dialog button:disabled{filter:saturate(.65)}
+      @media(prefers-reduced-motion:reduce){.ws-marketplace .ws-marketplace-card,.ws-marketplace .ws-marketplace-card button,.ws-marketplace-dialog button{transition:none!important}}
+
     `}</style>
     <header className="ws-marketplace-header" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '17px 18px', marginBottom: 13 }}>
       <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>Marketplace</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>Jobs, machinery, products, rentals and business opportunities.</p></div>
