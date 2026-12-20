@@ -165,10 +165,11 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-profile-cover{position:relative;height:190px;margin-top:12px;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,#DBEAFE,#EFF6FF 55%,#E5E7EB)}
       .ws-photo-frame{position:relative;width:100%;height:100%;padding:0;border:0;background:transparent;display:block;cursor:zoom-in}
       .ws-photo-frame img{width:100%;height:100%;object-fit:cover;display:block}
-      .ws-photo-edit{position:absolute;right:10px;bottom:10px;width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.85);border-radius:13px;background:rgba(17,24,39,.78);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.2);cursor:pointer;z-index:2}
-      .ws-photo-edit svg{width:19px;height:19px}
+      .ws-photo-edit{position:absolute;right:8px;bottom:8px;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:transparent;color:#fff;box-shadow:none;cursor:pointer;z-index:2}
+      .ws-photo-edit svg{width:20px;height:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
       .ws-profile-avatar{position:relative;padding:0;cursor:zoom-in}
-      .ws-profile-avatar .ws-photo-edit{right:2px;bottom:2px;width:34px;height:34px;border:3px solid #fff;border-radius:50%;background:#2563EB}
+      .ws-profile-avatar .ws-photo-edit{right:3px;bottom:3px;width:24px;height:24px;border:0;border-radius:0;background:transparent;color:#fff;box-shadow:none}
+      .ws-profile-avatar .ws-photo-edit svg{width:18px;height:18px}
       .ws-photo-viewer{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:22px;background:rgba(3,7,18,.94)}
       .ws-photo-viewer img{display:block;max-width:100%;max-height:calc(100dvh - 60px);object-fit:contain;border-radius:8px}
       .ws-photo-viewer-close{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
