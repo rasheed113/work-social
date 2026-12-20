@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { goBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 
@@ -38,6 +38,11 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [editCity, setEditCity] = useState('');
   const [editWhatsapp, setEditWhatsapp] = useState('');
   const [editRate, setEditRate] = useState('');
+  const [photoViewer, setPhotoViewer] = useState<{ kind: 'profile' | 'cover'; url: string } | null>(null);
+  const [photoBusy, setPhotoBusy] = useState<'profile' | 'cover' | null>(null);
+  const [photoMessage, setPhotoMessage] = useState('');
+  const profilePhotoInput = useRef<HTMLInputElement>(null);
+  const coverPhotoInput = useRef<HTMLInputElement>(null);
 
   const loadPage = async () => {
     setLoading(true);
@@ -127,6 +132,28 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     setSaving(false);
   };
 
+  const uploadPagePhoto = async (kind: 'profile' | 'cover', event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]; event.target.value = '';
+    if (!file || !page || !isOwner || photoBusy) return;
+    setPhotoMessage('');
+    if (!file.type.startsWith('image/')) { setPhotoMessage('Choose a valid image file.'); return; }
+    if (file.size > 10 * 1024 * 1024) { setPhotoMessage('Image must be 10 MB or smaller.'); return; }
+    setPhotoBusy(kind);
+    let uploadedPath = '';
+    try {
+      const extension = file.type === 'image/jpeg' ? 'jpg' : (file.type.split('/')[1] || 'jpg').replace(/[^a-z0-9]/gi, '');
+      uploadedPath = viewerId + '/pages/' + page.id + '/' + kind + '-' + crypto.randomUUID() + '.' + extension;
+      const { error: uploadError } = await supabase.storage.from('avatars').upload(uploadedPath, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from('avatars').getPublicUrl(uploadedPath);
+      const column = kind === 'profile' ? 'profile_photo_url' : 'cover_photo_url';
+      const { error: updateError } = await supabase.from('pages').update({ [column]: data.publicUrl }).eq('id', page.id).eq('owner_id', viewerId);
+      if (updateError) { await supabase.storage.from('avatars').remove([uploadedPath]); throw updateError; }
+      setPage(current => current ? { ...current, [column]: data.publicUrl } : current);
+      setPhotoMessage(kind === 'profile' ? 'Profile photo updated.' : 'Cover photo updated.');
+    } catch (error) { setPhotoMessage(error instanceof Error ? error.message : 'Photo upload failed. Please try again.'); }
+    finally { setPhotoBusy(null); }
+  };
   const whatsappHref = page?.whatsapp ? 'https://wa.me/' + page.whatsapp.replace(/\\D/g, '') : '';
 
   return <main className="ws-page-profile">
@@ -136,6 +163,16 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-profile-back{width:44px;height:44px;display:grid;place-items:center;border:1px solid #E5E7EB;border-radius:12px;background:#fff;color:#1D4ED8;font-size:23px;cursor:pointer}
       .ws-profile-back:hover{background:#F3F4F6}
       .ws-profile-cover{position:relative;height:190px;margin-top:12px;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,#DBEAFE,#EFF6FF 55%,#E5E7EB)}
+      .ws-photo-frame{position:relative;width:100%;height:100%;padding:0;border:0;background:transparent;display:block;cursor:zoom-in}
+      .ws-photo-frame img{width:100%;height:100%;object-fit:cover;display:block}
+      .ws-photo-edit{position:absolute;right:10px;bottom:10px;width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.85);border-radius:13px;background:rgba(17,24,39,.78);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.2);cursor:pointer;z-index:2}
+      .ws-photo-edit svg{width:19px;height:19px}
+      .ws-profile-avatar{position:relative;padding:0;cursor:zoom-in}
+      .ws-profile-avatar .ws-photo-edit{right:-2px;bottom:-2px;width:34px;height:34px;border:3px solid #fff;border-radius:50%;background:#2563EB}
+      .ws-photo-viewer{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:22px;background:rgba(3,7,18,.94)}
+      .ws-photo-viewer img{display:block;max-width:100%;max-height:calc(100dvh - 60px);object-fit:contain;border-radius:8px}
+      .ws-photo-viewer-close{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+      .ws-photo-feedback{margin:8px 4px;color:#1D4ED8;font-size:13px;font-weight:650}
       .ws-profile-cover img{width:100%;height:100%;object-fit:cover;display:block}
       .ws-profile-identity{position:relative;display:flex;align-items:flex-end;gap:13px;padding:0 14px;margin-top:-42px}
       .ws-profile-avatar{width:104px;height:104px;flex:0 0 104px;overflow:hidden;border:5px solid #fff;border-radius:50%;background:#EFF6FF;color:#1D4ED8;display:grid;place-items:center;font-size:38px;font-weight:800;box-shadow:0 2px 8px rgba(17,24,39,.12)}
@@ -166,11 +203,23 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     `}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
     {loading ? <p className="ws-profile-muted" role="status">Loading Page…</p> : !page ? <section className="ws-profile-panel" role="alert"><h2>Page not found</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
-      <div className="ws-profile-cover">{page.cover_photo_url && <img src={page.cover_photo_url} alt={page.name + ' cover'} />}</div>
+      <div className="ws-profile-cover">
+        {page.cover_photo_url ? <button className="ws-photo-frame" type="button" onClick={() => setPhotoViewer({ kind: 'cover', url: page.cover_photo_url! })} aria-label="View cover photo full screen"><img src={page.cover_photo_url} alt={page.name + ' cover'} /></button> : <button className="ws-photo-frame" type="button" onClick={() => isOwner && coverPhotoInput.current?.click()} aria-label="Add cover photo"><span style={{display:'grid',height:'100%',placeItems:'center',color:'#1D4ED8',fontWeight:700}}>Add a cover photo</span></button>}
+        {isOwner && <button className="ws-photo-edit" type="button" aria-label="Edit cover photo" title="Upload cover photo" onClick={() => coverPhotoInput.current?.click()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>}
+      </div>
       <div className="ws-profile-identity">
-        <div className="ws-profile-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt={page.name} /> : page.name.charAt(0).toUpperCase()}</div>
+        <div className="ws-profile-avatar">
+          <button className="ws-photo-frame" type="button" onClick={() => page.profile_photo_url && setPhotoViewer({ kind: 'profile', url: page.profile_photo_url })} aria-label={page.profile_photo_url ? 'View profile photo full screen' : 'Profile photo'}>{page.profile_photo_url ? <img src={page.profile_photo_url} alt={page.name} /> : page.name.charAt(0).toUpperCase()}</button>
+          {isOwner && <button className="ws-photo-edit" type="button" aria-label="Edit profile photo" title="Upload profile photo" onClick={() => profilePhotoInput.current?.click()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>}
+        </div>
         <div className="ws-profile-heading"><h1 className="ws-profile-name">{page.name}</h1><span className="ws-profile-category">{page.category}</span></div>
       </div>
+      {isOwner && <>
+        <input ref={profilePhotoInput} type="file" accept="image/*" hidden onChange={event => void uploadPagePhoto('profile', event)} />
+        <input ref={coverPhotoInput} type="file" accept="image/*" hidden onChange={event => void uploadPagePhoto('cover', event)} />
+      </>}
+      {photoBusy && <p className="ws-photo-feedback" role="status">Uploading {photoBusy === 'profile' ? 'profile' : 'cover'} photo…</p>}
+      {photoMessage && <p className="ws-photo-feedback" role="status">{photoMessage}</p>}
       <div className="ws-profile-actions">
         {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => setEditing(value => !value)}>{editing ? 'Close Settings' : 'Edit Page / Settings'}</button> : <button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button>}
         {whatsappHref && <a className="ws-profile-action" href={whatsappHref} target="_blank" rel="noopener noreferrer" style={{textDecoration:'none',display:'inline-flex',alignItems:'center'}}>WhatsApp</a>}
@@ -194,5 +243,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         {tab === 'About' && <><h2>About</h2><p className="ws-profile-muted">{page.bio || 'No Page description has been added yet.'}</p><div className="ws-profile-item"><strong>City</strong><p>{page.location || 'Not provided'}</p></div><div className="ws-profile-item"><strong>WhatsApp</strong><p>{page.whatsapp || 'Not provided'}</p></div><div className="ws-profile-item"><strong>Rate</strong><p>{formatRate(page.rate)}</p></div></>}
       </section>
     </>}
+    {photoViewer && <div className="ws-photo-viewer" role="dialog" aria-modal="true" aria-label={photoViewer.kind === 'profile' ? 'Profile photo' : 'Cover photo'} onClick={() => setPhotoViewer(null)}>
+      <button className="ws-photo-viewer-close" type="button" aria-label="Close full screen photo" onClick={() => setPhotoViewer(null)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
+      <img src={photoViewer.url} alt={photoViewer.kind === 'profile' ? page?.name ?? 'Profile photo' : (page?.name ?? 'Page') + ' cover'} onClick={event => event.stopPropagation()} />
+    </div>}
   </main>;
 }
