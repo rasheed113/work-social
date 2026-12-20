@@ -85,9 +85,10 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', true);
 select set_config('request.jwt.claims',
   '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
-insert into public.page_posts (id, page_id, author_id, content)
+-- Omit the server-generated id: authenticated clients are not granted
+-- permission to supply primary keys explicitly.
+insert into public.page_posts (page_id, author_id, content)
 values (
-  '30000000-0000-4000-8000-000000000001',
   '20000000-0000-4000-8000-000000000001',
   '10000000-0000-4000-8000-000000000002',
   'Editor-created pending post'
@@ -99,12 +100,16 @@ declare
 begin
   update public.page_posts
     set status = 'published'
-    where id = '30000000-0000-4000-8000-000000000001';
+    where page_id = '20000000-0000-4000-8000-000000000001'
+      and author_id = '10000000-0000-4000-8000-000000000002'
+      and content = 'Editor-created pending post';
   get diagnostics v_updated = row_count;
 
   select status into v_status
     from public.page_posts
-    where id = '30000000-0000-4000-8000-000000000001';
+    where page_id = '20000000-0000-4000-8000-000000000001'
+      and author_id = '10000000-0000-4000-8000-000000000002'
+      and content = 'Editor-created pending post';
 
   if v_updated <> 0 or v_status <> 'pending' then
     raise exception 'FAIL: editor changed post status (updated rows %, current status %)',
@@ -114,6 +119,7 @@ begin
   raise notice 'PASS 2/4: editor created post; status update affected 0 rows and status remains pending';
 end;
 $test$;
+
 reset role;
 
 -- TEST 3: A real page team member with editor role cannot read the page audit log.
