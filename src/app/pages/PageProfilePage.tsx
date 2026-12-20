@@ -207,8 +207,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       setLoadError('Could not update follow status. Please try again.');
     } finally {
       setFollowBusy(false);
-    }
-  };
+    }  };
 
   const uploadPageMedia = async (file: File, folder: 'posts'|'showcase') => {
     if (!page) throw new Error('Page is unavailable.');
@@ -382,7 +381,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-profile-action.primary{border-color:#2563EB;background:#2563EB;color:#fff}
       .ws-profile-stats{display:flex;gap:18px;flex-wrap:wrap;margin:5px 4px 16px;color:#4B5563;font-size:13px}
       .ws-profile-stats strong{color:#111827;font-size:15px}
-      .ws-profile-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border:1px solid #E5E7EB;border-radius:12px;background:#F8F9FA}
+      .ws-profile-tabs{position:sticky;top:0;z-index:100;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border:1px solid #E5E7EB;border-radius:12px;background:#F8F9FA;box-shadow:0 5px 14px rgba(15,23,42,.08)}
       .ws-profile-tab{min-width:0;min-height:42px;padding:7px 3px;border:0;border-radius:8px;background:transparent;color:#4B5563;font-size:12px;font-weight:750;cursor:pointer}
       .ws-profile-tab[aria-selected=true]{background:#fff;color:#1D4ED8;box-shadow:0 1px 4px rgba(17,24,39,.1)}
       .ws-profile-panel{margin-top:14px;padding:15px;border:1px solid #E5E7EB;border-radius:13px;background:#fff}
@@ -417,8 +416,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-post-textarea:focus{border-color:#93C5FD;background:#fff;box-shadow:0 0 0 3px #EFF6FF}
       .ws-post-media-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
       .ws-post-add-photo{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 13px;border:1px dashed #93C5FD;border-radius:11px;background:#F8FBFF;color:#1D4ED8;font-size:13px;font-weight:650;cursor:pointer}
-      .ws-post-add-photo:disabled{opacity:.45;cursor:not-allowed}
-      .ws-post-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      .ws-post-add-photo:disabled{opacity:.45;cursor:not-allowed}      .ws-post-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
       .ws-post-photo-thumb{position:relative;aspect-ratio:1;overflow:hidden;border-radius:11px;background:#F3F4F6}
       .ws-post-photo-thumb img{width:100%;height:100%;object-fit:cover}
       .ws-post-photo-remove{position:absolute;top:5px;right:5px;width:25px;height:25px;border:0;border-radius:50%;background:rgba(17,24,39,.78);color:#fff;font-size:17px;line-height:1;cursor:pointer}
