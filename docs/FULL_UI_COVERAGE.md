@@ -202,3 +202,13 @@ Do not mark a module visually verified based only on a styled outer page wrapper
 - Marketplace discovery: header, tabs, search, category filters, result/empty/loading/error states, listing cards, status badges and all card actions.
 - Marketplace nested journeys: listing details, image gallery/thumbnails/full-screen viewer, create/edit listing form, all fields and dropdown menus, validation/optional states, image upload/preview/removal, inquiry/application response dialog, manage listing, status transitions and destructive confirmation.
 - Verify all surfaces at 360px and 390px, keyboard open, Android touch, focus-visible, reduced-motion, overflow, scroll containment and Android Back. No route is considered visually verified until runtime evidence is attached.
+
+
+### Profile — complete Light Glass 2027 visual and interaction coverage
+- Owner profile: hero/avatar/identity/bio/location, Friends and settings navigation, blocked-users navigation, profile feed and joined metadata.
+- Public profile: presence, chat, follow/unfollow, friend request state, block confirmation and blocked/unavailable states.
+- Edit Profile: avatar picker, crop/zoom/pan, upload progress/error, display name, bio, date-of-birth calendar, gender picker, location, website, save/cancel and validation.
+- Privacy Settings: tag audience selector, online-status switch, loading/error/saved states and return navigation.
+- Required viewport checks: 360px and 390px, keyboard-open form scrolling, picker/popover placement, avatar camera/gallery/file selection, crop gestures, upload success/failure, profile-feed interactions, touch feedback, reduced-motion and Android Back.
+- Design requirement: Work Social remains light; apply translucent white/light glass, blue primary and restrained cyan accents. Do not import ERGS dark surfaces or branding.
+- Verification status: source styling committed in PR #288; runtime interaction and viewport evidence remains pending. Do not mark Profile Verified until all applicable checks above pass.
