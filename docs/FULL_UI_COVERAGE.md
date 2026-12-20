@@ -226,3 +226,25 @@ Do not mark a module visually verified based only on a styled outer page wrapper
 - Interaction acceptance: verify all header/action buttons, team navigation, focus-visible and pressed states, page scrolling, no horizontal overflow, and browser/Android Back behavior. This route has no text-entry form; keyboard-open form checks are not applicable here.
 - Responsive/visual acceptance: full-page review at 360px and 390px, short-height viewport, light fallback when backdrop blur is unavailable, reduced-motion behavior, safe-area spacing and readable small labels.
 - Current implementation status: Light Glass 2027 source styling is in progress on branch `feat/worker-work-house-overview-light-glass-2027` from `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`. Automated and manual verification are pending; do not mark Verified until evidence is recorded in `docs/PROJECT_PROGRESS.md`.
+
+
+### Contractor Work House — Overview at `/work/contractor?view=overview`
+- Entry: contractor account mode routes to `ContractorAccountPage` and renders `ContractorOverviewPage` for the default/overview view. The separate Personal Dashboard (`view=dashboard`) is not this Overview scope.
+- Header actions: Personal Dashboard, Create Team and My Teams; create-team workflow modal is mounted from the Overview.
+- Main operations: overall completion ring; taken/completed/remaining work; deterministic Smart Attention signals; real work-intelligence range control (Today / 7 Days / 30 Days); operational team summary; team/worker intelligence; finance intelligence.
+- Team priority: highest remaining-work team and View Team navigation.
+- Team operations: actual team list, worker count/status, taken/completed/remaining metrics, progress bar, Your Work, Team Workspace and eligible empty-team delete action.
+- States: overview loading skeleton, primary overview error + Retry, nested intelligence loading/error/insufficient-history states, no teams, no priority team, delete-success notice/dismissal, create-team form validation/error/success and modal dismissal.
+- Acceptance: all three header actions; create-team open/close, keyboard and validation; My Teams scroll target; trend range controls; team navigation and eligible delete confirmation; scrolling; Android Back for modal; no horizontal overflow; reduced motion.
+- Responsive acceptance: 360px, 390px, 520px and short-height viewport; nested chart, metric cards, finance orbit and modal must remain legible and usable.
+
+### Salary Person Work House — Overview at `/work` in salary_person account mode
+- Entry: `WorkerWorkHousePage` selects `SalaryOverviewPage` for `worker_type === 'salary_person'`; separate Salary Dashboard (`/work/dashboard`) is not this Overview scope.
+- Header: Salary Person identity, welcome message and Salary Dashboard / Salary & Payments navigation.
+- Metrics: current month salary, attendance percentage/present/absent, overtime amount/hours, configured allowance total/count.
+- Salary cycle: configured cycle or setup-required state; base salary, bonus, adjustments and present/absent/leave/paid-day chips.
+- Finalized history: total finalized amount, number of periods, base, overtime and bonus totals.
+- States: profile/loading state, salary records loading, partial API error alert, missing policy/setup, zero/empty data and populated salary history.
+- Acceptance: Salary Dashboard and Salary & Payments navigation, responsive metrics, long currency/large totals, loading/error readability, vertical scrolling and reduced motion.
+- Responsive acceptance: 360px, 390px and short-height viewport; metric grid must not overflow or clip values. This overview has no text-entry form, so keyboard-open form checks are not applicable.
+- Current implementation: all three account-type Overviews are in scope on branch `feat/worker-work-house-overview-light-glass-2027`; automated and runtime verification pending.
