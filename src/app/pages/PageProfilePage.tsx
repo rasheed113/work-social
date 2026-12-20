@@ -34,9 +34,11 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [showPostComposer, setShowPostComposer] = useState(false);
   const [postPhotoPreviews, setPostPhotoPreviews] = useState<string[]>([]);
   const postPhotoInput = useRef<HTMLInputElement>(null);
+  const postPreviewUrlsRef = useRef<string[]>([]);
   const [postBusy, setPostBusy] = useState(false);
   const [postMessage, setPostMessage] = useState('');
-  useEffect(() => () => postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)), [postPhotoPreviews]);
+  useEffect(() => { postPreviewUrlsRef.current = postPhotoPreviews; }, [postPhotoPreviews]);
+  useEffect(() => () => postPreviewUrlsRef.current.forEach(url => URL.revokeObjectURL(url)), []);
   const [showcaseTitle, setShowcaseTitle] = useState('');
   const [showcaseDescription, setShowcaseDescription] = useState('');
   const [showcasePrice, setShowcasePrice] = useState('');
@@ -161,7 +163,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       for (const file of postFiles) uploaded.push(await uploadPageMedia(file, 'posts'));
       const { error } = await supabase.from('page_posts').insert({ page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded });
       if (error) throw error;
-      setPostText(''); setPostFiles([]); setPostPhotoPreviews([]); setShowPostComposer(false);
+      setPostText(''); setPostFiles([]); postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setPostPhotoPreviews([]); setShowPostComposer(false);
       setPostMessage(page.settings?.post_approval === false ? 'Post published.' : 'Post sent for approval.');
       await loadPage();
     } catch (error) {
@@ -357,7 +359,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
                 </button>
                 <span className="ws-profile-muted">{postFiles.length}/4 photos · Up to 10 MB each</span>
               </div>
-              {postPhotoPreviews.length>0 && <div className="ws-post-photo-grid">{postPhotoPreviews.map((url,index)=><div className="ws-post-photo-thumb" key={url}><img src={url} alt={`Selected photo ${index+1}`}/><button className="ws-post-photo-remove" type="button" aria-label={`Remove photo ${index+1}`} onClick={()=>{setPostFiles(current=>current.filter((_,i)=>i!==index));setPostPhotoPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>}
+              {postPhotoPreviews.length>0 && <div className="ws-post-photo-grid">{postPhotoPreviews.map((url,index)=><div className="ws-post-photo-thumb" key={url}><img src={url} alt={`Selected photo ${index+1}`}/><button className="ws-post-photo-remove" type="button" aria-label={`Remove photo ${index+1}`} onClick={()=>{URL.revokeObjectURL(url);setPostFiles(current=>current.filter((_,i)=>i!==index));setPostPhotoPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>}
               {postMessage && <p className="ws-profile-muted" role="status">{postMessage}</p>}
               <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
             </form>}
