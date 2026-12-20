@@ -124,6 +124,8 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
     }
   };
 
+  const openPage = (page: PageRow) => { const pageKey = page.slug?.trim() || page.id; console.log('Page clicked:', page.slug || page.id); onNavigate('/pages/' + encodeURIComponent(pageKey)); };
+
   const ownPages = visiblePages.filter(page => page.owner_id === profileId);
   const discoverPages = visiblePages.filter(page => page.owner_id !== profileId);
 
@@ -146,7 +148,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       .ws-pages-search-icon{position:absolute;left:13px;top:calc(50% + 13px);display:grid;place-items:center;transform:translateY(-50%);color:#6B7280;pointer-events:none}
       .ws-pages-search{padding-left:42px}
       .ws-pages-section{margin:22px 0 10px;color:#111827;font-size:20px;line-height:1.25;font-weight:750;letter-spacing:-.01em}
-      .ws-pages-card{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:11px 12px;border:1px solid #E5E7EB;border-radius:14px;background:#fff;text-align:left;color:#111827;box-shadow:0 2px 7px rgba(17,24,39,.035);transition:border-color .15s ease,box-shadow .15s ease}
+      .ws-pages-card{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:11px 12px;border:1px solid #E5E7EB;border-radius:14px;background:#fff;text-align:left;color:#111827;box-shadow:0 2px 7px rgba(17,24,39,.035);cursor:pointer;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease}.ws-pages-card:hover{background:#F3F4F6;border-color:#D1D5DB;box-shadow:0 3px 10px rgba(17,24,39,.07)}.ws-pages-card:active{background:#E5E7EB;transform:scale(.995)}.ws-pages-card:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
       .ws-pages-avatar{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;overflow:hidden;border:2px solid #DBEAFE;border-radius:50%;background:#EFF6FF;color:#1D4ED8;font-size:21px;font-weight:800}
       .ws-pages-avatar img{width:100%;height:100%;object-fit:cover}
       .ws-pages-card-name{display:block;overflow:hidden;color:#111827;font-size:16px;line-height:1.3;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
@@ -237,11 +239,11 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
     </div> : <>
       <section id="ws-my-pages" ref={myPagesRef}>
         <h2 className="ws-pages-section">My Pages ({ownPages.length})</h2>
-        {ownPages.length ? <div style={{display:'grid',gap:8}}>{ownPages.map(page=><article className="ws-pages-card" key={page.id}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? ` · ${page.location}` : ''}</small></span></article>)}</div> : <p className="ws-pages-empty">You have not created a Page yet. Select “Create a Page” above to get started.</p>}
+        {ownPages.length ? <div style={{display:'grid',gap:8}}>{ownPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? " · " + page.location : ""}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">You have not created a Page yet. Select “Create a Page” above to get started.</p>}
       </section>
       <section>
         <h2 className="ws-pages-section">Explore Pages ({discoverPages.length})</h2>
-        {discoverPages.length ? <div style={{display:'grid',gap:8}}>{discoverPages.map(page=><article className="ws-pages-card" key={page.id}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? ` · ${page.location}` : ''}</small></span></article>)}</div> : <p className="ws-pages-empty">No other public Pages found yet.</p>}
+        {discoverPages.length ? <div style={{display:'grid',gap:8}}>{discoverPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? " · " + page.location : ""}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">No other public Pages found yet.</p>}
       </section>
     </>}
   </main>;
