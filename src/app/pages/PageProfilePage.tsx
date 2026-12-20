@@ -7,7 +7,7 @@ type PageRecord = {
   id: string; owner_id: string; name: string; slug: string | null; category: string;
   bio: string | null; profile_photo_url: string | null; cover_photo_url: string | null;
   location: string | null; whatsapp: string | null; rate: number | null;
-  settings: { reviews_enabled?: boolean; post_approval?: boolean; comments_enabled?: boolean; who_can_publish?: string } | null;
+  settings: { reviews_enabled?: boolean; comments_enabled?: boolean; who_can_publish?: string } | null;
 };
 type Tab = 'Posts' | 'Showcase' | 'Reviews' | 'About';
 type ContentVisibility = 'public' | 'followers' | 'private';
@@ -105,7 +105,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       let [followerResult, followResult, postResult, showcaseResult, reviewResult, memberResult] = await Promise.all([
         supabase.from('page_followers').select('id', { count: 'exact', head: true }).eq('page_id', loaded.id),
         supabase.from('page_followers').select('id').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
-        supabase.from('page_posts').select('id,content,media_urls,created_at,status,visibility').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending', 'rejected']).order('created_at', { ascending: false }),
+        supabase.from('page_posts').select('id,content,media_urls,created_at,status,visibility').eq('page_id', loaded.id).eq('status', 'published').order('created_at', { ascending: false }),
         
         supabase.from('page_showcase').select('id,title,description,image_url,price,visibility,created_by').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         supabase.from('page_reviews').select('id,rating,comment,created_at').eq('page_id', loaded.id).order('created_at', { ascending: false }),
@@ -120,7 +120,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       if (missingVisibilitySchema) {
         // Preserve existing content until the reviewed visibility migration is applied.
         const [legacyPosts, legacyShowcase] = await Promise.all([
-          supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending', 'rejected']).order('created_at', { ascending: false }),
+          supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).eq('status', 'published').order('created_at', { ascending: false }),
           supabase.from('page_showcase').select('id,title,description,image_url,price').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         ]);
         postRows = (legacyPosts.data ?? []) as Array<typeof posts[number]>;
@@ -233,7 +233,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       const { error } = await supabase.from('page_posts').insert(postPayload);
       if (error) throw error;
       setPostText(''); setPostVisibility('public'); setPostFiles([]); postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setPostPhotoPreviews([]); setShowPostComposer(false);
-      setPostMessage(page.settings?.post_approval === false ? 'Post published.' : 'Post sent for approval.');
+      setPostMessage('Post published.');
       await loadPage();
     } catch (error) {
       setPostMessage(error instanceof Error ? error.message : 'Could not create the Page post.');
@@ -259,12 +259,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       setShowcaseMessage('Showcase item added.'); await loadPage();
     } catch (error) { setShowcaseMessage(error instanceof Error ? error.message : 'Could not add showcase item.'); }
     finally { setShowcaseBusy(false); }
-  };
-
-  const moderatePost = async (postId: string, status: 'approved'|'rejected') => {
-    if (!page || (memberRole !== 'owner' && memberRole !== 'admin')) return;
-    const { error } = await supabase.from('page_posts').update({ status }).eq('id', postId).eq('page_id', page.id);
-    if (error) setPostMessage('Could not update post approval status.'); else await loadPage();
   };
 
   const deleteShowcaseItem = async (itemId: string) => {
@@ -570,7 +564,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
               <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
             </form>}
           </>}
-          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.status==='pending' && canManageContent && <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><small style={{color:'#B45309',fontWeight:700}}>Pending approval</small>{(memberRole==='owner'||memberRole==='admin') && <><button className="ws-profile-action primary" type="button" onClick={()=>void moderatePost(post.id,'approved')}>Approve</button><button className="ws-profile-action" type="button" onClick={()=>void moderatePost(post.id,'rejected')}>Reject</button></>}</div>}{post.status==='rejected' && canManageContent && <small style={{color:'#B91C1C',fontWeight:700}}>Rejected</small>}{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}<small style={{display:'block',marginTop:8,color:'#64748B',fontSize:12}}>Visibility: {visibilityLabel(post.visibility ?? 'public')}</small>{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/><label className="ws-visibility-field">Who can see this?<select value={editingPostVisibility} onChange={event=>setEditingPostVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value} disabled={!visibilitySchemaAvailable && option.value !== 'public'}>{option.label}</option>)}</select><small className="ws-visibility-schema-note">Public is available now. Followers-only and Only Me require the Page privacy database update.</small></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
+          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}<small style={{display:'block',marginTop:8,color:'#64748B',fontSize:12}}>Visibility: {visibilityLabel(post.visibility ?? 'public')}</small>{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/><label className="ws-visibility-field">Who can see this?<select value={editingPostVisibility} onChange={event=>setEditingPostVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value} disabled={!visibilitySchemaAvailable && option.value !== 'public'}>{option.label}</option>)}</select><small className="ws-visibility-schema-note">Public is available now. Followers-only and Only Me require the Page privacy database update.</small></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
         </>}
         {tab === 'Showcase' && <>
           {canManageContent && !showcaseFormOpen && <button className="ws-showcase-trigger" type="button" onClick={() => { setShowcaseMessage(''); setShowcaseFormOpen(true); }}>
