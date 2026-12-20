@@ -163,7 +163,7 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     <header className="ws-settings-head">
       <button className="ws-settings-back" type="button" aria-label="Back to Page" onClick={() => navigate('/pages/' + encodeURIComponent(pageKey))}>‹</button>
       <div style={{flex:1,minWidth:0}}><h1 className="ws-settings-title">Page Settings</h1><p className="ws-settings-sub">{pageName || 'Manage your Page'}</p></div>
-      <button className="ws-settings-primary" style={{width:'auto',minWidth:68,padding:'0 13px'}} type="button" disabled={saving} onClick={() => void saveSettings()}>{saving ? 'Saving…' : 'Save'}</button>
+      <button className="ws-settings-primary" style={{width:'auto',minWidth:68,padding:'0 13px'}} type="button" disabled={!pageId || saving} onClick={() => void saveSettings()}>{saving ? 'Saving…' : 'Save'}</button>
     </header>
     {loading ? <p role="status">Loading Page settings…</p> : error && !pageId ? <section className="ws-settings-section"><p className="ws-settings-error">{error}</p></section> : <>
       <section className="ws-settings-section">
