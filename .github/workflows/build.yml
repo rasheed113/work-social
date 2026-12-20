@@ -2,9 +2,9 @@ name: build
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/ai-universal-eyes-phase-2, feat/contractor-overview-disco-pulse-ribbon, fix/worker-personal-finance-redesign, feat/ai-chat-uniform-design-system, feat/ai-persistent-memory, fix/work-social-footer-modal-overlap]
+    branches: [main, feat/pages-ui, feat/ai-universal-eyes-phase-2, feat/contractor-overview-disco-pulse-ribbon, fix/worker-personal-finance-redesign, feat/ai-chat-uniform-design-system, feat/ai-persistent-memory, fix/work-social-footer-modal-overlap]
   pull_request:
-    branches: [main, feat/worker-work-entry-phase-3c, feat/ai-complete-module-history]
+    branches: [main, feat/pages-database-rls, feat/worker-work-entry-phase-3c, feat/ai-complete-module-history]
 permissions:
   contents: write
 jobs:
