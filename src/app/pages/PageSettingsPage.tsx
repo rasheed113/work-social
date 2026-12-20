@@ -11,6 +11,26 @@ type PageSettings = {
 };
 type PageMember = { id: string; user_id: string; role: 'owner' | 'admin' | 'editor' };
 
+type LightSelectOption = { value: string; label: string };
+function LightSelect({ value, options, onChange, ariaLabel, className = 'ws-settings-select', style }: {
+  value: string; options: LightSelectOption[]; onChange: (value: string) => void;
+  ariaLabel: string; className?: string; style?: React.CSSProperties;
+}) {
+  const [open, setOpen] = useState(false);
+  const selected = options.find(option => option.value === value) ?? options[0];
+  return <div className="ws-light-select" style={style}>
+    <button type="button" className={className + ' ws-light-select-trigger'} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(current => !current)}>
+      <span>{selected?.label ?? value}</span><span className="ws-light-select-chevron" aria-hidden="true">⌄</span>
+    </button>
+    {open && <><button type="button" className="ws-light-select-dismiss" aria-label="Close options" onClick={() => setOpen(false)}/>
+      <div className="ws-light-select-menu" role="listbox" aria-label={ariaLabel}>
+        {options.map(option => <button type="button" role="option" aria-selected={option.value === value} className={'ws-light-select-option' + (option.value === value ? ' is-selected' : '')} key={option.value} onClick={() => { onChange(option.value); setOpen(false); }}>
+          <span>{option.label}</span>{option.value === value && <span aria-hidden="true">✓</span>}
+        </button>)}
+      </div></>}
+  </div>;
+}
+
 const defaults: PageSettings = {
   post_approval: true,
   reviews_enabled: true,
@@ -170,13 +190,25 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       .ws-settings-label{display:block;margin:0 0 7px;color:#374151}
       .ws-settings-select,.ws-settings-input,.ws-settings-textarea{min-height:48px;padding:11px 13px;border:1px solid #D9E1EC;border-radius:12px;background-color:#fff;color:#111827;color-scheme:light;font-size:15px;outline:none;transition:border-color .16s,box-shadow .16s}
       .ws-settings-select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
-      .ws-settings-select option{background:#fff;color:#111827}
+      .ws-light-select{position:relative;width:100%;min-width:0}
+      .ws-light-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-family:inherit;cursor:pointer;color:#111827!important;background:#fff!important}
+      .ws-light-select-chevron{color:#64748B;font-size:20px;line-height:1}
+      .ws-light-select-dismiss{position:fixed;inset:0;z-index:80;border:0;background:transparent;padding:0}
+      .ws-light-select-menu{position:absolute;z-index:81;top:calc(100% + 7px);left:0;right:0;max-height:240px;overflow:auto;padding:6px;border:1px solid #DCE5F0;border-radius:13px;background:#fff!important;box-shadow:0 14px 32px rgba(15,23,42,.16);color:#111827!important;color-scheme:light}
+      .ws-light-select-option{display:flex;width:100%;min-height:42px;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:0;border-radius:9px;background:#fff!important;color:#273449!important;text-align:left;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
+      .ws-light-select-option.is-selected{background:#EFF6FF!important;color:#1D4ED8!important;font-weight:700}
+      .ws-light-select-option:active{background:#DBEAFE!important}
+      .ws-settings-textarea{font-family:inherit!important;font-size:15px!important;line-height:1.6;letter-spacing:normal;color:#172033;padding:13px 14px!important;background:#fff!important;border:1px solid #D9E1EC!important;border-radius:13px!important;box-shadow:inset 0 1px 2px rgba(15,23,42,.025)}
+      .ws-settings-textarea::placeholder{color:#94A3B8}
+      .ws-settings-textarea:focus{outline:none;border-color:#60A5FA!important;box-shadow:0 0 0 3px #EFF6FF!important}
       .ws-settings-select:focus,.ws-settings-input:focus,.ws-settings-textarea:focus{border-color:#60A5FA;box-shadow:0 0 0 3px #EFF6FF}
-      .ws-settings-textarea{min-height:100px;resize:vertical}
+      .ws-settings-textarea{min-height:120px;resize:vertical;font-family:inherit!important}
       .ws-settings-primary{min-height:48px;border-radius:12px;background:linear-gradient(135deg,#3478F6,#2563EB);font-size:14px;box-shadow:0 4px 10px rgba(37,99,235,.16)}
       .ws-settings-danger{min-height:44px;border-radius:11px;background:#FFF5F5;font-size:14px}
       .ws-settings-member{gap:9px;padding:12px 0;border-bottom-color:#EEF2F7}
       .ws-settings-member:last-child{border-bottom:0}
+      .ws-settings-member-role{flex:0 0 116px}
+      .ws-settings-member-role .ws-settings-select{min-height:38px;padding:7px 10px;font-size:13px}
       .ws-settings-member-id{color:#475569;font-weight:600}
       @media(max-width:420px){.ws-page-settings{padding:10px 10px 32px}.ws-settings-head{padding:11px;border-radius:15px}.ws-settings-section{padding:14px;border-radius:15px}.ws-settings-title{font-size:21px}.ws-settings-row{gap:9px}}
     `}</style>
@@ -191,9 +223,9 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
         <label className="ws-settings-label" htmlFor="ws-page-name">Page Name</label>
         <input className="ws-settings-input" id="ws-page-name" value={pageName} onChange={event=>setPageName(event.target.value)} maxLength={80}/>
         <label className="ws-settings-label" htmlFor="ws-page-category" style={{display:'block',marginTop:12,marginBottom:7}}>Category</label>
-        <select className="ws-settings-select" id="ws-page-category" value={profileCategory} onChange={event=>setProfileCategory(event.target.value)}><option>Contractor</option><option>Shop</option><option>Job</option><option>Community</option></select>
+        <LightSelect ariaLabel="Page category" value={profileCategory} onChange={setProfileCategory} options={[{value:'Contractor',label:'Contractor'},{value:'Shop',label:'Shop'},{value:'Job',label:'Job'},{value:'Community',label:'Community'}]}/>
         <label className="ws-settings-label" htmlFor="ws-page-bio" style={{display:'block',marginTop:12,marginBottom:7}}>About</label>
-        <textarea className="ws-settings-textarea" id="ws-page-bio" value={profileBio} onChange={event=>setProfileBio(event.target.value)} maxLength={500}/>
+        <textarea className="ws-settings-textarea" id="ws-page-bio" value={profileBio} onChange={event=>setProfileBio(event.target.value)} maxLength={500} placeholder="Write a short introduction about your Page..."/>
         <label className="ws-settings-label" htmlFor="ws-page-city" style={{display:'block',marginTop:12,marginBottom:7}}>City / Area</label>
         <input className="ws-settings-input" id="ws-page-city" value={profileLocation} onChange={event=>setProfileLocation(event.target.value)} maxLength={120}/>
         <label className="ws-settings-label" htmlFor="ws-page-whatsapp" style={{display:'block',marginTop:12,marginBottom:7}}>WhatsApp</label>
@@ -212,11 +244,11 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
         <p className="ws-settings-hint">Only the Page owner can add, change or remove Admin and Editor roles. Enter the person's Work Social User ID.</p>
         <div style={{display:'grid',gap:8,marginTop:12}}>
           <input className="ws-settings-input" value={memberUserId} onChange={event=>setMemberUserId(event.target.value)} placeholder="Member User ID" aria-label="Member User ID"/>
-          <select className="ws-settings-select" value={memberRole} onChange={event=>setMemberRole(event.target.value as 'admin'|'editor')}><option value="editor">Editor</option><option value="admin">Admin</option></select>
+          <LightSelect ariaLabel="New member role" value={memberRole} onChange={value=>setMemberRole(value as 'admin'|'editor')} options={[{value:'editor',label:'Editor'},{value:'admin',label:'Admin'}]}/>
           <button className="ws-settings-primary" type="button" disabled={memberBusy || !memberUserId.trim()} onClick={() => void addMember()}>{memberBusy ? 'Please wait…' : 'Add Page Member'}</button>
         </div>
         <div style={{marginTop:12}}>
-          {members.map(member=><div className="ws-settings-member" key={member.id}><span className="ws-settings-member-id">{member.user_id}</span>{member.role==='owner' ? <strong style={{fontSize:12}}>Owner</strong> : <><select aria-label={'Role for '+member.user_id} className="ws-settings-select" style={{width:104,minHeight:38,padding:6,fontSize:13}} value={member.role} disabled={memberBusy} onChange={event=>void changeRole(member,event.target.value as 'admin'|'editor')}><option value="admin">Admin</option><option value="editor">Editor</option></select><button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>Remove</button></>}</div>)}
+          {members.map(member=><div className="ws-settings-member" key={member.id}><span className="ws-settings-member-id">{member.user_id}</span>{member.role==='owner' ? <strong style={{fontSize:12}}>Owner</strong> : <><LightSelect ariaLabel={'Role for '+member.user_id} className="ws-settings-select ws-settings-member-role" style={{width:116}} value={member.role} onChange={value=>void changeRole(member,value as 'admin'|'editor')} options={[{value:'admin',label:'Admin'},{value:'editor',label:'Editor'}]}/><button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>Remove</button></>}</div>)}
           {!members.length && <p className="ws-settings-hint">No Page roles found.</p>}
         </div>
       </section>
