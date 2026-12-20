@@ -108,7 +108,7 @@ The source inventory does **not** establish that these behaviors work. They rema
 - Task: record actual latest-main routes, screen components, conditional flows, forms, menus, dialogs, upload entry points and verification gaps.
 - Base main SHA: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405`.
 - Branch: `docs/phase-2-source-ui-inventory`.
-- Draft PR: #287 — https://github.com/rasheed113/work-social/pull/287 (open, not merged).
+- PR #287 — https://github.com/rasheed113/work-social/pull/287 (MERGED on 2026-12-20; merge commit `4a74da03ba352968e59a1c4adcb0cce14a412b02`).
 - Changed file: `docs/PROJECT_PROGRESS.md` only.
 - Source inspected: `src/app/Router.tsx`, `src/app/App.tsx`, global navigation, Home/Profile/Settings/Inbox/Chat/Pages/Updates/Notifications/Friends/Blocked Users/Calls pages, worker/contractor/expense-manager/marketplace/auth/AI page and component entry points, shared photo attachments, and recursive source tree at the base SHA.
 - Verified: PR #286 merged; PR #285 merged; #283/#284 diverged and not reused; #282 separate Games draft; no Games route found on latest main source inventory.
@@ -219,3 +219,17 @@ Append a dated entry for each substantial task:
 - Commits: `9f3d503e1a47c65910495e9869dbb82f8507f8e6` (viewport-aware results scroll); `de50bfb2f998b62d8fc9499e0091d09d64bd6862` (compact search header).
 - Verification: source change committed. No workflow run/build or Android device test has yet been confirmed. Must test with keyboard open, multiple matching contacts, 360px/390px widths, result tapping, clearing search and Android Back before marking Verified.
 
+
+
+### Modern 2027 transformation — Light Glass 2027 direction and covered-module styling
+- Date: 2026-12-20.
+- Working branch / PR: `feat/modern-2027-social-home-posts` / Draft PR #288.
+- Documentation source: PR #287 is confirmed MERGED. Its existing engineering documents and source-derived UI inventory are being extended on this implementation branch; no duplicate documentation PR was created.
+- Design decision: approved ERGS Dynamics as the visual benchmark. Adapt its translucent glass surfaces, cyan-tinted highlights, layered depth, restrained glow and polished interaction feedback while retaining Work Social's light Coco theme. ERGS dark page/background tokens and brand-specific assets are explicitly excluded.
+- Documentation updated: `docs/UI_DESIGN_SYSTEM.md` (Light Glass 2027 section and visual acceptance checklist); `AGENTS.md` (permanent design direction and scope boundary); `docs/FULL_UI_COVERAGE.md` (mandatory visual coverage checks).
+- Application files updated: `src/app/pages/FriendsPage.tsx`, `src/app/pages/HomePage.tsx`, `src/features/posts/components/PostFeed.tsx`, `src/features/marketplace/pages/MarketplacePage.tsx`, and `src/app/pages/NotificationsPage.tsx`.
+- Applied styling: Friends hero/search/results/request surfaces, avatar treatment and row feedback; Home Pages shortcut and Create a post entry; feed card/action surfaces; Marketplace shared card/control tokens; Notifications read/unread card surfaces.
+- Preserved by scope: no intended changes to Supabase queries/mutations, APIs, auth, RLS, schema, finance calculations, post interactions, friend/follow/request actions, Marketplace workflows, notification actions, or keyboard-aware Friends result scrolling.
+- Verification status: source edits committed to PR #288. Build, tests, GitHub Actions and Cloudflare preview for the new head have NOT yet been confirmed. No browser/Android screenshot or real-device visual/keyboard verification is claimed.
+- Remaining: inspect the rendered results at 360px and 390px; validate reduced-motion and blur fallback; inspect every nested child state in these modules; run tests/build/CI and diagnose any failure before expanding to the remaining inventoried modules.
+- Release status: PR #288 remains Draft, unmerged and undeployed. No production action or migration performed.
