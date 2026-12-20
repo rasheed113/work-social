@@ -253,7 +253,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     } catch (error) { setPhotoMessage(error instanceof Error ? error.message : 'Photo upload failed. Please try again.'); }
     finally { setPhotoBusy(null); }
   };
-  const whatsappHref = page?.whatsapp ? 'https://wa.me/' + page.whatsapp.replace(/\D/g, '') : '';
 
   return <main className="ws-page-profile">
     <style>{`
