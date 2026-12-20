@@ -33,7 +33,7 @@ This file is the repository-level operating contract for Codex and every coding 
 
 ## Design contract
 - Follow `docs/UI_DESIGN_SYSTEM.md` and the complete interaction/keyboard audit in `docs/FULL_UI_COVERAGE.md`.
-- Design target: modern 2026-quality, compact, readable, mobile-first; not oversized/dated and not cramped.
+- Design target: premium Light Glass 2027, compact, readable and mobile-first; adapt ERGS Dynamics' glass language while retaining Work Social's light theme.
 - Existing Work Social visual DNA: light Coco appearance; primary `#2563EB`, hover `#1D4ED8`, soft `#EFF6FF`, background `#FFFFFF`, surface `#F8F9FA`, text `#111827`, border `#E5E7EB`; Poppins; typical card radius 12px, control radius 8px, pill radius 999px, minimum comfortable touch target about 44px.
 - No Tailwind. Do not introduce a dark theme or dark native controls where the established light UI is required.
 - Compact does not mean tiny: preserve readability, accessible contrast, and touch targets.
