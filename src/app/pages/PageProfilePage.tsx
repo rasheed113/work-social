@@ -92,8 +92,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   useEffect(() => { void loadPage(); }, [pageKey, viewerId]);
 
   const isOwner = page?.owner_id === viewerId;
-  const canManageContent = memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
-  const canCreatePost = memberRole === 'owner' || ((memberRole === 'admin' || memberRole === 'editor') && page?.settings?.who_can_publish === 'admin_editor');
+  const canManageContent = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
+  const canCreatePost = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
   const toggleFollow = async () => {
     if (!page || isOwner || followBusy) return;
     setFollowBusy(true);
