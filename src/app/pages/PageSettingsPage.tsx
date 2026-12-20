@@ -159,6 +159,26 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       .ws-settings-error{color:#B91C1C;font-size:14px}
       .ws-settings-notice{color:#166534;font-size:14px}
       @media(max-width:420px){.ws-settings-section{padding:12px}.ws-settings-title{font-size:23px}}
+
+      /* Modern light controls across Android and desktop browsers */
+      .ws-page-settings{color-scheme:light;background:#F8FAFC;min-height:100dvh;padding:16px 14px 40px}
+      .ws-settings-head{padding:14px;border:1px solid #E8EEF8;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#F4F8FF 100%);box-shadow:0 5px 18px rgba(15,23,42,.045)}
+      .ws-settings-back{border-color:#DBEAFE;border-radius:14px;background:#EFF6FF}
+      .ws-settings-title{font-size:23px;letter-spacing:-.025em}
+      .ws-settings-section{padding:18px;border-color:#E7ECF3;border-radius:17px;box-shadow:0 3px 12px rgba(15,23,42,.035)}
+      .ws-settings-section h2{font-size:16px;letter-spacing:-.01em;color:#172033}
+      .ws-settings-label{display:block;margin:0 0 7px;color:#374151}
+      .ws-settings-select,.ws-settings-input,.ws-settings-textarea{min-height:48px;padding:11px 13px;border:1px solid #D9E1EC;border-radius:12px;background-color:#fff;color:#111827;color-scheme:light;font-size:15px;outline:none;transition:border-color .16s,box-shadow .16s}
+      .ws-settings-select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+      .ws-settings-select option{background:#fff;color:#111827}
+      .ws-settings-select:focus,.ws-settings-input:focus,.ws-settings-textarea:focus{border-color:#60A5FA;box-shadow:0 0 0 3px #EFF6FF}
+      .ws-settings-textarea{min-height:100px;resize:vertical}
+      .ws-settings-primary{min-height:48px;border-radius:12px;background:linear-gradient(135deg,#3478F6,#2563EB);font-size:14px;box-shadow:0 4px 10px rgba(37,99,235,.16)}
+      .ws-settings-danger{min-height:44px;border-radius:11px;background:#FFF5F5;font-size:14px}
+      .ws-settings-member{gap:9px;padding:12px 0;border-bottom-color:#EEF2F7}
+      .ws-settings-member:last-child{border-bottom:0}
+      .ws-settings-member-id{color:#475569;font-weight:600}
+      @media(max-width:420px){.ws-page-settings{padding:10px 10px 32px}.ws-settings-head{padding:11px;border-radius:15px}.ws-settings-section{padding:14px;border-radius:15px}.ws-settings-title{font-size:21px}.ws-settings-row{gap:9px}}
     `}</style>
     <header className="ws-settings-head">
       <button className="ws-settings-back" type="button" aria-label="Back to Page" onClick={() => navigate('/pages/' + encodeURIComponent(pageKey))}>‹</button>
