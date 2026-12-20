@@ -40,7 +40,7 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     setLoading(true);
     setError('');
     const bySlug = await supabase.from('pages').select('id,owner_id,name,category,bio,location,whatsapp,rate,settings').eq('slug', pageKey).maybeSingle();
-    const result = bySlug.data || bySlug.error ? bySlug : await supabase.from('pages').select('id,owner_id,name,settings').eq('id', pageKey).maybeSingle();
+    const result = bySlug.data || bySlug.error ? bySlug : await supabase.from('pages').select('id,owner_id,name,category,bio,location,whatsapp,rate,settings').eq('id', pageKey).maybeSingle();
     if (result.error || !result.data) {
       setError('Page not found or unavailable.');
       setLoading(false);
