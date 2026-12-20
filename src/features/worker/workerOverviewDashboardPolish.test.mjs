@@ -13,7 +13,7 @@ const expenseOverview = read('../expense-manager/components/ExpenseOverviewDashb
 
 assert.ok(ticker.includes('ticker === lastTickerElement'), 'ticker must re-render when React replaces its DOM node');
 assert.ok(ticker.includes('escapeHtml(item)'), 'ticker text must be escaped before HTML rendering');
-assert.ok(workerOverview.includes('.wo{background:#F8F9FA!important;color:#111827!important}'), 'Worker Overview must use the approved light page surface');
+assert.ok(workerOverview.includes('background:radial-gradient(ellipse at 8% 0%,rgba(34,211,238,.12),transparent 34%)') && workerOverview.includes('linear-gradient(180deg,#f8fbff 0%,#f4f7fb 52%,#f8fafc 100%)') && workerOverview.includes('color:var(--wo-ink)'), 'Worker Overview must use the approved light page surface');
 assert.ok(workerOverview.includes('.wo-hero,.wo-card{background:#FFFFFF!important'), 'Worker Overview cards must use light surfaces');
 assert.ok(contractor.includes("fontSize: 10, fontWeight: 900, letterSpacing: '.08em'"), 'Contractor metric labels must remain readable');
 assert.ok(contractor.includes('fontSize: 14 }}>{value}'), 'Contractor mini-metric values must be readable');
