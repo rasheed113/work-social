@@ -1,0 +1,163 @@
+/* Work Social — Light Glass 2027 dashboard family.
+   Presentation-only layer. Existing data, calculations, actions and permissions remain authoritative. */
+:root{
+  --ws-dash-blue:#2563EB;
+  --ws-dash-blue-hover:#1D4ED8;
+  --ws-dash-cyan:#00BFEA;
+  --ws-dash-ink:#111827;
+  --ws-dash-muted:#64748B;
+  --ws-dash-border:rgba(191,219,254,.72);
+  --ws-dash-glass:linear-gradient(145deg,rgba(255,255,255,.98),rgba(248,251,255,.94) 58%,rgba(239,248,255,.92));
+  --ws-dash-shadow:0 10px 24px rgba(17,24,39,.055),0 2px 6px rgba(37,99,235,.035),inset 0 1px 0 rgba(255,255,255,.98);
+}
+/* Worker personal dashboard */
+.worker-home{
+  color:var(--ws-dash-ink)!important;
+  background:radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.075),transparent 34%),radial-gradient(ellipse at 96% 18%,rgba(0,191,234,.055),transparent 30%),#F8F9FA!important;
+}
+.worker-home__hero,.worker-home__section,.worker-home__resource{
+  border:1px solid var(--ws-dash-border)!important;
+  border-radius:14px!important;
+  background:var(--ws-dash-glass)!important;
+  box-shadow:var(--ws-dash-shadow)!important;
+}
+.worker-home__hero{padding:clamp(13px,3vw,18px)!important}
+.worker-home__title{font-size:clamp(23px,5.8vw,31px)!important;letter-spacing:-.045em!important}
+.worker-home__description,.worker-home__section-copy{font-size:12px!important;line-height:1.5!important;color:#526174!important}
+.worker-home__section{padding:13px!important;margin-top:11px!important}
+.worker-home__resource-grid{gap:8px!important}
+.worker-home__resource{padding:11px!important;min-height:0!important}
+.worker-home__resource-title{font-size:13px!important;line-height:1.25!important}
+.worker-home__button,.worker-home__card-button{min-height:42px!important;border-radius:10px!important;font-size:11px!important}
+.worker-home__resource:focus-visible,.worker-home__button:focus-visible,.worker-home__card-button:focus-visible{outline:2px solid #60A5FA!important;outline-offset:2px!important}
+/* Salary dashboard */
+main.ws-salary-dashboard{
+  min-height:100dvh!important;
+  overflow:visible!important;
+  padding-bottom:calc(124px + env(safe-area-inset-bottom))!important;
+  color:var(--ws-dash-ink)!important;
+  background:radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.075),transparent 32%),radial-gradient(ellipse at 95% 22%,rgba(0,191,234,.055),transparent 30%),#F8F9FA!important;
+}
+.ws-salary-dashboard .salary-dashboard-card,.ws-salary-dashboard .salary-dashboard-metric,.ws-salary-dashboard .salary-dashboard-mini,.ws-salary-dashboard .salary-dashboard-glass{
+  border-color:var(--ws-dash-border)!important;
+  border-radius:13px!important;
+  box-shadow:var(--ws-dash-shadow)!important;
+}
+.ws-salary-dashboard .salary-dashboard-card{padding:12px!important;margin-bottom:9px!important;background:var(--ws-dash-glass)!important}
+.ws-salary-dashboard h1{font-size:clamp(23px,5.8vw,31px)!important;letter-spacing:-.045em!important}
+.ws-salary-dashboard h2{font-size:clamp(15px,3.8vw,19px)!important;letter-spacing:-.025em!important}
+.ws-salary-dashboard .salary-dashboard-metric{padding:9px!important}
+.ws-salary-dashboard .salary-dashboard-action{min-height:42px!important;border-radius:10px!important;font-size:11px!important}
+.ws-salary-dashboard input,.ws-salary-dashboard textarea,.ws-salary-dashboard select{scroll-margin-block:16px!important}
+/* Contractor personal dashboard */
+main.ws-contractor-personal-dashboard{
+  min-height:100dvh!important;
+  padding:12px 10px calc(124px + env(safe-area-inset-bottom))!important;
+  background:radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.075),transparent 34%),radial-gradient(ellipse at 96% 15%,rgba(0,191,234,.06),transparent 30%),#F8F9FA!important;
+}
+.ws-contractor-personal-dashboard>section{
+  border:1px solid var(--ws-dash-border)!important;
+  border-radius:14px!important;
+  background:var(--ws-dash-glass)!important;
+  box-shadow:var(--ws-dash-shadow)!important;
+}
+.ws-contractor-personal-dashboard h1{font-size:clamp(23px,5.8vw,31px)!important;letter-spacing:-.045em!important}
+.ws-contractor-personal-dashboard h2{font-size:clamp(15px,3.8vw,19px)!important}
+.ws-contractor-personal-dashboard button{touch-action:manipulation}
+.ws-contractor-personal-dashboard button:focus-visible{outline:2px solid #60A5FA!important;outline-offset:2px!important}
+.ws-contractor-personal-dashboard>section button{min-height:42px}
+/* Contractor team dashboard and its New/Edit/History/Trash dialogs */
+.contractor-dashboard{
+  color:var(--ws-dash-ink)!important;
+  background:radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.075),transparent 34%),radial-gradient(ellipse at 96% 18%,rgba(0,191,234,.055),transparent 30%),#F8F9FA!important;
+}
+.contractor-dashboard .cd-hero,.contractor-dashboard .cd-section,.contractor-dashboard .cd-commission,.contractor-dashboard .cd-card,.contractor-dashboard .cd-entry{
+  border:1px solid var(--ws-dash-border)!important;
+  border-radius:13px!important;
+  background:var(--ws-dash-glass)!important;
+  box-shadow:var(--ws-dash-shadow)!important;
+}
+.contractor-dashboard .cd-hero,.contractor-dashboard .cd-section{padding:12px!important}
+.contractor-dashboard .cd-grid{gap:8px!important;margin-top:9px!important}
+.contractor-dashboard .cd-card{padding:10px!important;min-width:0}
+.contractor-dashboard .cd-value{font-size:clamp(16px,4vw,20px)!important;letter-spacing:-.035em!important;overflow-wrap:anywhere}
+.contractor-dashboard .cd-label,.contractor-dashboard .cd-tap{font-size:9px!important}
+.contractor-dashboard .cd-entry{padding:10px!important}
+.contractor-dashboard .cd-entry-name{font-size:12px!important}
+.contractor-dashboard .cd-entry-meta{font-size:10px!important;line-height:1.4!important}
+.contractor-dashboard .cd-modal{
+  max-height:calc(var(--ws-visual-viewport-height,100dvh) - 24px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  border-radius:16px!important;
+  padding:13px!important;
+  padding-bottom:max(16px,env(safe-area-inset-bottom))!important;
+  background:var(--ws-dash-glass)!important;
+}
+.contractor-dashboard .cd-overlay{
+  align-items:flex-start!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:12px 8px calc(24px + env(safe-area-inset-bottom))!important;
+}
+.contractor-dashboard .cd-btn,.contractor-dashboard .cd-more-list,.contractor-dashboard .cd-trash-actions button,.contractor-dashboard .cd-trash-confirm button{min-height:42px!important;border-radius:10px!important}
+.contractor-dashboard .cd-close{min-width:40px;min-height:40px}
+.contractor-dashboard input,.contractor-dashboard textarea,.contractor-dashboard select{scroll-margin-block:16px!important}
+/* Worker team dashboard, including New/Edit, Trash, delete confirmation and revision history */
+.twd{
+  color:var(--ws-dash-ink)!important;
+  background:radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.075),transparent 34%),radial-gradient(ellipse at 96% 18%,rgba(0,191,234,.055),transparent 30%),#F8F9FA!important;
+}
+.twd-hero,.twd-history,.twd-card,.twd-entry,.twd-report-banner,.twd-report-card{
+  border:1px solid var(--ws-dash-border)!important;
+  border-radius:13px!important;
+  background:var(--ws-dash-glass)!important;
+  box-shadow:var(--ws-dash-shadow)!important;
+}
+.twd-hero,.twd-history{padding:12px!important}
+.twd-cards{gap:8px!important}
+.twd-card{padding:10px!important}
+.twd-card-value{font-size:clamp(18px,4.6vw,27px)!important;margin-top:5px!important}
+.twd-card-label,.twd-card-period{font-size:9px!important}
+.twd-history h2{font-size:16px!important}
+.twd-entry{padding:10px!important}
+.twd-modal-backdrop{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:12px 10px calc(24px + env(safe-area-inset-bottom))!important;
+}
+.twd-modal{
+  max-height:calc(var(--ws-visual-viewport-height,100dvh) - 24px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  border-radius:16px!important;
+  padding:13px!important;
+  padding-bottom:max(16px,env(safe-area-inset-bottom))!important;
+  background:var(--ws-dash-glass)!important;
+}
+.twd-modal h3{font-size:17px!important}
+.twd-form{gap:9px!important}
+.twd-form label{font-size:10px!important}
+.twd-form input,.twd-form textarea{min-height:42px!important;font-size:13px!important;scroll-margin-block:16px!important}
+.twd-modal-actions button,.twd-button,.twd-mini{min-height:42px!important;border-radius:10px!important}
+.twd-button:focus-visible,.twd-mini:focus-visible,.twd-filter:focus-visible{outline:2px solid #60A5FA!important;outline-offset:2px!important}
+/* Responsive density without shrinking touch targets or clipping labels. */
+@media(max-width:420px){
+  .worker-home__hero,.worker-home__section{padding:11px!important}
+  .ws-salary-dashboard .salary-dashboard-card{padding:10px!important}
+  .contractor-dashboard .cd-hero,.contractor-dashboard .cd-section{padding:10px!important}
+  .contractor-dashboard .cd-modal,.twd-modal{width:100%!important;padding:11px!important}
+  .contractor-dashboard .cd-grid{gap:6px!important}
+  .twd-cards{gap:6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .worker-home *,main.ws-salary-dashboard *,main.ws-contractor-personal-dashboard *, .contractor-dashboard *, .twd *{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
