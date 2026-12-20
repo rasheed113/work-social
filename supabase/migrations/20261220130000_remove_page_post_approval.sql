@@ -9,6 +9,11 @@ update public.pages
 set settings = (settings - 'post_approval') || jsonb_build_object('who_can_publish', 'admin_editor')
 where settings ? 'post_approval' or coalesce(settings ->> 'who_can_publish', '') <> 'admin_editor';
 
+-- New Pages must not inherit the removed approval setting either.
+alter table public.pages
+  alter column settings set default
+  '{"reviews_enabled": true, "comments_enabled": true, "who_can_publish": "admin_editor"}'::jsonb;
+
 alter table public.pages
   add constraint pages_settings_shape_check check (
     jsonb_typeof(settings) = 'object'
@@ -61,6 +66,9 @@ begin
   return new;
 end;
 $function$;
+
+-- This function is trigger-only; client roles must not call it as an RPC.
+revoke all on function private.prepare_page_post() from public, anon, authenticated;
 
 -- Public feed contains published posts only. Rejected legacy rows remain stored, not exposed.
 drop policy if exists page_posts_visible_select on public.page_posts;
