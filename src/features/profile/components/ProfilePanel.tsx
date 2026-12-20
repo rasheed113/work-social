@@ -113,6 +113,25 @@ const profilePremiumStyles = `
   .premium-profile-panel .edit-profile-card .tag-privacy-option:hover { background:#EFF7FF;color:#1D4ED8; }
   .premium-profile-panel .edit-profile-card .edit-profile-actions button { min-height:42px;padding:9px 17px;box-shadow:0 4px 12px rgba(37,99,235,.07); }
   .premium-profile-panel .edit-profile-card .edit-save { background:linear-gradient(135deg,#2563EB,#3478F6 68%,#159ED4);box-shadow:0 7px 16px rgba(37,99,235,.18); }
+
+  .premium-profile-panel.edit-profile-card .edit-profile-avatar { border-color:rgba(119,166,218,.32);background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(235,248,255,.78));box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(37,99,235,.045); }
+  .premium-profile-panel.edit-profile-card .edit-profile-field>span { color:#344256;font-size:12px;letter-spacing:.01em; }
+  .premium-profile-panel.edit-profile-card input,
+  .premium-profile-panel.edit-profile-card textarea,
+  .premium-profile-panel.edit-profile-card select { border:1px solid rgba(119,166,218,.42);border-radius:11px;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(249,252,255,.94));box-shadow:inset 0 1px 2px rgba(15,23,42,.025),0 4px 13px rgba(37,99,235,.045);min-height:43px;padding:10px 12px; }
+  .premium-profile-panel.edit-profile-card textarea { min-height:86px; }
+  .premium-profile-panel.edit-profile-card input:focus,
+  .premium-profile-panel.edit-profile-card textarea:focus,
+  .premium-profile-panel.edit-profile-card select:focus { border-color:#60A5FA;box-shadow:0 0 0 3px rgba(37,99,235,.13),0 5px 16px rgba(37,99,235,.06); }
+  .premium-profile-panel.edit-profile-card .modern-date-trigger,
+  .premium-profile-panel.edit-profile-card .modern-gender-trigger,
+  .premium-profile-panel.edit-profile-card .tag-privacy-trigger { min-height:46px;border:1px solid rgba(119,166,218,.42);border-radius:11px;background:linear-gradient(180deg,#fff,#F7FBFF);box-shadow:0 4px 13px rgba(37,99,235,.045),inset 0 1px 0 #fff; }
+  .premium-profile-panel.edit-profile-card .modern-calendar-popover,
+  .premium-profile-panel.edit-profile-card .modern-gender-options,
+  .premium-profile-panel.edit-profile-card .tag-privacy-options { border:1px solid rgba(119,166,218,.38);border-radius:16px;background:rgba(255,255,255,.98);box-shadow:0 16px 36px rgba(17,48,91,.14),inset 0 1px 0 #fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px); }
+  .premium-profile-panel.edit-profile-card .edit-profile-actions button { min-height:42px;padding:9px 17px;box-shadow:0 4px 12px rgba(37,99,235,.07); }
+  .premium-profile-panel.edit-profile-card .edit-save { background:linear-gradient(135deg,#2563EB,#3478F6 68%,#159ED4);box-shadow:0 7px 16px rgba(37,99,235,.18); }
+
   .premium-profile-panel .privacy-setting { padding:15px 0;border-top:1px solid rgba(148,163,184,.22); }
   .premium-profile-panel .privacy-setting strong { color:#172B45!important; }
   .premium-profile-panel .privacy-setting p { color:#64748B!important; }
