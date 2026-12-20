@@ -39,8 +39,8 @@ function findSharedPageLink(content:string):{key:string;before:string;after:stri
  return null;
 }
 
-const glassCard: React.CSSProperties = { background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 2px 10px rgba(17,24,39,.05)' };
-const softButton: React.CSSProperties = { border: '1px solid #E5E7EB', borderRadius: 999, background: '#F8F9FA', color: '#4B5563', boxShadow: '0 1px 3px rgba(17,24,39,.05)', cursor: 'pointer', fontWeight: 600 };
+const glassCard: React.CSSProperties = { background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 2px 12px rgba(17,24,39,.035)' };
+const softButton: React.CSSProperties = { border: '1px solid #E5E7EB', borderRadius: 11, background: '#FFFFFF', color: '#4B5563', boxShadow: 'none', cursor: 'pointer', fontWeight: 650, fontFamily: 'inherit' };
 
 export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profile' }: PostFeedProps) {
   const [posts, setPosts] = useState<any[]>([]);
@@ -345,7 +345,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     </div>;
   };
 
-  return <section style={{ minWidth: 0 }}><div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '4px 2px 12px', padding: '8px 12px', borderRadius: 14, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 1px 5px rgba(17,24,39,.04)' }}><span style={{ width: 8, height: 28, borderRadius: 99, background: '#2563EB' }} /><h2 style={{ margin: 0, fontSize: 17, letterSpacing: '.01em' }}>Posts</h2><span style={{ marginLeft: 'auto', fontSize: 11, opacity: .55, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>Community feed</span></div>{error && <p role="alert">{error}</p>}
+  return <section style={{ minWidth: 0 }}><div style={{ display: 'flex', alignItems: 'baseline', gap: 8, margin: '2px 2px 12px', padding: '0 2px' }}><h2 style={{ margin: 0, color: '#111827', fontSize: 16, lineHeight: 1.3, fontWeight: 750, letterSpacing: '-.015em' }}>Latest posts</h2><span style={{ marginLeft: 'auto', color: '#9CA3AF', fontSize: 11, fontWeight: 600 }}>From your community</span></div>{error && <p role="alert">{error}</p>}
     {successPopup && <div role="status" aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 1400, display: 'grid', placeItems: 'center', padding: 20, boxSizing: 'border-box', background: 'rgba(17,24,39,.28)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}><div style={{ width: 'min(360px, calc(100vw - 40px))', boxSizing: 'border-box', padding: '20px 18px', borderRadius: 18, background: '#FFFFFF', border: '1px solid #DBEAFE', boxShadow: '0 16px 42px rgba(17,24,39,.18)', textAlign: 'center' }}><div aria-hidden="true" style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', margin: '0 auto 11px', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 23, fontWeight: 900 }}>✓</div><p style={{ margin: 0, color: '#1F2937', fontSize: 14, lineHeight: 1.5, fontWeight: 650 }}>{successPopup}</p></div></div>}
     {posts.map((post) => {
       const isOwner = post.profile_id === profileId; const privacy = (post.privacy ?? 'public') as PostPrivacy; const counts = reactionCounts[post.id] ?? {}; const myReaction = myReactions[post.id]; const totalReactions = Object.values(counts).reduce((sum, value) => sum + value, 0); const postComments = comments[post.id] ?? []; const latestComment = postComments[postComments.length - 1]; const attachments = post.attachments ?? [];
