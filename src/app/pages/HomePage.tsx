@@ -112,35 +112,6 @@ export function HomePage({ profileId }: HomePageProps) {
           -webkit-text-fill-color: currentColor;
           text-shadow: none;
         }
-        .home-post-feed > section > h2 {
-          position: relative;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin: 0 0 10px;
-          padding: 2px 0 2px 10px;
-          min-height: 28px;
-          box-sizing: border-box;
-          border: 0;
-          border-left: 3px solid #2563EB;
-          border-radius: 0;
-          background: transparent;
-          color: #111827;
-          font-size: 15px;
-          line-height: 1;
-          font-weight: 750;
-          letter-spacing: -.01em;
-          text-shadow: none;
-          box-shadow: none;
-          overflow: hidden;
-        }
-        .home-post-feed > section > h2::before {
-          content: '';
-          display: none;
-        }
-        @media (max-width: 767px) {
-          .home-post-feed > section > h2 { margin-bottom: 8px; padding: 2px 0 2px 9px; font-size: 14px; }
-        }
       `}</style>
       <div style={{ width: '100%', maxWidth: 760, minWidth: 0, margin: '0 auto', padding: '0 12px', boxSizing: 'border-box' }}>
         <header style={{ marginBottom: 12, padding: '0 2px' }}>
