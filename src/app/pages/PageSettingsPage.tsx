@@ -79,7 +79,7 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     const { error: saveError } = await supabase.from('pages').update({
       name: pageName.trim(), category: profileCategory, bio: profileBio.trim() || null,
       location: profileLocation.trim() || null, whatsapp: profileWhatsapp.trim() || null,
-      rate: parsedRate, settings,
+      rate: parsedRate, settings: { ...settings, who_can_publish: 'admin_editor' },
     }).eq('id', pageId).eq('owner_id', viewerId);
     if (saveError) setError('Could not save Page settings. Please try again.');
     else setNotice('Settings saved.');
@@ -186,10 +186,6 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
         <div className="ws-settings-row"><div><div className="ws-settings-label">Post Approval</div><p className="ws-settings-hint">New posts wait for owner or admin approval.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.post_approval} onClick={() => toggle('post_approval')}><span/></button></div>
         <div className="ws-settings-row"><div><div className="ws-settings-label">Comments</div><p className="ws-settings-hint">Not active yet. Page comments require a database feature that is outside this no-migration change.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} disabled aria-label="Comments setting unavailable"><span/></button></div>
         <div className="ws-settings-row"><div><div className="ws-settings-label">Reviews</div><p className="ws-settings-hint">Allow visitors to review this Page.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
-        <label className="ws-settings-label" htmlFor="ws-who-publish" style={{display:'block',marginTop:14,marginBottom:7}}>Who Can Publish</label>
-        <select className="ws-settings-select" id="ws-who-publish" value={settings.who_can_publish} onChange={event => setSettings(current => ({...current,who_can_publish:event.target.value as PageSettings['who_can_publish']}))}>
-          <option value="owner_only">Owner Only</option><option value="admin_editor">Owner, Admin and Editor</option>
-        </select>
       </section>
       <section className="ws-settings-section">
         <h2>Page Roles</h2>
