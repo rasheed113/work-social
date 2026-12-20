@@ -41,24 +41,22 @@ security definer
 set search_path = pg_catalog, public
 set row_security = off
 as $function$
-  select
-    private.page_has_role(p_page_id, array['owner', 'admin', 'editor']::text[])
-    or p_visibility = 'public'
-    or (
-      p_visibility = 'followers'
-      and auth.uid() is not null
+  select case
+    -- "Only Me" is strict: even other Page team members cannot read it.
+    when p_visibility = 'private' then
+      auth.uid() is not null and p_creator_id = auth.uid()
+    when private.page_has_role(p_page_id, array['owner', 'admin', 'editor']::text[]) then true
+    when p_visibility = 'public' then true
+    when p_visibility = 'followers' then
+      auth.uid() is not null
       and exists (
         select 1
         from public.page_followers pf
         where pf.page_id = p_page_id
           and pf.user_id = auth.uid()
       )
-    )
-    or (
-      p_visibility = 'private'
-      and auth.uid() is not null
-      and p_creator_id = auth.uid()
-    );
+    else false
+  end;
 $function$;
 
 revoke all on function private.page_content_visible(uuid, text, uuid) from public;
