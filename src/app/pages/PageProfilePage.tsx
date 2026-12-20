@@ -303,6 +303,31 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       @media(max-width:420px){.ws-post-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ws-post-composer{padding:12px}}
 
       @media(max-width:420px){.ws-profile-cover{height:150px}.ws-profile-avatar{width:86px;height:86px;flex-basis:86px}.ws-profile-identity{gap:9px;padding:0 8px;margin-top:-34px}.ws-profile-name{font-size:19px}.ws-profile-category{font-size:12px}.ws-profile-actions{margin-top:12px}.ws-profile-tab{font-size:11px}.ws-profile-panel{padding:12px}}
+
+      .ws-page-profile{color-scheme:light;background:#F8FAFC;min-height:100dvh}
+      .ws-profile-back{border:1px solid #DBEAFE!important;border-radius:13px!important;background:#EFF6FF!important;color:#1D4ED8!important}
+      .ws-profile-cover{border-radius:16px 16px 0 0;overflow:hidden}
+      .ws-profile-identity{padding-left:14px;padding-right:14px}
+      .ws-profile-avatar{box-shadow:0 5px 18px rgba(15,23,42,.12)}
+      .ws-profile-actions{gap:9px}
+      .ws-profile-action{min-height:43px;border-radius:11px;border-color:#D7E5FA;background:#F1F6FF;color:#1D4ED8}
+      .ws-profile-action.primary{border-color:#2563EB;background:linear-gradient(135deg,#3478F6,#2563EB);box-shadow:0 4px 10px rgba(37,99,235,.14)}
+      .ws-profile-tabs{border-color:#E5EAF2;border-radius:14px;background:#EEF2F7;padding:5px}
+      .ws-profile-tab{border-radius:10px;color:#536174}
+      .ws-profile-tab[aria-selected=true]{background:#fff;color:#1D4ED8;box-shadow:0 2px 7px rgba(15,23,42,.08)}
+      .ws-profile-panel{padding:17px;border-color:#E7ECF3;border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.035)}
+      .ws-profile-edit{padding:16px;border-color:#DCE8FA;border-radius:15px;background:linear-gradient(145deg,#fff,#F7FAFF)}
+      .ws-profile-edit input,.ws-profile-edit textarea,.ws-profile-edit select{min-height:46px;border-color:#D9E1EC;border-radius:11px;background:#fff;color:#111827;color-scheme:light;font-size:15px}
+      .ws-profile-edit select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+      .ws-profile-edit select option{background:#fff;color:#111827}
+      .ws-profile-edit input:focus,.ws-profile-edit textarea:focus,.ws-profile-edit select:focus{outline:none;border-color:#60A5FA;box-shadow:0 0 0 3px #EFF6FF}
+      .ws-profile-item{border-bottom-color:#EEF2F7}
+      .ws-create-post-trigger{border-color:#E4EAF2;border-radius:15px;box-shadow:0 3px 12px rgba(15,23,42,.04)}
+      .ws-post-composer{border-color:#E4EAF2;border-radius:16px}
+      .ws-post-textarea{border-color:#E1E7F0;border-radius:12px;background:#FAFBFD;color-scheme:light}
+      .ws-post-add-photo{border-color:#A9C9FF;border-radius:12px;background:#F5F9FF}
+      .ws-post-photo-thumb{border-radius:12px}
+      @media(max-width:420px){.ws-profile-panel{padding:13px}.ws-profile-edit{padding:13px}}
     `}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
     {loading ? <p className="ws-profile-muted" role="status">Loading Page…</p> : !page ? <section className="ws-profile-panel" role="alert"><h2>Page not found</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
