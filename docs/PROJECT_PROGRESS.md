@@ -210,3 +210,12 @@ Append a dated entry for each substantial task:
 - Verification: source change committed. GitHub Actions lookup for this commit returned no workflow runs; build/CI is therefore unverified. No Android/browser runtime screenshots or real camera/gallery interaction evidence are available yet.
 - PR #288 remains Draft, unmerged and undeployed. Do not describe this upload as device-verified until the native picker, preview/remove, edit flow, 360px/390px layout and keyboard-open behavior are exercised.
 
+### Modern 2027 transformation — Friends search keyboard visibility fix
+- Date: 2026-12-20.
+- File: `src/app/pages/FriendsPage.tsx`.
+- User-reported issue: when searching Friends with the Android keyboard open, lower search results (for example, the third contact) were obscured and required dismissing the keyboard.
+- Implemented: track the visible `visualViewport` height; when the search field is focused, compact the Friends hero (hide its brand/title/description while retaining the search field) and constrain the people-results section to the remaining visible viewport height with independent vertical scrolling and touch momentum.
+- Existing friend/follow/request queries and mutations were not changed.
+- Commits: `9f3d503e1a47c65910495e9869dbb82f8507f8e6` (viewport-aware results scroll); `de50bfb2f998b62d8fc9499e0091d09d64bd6862` (compact search header).
+- Verification: source change committed. No workflow run/build or Android device test has yet been confirmed. Must test with keyboard open, multiple matching contacts, 360px/390px widths, result tapping, clearing search and Android Back before marking Verified.
+
