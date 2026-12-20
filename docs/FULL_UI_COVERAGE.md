@@ -212,3 +212,39 @@ Do not mark a module visually verified based only on a styled outer page wrapper
 - Required viewport checks: 360px and 390px, keyboard-open form scrolling, picker/popover placement, avatar camera/gallery/file selection, crop gestures, upload success/failure, profile-feed interactions, touch feedback, reduced-motion and Android Back.
 - Design requirement: Work Social remains light; apply translucent white/light glass, blue primary and restrained cyan accents. Do not import ERGS dark surfaces or branding.
 - Verification status: source styling committed in PR #288; runtime interaction and viewport evidence remains pending. Do not mark Profile Verified until all applicable checks above pass.
+
+
+## 11. Five Work Dashboard modernization inventory — 2026-12-20
+
+This task covers five dashboard variants, not the three separate Work House Overview pages. Route resolution is account-mode and team-context dependent.
+
+| Dashboard | Route / condition | Source component |
+|---|---|---|
+| Worker Personal Dashboard | `/work/dashboard` when account mode is `contract` | `WorkerWorkHouse` → `WorkerHome` |
+| Salary Dashboard | `/work/dashboard` when worker profile type is `salary_person` | `SalaryDashboardPage` |
+| Contractor Personal Dashboard | `/work/contractor?view=dashboard` | `ContractorDashboardPage` |
+| Contractor Team Dashboard | `/work/contractor?view=team-dashboard&team=:teamNumber` | `ContractorPersonalDashboard` with team context |
+| Worker Team Dashboard | `/work/team-work/:teamNumber` or `/work/team-work/:teamNumber/dashboard` | `WorkerTeamDashboardWorkPageV2` |
+
+### Required dashboard and hidden-state coverage
+
+- Worker Personal Dashboard: dashboard cards/layout customization; New Work Entry modal; work-size picker/custom size; entry list and long-press multi-select; selected-entry move-to-Trash confirmation; loading/error/empty states.
+- Salary Dashboard: dashboard card customization; current-month navigation; salary/attendance/overtime/allowance cards; expandable allowance details; attendance date/status and Save Attendance; overtime date/hours and Add Overtime; salary setup navigation; loading/error states.
+- Contractor Personal Dashboard: operational/team summary cards; team dashboard navigation; finance/overview navigation; empty/loading/error states. Do not invent a new-entry action if the actual page does not expose one.
+- Contractor Team Dashboard: New Entry; optional commission setup (percentage or per-piece, included or extra, skip/confirm); real calculation preview; save; edit entry; detail view; card-driven period/commission history; pagination; entry action menu; delete confirmation; Trash list, restore, permanent-delete confirmation, loading/empty/error states.
+- Worker Team Dashboard: Add/Edit Team Work Entry; item, sizes, quantity, rate and note inputs; save/validation/failure; period cards and filters; contractor report review/decline; entry revision/original history; Trash; restore; owner-only permanent removal; move-to-Trash confirmation; highlighted report-entry navigation.
+
+### Keyboard acceptance for these dashboards
+
+- Worker New Work Entry and Contractor New/Edit Entry dialogs must use the visual viewport height, remain internally scrollable, and leave enough scroll range to reach the final Save/Cancel actions while the native keyboard stays open.
+- Worker Team New/Edit dialogs must remain scrollable against the visual viewport with the keyboard open; action buttons must be reachable by normal manual scrolling.
+- Salary attendance/overtime forms remain in normal document flow; the page must keep bottom scroll space so Save Attendance and Add Overtime can be reached without dismissing the keyboard.
+- Do not add sticky action bars or forced page auto-scroll. Keep existing focused-field behavior only where it is already part of the app contract.
+- Check first, middle and last input focus; keyboard open/close; scroll restoration; Android Back; 360px/390px and short-height viewports.
+
+### Implementation tracking
+
+- Shared stylesheet: `src/features/work-dashboards-light-glass-2027.css`.
+- Source imports: WorkerHome, SalaryDashboardPage, ContractorDashboardPage, ContractorPersonalDashboard and WorkerTeamDashboardWorkPageV2.
+- Regression test: `src/features/workDashboardsLightGlass2027.test.mjs`, wired into `npm test`.
+- Current status: source implementation and regression assertions committed on the task branch. CI and browser/device visual/keyboard checks remain pending. Do not mark these five dashboards Verified until the complete hidden-state matrix above has evidence.
