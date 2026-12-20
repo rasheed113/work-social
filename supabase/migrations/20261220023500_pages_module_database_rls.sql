@@ -372,8 +372,18 @@ end;
 $function$;
 
 -- PostgreSQL grants EXECUTE to PUBLIC on newly created functions by default.
--- Revoke after ALL private functions exist, then expose only the two RLS helpers.
-revoke all on all functions in schema private from public, anon, authenticated;
+-- Revoke only the Pages functions created by this migration. The shared private
+-- schema also contains existing Work Social helpers; never revoke their grants.
+revoke all on function private.page_has_role(uuid, text[]) from public, anon, authenticated;
+revoke all on function private.page_can_publish(uuid) from public, anon, authenticated;
+revoke all on function private.add_page_owner_member() from public, anon, authenticated;
+revoke all on function private.prepare_page_update() from public, anon, authenticated;
+revoke all on function private.audit_page_update() from public, anon, authenticated;
+revoke all on function private.guard_page_owner_membership() from public, anon, authenticated;
+revoke all on function private.audit_page_member_role_change() from public, anon, authenticated;
+revoke all on function private.prepare_page_post() from public, anon, authenticated;
+revoke all on function private.audit_page_post_delete() from public, anon, authenticated;
+
 grant execute on function private.page_has_role(uuid, text[]) to anon, authenticated;
 grant execute on function private.page_can_publish(uuid) to authenticated;
 
