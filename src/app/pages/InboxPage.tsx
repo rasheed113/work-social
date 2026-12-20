@@ -59,7 +59,7 @@ function calculateReactionPickerPosition(messageRect:DOMRect,pickerRect:DOMRect,
 export function InboxPage({profileId}:{profileId:string}){
  const [conversations,setConversations]=useState<Conversation[]>([]),[members,setMembers]=useState<Member[]>([]),[messages,setMessages]=useState<Message[]>([]),[profiles,setProfiles]=useState<Profile[]>([]),[reactions,setReactions]=useState<Reaction[]>([]),[mediaUrls,setMediaUrls]=useState<Record<string,string>>({}),[lightboxMedia,setLightboxMedia]=useState<LightboxMedia|null>(null);
  const [pagePreviews,setPagePreviews]=useState<Record<string,PagePreview>>({});
- const [pageShareUrl,setPageShareUrl]=useState<string>(()=>{const raw=new URLSearchParams(window.location.search).get('sharePage');if(!raw)return '';try{const parsed=new URL(raw);return parsed.origin===window.location.origin&&/^\\/pages\\/[^/]+\\/?$/.test(parsed.pathname)?parsed.toString():''}catch{return ''}});
+ const [pageShareUrl,setPageShareUrl]=useState<string>(()=>{const raw=new URLSearchParams(window.location.search).get('sharePage');if(!raw)return '';try{const parsed=new URL(raw);return parsed.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(parsed.pathname)?parsed.toString():''}catch{return ''}});
  const [shareSelectionMode,setShareSelectionMode]=useState(false),[selectedShareIds,setSelectedShareIds]=useState<string[]>([]),[shareLimitMessage,setShareLimitMessage]=useState(''),[shareSending,setShareSending]=useState(false);
 
  const selectedIdRef=useRef<string|null>(new URLSearchParams(window.location.search).get('conversation'));
