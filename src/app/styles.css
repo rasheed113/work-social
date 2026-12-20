@@ -360,3 +360,51 @@ body:has([aria-modal="true"]:not(.ws-ai-panel):not(.ws-ai-panel *)) .ws-chat-tab
 
 
 
+
+
+/* Light Glass 2027 — visible finger-down feedback for touch devices.
+   Hover is not a touch interaction: give real card surfaces an immediate,
+   restrained pressed state while leaving their existing click handlers intact. */
+@media (hover: none), (pointer: coarse) {
+  .ws-friends-row,
+  .ws-notifications-page article,
+  .ws-marketplace-card,
+  .ws-marketplace article,
+  main article,
+  main [class*="card"] {
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 150ms cubic-bezier(.2,.8,.2,1),
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease,
+      filter 150ms ease;
+    transform-origin: center;
+  }
+
+  .ws-friends-row:active,
+  .ws-notifications-page article:active,
+  .ws-marketplace-card:active,
+  .ws-marketplace article:active,
+  main article:active,
+  main [class*="card"]:active {
+    transform: scale(.985) translateY(1px) !important;
+    border-color: rgba(37, 99, 235, .48) !important;
+    box-shadow:
+      inset 0 2px 8px rgba(37, 99, 235, .10),
+      0 0 0 2px rgba(0, 229, 255, .10),
+      0 5px 14px rgba(37, 99, 235, .12) !important;
+    filter: saturate(1.08) brightness(.995);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-friends-row,
+  .ws-notifications-page article,
+  .ws-marketplace-card,
+  .ws-marketplace article,
+  main article,
+  main [class*="card"] {
+    transition: none !important;
+  }
+}
