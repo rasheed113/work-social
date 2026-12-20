@@ -35,7 +35,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [deleteConfirm, setDeleteConfirm] = useState<StatusRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { const raw=new URLSearchParams(window.location.search).get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(url.pathname))setDraft('A Page update from Work Social:\n'+url.toString());}catch{} }, []);
+  useEffect(() => { const params=new URLSearchParams(window.location.search);const raw=params.get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(url.pathname)){setDraft('A Page update from Work Social:\n'+url.toString());params.delete('shareUpdate');const query=params.toString();window.history.replaceState(window.history.state,'',window.location.pathname+(query?'?'+query:'')+window.location.hash);}}catch{} }, []);
   const swipeStartX = useRef<number | null>(null);
 
   const load = useCallback(async () => {
