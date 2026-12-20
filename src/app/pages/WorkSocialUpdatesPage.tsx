@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, supabaseStorageConfig } from '../../lib/supabase/client';
+import { navigate } from '../navigationHistory';
 
 type StatusRow = { id: string; profile_id: string; text_content: string | null; media_path: string | null; media_type: 'text'|'image'|'video'; created_at: string; expires_at: string };
 type ProfileRow = { id: string; display_name: string | null; username: string | null; avatar_url: string | null };
@@ -8,6 +9,17 @@ type StatusView = { status_id: string; viewer_id: string; viewed_at: string };
 const BUCKET = 'work-social-status-media';
 const timeLabel = (value: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 const expiryLabel = (value: string) => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
+function renderUpdateText(value: string) {
+  return value.split(/(https?:\/\/[^\s]+)/g).map((part,index) => {
+    if (!/^https?:\/\//i.test(part)) return part;
+    try {
+      const url = new URL(part);
+      const match = url.origin === window.location.origin ? url.pathname.match(/^\/pages\/([^/]+)\/?$/) : null;
+      if (match) return <button key={index} type="button" onClick={() => navigate('/pages/'+encodeURIComponent(decodeURIComponent(match[1])))} style={{display:'inline',padding:0,border:0,background:'transparent',color:'#93C5FD',textDecoration:'underline',overflowWrap:'anywhere',font:'inherit',cursor:'pointer'}}>Open shared Page</button>;
+      return <a key={index} href={url.toString()} target="_blank" rel="noopener noreferrer" style={{color:'#93C5FD',overflowWrap:'anywhere'}}>{part}</a>;
+    } catch { return part; }
+  });
+}
 
 export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [statuses, setStatuses] = useState<StatusRow[]>([]);
@@ -23,6 +35,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [deleteConfirm, setDeleteConfirm] = useState<StatusRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { const params=new URLSearchParams(window.location.search);const raw=params.get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(url.pathname)){setDraft('A Page update from Work Social:\n'+url.toString());params.delete('shareUpdate');const query=params.toString();window.history.replaceState(window.history.state,'',window.location.pathname+(query?'?'+query:'')+window.location.hash);}}catch{} }, []);
   const swipeStartX = useRef<number | null>(null);
 
   const load = useCallback(async () => {
@@ -234,7 +247,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:4}}><strong>{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span style={{fontSize:12,color:'#D1D5DB'}}>{statusSequence.findIndex(row=>row.id===active.id)+1} / {statusSequence.length}</span><button className="ws-status-btn" type="button" onClick={()=>setActive(null)}>Close</button></div>
         <div style={{display:'flex',gap:3,height:3,marginBottom:6}}>{statusSequence.map((row,index)=><span key={row.id} style={{height:3,flex:1,borderRadius:999,background:row.id===active.id?'#2563EB':index<statusSequence.findIndex(item=>item.id===active.id)?'#93C5FD':'#475569'}}/>)}</div>
         {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
-        {active.text_content && <p style={{fontSize:17,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{active.text_content}</p>}
+        {active.text_content && <p style={{fontSize:17,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{renderUpdateText(active.text_content)}</p>}
         <small style={{color:'#D1D5DB'}}>Posted {timeLabel(active.created_at)} · expires {expiryLabel(active.expires_at)}</small>
         {active.profile_id===profileId && <section aria-label="Seen list for this update" style={{maxHeight:130,overflowY:'auto',padding:'8px 10px',borderRadius:12,background:'#111827',color:'#fff'}}>
           <strong style={{fontSize:13}}>Seen by · {seenBy(active.id).length}</strong>

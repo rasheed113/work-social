@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { createPost, type PostAttachmentInput, type PostLocationInput } from '../api/createPost';
 import { supabase } from '../../../lib/supabase/client';
 
-interface CreatePostFormProps { profileId: string; onCreated: () => void; }
+interface CreatePostFormProps { profileId: string; onCreated: () => void; initialContent?: string; }
 type SelectedFile = PostAttachmentInput & { preview: string };
 type TagProfile = { id: string; display_name: string | null; avatar_url: string | null };
 
 const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden', padding: 10, border: '1px solid #E5E7EB', borderRadius: 16, background: '#FFFFFF', boxShadow: '0 2px 8px rgba(17,24,39,.06)' };
 const actionStyle: React.CSSProperties = { minHeight: 30, padding: '0 9px', border: '1px solid #E5E7EB', borderRadius: 10, background: '#F8F9FA', color: '#4B5563', fontWeight: 800, fontSize: 12, boxShadow: '0 1px 2px rgba(17,24,39,.04)', cursor: 'pointer' };
 
-export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
+export function CreatePostForm({ profileId, onCreated, initialContent = '' }: CreatePostFormProps) {
   const [content, setContent] = useState('');
   const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([]);
   const [location, setLocation] = useState<PostLocationInput | null>(null);
@@ -30,6 +30,7 @@ export function CreatePostForm({ profileId, onCreated }: CreatePostFormProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => () => selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview)), [selectedFiles]);
+  useEffect(() => { if (initialContent) setContent(initialContent); }, [initialContent]);
 
   function chooseMedia() { mediaInputRef.current?.click(); }
   function chooseFile() { fileInputRef.current?.click(); }

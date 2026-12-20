@@ -14,14 +14,14 @@ const tabs: {id:Tab;label:string;icon:string}[] = [
  {id:'ai-chat',label:'AI Chat',icon:'✦'},
 ];
 function readTab():Tab { const value=new URLSearchParams(window.location.search).get('tab');return value==='updates'||value==='calls'||value==='ai-chat'?value:'chats'; }
-
 export function ChatExperiencePage({profileId,accountMode}:{profileId:string;accountMode:'salary_person'|'contract'|'contractor'}){
  const [tab,setTab]=useState<Tab>(readTab);
  useEffect(()=>{
   const sync=()=>setTab(readTab());
   window.addEventListener('popstate',sync);
+  window.addEventListener('work-social:navigation',sync);
   document.body.classList.add('ws-chat-experience-active');
-  return()=>{window.removeEventListener('popstate',sync);document.body.classList.remove('ws-chat-experience-active')};
+  return()=>{window.removeEventListener('popstate',sync);window.removeEventListener('work-social:navigation',sync);document.body.classList.remove('ws-chat-experience-active')};
  },[]);
  const select=(next:Tab)=>{
   // Chat tabs are local view state, not application routes. Keep Router's

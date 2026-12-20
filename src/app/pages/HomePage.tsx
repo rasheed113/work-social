@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CreatePostForm } from '../../features/posts/components/CreatePostForm';
 import { PostFeed } from '../../features/posts/components/PostFeed';
 import { supabase } from '../../lib/supabase/client';
+import { navigate } from '../navigationHistory';
 
 interface HomePageProps { profileId: string; }
 
@@ -83,6 +84,13 @@ async function focusNotificationTarget(target: NotificationTarget) {
 
 export function HomePage({ profileId }: HomePageProps) {
   const [refreshKey, setRefreshKey] = useState(0);
+  const sharedPageUrl = (() => {
+    const raw = new URLSearchParams(window.location.search).get('sharePage');
+    if (!raw) return '';
+    try { const parsed = new URL(raw); return parsed.origin === window.location.origin && /^\/pages\/[^/]+\/?$/.test(parsed.pathname) ? parsed.toString() : ''; }
+    catch { return ''; }
+  })();
+  const initialShareContent = sharedPageUrl ? 'Sharing this Page on Work Social:\n' + sharedPageUrl : '';
 
   useEffect(() => {
     const target = readNotificationTarget();
@@ -155,7 +163,13 @@ export function HomePage({ profileId }: HomePageProps) {
         <header style={{ marginBottom: 16, padding: '4px 4px 2px' }}>
           <h1 className="home-page-title">Home</h1>
         </header>
-        <CreatePostForm profileId={profileId} onCreated={() => setRefreshKey((key) => key + 1)} />
+        <nav aria-label="Social shortcuts" style={{ display: 'flex', alignItems: 'center', gap: 22, margin: '0 0 16px', padding: '2px 4px' }}>
+          <button type="button" onClick={() => navigate('/pages')} aria-label="Open Pages" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, minHeight: 36, padding: '4px 2px', border: 0, borderRadius: 8, background: 'transparent', color: '#374151', fontSize: 13, lineHeight: 1, fontWeight: 700, cursor: 'pointer' }}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#D4A017" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 21V4"/><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0"/></svg>
+            <span>Pages</span>
+          </button>
+        </nav>
+        <CreatePostForm profileId={profileId} initialContent={initialShareContent} onCreated={() => { setRefreshKey((key) => key + 1); if (new URLSearchParams(window.location.search).has('sharePage')) window.history.replaceState(window.history.state, '', '/'); }} />
         <div className="home-post-feed" style={{ marginTop: 18 }}>
           <PostFeed refreshKey={refreshKey} profileId={profileId} scope="public" />
         </div>
