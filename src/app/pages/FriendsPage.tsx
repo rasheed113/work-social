@@ -1,5 +1,5 @@
 import { WorkSocialPremiumLoader } from '../components/WorkSocialPremiumLoader';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { navigate } from '../Router';
 import { useOnlinePresence } from '../../features/presence/useOnlinePresence';
@@ -43,6 +43,12 @@ export function FriendsPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const resultsSectionRef = useRef<HTMLElement | null>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [visibleViewportHeight, setVisibleViewportHeight] = useState(0);
+  const [resultsAvailableHeight, setResultsAvailableHeight] = useState<number | null>(null);
+
 
   const load = async () => {
     setLoading(true); setError(null);
@@ -67,6 +73,34 @@ export function FriendsPage() {
     setLoading(false);
   };
   useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const updateViewport = () => {
+      const height = viewport?.height ?? window.innerHeight;
+      setVisibleViewportHeight(height);
+    };
+    updateViewport();
+    viewport?.addEventListener('resize', updateViewport);
+    viewport?.addEventListener('scroll', updateViewport);
+    window.addEventListener('resize', updateViewport);
+    return () => {
+      viewport?.removeEventListener('resize', updateViewport);
+      viewport?.removeEventListener('scroll', updateViewport);
+      window.removeEventListener('resize', updateViewport);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!searchFocused || !visibleViewportHeight) {
+      setResultsAvailableHeight(null);
+      return;
+    }
+    const section = resultsSectionRef.current;
+    if (!section) return;
+    const top = section.getBoundingClientRect().top;
+    setResultsAvailableHeight(Math.max(112, Math.floor(visibleViewportHeight - Math.max(0, top) - 12)));
+  }, [searchFocused, visibleViewportHeight, filtered.length, requests.length]);
+
   const presence = useOnlinePresence(me, profiles.map((profile) => profile.id));
   const filtered = useMemo(() => { const q = search.trim().toLowerCase(); return q ? profiles.filter((p) => `${p.display_name ?? ''}`.toLowerCase().includes(q)) : profiles; }, [profiles, search]);
   const sendRequest = async (receiverId: string) => { if (!me || friendIds.has(receiverId) || pendingIds.has(receiverId)) return; const { data, error: e } = await supabase.from('friend_requests').insert({ sender_id: me, receiver_id: receiverId, status: 'pending' }).select('id').single(); if (e) return setError(e.message); setPendingIds((s) => new Set(s).add(receiverId)); setPendingRequestIds((m) => ({ ...m, [receiverId]: data.id })); };
@@ -78,11 +112,11 @@ export function FriendsPage() {
     <main style={{ minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
       <style>{`@media(max-width:560px){.ws-friends-page{padding-left:12px!important;padding-right:12px!important}.ws-friends-row{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}.ws-friends-actions{justify-content:flex-start!important}.ws-friends-actions button{flex:1 1 auto}}`}</style>
       <div className="ws-friends-page" style={styles.page}>
-        <section style={styles.hero}><div style={styles.glow} /><div style={{ position: 'relative', zIndex: 1 }}><div style={{ fontSize: 12, fontWeight: 900, letterSpacing: '.16em', textTransform: 'uppercase', color: '#2563eb' }}>WORK SOCIAL</div><h1 style={styles.title}>Friends</h1><p style={styles.subtitle}>Connect with people, manage requests and build your circle.</p><div style={styles.searchWrap}><span aria-hidden="true" style={{ fontSize: 18 }}>⌕</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people..." aria-label="Search people" style={styles.search} />{search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" style={{ border: 0, background: '#eff6ff', color: '#1d4ed8', borderRadius: 9, width: 30, height: 30, cursor: 'pointer' }}>×</button>}</div></div></section>
+        <section style={styles.hero}><div style={styles.glow} /><div style={{ position: 'relative', zIndex: 1 }}><div style={{ fontSize: 12, fontWeight: 900, letterSpacing: '.16em', textTransform: 'uppercase', color: '#2563eb' }}>WORK SOCIAL</div><h1 style={styles.title}>Friends</h1><p style={styles.subtitle}>Connect with people, manage requests and build your circle.</p><div style={styles.searchWrap}><span aria-hidden="true" style={{ fontSize: 18 }}>⌕</span><input ref={searchInputRef} value={search} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onChange={(e) => setSearch(e.target.value)} placeholder="Search people..." aria-label="Search people" style={styles.search} />{search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" style={{ border: 0, background: '#eff6ff', color: '#1d4ed8', borderRadius: 9, width: 30, height: 30, cursor: 'pointer' }}>×</button>}</div></div></section>
         {error && <p role="alert" style={styles.alert}>{error}</p>}
         {loading && <section style={styles.section}><WorkSocialPremiumLoader title="Friends" message="Loading your social circle…" /></section>}
         {!loading && requests.length > 0 && <section style={styles.section}><h2 style={styles.sectionTitle}><span>🤝 Friend Requests</span><span style={{ fontSize: 12, padding: '5px 9px', borderRadius: 999, background: '#eff6ff', color: '#1d4ed8' }}>{requests.length}</span></h2>{requests.map((request) => { const sender = profiles.find((p) => p.id === request.sender_id); return <article key={request.id} className="ws-friends-row" style={styles.row}><div style={styles.identity}>{sender?.avatar_url ? <img src={sender.avatar_url} alt="" style={styles.avatar} /> : <div aria-hidden="true" style={styles.avatarFallback}>👤</div>}<div style={{ flex: 1, minWidth: 0 }}><strong style={{ display: 'block', fontSize: 15 }}>{sender?.display_name ?? 'User'}</strong><span style={{ color: '#85899a', fontSize: 12 }}>wants to connect with you</span></div></div><div className="ws-friends-actions" style={styles.actions}><button type="button" onClick={() => void respond(request, 'accepted')} style={{ ...styles.buttonBase, ...styles.accept }}>Accept</button><button type="button" onClick={() => void respond(request, 'rejected')} style={{ ...styles.buttonBase, ...styles.reject }}>Reject</button></div></article>; })}</section>}
-        {!loading && <section style={styles.section}><h2 style={styles.sectionTitle}><span>{search.trim() ? '🔎 Search results' : '✨ People'}</span><span style={{ fontSize: 12, color: '#888c9d' }}>{filtered.length} people</span></h2>{filtered.map((p) => { const isFriend = friendIds.has(p.id); const isPending = pendingIds.has(p.id); const isFollowing = followingIds.has(p.id); return <article key={p.id} className="ws-friends-row" style={styles.row}><div style={styles.identity}><button type="button" onClick={() => navigate(`/profile/${encodeURIComponent(p.id)}`)} aria-label={`Open ${p.display_name ?? 'User'} profile`} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', flexShrink: 0 }}>{p.avatar_url ? <img src={p.avatar_url} alt="" style={styles.avatar} /> : <div aria-hidden="true" style={styles.avatarFallback}>👤</div>}</button><button type="button" onClick={() => navigate(`/profile/${encodeURIComponent(p.id)}`)} style={styles.nameButton}><strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.display_name ?? 'User'}</strong><span style={{ display: 'block', marginTop: 3, color: '#8a8e9f', fontSize: 12 }}>{isFriend ? 'Friend' : isFollowing ? 'Following you' : 'Work Social member'}</span><span style={{ display: 'block', marginTop: 3 }}><OnlineStatusLabel status={presence[p.id]} /></span></button></div><div style={styles.actions}><button type="button" onClick={() => void toggleFollow(p.id)} style={{ ...styles.buttonBase, ...(isFollowing ? styles.pending : styles.follow) }}>{isFollowing ? 'Following' : 'Follow'}</button><button type="button" onClick={() => isPending ? void cancelRequest(p.id) : void sendRequest(p.id)} disabled={isFriend} style={{ ...styles.buttonBase, ...(isFriend ? styles.friend : isPending ? styles.pending : styles.add), opacity: isFriend ? 1 : undefined }}>{isFriend ? '✓ Friends' : isPending ? 'Cancel' : 'Add friend'}</button></div></article>; })}{!filtered.length && <div style={styles.empty}><div style={{ fontSize: 30, marginBottom: 8 }}>🫶</div><strong>No people found</strong><div style={{ marginTop: 4, fontSize: 13 }}>Try a different name.</div></div>}</section>}
+        {!loading && <section ref={resultsSectionRef} aria-label={search.trim() ? 'Search results' : 'People'} style={{ ...styles.section, ...(searchFocused && resultsAvailableHeight !== null ? { maxHeight: resultsAvailableHeight, overflowY: 'auto', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', scrollPaddingBottom: 16 } : {}) }}><h2 style={styles.sectionTitle}><span>{search.trim() ? '🔎 Search results' : '✨ People'}</span><span style={{ fontSize: 12, color: '#888c9d' }}>{filtered.length} people</span></h2>{filtered.map((p) => { const isFriend = friendIds.has(p.id); const isPending = pendingIds.has(p.id); const isFollowing = followingIds.has(p.id); return <article key={p.id} className="ws-friends-row" style={styles.row}><div style={styles.identity}><button type="button" onClick={() => navigate(`/profile/${encodeURIComponent(p.id)}`)} aria-label={`Open ${p.display_name ?? 'User'} profile`} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', flexShrink: 0 }}>{p.avatar_url ? <img src={p.avatar_url} alt="" style={styles.avatar} /> : <div aria-hidden="true" style={styles.avatarFallback}>👤</div>}</button><button type="button" onClick={() => navigate(`/profile/${encodeURIComponent(p.id)}`)} style={styles.nameButton}><strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.display_name ?? 'User'}</strong><span style={{ display: 'block', marginTop: 3, color: '#8a8e9f', fontSize: 12 }}>{isFriend ? 'Friend' : isFollowing ? 'Following you' : 'Work Social member'}</span><span style={{ display: 'block', marginTop: 3 }}><OnlineStatusLabel status={presence[p.id]} /></span></button></div><div style={styles.actions}><button type="button" onClick={() => void toggleFollow(p.id)} style={{ ...styles.buttonBase, ...(isFollowing ? styles.pending : styles.follow) }}>{isFollowing ? 'Following' : 'Follow'}</button><button type="button" onClick={() => isPending ? void cancelRequest(p.id) : void sendRequest(p.id)} disabled={isFriend} style={{ ...styles.buttonBase, ...(isFriend ? styles.friend : isPending ? styles.pending : styles.add), opacity: isFriend ? 1 : undefined }}>{isFriend ? '✓ Friends' : isPending ? 'Cancel' : 'Add friend'}</button></div></article>; })}{!filtered.length && <div style={styles.empty}><div style={{ fontSize: 30, marginBottom: 8 }}>🫶</div><strong>No people found</strong><div style={{ marginTop: 4, fontSize: 13 }}>Try a different name.</div></div>}</section>}
       </div>
     </main>
   );
