@@ -10,7 +10,7 @@ type PageSettings = {
   who_can_publish: 'owner_only' | 'admin_editor';
   [key: string]: unknown;
 };
-type PageMember = { id: string; user_id: string; role: 'owner' | 'admin' | 'editor' };
+type PageMember = { id: string; user_id: string; role: 'owner' | 'admin' | 'editor'; display_name: string | null; username: string | null };
 
 type LightSelectOption = { value: string; label: string };
 function LightSelect({ value, options, onChange, ariaLabel, className = 'ws-settings-select', style }: {
@@ -53,8 +53,6 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [memberUserId, setMemberUserId] = useState('');
-  const [memberRole, setMemberRole] = useState<'admin' | 'editor'>('editor');
   const [memberBusy, setMemberBusy] = useState(false);
 
   const load = async () => {
@@ -82,7 +80,20 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     setSettings({ ...defaults, ...(result.data.settings as Partial<PageSettings> | null) });
     const memberResult = await supabase.from('page_members').select('id,user_id,role').eq('page_id', result.data.id).order('created_at', { ascending: true });
     if (memberResult.error) setError('Could not load Page roles. Please try again.');
-    else setMembers((memberResult.data ?? []) as PageMember[]);
+    else {
+      const rows = (memberResult.data ?? []) as Array<{ id: string; user_id: string; role: 'owner' | 'admin' | 'editor' }>;
+      const profileIds = [...new Set(rows.map(member => member.user_id))];
+      const profileResult = profileIds.length
+        ? await supabase.from('profiles').select('id,display_name,username').in('id', profileIds)
+        : { data: [], error: null };
+      if (profileResult.error) setError('Could not load Page member names. Please try again.');
+      const profileMap = new Map((profileResult.data ?? []).map(profile => [profile.id, profile]));
+      setMembers(rows.map(member => ({
+        ...member,
+        display_name: profileMap.get(member.user_id)?.display_name ?? null,
+        username: profileMap.get(member.user_id)?.username ?? null,
+      })));
+    }
     setLoading(false);
   };
 
@@ -107,19 +118,6 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     setSaving(false);
   };
 
-  const addMember = async () => {
-    const userId = memberUserId.trim();
-    if (!pageId || !userId || memberBusy) return;
-    setMemberBusy(true);
-    setError('');
-    const { error: insertError } = await supabase.from('page_members').insert({
-      page_id: pageId, user_id: userId, role: memberRole, invited_by: viewerId,
-    });
-    if (insertError) setError(insertError.code === '23505' ? 'This person is already a Page member.' : 'Could not add this member. Check the User ID and try again.');
-    else { setMemberUserId(''); setNotice('Page role added.'); await load(); }
-    setMemberBusy(false);
-  };
-
   const changeRole = async (member: PageMember, role: 'admin' | 'editor') => {
     if (member.role === 'owner' || memberBusy) return;
     setMemberBusy(true);
@@ -137,6 +135,21 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     if (deleteError) setError('Could not remove this Page member.');
     else await load();
     setMemberBusy(false);
+  };
+
+  const pageShareUrl = () => window.location.origin + '/pages/' + encodeURIComponent(pageKey);
+  const copyPageLink = async () => {
+    try {
+      await navigator.clipboard.writeText(pageShareUrl());
+      setNotice('Page link copied.');
+      setError('');
+    } catch {
+      setError('Could not copy the Page link. Please try again.');
+    }
+  };
+  const sharePageOnWhatsApp = () => {
+    const message = 'View ' + pageName + ' on Work Social: ' + pageShareUrl();
+    window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
   };
 
   const deletePage = async () => {
@@ -176,6 +189,14 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       .ws-settings-textarea{width:100%;min-height:86px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:9px;background:#fff;color:#111827;font-size:16px;resize:vertical}\n      .ws-settings-primary{width:100%;min-height:48px;border:0;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:750;cursor:pointer}
       .ws-settings-danger{width:100%;min-height:48px;border:1px solid #FECACA;border-radius:10px;background:#FEF2F2;color:#B91C1C;font-size:16px;font-weight:750;cursor:pointer}
       .ws-settings-member{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #F3F4F6}
+      .ws-page-share-actions{display:grid;gap:9px;margin-top:14px}
+      .ws-page-share-button{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:11px 13px;border:1px solid #E5EAF2;border-radius:13px;background:#fff;color:#172033;text-align:left;cursor:pointer}
+      .ws-page-share-button:active{background:#F4F8FF}
+      .ws-page-share-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#EFF6FF;color:#2563EB;font-size:22px;font-weight:800}
+      .ws-page-share-icon.is-whatsapp{background:#E9F9EF;color:#168447}
+      .ws-page-share-button strong,.ws-page-share-button small{display:block}
+      .ws-page-share-button strong{font-size:14px;font-weight:750}
+      .ws-page-share-button small{margin-top:3px;color:#64748B;font-size:12px}
       .ws-settings-member-id{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#4B5563}
       .ws-settings-error{color:#B91C1C;font-size:14px}
       .ws-settings-notice{color:#166534;font-size:14px}
@@ -245,15 +266,28 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
         <div className="ws-settings-row"><div><div className="ws-settings-label">Reviews</div><p className="ws-settings-hint">Allow visitors to review this Page.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
       </section>
       <section className="ws-settings-section">
-        <h2>Page Roles</h2>
-        <p className="ws-settings-hint">Only the Page owner can add, change or remove Admin and Editor roles. Enter the person's Work Social User ID.</p>
-        <div style={{display:'grid',gap:8,marginTop:12}}>
-          <input className="ws-settings-input" value={memberUserId} onChange={event=>setMemberUserId(event.target.value)} placeholder="Member User ID" aria-label="Member User ID"/>
-          <LightSelect ariaLabel="New member role" value={memberRole} onChange={value=>setMemberRole(value as 'admin'|'editor')} options={[{value:'editor',label:'Editor'},{value:'admin',label:'Admin'}]}/>
-          <button className="ws-settings-primary" type="button" disabled={memberBusy || !memberUserId.trim()} onClick={() => void addMember()}>{memberBusy ? 'Please wait…' : 'Add Page Member'}</button>
+        <h2>Share Your Page</h2>
+        <p className="ws-settings-hint">Invite people to view and follow your Page. Page roles are managed separately.</p>
+        <div className="ws-page-share-actions">
+          <button type="button" className="ws-page-share-button is-copy" onClick={() => void copyPageLink()}>
+            <span className="ws-page-share-icon" aria-hidden="true">↗</span><span><strong>Copy Page Link</strong><small>Copy a direct link to your Page</small></span>
+          </button>
+          <button type="button" className="ws-page-share-button" onClick={sharePageOnWhatsApp}>
+            <span className="ws-page-share-icon is-whatsapp" aria-hidden="true">◉</span><span><strong>Share on WhatsApp</strong><small>Send your Page link on WhatsApp</small></span>
+          </button>
         </div>
+      </section>
+      <section className="ws-settings-section">
+        <h2>Page Roles</h2>
+        <p className="ws-settings-hint">Only the Page owner can change or remove existing Admin and Editor roles. Share your Page link to let people discover and follow it.</p>
         <div style={{marginTop:12}}>
-          {members.map(member=><div className="ws-settings-member" key={member.id}><span className="ws-settings-member-id">{member.user_id}</span>{member.role==='owner' ? <strong style={{fontSize:12}}>Owner</strong> : <><LightSelect ariaLabel={'Role for '+member.user_id} className="ws-settings-select ws-settings-member-role" style={{width:116}} value={member.role} onChange={value=>void changeRole(member,value as 'admin'|'editor')} options={[{value:'admin',label:'Admin'},{value:'editor',label:'Editor'}]}/><button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>Remove</button></>}</div>)}
+          {members.map(member=><div className="ws-settings-member" key={member.id}>
+            <span className="ws-settings-member-id">{member.display_name?.trim() || member.username?.trim() || (member.role === 'owner' ? 'Page Owner' : 'Work Social Member')}</span>
+            {member.role==='owner' ? <strong style={{fontSize:12}}>Owner</strong> : <>
+              <LightSelect ariaLabel={'Role for '+(member.display_name || member.username || 'member')} className="ws-settings-select ws-settings-member-role" style={{width:116}} value={member.role} onChange={value=>void changeRole(member,value as 'admin'|'editor')} options={[{value:'admin',label:'Admin'},{value:'editor',label:'Editor'}]}/>
+              <button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>Remove</button>
+            </>}
+          </div>)}
           {!members.length && <p className="ws-settings-hint">No Page roles found.</p>}
         </div>
       </section>
