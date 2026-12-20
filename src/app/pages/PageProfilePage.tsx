@@ -36,6 +36,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string;visibility:ContentVisibility}>>([]);
+  const [visibilitySchemaAvailable, setVisibilitySchemaAvailable] = useState(false);
   const [postVisibility, setPostVisibility] = useState<ContentVisibility>('public');
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [editingPostText, setEditingPostText] = useState('');
@@ -99,7 +100,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       }
       const loaded = result.data;
       setPage(loaded);
-      const [followerResult, followResult, postResult, showcaseResult, reviewResult, memberResult] = await Promise.all([
+      let [followerResult, followResult, postResult, showcaseResult, reviewResult, memberResult] = await Promise.all([
         supabase.from('page_followers').select('id', { count: 'exact', head: true }).eq('page_id', loaded.id),
         supabase.from('page_followers').select('id').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
         supabase.from('page_posts').select('id,content,media_urls,created_at,status,visibility').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending', 'rejected']).order('created_at', { ascending: false }),
@@ -108,10 +109,24 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         supabase.from('page_reviews').select('id,rating,comment,created_at').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         supabase.from('page_members').select('role').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
       ]);
+      const missingVisibilitySchema = [postResult.error, showcaseResult.error].some(error =>
+        Boolean(error && /column .*?(visibility|created_by).*?does not exist|could not find the .*?column .*?(visibility|created_by).*?schema cache/i.test(error.message))
+      );
+      if (missingVisibilitySchema) {
+        // Preserve existing content until the reviewed visibility migration is applied.
+        [postResult, showcaseResult] = await Promise.all([
+          supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).in('status', ['approved', 'published', 'pending', 'rejected']).order('created_at', { ascending: false }),
+          supabase.from('page_showcase').select('id,title,description,image_url,price').eq('page_id', loaded.id).order('created_at', { ascending: false }),
+        ]);
+        setVisibilitySchemaAvailable(false);
+      } else {
+        setVisibilitySchemaAvailable(!postResult.error && !showcaseResult.error);
+      }
+      if (postResult.error || showcaseResult.error) setLoadError('Could not load Page content. Please refresh and try again.');
       setFollowers(followerResult.count ?? 0);
       setFollowing(Boolean(followResult.data));
-      setPosts((postResult.data ?? []) as typeof posts);
-      setShowcase((showcaseResult.data ?? []) as typeof showcase);
+      setPosts(((postResult.data ?? []) as Array<typeof posts[number]>).map(post => ({ ...post, visibility: post.visibility ?? 'public' })));
+      setShowcase(((showcaseResult.data ?? []) as Array<typeof showcase[number]>).map(item => ({ ...item, visibility: item.visibility ?? 'public', created_by: item.created_by ?? '' })));
       setReviews((reviewResult.data ?? []) as typeof reviews);
       setMemberRole((memberResult.data?.role as 'owner'|'admin'|'editor'|undefined) ?? null);
     } catch {
@@ -206,7 +221,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     const uploaded: string[] = [];
     try {
       for (const file of postFiles) uploaded.push(await uploadPageMedia(file, 'posts'));
-      const { error } = await supabase.from('page_posts').insert({ page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded, visibility: postVisibility });
+      const postPayload = { page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded, ...(visibilitySchemaAvailable ? { visibility: postVisibility } : {}) };
+      const { error } = await supabase.from('page_posts').insert(postPayload);
       if (error) throw error;
       setPostText(''); setPostVisibility('public'); setPostFiles([]); postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setPostPhotoPreviews([]); setShowPostComposer(false);
       setPostMessage(page.settings?.post_approval === false ? 'Post published.' : 'Post sent for approval.');
@@ -226,7 +242,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     let imageUrl: string | null = null;
     try {
       if (showcaseFile) imageUrl = await uploadPageMedia(showcaseFile, 'showcase');
-      const { error } = await supabase.from('page_showcase').insert({ page_id: page.id, title: showcaseTitle.trim(), description: showcaseDescription.trim() || null, image_url: imageUrl, price, visibility: showcaseVisibility, created_by: viewerId });
+      const showcasePayload = { page_id: page.id, title: showcaseTitle.trim(), description: showcaseDescription.trim() || null, image_url: imageUrl, price, ...(visibilitySchemaAvailable ? { visibility: showcaseVisibility, created_by: viewerId } : {}) };
+      const { error } = await supabase.from('page_showcase').insert(showcasePayload);
       if (error) throw error;
       setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseVisibility('public'); setShowcaseFile(null); setShowcasePhotoPreview('');
       if (showcasePhotoInput.current) showcasePhotoInput.current.value = '';
@@ -254,7 +271,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const savePostEdit = async (postId: string) => {
     if (!page || contentEditBusy) return;
     setContentEditBusy(true);
-    const { error } = await supabase.from('page_posts').update({ content: editingPostText.trim(), visibility: editingPostVisibility }).eq('id', postId).eq('page_id', page.id);
+    const postUpdate = { content: editingPostText.trim(), ...(visibilitySchemaAvailable ? { visibility: editingPostVisibility } : {}) };
+    const { error } = await supabase.from('page_posts').update(postUpdate).eq('id', postId).eq('page_id', page.id);
     if (error) setPostMessage('Could not update this post. Please try again.');
     else { setEditingPostId(null); setPostMessage('Post updated.'); await loadPage(); }
     setContentEditBusy(false);
@@ -275,7 +293,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     if (price !== null && (!Number.isFinite(price) || price < 0)) { setShowcaseMessage('Enter a valid price.'); return; }
     if (!editingShowcaseTitle.trim()) { setShowcaseMessage('Enter a title.'); return; }
     setContentEditBusy(true);
-    const { error } = await supabase.from('page_showcase').update({ title: editingShowcaseTitle.trim(), description: editingShowcaseDescription.trim() || null, price, visibility: editingShowcaseVisibility }).eq('id', itemId).eq('page_id', page.id);
+    const showcaseUpdate = { title: editingShowcaseTitle.trim(), description: editingShowcaseDescription.trim() || null, price, ...(visibilitySchemaAvailable ? { visibility: editingShowcaseVisibility } : {}) };
+    const { error } = await supabase.from('page_showcase').update(showcaseUpdate).eq('id', itemId).eq('page_id', page.id);
     if (error) setShowcaseMessage('Could not update this Showcase item. Please try again.');
     else { setEditingShowcaseId(null); setShowcaseMessage('Showcase item updated.'); await loadPage(); }
     setContentEditBusy(false);
@@ -498,9 +517,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             </button> : <form className="ws-post-composer" onSubmit={createPost}>
               <div className="ws-post-composer-head"><h2>Create a Post</h2><button className="ws-post-close" type="button" aria-label="Close post editor" onClick={() => setShowPostComposer(false)}>×</button></div>
               <textarea className="ws-post-textarea" aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
-              <label className="ws-visibility-field">Who can see this?
+              {visibilitySchemaAvailable && <label className="ws-visibility-field">Who can see this?
                 <select value={postVisibility} onChange={event=>setPostVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
-              </label>
+              </label>}
               <input ref={postPhotoInput} aria-label="Add up to 4 photos" type="file" accept="image/*" multiple hidden onChange={event=>{
                 const selected=Array.from(event.target.files ?? []);
                 const remaining=4-postFiles.length;
@@ -525,7 +544,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
               <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
             </form>}
           </>}
-          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.status==='pending' && canManageContent && <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><small style={{color:'#B45309',fontWeight:700}}>Pending approval</small>{(memberRole==='owner'||memberRole==='admin') && <><button className="ws-profile-action primary" type="button" onClick={()=>void moderatePost(post.id,'approved')}>Approve</button><button className="ws-profile-action" type="button" onClick={()=>void moderatePost(post.id,'rejected')}>Reject</button></>}</div>}{post.status==='rejected' && canManageContent && <small style={{color:'#B91C1C',fontWeight:700}}>Rejected</small>}{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}<small style={{display:'block',marginTop:8,color:'#64748B',fontSize:12}}>Visibility: {visibilityLabel(post.visibility ?? 'public')}</small>{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/><label className="ws-visibility-field">Who can see this?<select value={editingPostVisibility} onChange={event=>setEditingPostVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
+          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.status==='pending' && canManageContent && <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><small style={{color:'#B45309',fontWeight:700}}>Pending approval</small>{(memberRole==='owner'||memberRole==='admin') && <><button className="ws-profile-action primary" type="button" onClick={()=>void moderatePost(post.id,'approved')}>Approve</button><button className="ws-profile-action" type="button" onClick={()=>void moderatePost(post.id,'rejected')}>Reject</button></>}</div>}{post.status==='rejected' && canManageContent && <small style={{color:'#B91C1C',fontWeight:700}}>Rejected</small>}{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}<small style={{display:'block',marginTop:8,color:'#64748B',fontSize:12}}>Visibility: {visibilityLabel(post.visibility ?? 'public')}</small>{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/>{visibilitySchemaAvailable && <label className="ws-visibility-field">Who can see this?<select value={editingPostVisibility} onChange={event=>setEditingPostVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}<div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
         </>}
         {tab === 'Showcase' && <>
           {canManageContent && !showcaseFormOpen && <button className="ws-showcase-trigger" type="button" onClick={() => { setShowcaseMessage(''); setShowcaseFormOpen(true); }}>
@@ -539,9 +558,9 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             <label>Title<input value={showcaseTitle} onChange={event=>setShowcaseTitle(event.target.value)} maxLength={100} placeholder="Enter a title" required/></label>
             <label>Description<textarea value={showcaseDescription} onChange={event=>setShowcaseDescription(event.target.value)} maxLength={1000} placeholder="Describe what you are showcasing…"/></label>
             <label>Price (optional)<input value={showcasePrice} onChange={event=>setShowcasePrice(event.target.value)} inputMode="decimal" placeholder="Enter price"/></label>
-            <label className="ws-visibility-field">Who can see this?
+            {visibilitySchemaAvailable && <label className="ws-visibility-field">Who can see this?
               <select value={showcaseVisibility} onChange={event=>setShowcaseVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
-            </label>
+            </label>}
             <div className="ws-showcase-upload">
               <input ref={showcasePhotoInput} className="ws-showcase-file-input" type="file" accept="image/*" aria-label="Choose Showcase photo" onChange={event=>{
                 const file = event.target.files?.[0] ?? null;
@@ -560,7 +579,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             {showcaseMessage && <p className="ws-profile-muted" role="status">{showcaseMessage}</p>}
             <div className="ws-showcase-form-actions"><button className="ws-post-cancel" type="button" onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview(''); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button></div>
           </form>}
-          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}<small style={{display:'block',marginTop:8,color:'#64748B',fontSize:12}}>Visibility: {visibilityLabel(item.visibility ?? 'public')}</small>{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><label className="ws-visibility-field">Who can see this?<select value={editingShowcaseVisibility} onChange={event=>setEditingShowcaseVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
+          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}<small style={{display:'block',marginTop:8,color:'#64748B',fontSize:12}}>Visibility: {visibilityLabel(item.visibility ?? 'public')}</small>{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label>{visibilitySchemaAvailable && <label className="ws-visibility-field">Who can see this?<select value={editingShowcaseVisibility} onChange={event=>setEditingShowcaseVisibility(event.target.value as ContentVisibility)}>{visibilityOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}<div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
         </>}
         {tab === 'Reviews' && <>
           {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-profile-edit" onSubmit={submitReview}><h2>Write a Review</h2>
