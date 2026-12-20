@@ -9,7 +9,7 @@ const BUCKET = 'work-social-status-media';
 const timeLabel = (value: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 const expiryLabel = (value: string) => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 
-export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
+export function WorkSocialUpdatesPage({ profileId, initialText = '' }: { profileId: string; initialText?: string }) {
   const [statuses, setStatuses] = useState<StatusRow[]>([]);
   const [profiles, setProfiles] = useState<Record<string, ProfileRow>>({});
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -23,6 +23,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [deleteConfirm, setDeleteConfirm] = useState<StatusRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (initialText) setDraft(initialText); }, [initialText]);
   const swipeStartX = useRef<number | null>(null);
 
   const load = useCallback(async () => {
