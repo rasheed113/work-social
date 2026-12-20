@@ -179,6 +179,27 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
         .ws-pages-card{min-height:70px;padding:10px}
         .ws-pages-avatar{width:48px;height:48px;flex-basis:48px}
       }
+
+      .ws-pages{color-scheme:light;background:#F8FAFC;min-height:100dvh;padding:16px 14px 36px!important}
+      .ws-pages-head{padding:13px 14px;border:1px solid #E8EEF8;border-radius:17px;background:linear-gradient(135deg,#fff,#F4F8FF);box-shadow:0 4px 16px rgba(15,23,42,.04)}
+      .ws-pages-title{font-size:25px;letter-spacing:-.03em}
+      .ws-pages-create{min-height:48px;border-radius:13px;background:linear-gradient(135deg,#3478F6,#2563EB);box-shadow:0 5px 13px rgba(37,99,235,.17)}
+      .ws-pages-input{min-height:49px;border-color:#D9E1EC;border-radius:12px;background:#fff;color:#111827;color-scheme:light;font-size:15px}
+      .ws-pages-input:focus{border-color:#60A5FA;box-shadow:0 0 0 3px #EFF6FF}
+      .ws-pages-label{color:#344054;font-size:13px;font-weight:700}
+      .ws-pages-section{font-size:18px;letter-spacing:-.02em}
+      .ws-pages-card{min-height:78px;padding:12px;border-color:#E7ECF3;border-radius:15px;box-shadow:0 3px 11px rgba(15,23,42,.035)}
+      .ws-pages-card:hover{background:#F8FBFF;border-color:#BFDBFE}
+      .ws-pages-avatar{border:0;background:linear-gradient(145deg,#EFF6FF,#DBEAFE);color:#1D4ED8}
+      .ws-pages-form{padding:18px;border:1px solid #DCE8FA;border-radius:17px;background:linear-gradient(145deg,#fff,#F7FAFF);box-shadow:0 7px 22px rgba(37,99,235,.07)}
+      .ws-pages-form-title{font-size:18px;letter-spacing:-.02em}
+      .ws-pages-save{border-radius:12px;background:linear-gradient(135deg,#3478F6,#2563EB)}
+      .ws-pages-cancel{border-color:#D9E1EC;border-radius:12px}
+      .ws-pages-empty{border-color:#D8E1ED;border-radius:14px;background:#fff}
+      .ws-pages-category-menu{border-color:#DCE5F0;border-radius:14px;padding:7px;box-shadow:0 16px 34px rgba(15,23,42,.15)}
+      .ws-pages-category-option{border-radius:10px;color:#344054}
+      .ws-pages-category-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8}
+      @media(max-width:420px){.ws-pages{padding:10px 10px 30px!important}.ws-pages-head{padding:11px}.ws-pages-form{padding:14px}.ws-pages-title{font-size:23px}}
     `}</style>
     <header className="ws-pages-head">
       <button className="ws-pages-back" type="button" aria-label="Back to Social Home" onClick={() => onNavigate('/')}><ChevronLeftIcon /></button>
