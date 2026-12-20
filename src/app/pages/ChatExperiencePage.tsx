@@ -14,8 +14,6 @@ const tabs: {id:Tab;label:string;icon:string}[] = [
  {id:'ai-chat',label:'AI Chat',icon:'✦'},
 ];
 function readTab():Tab { const value=new URLSearchParams(window.location.search).get('tab');return value==='updates'||value==='calls'||value==='ai-chat'?value:'chats'; }
-function readSharedPageUrl():string { const raw=new URLSearchParams(window.location.search).get('shareUpdate');if(!raw)return '';try{const parsed=new URL(raw);return parsed.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(parsed.pathname)?parsed.toString():''}catch{return ''} }
-
 export function ChatExperiencePage({profileId,accountMode}:{profileId:string;accountMode:'salary_person'|'contract'|'contractor'}){
  const [tab,setTab]=useState<Tab>(readTab);
  useEffect(()=>{
