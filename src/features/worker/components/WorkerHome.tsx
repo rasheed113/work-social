@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import '../../work-dashboards-light-glass-2027.css';
 import { navigate } from '../../../app/Router';
 import { useWorkerWorkDashboard } from '../hooks/useWorkerWorkDashboard';
 import { listWorkerWorkEntries, trashWorkerWorkEntry } from '../api/workEntries';
