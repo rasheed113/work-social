@@ -195,3 +195,18 @@ main.ws-contractor-personal-dashboard{
 .contractor-entry,.cex-modal,.new-entry-surface{
   -webkit-overflow-scrolling:touch;
 }
+
+/* The contractor New Entry sheet is rendered inline; size its fixed backdrop to the visual viewport. */
+.contractor-dashboard [role="presentation"]:has(> .contractor-entry){
+  position:fixed!important;
+  top:var(--ws-visual-viewport-offset-top,0px)!important;
+  left:0!important;
+  right:0!important;
+  bottom:auto!important;
+  height:var(--ws-visual-viewport-height,100dvh)!important;
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  overflow-y:auto!important;
+  padding:8px 10px calc(20px + env(safe-area-inset-bottom))!important;
+}
