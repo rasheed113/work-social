@@ -233,3 +233,11 @@ Append a dated entry for each substantial task:
 - Verification status: GitHub Actions run `50638259858` started for code-and-progress commit `14d2dcbfd54a9a7ae1b07ca4a920cadcb030d4e8`; `npm install` and `npm test` passed, while `npm run build` was still in progress at last check. The two later commits changed documentation only. Cloudflare preview for the current head has not yet reported a new result; the prior preview on `421e669...` failed and was not deployed. No browser/Android screenshot or real-device visual/keyboard verification is claimed.
 - Remaining: inspect the rendered results at 360px and 390px; validate reduced-motion and blur fallback; inspect every nested child state in these modules; run tests/build/CI and diagnose any failure before expanding to the remaining inventoried modules.
 - Release status: PR #288 remains Draft, unmerged and undeployed. No production action or migration performed.
+
+
+### Build failure diagnosis and source correction — Friends viewport effect
+- The Actions run `50638259858` failed during `npm run build` after `npm install` and `npm test` passed.
+- Exact TypeScript errors: `src/app/pages/FriendsPage.tsx(102,45): TS2448` and `TS2454` — `filtered` was referenced in a hook dependency array before its declaration.
+- Correction committed in `f08deb00ed0b2cb35d2cf5da16bc125a73654f2e`: the viewport effect now depends on the underlying `profiles.length` and `search` inputs rather than the later-declared derived `filtered` value. This preserves recalculation when the filtered result changes and does not alter friend data/query behavior.
+- New GitHub Actions run `50638404606` is running for the correction commit; it was still in dependency installation at last check. Do not claim the build is fixed until this run completes.
+- Cloudflare preview for the correction commit has not yet reported a result. No merge or deployment.
