@@ -87,7 +87,7 @@ export function HomePage({ profileId }: HomePageProps) {
   const sharedPageUrl = (() => {
     const raw = new URLSearchParams(window.location.search).get('sharePage');
     if (!raw) return '';
-    try { const parsed = new URL(raw); return parsed.origin === window.location.origin && /^\\/pages\\/[^/]+\\/?$/.test(parsed.pathname) ? parsed.toString() : ''; }
+    try { const parsed = new URL(raw); return parsed.origin === window.location.origin && /^\/pages\/[^/]+\/?$/.test(parsed.pathname) ? parsed.toString() : ''; }
     catch { return ''; }
   })();
   const initialShareContent = sharedPageUrl ? 'Sharing this Page on Work Social:\\n' + sharedPageUrl : '';
