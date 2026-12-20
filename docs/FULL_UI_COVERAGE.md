@@ -212,3 +212,17 @@ Do not mark a module visually verified based only on a styled outer page wrapper
 - Required viewport checks: 360px and 390px, keyboard-open form scrolling, picker/popover placement, avatar camera/gallery/file selection, crop gestures, upload success/failure, profile-feed interactions, touch feedback, reduced-motion and Android Back.
 - Design requirement: Work Social remains light; apply translucent white/light glass, blue primary and restrained cyan accents. Do not import ERGS dark surfaces or branding.
 - Verification status: source styling committed in PR #288; runtime interaction and viewport evidence remains pending. Do not mark Profile Verified until all applicable checks above pass.
+
+
+### Worker Work House — Overview at `/work`
+- Entry and route: normal non-salary Worker account at `/work` renders `src/features/worker/pages/WorkerOverviewPage.tsx`; salary-person accounts follow the separate salary overview route and are not included in this visual task.
+- Header surfaces: Work Social identity, Personal Work, My Teams and Settings navigation, live clock, date/month ticker.
+- Work activity: real recent personal/team entry nodes, no-record empty state, current-month quantity core, volume/count/value summary.
+- Work-volume comparison: Today, Yesterday, This Week, Last Week, This Month and Last Month values; peak-period label; prism visual is presentation only.
+- Finance: existing authoritative earnings/received/remaining values, Personal Finance navigation and generated finance orbit; do not derive or mutate accounting values in the visual layer.
+- Overall health: generated work/finance signal map, empty/quiet/active states and explanatory note; no synthetic health score.
+- Teams: approved membership list, month paid/due context when returned, Visit Team navigation, and no-approved-team empty state.
+- System states: initial loading, worker/team data error, no recent records, no approved teams, populated view, and route navigation.
+- Interaction acceptance: verify all header/action buttons, team navigation, focus-visible and pressed states, page scrolling, no horizontal overflow, and browser/Android Back behavior. This route has no text-entry form; keyboard-open form checks are not applicable here.
+- Responsive/visual acceptance: full-page review at 360px and 390px, short-height viewport, light fallback when backdrop blur is unavailable, reduced-motion behavior, safe-area spacing and readable small labels.
+- Current implementation status: Light Glass 2027 source styling is in progress on branch `feat/worker-work-house-overview-light-glass-2027` from `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`. Automated and manual verification are pending; do not mark Verified until evidence is recorded in `docs/PROJECT_PROGRESS.md`.
