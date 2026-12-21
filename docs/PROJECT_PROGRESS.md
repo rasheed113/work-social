@@ -326,3 +326,15 @@ Append a dated entry for each substantial task:
 - Fix commits: `23bc685486f1860fa4ddc65905ce4f1c9d6a838f` (migration), `3904891aacb46b401610c1a43d70562ed2b4c14f` (regression assertion).
 - Production database: this new INSERT grant migration has NOT been applied. It requires separate approval before production schema/privilege change. Existing private `page-media` bucket and image storage policies were previously applied and verified.
 - Verification pending: latest-head CI, disposable Supabase regression, and a real preview publish retry. No merge or deployment performed.
+
+
+### Dedicated Page post editor screen — 2026-12-21
+- Implemented on the existing PR #293 branch; no new PR, merge, production migration, or production deployment.
+- Added `src/app/pages/PagePostEditorPage.tsx` as a full-screen route for Page post creation and editing.
+- New routes: `/pages/:slug/posts/create` and `/pages/:slug/posts/:postId/edit`. Router resolves these before the general Page profile route and suppresses global header/bottom navigation so the editor has a dedicated workspace.
+- Page Profile's Create a Post action now navigates to the dedicated screen; each post's Edit action opens the same editor in edit mode.
+- Screen loads the Page and verifies owner/admin/editor publishing access from existing Page membership data; it reuses the existing private `page-media` bucket, 20 MiB per-image limit, 10-photo cap, MIME allow-list, original bytes, and existing Page post database/RLS contract.
+- Includes Page identity, text editor, visibility selector, existing photo display in edit mode, multi-photo picker/previews/removal for newly selected photos, publish/save actions, loading/error states, responsive light glass surface, and a discard confirmation on the in-screen Back/Cancel actions.
+- No schema, RLS, storage policy, business logic, or existing media limits changed in this UI task.
+- Verification status: source committed; build, CI, browser rendering, Android Back, keyboard-open behavior, create/edit/publish, upload retry, and 360px/390px device checks are still pending. Do not mark the dedicated screen verified until those checks pass.
+- Commits: `ad12175a4c6c8370734f14a0ce7e781cb05a92bb` (new editor), `6e3c31b8fb7e27743d10355cd84883d60f2c5dea` and `e355d722bf11aadef2d8790fec876986cb8aeeba` (routing), `b5b42fab38eeadfb7df76afc60054f313531d236` (Page Profile entry points).
