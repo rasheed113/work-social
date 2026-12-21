@@ -239,7 +239,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
           supabase.from('page_showcase').select(legacyShowcaseColumns).eq('page_id', loaded.id).order('created_at', { ascending: false }),
         ]);
         postRows = (legacyPosts.data ?? []) as Array<typeof posts[number]>;
-        showcaseRows = (legacyShowcase.data ?? []) as Array<typeof showcase[number]>;
+        showcaseRows = (legacyShowcase.data ?? []) as unknown as Array<typeof showcase[number]>;
         contentLoadFailed = Boolean(legacyPosts.error || legacyShowcase.error);
         setVisibilitySchemaAvailable(!missingVisibilitySchema && !postResult.error);
         setShowcaseMediaSchemaAvailable(!missingShowcaseMediaSchema && !missingVisibilitySchema && !legacyShowcase.error);
