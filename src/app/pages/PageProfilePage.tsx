@@ -12,6 +12,33 @@ type PageRecord = {
 };
 type Tab = 'Posts' | 'Showcase' | 'Reviews' | 'About';
 type ContentVisibility = 'public' | 'followers' | 'private';
+const PAGE_IMAGE_MAX_COUNT = 10;
+const PAGE_IMAGE_MAX_BYTES = 20 * 1024 * 1024;
+const PAGE_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const isPageImage = (file: File) => PAGE_IMAGE_MIME_TYPES.has(file.type) && file.size <= PAGE_IMAGE_MAX_BYTES;
+const pageMediaPathFromUrl = (value: string) => {
+  const marker = '/storage/v1/object/sign/page-media/';
+  const index = value.indexOf(marker);
+  if (index >= 0) return decodeURIComponent(value.slice(index + marker.length).split('?')[0]);
+  return /^https?:\/\//i.test(value) ? null : value;
+};
+async function signPageMediaUrls(values: string[]) {
+  const paths = [...new Set(values.map(pageMediaPathFromUrl).filter((path): path is string => Boolean(path)))];
+  if (!paths.length) return values;
+  const { data, error } = await supabase.storage.from('page-media').createSignedUrls(paths, 3600);
+  if (error) throw error;
+  const signed = new Map((data ?? []).filter(item => item.signedUrl).map(item => [item.path, item.signedUrl as string]));
+  return values.map(value => {
+    const path = pageMediaPathFromUrl(value);
+    return path ? signed.get(path) ?? value : value;
+  });
+}
+async function removePageMedia(values: string[]) {
+  const paths = [...new Set(values.map(pageMediaPathFromUrl).filter((path): path is string => Boolean(path)))];
+  if (!paths.length) return;
+  const { error } = await supabase.storage.from('page-media').remove(paths);
+  if (error) throw error;
+}
 const visibilityOptions: Array<{value: ContentVisibility; label: string}> = [
   { value: 'public', label: 'Public' },
   { value: 'followers', label: 'Only Followers' },
@@ -130,26 +157,37 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [showcaseTitle, setShowcaseTitle] = useState('');
   const [showcaseDescription, setShowcaseDescription] = useState('');
   const [showcasePrice, setShowcasePrice] = useState('');
-  const [showcaseFile, setShowcaseFile] = useState<File|null>(null);
-  const [showcasePhotoPreview, setShowcasePhotoPreview] = useState('');
+  const [showcaseFiles, setShowcaseFiles] = useState<File[]>([]);
+  const [showcasePhotoPreviews, setShowcasePhotoPreviews] = useState<string[]>([]);
+  const showcasePreviewUrlsRef = useRef<string[]>([]);
+  const [showcaseUploadProgress, setShowcaseUploadProgress] = useState(0);
+  const [showcaseMediaSchemaAvailable, setShowcaseMediaSchemaAvailable] = useState(false);
+  useEffect(() => { showcasePreviewUrlsRef.current = showcasePhotoPreviews; }, [showcasePhotoPreviews]);
+  useEffect(() => () => showcasePreviewUrlsRef.current.forEach(url => URL.revokeObjectURL(url)), []);
   const [showcaseFormOpen, setShowcaseFormOpen] = useState(false);
   const showcasePhotoInput = useRef<HTMLInputElement>(null);
   const [showcaseBusy, setShowcaseBusy] = useState(false);
   const [showcaseMessage, setShowcaseMessage] = useState('');
-  useEffect(() => {
-    if (!showcasePhotoPreview) return;
-    return () => URL.revokeObjectURL(showcasePhotoPreview);
-  }, [showcasePhotoPreview]);
+
   const [reviewRating, setReviewRating] = useState('5');
   const [reviewComment, setReviewComment] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewMessage, setReviewMessage] = useState('');
-  const [showcase, setShowcase] = useState<Array<{id:string;title:string;description:string|null;image_url:string|null;price:number|null;visibility:ContentVisibility;created_by:string}>>([]);
+  const [showcase, setShowcase] = useState<Array<{id:string;title:string;description:string|null;image_url:string|null;image_urls:string[];display_image_urls:string[];price:number|null;visibility:ContentVisibility;created_by:string}>>([]);
   const [showcaseVisibility, setShowcaseVisibility] = useState<ContentVisibility>('public');
   const [editingShowcaseId, setEditingShowcaseId] = useState<string | null>(null);
   const [editingShowcaseTitle, setEditingShowcaseTitle] = useState('');
   const [editingShowcaseDescription, setEditingShowcaseDescription] = useState('');
   const [editingShowcasePrice, setEditingShowcasePrice] = useState('');
+  const [editingShowcaseImagePaths, setEditingShowcaseImagePaths] = useState<string[]>([]);
+  const [editingShowcaseImageUrls, setEditingShowcaseImageUrls] = useState<string[]>([]);
+  const [editingShowcaseFiles, setEditingShowcaseFiles] = useState<File[]>([]);
+  const [editingShowcaseFilePreviews, setEditingShowcaseFilePreviews] = useState<string[]>([]);
+  const editingShowcasePreviewUrlsRef = useRef<string[]>([]);
+  const editingShowcasePhotoInput = useRef<HTMLInputElement>(null);
+  const [postUploadProgress, setPostUploadProgress] = useState(0);
+  useEffect(() => { editingShowcasePreviewUrlsRef.current = editingShowcaseFilePreviews; }, [editingShowcaseFilePreviews]);
+  useEffect(() => () => editingShowcasePreviewUrlsRef.current.forEach(url => URL.revokeObjectURL(url)), []);
   const [reviews, setReviews] = useState<Array<{id:string;rating:number;comment:string|null;created_at:string}>>([]);
   const [photoViewer, setPhotoViewer] = useState<{ kind: 'profile' | 'cover'; url: string } | null>(null);
   const [photoBusy, setPhotoBusy] = useState<'profile' | 'cover' | null>(null);
@@ -178,10 +216,11 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         supabase.from('page_followers').select('id').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
         supabase.from('page_posts').select('id,content,media_urls,created_at,status,visibility').eq('page_id', loaded.id).in('status', ['published', 'approved', 'pending']).order('created_at', { ascending: false }),
         
-        supabase.from('page_showcase').select('id,title,description,image_url,price,visibility,created_by').eq('page_id', loaded.id).order('created_at', { ascending: false }),
+        supabase.from('page_showcase').select('id,title,description,image_url,image_urls,price,visibility,created_by').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         supabase.from('page_reviews').select('id,rating,comment,created_at').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         supabase.from('page_members').select('role').eq('page_id', loaded.id).eq('user_id', viewerId).maybeSingle(),
       ]);
+      const missingShowcaseMediaSchema = Boolean(showcaseResult.error && /image_urls.*?(does not exist|schema cache)|column .*?image_urls/i.test(showcaseResult.error.message));
       const missingVisibilitySchema = [postResult.error, showcaseResult.error].some(error =>
         Boolean(error && /column .*?(visibility|created_by).*?does not exist|could not find.*?(visibility|created_by).*?(column|schema cache)|(visibility|created_by).*?schema cache/i.test(error.message))
       );
@@ -192,20 +231,28 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         // Preserve existing content until the reviewed visibility migration is applied.
         const [legacyPosts, legacyShowcase] = await Promise.all([
           supabase.from('page_posts').select('id,content,media_urls,created_at,status').eq('page_id', loaded.id).in('status', ['published', 'approved', 'pending']).order('created_at', { ascending: false }),
-          supabase.from('page_showcase').select('id,title,description,image_url,price').eq('page_id', loaded.id).order('created_at', { ascending: false }),
+          supabase.from('page_showcase').select(missingShowcaseMediaSchema ? 'id,title,description,image_url,price' : 'id,title,description,image_url,image_urls,price').eq('page_id', loaded.id).order('created_at', { ascending: false }),
         ]);
         postRows = (legacyPosts.data ?? []) as Array<typeof posts[number]>;
         showcaseRows = (legacyShowcase.data ?? []) as Array<typeof showcase[number]>;
         contentLoadFailed = Boolean(legacyPosts.error || legacyShowcase.error);
         setVisibilitySchemaAvailable(false);
+        setShowcaseMediaSchemaAvailable(!missingShowcaseMediaSchema && !legacyShowcase.error);
       } else {
         setVisibilitySchemaAvailable(!postResult.error && !showcaseResult.error);
+        setShowcaseMediaSchemaAvailable(true);
       }
       if (contentLoadFailed) setLoadError('Could not load Page content. Please refresh and try again.');
       setFollowers(followerResult.count ?? 0);
       setFollowing(Boolean(followResult.data));
-      setPosts(postRows.map(post => ({ ...post, visibility: post.visibility ?? 'public' })));
-      setShowcase(showcaseRows.map(item => ({ ...item, visibility: item.visibility ?? 'public', created_by: item.created_by ?? '' })));
+      const postMedia = await Promise.all(postRows.map(async post => ({ ...post, media_urls: await signPageMediaUrls(post.media_urls ?? []), visibility: post.visibility ?? 'public' })));
+      const showcaseMedia = await Promise.all(showcaseRows.map(async item => {
+        const imagePaths = Array.isArray(item.image_urls) ? item.image_urls : [];
+        const displayUrls = await signPageMediaUrls(imagePaths.length ? imagePaths : (item.image_url ? [item.image_url] : []));
+        return { ...item, image_urls: imagePaths, display_image_urls: displayUrls, visibility: item.visibility ?? 'public', created_by: item.created_by ?? '' };
+      }));
+      setPosts(postMedia);
+      setShowcase(showcaseMedia);
       setReviews((reviewResult.data ?? []) as typeof reviews);
       setMemberRole((memberResult.data?.role as 'owner'|'admin'|'editor'|undefined) ?? null);
     } catch {
@@ -329,33 +376,40 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
 
   const uploadPageMedia = async (file: File, folder: 'posts'|'showcase') => {
     if (!page) throw new Error('Page is unavailable.');
-    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) throw new Error('Choose an image up to 10 MB.');
-    const extension = file.type === 'image/jpeg' ? 'jpg' : (file.type.split('/')[1] || 'jpg').replace(/[^a-z0-9]/gi, '');
+    if (!isPageImage(file)) throw new Error('Choose a JPG, PNG, WebP or GIF image up to 20 MB.');
+    const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
     const path = viewerId + '/pages/' + page.id + '/' + folder + '/' + crypto.randomUUID() + '.' + extension;
-    const { error } = await supabase.storage.from('avatars').upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
+    const { error } = await supabase.storage.from('page-media').upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
     if (error) throw error;
-    return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+    return path;
   };
 
   const createPost = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!page || !canCreatePost || postBusy) return;
     if (!postText.trim() && postFiles.length === 0) { setPostMessage('Add text or at least one photo.'); return; }
-    if (postFiles.length > 4) { setPostMessage('You can add up to 4 photos.'); return; }
-    setPostBusy(true); setPostMessage('');
+    if (postFiles.length > PAGE_IMAGE_MAX_COUNT) { setPostMessage('You can add up to 10 photos.'); return; }
+    if (postFiles.some(file => !isPageImage(file))) { setPostMessage('Each photo must be JPG, PNG, WebP or GIF and 20 MB or smaller.'); return; }
+    setPostBusy(true); setPostMessage(''); setPostUploadProgress(0);
     const uploaded: string[] = [];
     try {
-      for (const file of postFiles) uploaded.push(await uploadPageMedia(file, 'posts'));
+      for (let index = 0; index < postFiles.length; index++) {
+        setPostUploadProgress(index + 1);
+        uploaded.push(await uploadPageMedia(postFiles[index], 'posts'));
+      }
       const postPayload = { page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded, ...(visibilitySchemaAvailable ? { visibility: postVisibility } : {}) };
       const { error } = await supabase.from('page_posts').insert(postPayload);
       if (error) throw error;
-      setPostText(''); setPostVisibility('public'); setPostFiles([]); postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setPostPhotoPreviews([]); setShowPostComposer(false);
+      setPostText(''); setPostVisibility('public'); setPostFiles([]); postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setPostPhotoPreviews([]); setShowPostComposer(false); setPostUploadProgress(0);
       setPostMessage('Post published.');
       await loadPage();
     } catch (error) {
       setPostMessage(error instanceof Error ? error.message : 'Could not create the Page post.');
-      if (uploaded.length) await supabase.storage.from('avatars').remove(uploaded.map(url => url.split('/avatars/')[1]).filter((path): path is string => Boolean(path)));
-    } finally { setPostBusy(false); }
+      if (uploaded.length) {
+        const { error: cleanupError } = await supabase.storage.from('page-media').remove(uploaded);
+        if (cleanupError) setPostMessage((error instanceof Error ? error.message : 'Could not create the Page post.') + ' Some temporary uploads could not be cleaned up.');
+      }
+    } finally { setPostBusy(false); setPostUploadProgress(0); }
   };
 
   const createShowcase = async (event: FormEvent<HTMLFormElement>) => {
@@ -363,19 +417,29 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     if (!page || !canManageContent || showcaseBusy) return;
     const price = showcasePrice.trim() ? Number(showcasePrice) : null;
     if (price !== null && (!Number.isFinite(price) || price < 0)) { setShowcaseMessage('Enter a valid price.'); return; }
-    setShowcaseBusy(true); setShowcaseMessage('');
-    let imageUrl: string | null = null;
+    if (!showcaseMediaSchemaAvailable) { setShowcaseMessage('The Page multi-photo database update is required before adding Showcase photos.'); return; }
+    if (showcaseFiles.length > PAGE_IMAGE_MAX_COUNT || showcaseFiles.some(file => !isPageImage(file))) { setShowcaseMessage('Choose up to 10 JPG, PNG, WebP or GIF photos, 20 MB each.'); return; }
+    setShowcaseBusy(true); setShowcaseMessage(''); setShowcaseUploadProgress(0);
+    const uploaded: string[] = [];
     try {
-      if (showcaseFile) imageUrl = await uploadPageMedia(showcaseFile, 'showcase');
-      const showcasePayload = { page_id: page.id, title: showcaseTitle.trim(), description: showcaseDescription.trim() || null, image_url: imageUrl, price, ...(visibilitySchemaAvailable ? { visibility: showcaseVisibility, created_by: viewerId } : {}) };
+      for (let index = 0; index < showcaseFiles.length; index++) {
+        setShowcaseUploadProgress(index + 1);
+        uploaded.push(await uploadPageMedia(showcaseFiles[index], 'showcase'));
+      }
+      const showcasePayload = { page_id: page.id, title: showcaseTitle.trim(), description: showcaseDescription.trim() || null, image_url: null, image_urls: uploaded, price, ...(visibilitySchemaAvailable ? { visibility: showcaseVisibility, created_by: viewerId } : {}) };
       const { error } = await supabase.from('page_showcase').insert(showcasePayload);
       if (error) throw error;
-      setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseVisibility('public'); setShowcaseFile(null); setShowcasePhotoPreview('');
+      setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseVisibility('public'); setShowcaseFiles([]); showcasePhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setShowcasePhotoPreviews([]); setShowcaseUploadProgress(0);
       if (showcasePhotoInput.current) showcasePhotoInput.current.value = '';
       setShowcaseFormOpen(false);
       setShowcaseMessage('Showcase item added.'); await loadPage();
-    } catch (error) { setShowcaseMessage(error instanceof Error ? error.message : 'Could not add showcase item.'); }
-    finally { setShowcaseBusy(false); }
+    } catch (error) {
+      setShowcaseMessage(error instanceof Error ? error.message : 'Could not add showcase item.');
+      if (uploaded.length) {
+        const { error: cleanupError } = await supabase.storage.from('page-media').remove(uploaded);
+        if (cleanupError) setShowcaseMessage((error instanceof Error ? error.message : 'Could not add showcase item.') + ' Some temporary uploads could not be cleaned up.');
+      }
+    } finally { setShowcaseBusy(false); setShowcaseUploadProgress(0); }
   };
 
   const deleteShowcaseItem = async (itemId: string) => {
@@ -418,18 +482,40 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const startShowcaseEdit = (item: typeof showcase[number]) => {
     setEditingShowcaseId(item.id); setEditingShowcaseTitle(item.title); setEditingShowcaseDescription(item.description ?? '');
     setEditingShowcasePrice(item.price === null ? '' : String(item.price));
+    setEditingShowcaseImagePaths(item.image_urls ?? []);
+    setEditingShowcaseImageUrls(item.display_image_urls ?? []);
+    setEditingShowcaseFiles([]);
+    editingShowcaseFilePreviews.forEach(url => URL.revokeObjectURL(url));
+    setEditingShowcaseFilePreviews([]);
   };
   const saveShowcaseEdit = async (itemId: string) => {
     if (!page || contentEditBusy) return;
     const price = editingShowcasePrice.trim() ? Number(editingShowcasePrice) : null;
     if (price !== null && (!Number.isFinite(price) || price < 0)) { setShowcaseMessage('Enter a valid price.'); return; }
     if (!editingShowcaseTitle.trim()) { setShowcaseMessage('Enter a title.'); return; }
-    setContentEditBusy(true);
-    const showcaseUpdate = { title: editingShowcaseTitle.trim(), description: editingShowcaseDescription.trim() || null, price };
-    const { error } = await supabase.from('page_showcase').update(showcaseUpdate).eq('id', itemId).eq('page_id', page.id);
-    if (error) setShowcaseMessage('Could not update this Showcase item. Please try again.');
-    else { setEditingShowcaseId(null); setShowcaseMessage('Showcase item updated.'); await loadPage(); }
-    setContentEditBusy(false);
+    if (!showcaseMediaSchemaAvailable) { setShowcaseMessage('The Page multi-photo database update is required before editing Showcase photos.'); return; }
+    if (editingShowcaseImagePaths.length + editingShowcaseFiles.length > PAGE_IMAGE_MAX_COUNT || editingShowcaseFiles.some(file => !isPageImage(file))) { setShowcaseMessage('A Showcase item can contain up to 10 photos, 20 MB each.'); return; }
+    setContentEditBusy(true); setShowcaseUploadProgress(0);
+    const uploaded: string[] = [];
+    try {
+      for (let index = 0; index < editingShowcaseFiles.length; index++) {
+        setShowcaseUploadProgress(index + 1);
+        uploaded.push(await uploadPageMedia(editingShowcaseFiles[index], 'showcase'));
+      }
+      const nextPaths = [...editingShowcaseImagePaths, ...uploaded];
+      const current = showcase.find(item => item.id === itemId);
+      const retainedLegacyUrl = current?.image_url && /^https?:\/\//i.test(current.image_url) && editingShowcaseImageUrls.includes(current.image_url) ? current.image_url : null;
+      const showcaseUpdate = { title: editingShowcaseTitle.trim(), description: editingShowcaseDescription.trim() || null, price, image_urls: nextPaths, image_url: retainedLegacyUrl };
+      const { error } = await supabase.from('page_showcase').update(showcaseUpdate).eq('id', itemId).eq('page_id', page.id);
+      if (error) throw error;
+      const removedPaths = (current?.image_urls ?? []).filter(path => !nextPaths.includes(path));
+      if (removedPaths.length) await supabase.storage.from('page-media').remove(removedPaths);
+      setEditingShowcaseId(null); setEditingShowcaseFiles([]); editingShowcaseFilePreviews.forEach(url => URL.revokeObjectURL(url)); setEditingShowcaseFilePreviews([]);
+      setShowcaseMessage('Showcase item updated.'); await loadPage();
+    } catch (error) {
+      setShowcaseMessage(error instanceof Error ? error.message : 'Could not update this Showcase item. Please try again.');
+      if (uploaded.length) await supabase.storage.from('page-media').remove(uploaded);
+    } finally { setContentEditBusy(false); setShowcaseUploadProgress(0); }
   };
 
   const submitReview = async (event: FormEvent<HTMLFormElement>) => {
@@ -632,14 +718,12 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-showcase-choose-file strong{font-size:13px;font-weight:750}
       .ws-showcase-choose-file small{font-size:11px;color:#64748B}
       .ws-showcase-browse{padding:8px 11px;border:1px solid #D5E4FA;border-radius:9px;background:#fff;color:#1D4ED8;font-size:12px;font-weight:750}
-      .ws-showcase-photo-preview{display:flex;align-items:center;gap:12px;padding:9px;border:1px solid #DCE7F6;border-radius:13px;background:#fff}
-      .ws-showcase-photo-preview img{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:10px;background:#F1F5F9}
-      .ws-showcase-photo-preview>div{display:grid;gap:5px;min-width:0}
-      .ws-showcase-photo-preview strong{overflow:hidden;color:#172033;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
-      .ws-showcase-photo-preview small{color:#64748B;font-size:11px}
-      .ws-showcase-photo-preview button{justify-self:start;padding:0;border:0;background:transparent;color:#B91C1C;font-size:12px;font-weight:700;cursor:pointer}
+      .ws-showcase-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      .ws-showcase-photo-thumb{position:relative;aspect-ratio:1;overflow:hidden;border-radius:11px;background:#F1F5F9}
+      .ws-showcase-photo-thumb img{width:100%;height:100%;object-fit:cover}
+      .ws-showcase-photo-thumb button{position:absolute;top:5px;right:5px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(17,24,39,.78);color:#fff;font-size:18px;line-height:1;cursor:pointer}
       .ws-showcase-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
-      @media(max-width:420px){.ws-profile-panel{padding:13px}.ws-profile-edit{padding:13px}.ws-showcase-trigger{padding:12px}.ws-showcase-photo-preview img{width:68px;height:68px;flex-basis:68px}.ws-showcase-browse{padding:7px 9px}}
+      @media(max-width:420px){.ws-profile-panel{padding:13px}.ws-profile-edit{padding:13px}.ws-showcase-trigger{padding:12px}.ws-showcase-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ws-showcase-browse{padding:7px 9px}}
 
     `}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
@@ -709,28 +793,31 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
                 <VisibilityDropdown value={postVisibility} onChange={setPostVisibility} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post visibility"/>
                 <small className="ws-visibility-schema-note">Public is available now. Followers-only and Only Me require the Page privacy database update.</small>
               </label>
-              <input ref={postPhotoInput} aria-label="Add up to 4 photos" type="file" accept="image/*" multiple hidden onChange={event=>{
+              <input ref={postPhotoInput} aria-label="Add up to 10 photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={event=>{
                 const selected=Array.from(event.target.files ?? []);
-                const remaining=4-postFiles.length;
-                const accepted=selected.slice(0,Math.max(0,remaining)).filter(file=>file.size<=10*1024*1024);
-                const tooLarge=selected.some(file=>file.size>10*1024*1024);
-                if(tooLarge) setPostMessage('Each photo must be 10 MB or smaller.');
-                else if(selected.length>remaining) setPostMessage('You can add up to 4 photos.');
-                else setPostMessage('');
+                const valid=selected.filter(isPageImage);
+                const remaining=PAGE_IMAGE_MAX_COUNT-postFiles.length;
+                const accepted=valid.slice(0,Math.max(0,remaining));
+                const messages=[];
+                if(selected.some(file=>!PAGE_IMAGE_MIME_TYPES.has(file.type))) messages.push('Only JPG, PNG, WebP and GIF photos are supported.');
+                if(selected.some(file=>file.size>PAGE_IMAGE_MAX_BYTES)) messages.push('Each photo must be 20 MB or smaller.');
+                if(valid.length>remaining) messages.push('A Page post can contain up to 10 photos.');
+                setPostMessage(messages.join(' '));
                 setPostFiles(current=>[...current,...accepted]);
                 setPostPhotoPreviews(current=>[...current,...accepted.map(file=>URL.createObjectURL(file))]);
                 event.target.value='';
               }}/>
               <div className="ws-post-media-tools">
-                <button className="ws-post-add-photo" type="button" disabled={postFiles.length>=4} onClick={()=>postPhotoInput.current?.click()}>
+                <button className="ws-post-add-photo" type="button" disabled={postBusy || postFiles.length>=PAGE_IMAGE_MAX_COUNT} onClick={()=>postPhotoInput.current?.click()}>
                   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
                   Add photos
                 </button>
-                <span className="ws-profile-muted">{postFiles.length}/4 photos · Up to 10 MB each</span>
+                <span className="ws-profile-muted">{postFiles.length}/10 photos · Up to 20 MB each</span>
               </div>
               {postPhotoPreviews.length>0 && <div className="ws-post-photo-grid">{postPhotoPreviews.map((url,index)=><div className="ws-post-photo-thumb" key={url}><img src={url} alt={`Selected photo ${index+1}`}/><button className="ws-post-photo-remove" type="button" aria-label={`Remove photo ${index+1}`} onClick={()=>{URL.revokeObjectURL(url);setPostFiles(current=>current.filter((_,i)=>i!==index));setPostPhotoPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>}
+              {postBusy && postFiles.length>0 && <p className="ws-profile-muted" role="status">Uploading photo {postUploadProgress} of {postFiles.length}…</p>}
               {postMessage && <p className="ws-profile-muted" role="status">{postMessage}</p>}
-              <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
+              <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" disabled={postBusy} onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
             </form>}
           </>}
           {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={post.visibility ?? 'public'} onChange={value=>void updatePostPrivacy(post.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
@@ -752,24 +839,28 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
               <small className="ws-visibility-schema-note">Public is available now. Followers-only and Only Me require the Page privacy database update.</small>
             </label>
             <div className="ws-showcase-upload">
-              <input ref={showcasePhotoInput} className="ws-showcase-file-input" type="file" accept="image/*" aria-label="Choose Showcase photo" onChange={event=>{
-                const file = event.target.files?.[0] ?? null;
-                if (!file) return;
-                if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
-                  setShowcaseMessage('Choose an image up to 10 MB.');
-                  event.target.value = '';
-                  return;
-                }
-                setShowcaseMessage('');
-                setShowcaseFile(file);
-                setShowcasePhotoPreview(URL.createObjectURL(file));
+              <input ref={showcasePhotoInput} className="ws-showcase-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Choose up to 10 Showcase photos" multiple onChange={event=>{
+                const selected = Array.from(event.target.files ?? []);
+                const valid = selected.filter(isPageImage);
+                const remaining = PAGE_IMAGE_MAX_COUNT - showcaseFiles.length;
+                const accepted = valid.slice(0, Math.max(0, remaining));
+                const messages=[];
+                if(selected.some(file=>!PAGE_IMAGE_MIME_TYPES.has(file.type))) messages.push('Only JPG, PNG, WebP and GIF photos are supported.');
+                if(selected.some(file=>file.size>PAGE_IMAGE_MAX_BYTES)) messages.push('Each photo must be 20 MB or smaller.');
+                if(valid.length>remaining) messages.push('A Showcase item can contain up to 10 photos.');
+                setShowcaseMessage(messages.join(' '));
+                setShowcaseFiles(current=>[...current,...accepted]);
+                setShowcasePhotoPreviews(current=>[...current,...accepted.map(file=>URL.createObjectURL(file))]);
+                event.target.value='';
               }}/>
-              {showcasePhotoPreview ? <div className="ws-showcase-photo-preview"><img src={showcasePhotoPreview} alt="Selected Showcase photo"/><div><strong>{showcaseFile?.name}</strong><small>Ready to upload · Up to 10 MB</small><button type="button" onClick={() => { setShowcaseFile(null); setShowcasePhotoPreview(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Remove photo</button></div></div> : <button className="ws-showcase-choose-file" type="button" onClick={() => showcasePhotoInput.current?.click()}><span className="ws-showcase-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span><strong>Choose a photo</strong><small>JPG, PNG or other image · Max 10 MB</small></span><span className="ws-showcase-browse">Browse</span></button>}
+              {showcasePhotoPreviews.length ? <div className="ws-showcase-photo-grid">{showcasePhotoPreviews.map((url,index)=><div className="ws-showcase-photo-thumb" key={url}><img src={url} alt={`Selected Showcase photo ${index+1}`}/><button type="button" aria-label={`Remove Showcase photo ${index+1}`} onClick={()=>{URL.revokeObjectURL(url);setShowcaseFiles(current=>current.filter((_,i)=>i!==index));setShowcasePhotoPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div> : <button className="ws-showcase-choose-file" type="button" onClick={() => showcasePhotoInput.current?.click()}><span className="ws-showcase-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span><strong>Choose photos</strong><small>JPG, PNG, WebP or GIF · Up to 10 photos, 20 MB each</small></span><span className="ws-showcase-browse">Browse</span></button>}
             </div>
+            {showcaseBusy && showcaseFiles.length>0 && <p className="ws-profile-muted" role="status">Uploading photo {showcaseUploadProgress} of {showcaseFiles.length}…</p>}
+            {!showcaseMediaSchemaAvailable && <p className="ws-visibility-schema-note" role="status">Multi-photo Showcase requires the Pages media migration before publishing.</p>}
             {showcaseMessage && <p className="ws-profile-muted" role="status">{showcaseMessage}</p>}
-            <div className="ws-showcase-form-actions"><button className="ws-post-cancel" type="button" onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview(''); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button></div>
+            <div className="ws-showcase-form-actions"><button className="ws-post-cancel" type="button" disabled={showcaseBusy} onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFiles([]); showcasePhotoPreviews.forEach(url=>URL.revokeObjectURL(url)); setShowcasePhotoPreviews([]); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={showcaseBusy || !showcaseMediaSchemaAvailable}>{showcaseBusy ? 'Uploading…' : 'Add Showcase Item'}</button></div>
           </form>}
-          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
+          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{(item.display_image_urls ?? []).map((url,index)=><img key={url} className="ws-profile-image" src={url} alt={`${item.title} photo ${index+1}`} />)}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-showcase-photo-grid">{editingShowcaseImageUrls.map((url,index)=><div className="ws-showcase-photo-thumb" key={`${url}-${index}`}><img src={url} alt={`Showcase photo ${index+1}`}/><button type="button" aria-label={`Remove Showcase photo ${index+1}`} onClick={()=>{setEditingShowcaseImagePaths(current=>current.filter((_,i)=>i!==index));setEditingShowcaseImageUrls(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}{editingShowcaseFilePreviews.map((url,index)=><div className="ws-showcase-photo-thumb" key={url}><img src={url} alt={`New Showcase photo ${index+1}`}/><button type="button" aria-label={`Remove new Showcase photo ${index+1}`} onClick={()=>{URL.revokeObjectURL(url);setEditingShowcaseFiles(current=>current.filter((_,i)=>i!==index));setEditingShowcaseFilePreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div><input ref={editingShowcasePhotoInput} className="ws-showcase-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-label="Add more Showcase photos" onChange={event=>{const selected=Array.from(event.target.files??[]);const valid=selected.filter(isPageImage);const remaining=PAGE_IMAGE_MAX_COUNT-editingShowcaseImagePaths.length-editingShowcaseFiles.length;const accepted=valid.slice(0,Math.max(0,remaining));if(selected.some(file=>!isPageImage(file)))setShowcaseMessage('Choose supported photos up to 20 MB each.');else if(valid.length>remaining)setShowcaseMessage('A Showcase item can contain up to 10 photos.');else setShowcaseMessage('');setEditingShowcaseFiles(current=>[...current,...accepted]);setEditingShowcaseFilePreviews(current=>[...current,...accepted.map(file=>URL.createObjectURL(file))]);event.target.value='';}}/><button className="ws-post-add-photo" type="button" disabled={contentEditBusy || editingShowcaseImagePaths.length+editingShowcaseFiles.length>=PAGE_IMAGE_MAX_COUNT} onClick={()=>editingShowcasePhotoInput.current?.click()}>Add photos</button>{contentEditBusy && editingShowcaseFiles.length>0 && <p className="ws-profile-muted" role="status">Uploading photo {showcaseUploadProgress} of {editingShowcaseFiles.length}…</p>}<div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>{setEditingShowcaseId(null);editingShowcaseFilePreviews.forEach(url=>URL.revokeObjectURL(url));setEditingShowcaseFiles([]);setEditingShowcaseFilePreviews([]);}}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
         </>}
         {tab === 'Reviews' && <>
           {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-profile-edit" onSubmit={submitReview}><h2>Write a Review</h2>
@@ -783,7 +874,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         {tab === 'About' && <><h2>About</h2><p className="ws-profile-muted">{page.bio || 'No Page description has been added yet.'}</p><div className="ws-profile-item"><strong>City</strong><p>{page.location || 'Not provided'}</p></div><div className="ws-profile-item"><strong>WhatsApp</strong><p>{page.whatsapp || 'Not provided'}</p></div><div className="ws-profile-item"><strong>Rate</strong><p>{formatRate(page.rate)}</p></div></>}
       </section>
     </>}
-    {pendingRemoval && <div className="ws-remove-dialog-backdrop" role="presentation" onClick={() => !removalBusy && setPendingRemoval(null)}><section className="ws-remove-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ws-remove-title" aria-describedby="ws-remove-description" onClick={event => event.stopPropagation()}><div className="ws-remove-dialog-icon" aria-hidden="true">!</div><h2 id="ws-remove-title">Remove {pendingRemoval.kind === 'post' ? 'Page post' : 'Showcase item'}?</h2><p id="ws-remove-description">This action cannot be undone. The selected {pendingRemoval.kind === 'post' ? 'post' : 'Showcase item'} will be permanently removed.</p><div className="ws-remove-dialog-actions"><button type="button" className="ws-remove-cancel" disabled={removalBusy} onClick={() => setPendingRemoval(null)}>Cancel</button><button type="button" className="ws-remove-confirm" disabled={removalBusy} onClick={async () => { if (!page || !pendingRemoval || removalBusy) return; setRemovalBusy(true); const target = pendingRemoval; const result = target.kind === 'post' ? await supabase.from('page_posts').delete().eq('id', target.id).eq('page_id', page.id) : await supabase.from('page_showcase').delete().eq('id', target.id).eq('page_id', page.id); setRemovalBusy(false); setPendingRemoval(null); if (result.error) { if (target.kind === 'post') setPostMessage('Could not remove this post. Please try again.'); else setShowcaseMessage('Could not remove this showcase item.'); } else { if (target.kind === 'post') setPostMessage('Post removed.'); else setShowcaseMessage('Showcase item removed.'); await loadPage(); } }}>{removalBusy ? 'Removing…' : 'Remove'}</button></div></section></div>}
+    {pendingRemoval && <div className="ws-remove-dialog-backdrop" role="presentation" onClick={() => !removalBusy && setPendingRemoval(null)}><section className="ws-remove-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ws-remove-title" aria-describedby="ws-remove-description" onClick={event => event.stopPropagation()}><div className="ws-remove-dialog-icon" aria-hidden="true">!</div><h2 id="ws-remove-title">Remove {pendingRemoval.kind === 'post' ? 'Page post' : 'Showcase item'}?</h2><p id="ws-remove-description">This action cannot be undone. The selected {pendingRemoval.kind === 'post' ? 'post' : 'Showcase item'} will be permanently removed.</p><div className="ws-remove-dialog-actions"><button type="button" className="ws-remove-cancel" disabled={removalBusy} onClick={() => setPendingRemoval(null)}>Cancel</button><button type="button" className="ws-remove-confirm" disabled={removalBusy} onClick={async () => { if (!page || !pendingRemoval || removalBusy) return; setRemovalBusy(true); const target = pendingRemoval; const postToRemove = target.kind === 'post' ? posts.find(item => item.id === target.id) : null; const showcaseToRemove = target.kind === 'showcase' ? showcase.find(item => item.id === target.id) : null; const result = target.kind === 'post' ? await supabase.from('page_posts').delete().eq('id', target.id).eq('page_id', page.id) : await supabase.from('page_showcase').delete().eq('id', target.id).eq('page_id', page.id); setRemovalBusy(false); setPendingRemoval(null); if (result.error) { if (target.kind === 'post') setPostMessage('Could not remove this post. Please try again.'); else setShowcaseMessage('Could not remove this showcase item.'); } else { try { await removePageMedia(target.kind === 'post' ? postToRemove?.media_urls ?? [] : showcaseToRemove?.image_urls ?? []); } catch { if (target.kind === 'post') setPostMessage('Post removed, but some stored photos could not be cleaned up.'); else setShowcaseMessage('Showcase item removed, but some stored photos could not be cleaned up.'); } if (target.kind === 'post') setPostMessage(current => current || 'Post removed.'); else setShowcaseMessage(current => current || 'Showcase item removed.'); await loadPage(); } }}>{removalBusy ? 'Removing…' : 'Remove'}</button></div></section></div>}
     {photoViewer && <div className="ws-photo-viewer" role="dialog" aria-modal="true" aria-label={photoViewer.kind === 'profile' ? 'Profile photo' : 'Cover photo'} onClick={() => setPhotoViewer(null)}>
       <button className="ws-photo-viewer-close" type="button" aria-label="Close full screen photo" onClick={() => setPhotoViewer(null)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       <img src={photoViewer.url} alt={photoViewer.kind === 'profile' ? page?.name ?? 'Profile photo' : (page?.name ?? 'Page') + ' cover'} onClick={event => event.stopPropagation()} />
