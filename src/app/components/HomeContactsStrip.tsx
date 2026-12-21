@@ -57,14 +57,26 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     return map;
   }, [statuses]);
   const people = useMemo(() => {
-    const others = contacts.filter(person => person.id !== profileId).sort((a, b) => {
-      const onlineDelta = Number(!!presence[b.id]?.online) - Number(!!presence[a.id]?.online);
-      if (onlineDelta) return onlineDelta;
-      return label(a).localeCompare(label(b));
-    });
+    const others = contacts.filter(person => person.id !== profileId);
+    const onlineContacts = others
+      .filter(person => presence[person.id]?.online)
+      .sort((a, b) => {
+        const aSeen = new Date(presence[a.id]?.lastSeenAt ?? 0).getTime();
+        const bSeen = new Date(presence[b.id]?.lastSeenAt ?? 0).getTime();
+        return bSeen - aSeen || label(a).localeCompare(label(b));
+      });
+    const offlineContacts = others
+      .filter(person => !presence[person.id]?.online)
+      .sort((a, b) => {
+        // Among offline friends, show the most recently active first.
+        // Missing/hidden last-seen timestamps belong at the end.
+        const aValue = presence[a.id]?.lastSeenAt;
+        const bValue = presence[b.id]?.lastSeenAt;
+        const aSeen = aValue ? new Date(aValue).getTime() : Number.NEGATIVE_INFINITY;
+        const bSeen = bValue ? new Date(bValue).getTime() : Number.NEGATIVE_INFINITY;
+        return bSeen - aSeen || label(a).localeCompare(label(b));
+      });
     const self = contacts.find(person => person.id === profileId);
-    const onlineContacts = others.filter(person => presence[person.id]?.online);
-    const offlineContacts = others.filter(person => !presence[person.id]?.online);
     return [...onlineContacts, ...(self ? [self] : []), ...offlineContacts];
   }, [contacts, presence, profileId]);
 
