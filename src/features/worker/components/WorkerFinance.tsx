@@ -1,3 +1,4 @@
+import '../../finance/financeHistoryLightGlass2027.css';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { navigate } from '../../../app/Router';
 import { getWorkerWorkEntry, trashWorkerWorkEntry } from '../api/workEntries';
