@@ -48,6 +48,23 @@ begin
     raise exception 'Page media test failed: page-media MIME allow-list mismatch';
   end if;
 
+  if not has_column_privilege('authenticated','public.page_posts','page_id','INSERT')
+     or not has_column_privilege('authenticated','public.page_posts','author_id','INSERT')
+     or not has_column_privilege('authenticated','public.page_posts','content','INSERT')
+     or not has_column_privilege('authenticated','public.page_posts','media_urls','INSERT')
+     or not has_column_privilege('authenticated','public.page_posts','visibility','INSERT') then
+    raise exception 'Page media test failed: authenticated Page post INSERT column grants missing';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='page_posts'
+      and policyname='page_posts_member_insert' and cmd='INSERT'
+      and with_check ilike '%page_can_publish%'
+  ) then
+    raise exception 'Page media test failed: Page post INSERT RLS publishing guard missing';
+  end if;
+
   if not has_column_privilege('authenticated','public.page_showcase','image_urls','INSERT')
      or not has_column_privilege('authenticated','public.page_showcase','image_urls','UPDATE') then
     raise exception 'Page media test failed: authenticated Showcase image_urls grants missing';
