@@ -28,7 +28,7 @@ assert.match(salary, /saveOvertimeEntry|saveOvertime/, 'Salary dashboard must re
 assert.match(contractorTeam, /ContractorNewEntryModal/, 'Contractor Team Dashboard must retain its real New Entry flow');
 assert.match(contractorTeam, /ContractorEntryEditModal/, 'Contractor Team Dashboard must retain its real Edit Entry flow');
 assert.match(workerTeam, /NEW TEAM WORK ENTRY|Add New Entry/, 'Worker Team Dashboard must retain its New Entry flow');
-assert.match(customize, /ws-dashboard-customize-backdrop[\\s\\S]*ws-dashboard-customize-modal/, 'Dashboard card customization must use the scoped responsive dialog');
+assert.match(customize, /ws-dashboard-customize-backdrop[\s\S]*ws-dashboard-customize-modal/, 'Dashboard card customization must use the scoped responsive dialog');
 assert.match(workerEntry, /new-entry-surface ws-keyboard-scroll-space/, 'Worker New Entry modal must remain keyboard-aware');
 assert.match(contractorEntry, /contractor-entry ws-keyboard-scroll-space/, 'Contractor New Entry modal must remain keyboard-aware');
 assert.match(contractorEdit, /cex-modal ws-keyboard-scroll-space/, 'Contractor Edit Entry modal must remain keyboard-aware');
