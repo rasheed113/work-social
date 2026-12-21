@@ -13,6 +13,7 @@ const label = (profile: Contact) => profile.display_name || profile.username || 
 export function HomeContactsStrip({ profileId }: { profileId: string }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [statuses, setStatuses] = useState<Status[]>([]);
+  const [statusAvatarUrls, setStatusAvatarUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [active, setActive] = useState<Status | null>(null);
@@ -56,6 +57,32 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     statuses.forEach(status => map.set(status.profile_id, [...(map.get(status.profile_id) ?? []), status]));
     return map;
   }, [statuses]);
+  useEffect(() => {
+    let cancelled = false;
+    const entries = [...statusGroups.entries()].flatMap(([ownerId, updates]) => {
+      const latest = updates[0];
+      return latest?.media_type === 'image' && latest.media_path ? [{ ownerId, status: latest }] : [];
+    });
+    void Promise.all(entries.map(async ({ ownerId, status }) => {
+      const remainingSeconds = Math.floor((new Date(status.expires_at).getTime() - Date.now()) / 1000) - 10;
+      if (remainingSeconds <= 0) return null;
+      const { data, error: signedError } = await supabase.storage.from(STATUS_BUCKET).createSignedUrl(status.media_path!, remainingSeconds);
+      if (signedError || !data?.signedUrl) return null;
+      return [ownerId, data.signedUrl] as const;
+    })).then(results => {
+      if (cancelled) return;
+      setStatusAvatarUrls(Object.fromEntries(results.filter((entry): entry is readonly [string, string] => !!entry)));
+    });
+    return () => { cancelled = true; };
+  }, [statusGroups]);
+
+  useEffect(() => {
+    if (!statuses.length) return;
+    const nextExpiry = Math.min(...statuses.map(status => new Date(status.expires_at).getTime()));
+    const timer = window.setTimeout(() => { void load(); }, Math.max(0, nextExpiry - Date.now() + 50));
+    return () => window.clearTimeout(timer);
+  }, [statuses, load]);
+
   const people = useMemo(() => {
     const others = contacts.filter(person => person.id !== profileId);
     const onlineContacts = others
@@ -123,15 +150,18 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
         const own = person.id === profileId;
         const hasUpdate = (statusGroups.get(person.id)?.length ?? 0) > 0;
         const online = !!presence[person.id]?.online;
-        return <button key={person.id} type="button" className="ws-home-contact" onClick={() => void openUpdate(person)} aria-label={hasUpdate ? `View ${own ? 'your' : label(person)} 24-hour update` : `Open ${own ? 'your profile' : label(person)} profile`} disabled={opening}>
-          <span className={`ws-home-contact-avatar-wrap ${hasUpdate ? 'has-update' : ''} ${online ? 'is-online' : ''}`}>
-            {person.avatar_url ? <img src={person.avatar_url} alt="" loading="lazy"/> : <span className="ws-home-contact-fallback">{label(person).slice(0, 1).toUpperCase()}</span>}
-            {online && <i aria-label="Online"/>}
-            {own && !hasUpdate && <b aria-hidden="true">＋</b>}
-          </span>
-          <span className="ws-home-contact-name">{own ? 'Your update' : label(person)}</span>
-          {!own && <span className={`ws-home-contact-state ${online ? 'online' : ''}`}>{online ? 'Online' : presence[person.id]?.lastSeenAt ? `Last seen ${formatLastSeen(presence[person.id].lastSeenAt!)}` : 'Offline'}</span>}
-        </button>;
+        const avatarUrl = statusAvatarUrls[person.id] || person.avatar_url;
+        return <div key={person.id} className={`ws-home-contact-item ${own ? 'is-own' : ''}`}>
+          <button type="button" className="ws-home-contact" onClick={() => void openUpdate(person)} aria-label={hasUpdate ? `View ${own ? 'your' : label(person)} 24-hour update` : `Open ${own ? 'your profile' : label(person)} profile`} disabled={opening}>
+            <span className={`ws-home-contact-avatar-wrap ${hasUpdate ? 'has-update' : ''} ${online ? 'is-online' : ''}`}>
+              {avatarUrl ? <img src={avatarUrl} alt="" loading="lazy"/> : <span className="ws-home-contact-fallback">{label(person).slice(0, 1).toUpperCase()}</span>}
+              {online && <i aria-label="Online"/>}
+            </span>
+            <span className="ws-home-contact-name">{own ? 'Your update' : label(person)}</span>
+            {!own && <span className={`ws-home-contact-state ${online ? 'online' : ''}`}>{online ? 'Online' : presence[person.id]?.lastSeenAt ? `Last seen ${formatLastSeen(presence[person.id].lastSeenAt!)}` : 'Offline'}</span>}
+          </button>
+          {own && <button type="button" className="ws-home-contact-add" onClick={() => navigate('/updates')} aria-label="Share a 24-hour update" title="Share a 24-hour update">＋</button>}
+        </div>;
       })}
     </div>}
     {active && <div className="ws-home-update-viewer" role="dialog" aria-modal="true" aria-label="24-hour update preview" onClick={closeViewer}>
