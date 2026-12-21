@@ -40,7 +40,7 @@
 }
 .worker-finance-page [role="dialog"],
 .salary-finance-page [role="dialog"],
-.contractor-finance-page [role="dialog"],
+.contractor-finance-page [role="dialog"] > section,
 .tf-page [role="dialog"],
 .tpd-page [role="dialog"],
 .wtf-page [role="dialog"] {
@@ -83,6 +83,9 @@
 .wtf-page [role="dialog"] button {
   min-height: 38px;
 }
+.salary-finance-page {
+  background: radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.075),transparent 34%),radial-gradient(ellipse at 96% 8%,rgba(0,229,255,.06),transparent 28%),#F8F9FA !important;
+}
 .salary-finance-page > section[aria-labelledby="finance-history-heading"] article {
   border: 1px solid #DCE5F0 !important;
   border-radius: 13px !important;
@@ -94,6 +97,12 @@
 }
 .contractor-finance-page {
   background: radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.075),transparent 34%),radial-gradient(ellipse at 96% 8%,rgba(0,229,255,.06),transparent 28%),#F8F9FA !important;
+}
+.contractor-finance-page > header {
+  border: 1px solid #DCE7F3 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.98),rgba(243,249,255,.95) 68%,rgba(236,251,255,.92)) !important;
+  box-shadow: 0 10px 28px rgba(17,24,39,.06), inset 0 1px 0 #fff !important;
 }
 .contractor-finance-page > section {
   border-color: #DCE5F0 !important;
