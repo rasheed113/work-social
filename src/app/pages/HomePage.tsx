@@ -96,37 +96,62 @@ export function HomePage({ profileId }: HomePageProps) {
   }, []);
 
   return (
-    <main style={{ width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', padding: '12px 0 96px', overflowX: 'hidden' }}>
-      <style>{`
-        .home-page-title {
-          margin: 0;
-          font-size: clamp(24px, 4vw, 30px);
-          line-height: 1.05;
-          font-weight: 750;
-          letter-spacing: -.03em;
-          color: #111827;
-          background: none;
-          -webkit-text-fill-color: currentColor;
-          text-shadow: none;
-        }
-        .home-page-glass { border:1px solid rgba(37,99,235,.18)!important; background:linear-gradient(125deg,rgba(255,255,255,.98),rgba(239,248,255,.94) 62%,rgba(236,254,255,.90))!important; box-shadow:0 12px 30px rgba(37,99,235,.09),0 2px 8px rgba(15,23,42,.035),inset 0 1px 0 rgba(255,255,255,.98)!important; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,filter .16s ease; -webkit-tap-highlight-color:transparent; }
-        .home-page-glass:active { transform:scale(.985) translateY(1px); border-color:rgba(37,99,235,.48)!important; box-shadow:inset 0 2px 8px rgba(37,99,235,.10),0 0 0 2px rgba(0,229,255,.12),0 6px 16px rgba(37,99,235,.13)!important; filter:saturate(1.08); }
-        @media(prefers-reduced-motion:reduce){.home-page-glass{transition:none!important}}
-      `}</style>
-      <div style={{ width: '100%', maxWidth: 760, minWidth: 0, margin: '0 auto', padding: '0 12px', boxSizing: 'border-box' }}>
-        <header style={{ marginBottom: 12, padding: '0 2px' }}>
-          <h1 className="home-page-title">Home</h1>
+    <main className="ws-home-page">
+      <div className="ws-home-shell">
+        <header className="ws-home-header">
+          <div className="ws-home-heading">
+            <span className="ws-home-eyebrow">WORK SOCIAL</span>
+            <h1>Home</h1>
+            <p>Your community, all in one place.</p>
+          </div>
+          <nav className="ws-home-shortcuts" aria-label="Social shortcuts">
+            <button type="button" onClick={() => navigate('/pages')} aria-label="Open Pages" className="ws-home-pages-shortcut">
+              <span className="ws-home-pages-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 21V4" /><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0" />
+                </svg>
+              </span>
+              <span>Pages</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2"><path d="m7 4 6 6-6 6" /></svg>
+            </button>
+          </nav>
         </header>
-        <nav aria-label="Social shortcuts" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 12px', padding: '0 2px' }}>
-          <button type="button" onClick={() => navigate('/pages')} aria-label="Open Pages" className="home-page-glass" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 40, padding: '7px 12px', border: '1px solid rgba(37,99,235,.18)', borderRadius: 12, background: 'linear-gradient(135deg,rgba(239,246,255,.96),rgba(236,254,255,.88))', color: '#1D4ED8', boxShadow: '0 4px 14px rgba(37,99,235,.07)', fontSize: 13, lineHeight: 1, fontWeight: 700, cursor: 'pointer' }}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#D4A017" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 21V4"/><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0"/></svg>
-            <span>Pages</span>
-          </button>
-        </nav>
-        <button type="button" onClick={() => navigate(sharedPageUrl ? '/create-post?sharePage=' + encodeURIComponent(sharedPageUrl) : '/create-post')} aria-label="Create a post" className="home-page-glass" style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 66, padding: '10px 14px', border: '1px solid rgba(37,99,235,.16)', borderRadius: 18, background: 'linear-gradient(120deg,rgba(255,255,255,.98),rgba(240,249,255,.92))', boxShadow: '0 10px 26px rgba(37,99,235,.075),inset 0 1px 0 rgba(255,255,255,.95)', backdropFilter: 'blur(12px)', textAlign: 'left', cursor: 'pointer' }}><span aria-hidden="true" style={{ width: 42, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 13, background: 'linear-gradient(145deg,#EFF6FF,#ECFEFF)', color: '#2563EB', boxShadow: '0 4px 12px rgba(0,180,220,.12)', fontSize: 23, fontWeight: 750 }}>＋</span><span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: 'block', color: '#111827', fontSize: 14, fontWeight: 800 }}>Create a post</strong><small style={{ display: 'block', marginTop: 3, color: '#6B7280', fontSize: 12 }}>Share an update with your community</small></span><span aria-hidden="true" style={{ color: '#2563EB', fontSize: 20, fontWeight: 700 }}>→</span></button>
-        <div className="home-post-feed" style={{ marginTop: 14 }}>
-          <PostFeed refreshKey={refreshKey} profileId={profileId} scope="public" />
-        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate(sharedPageUrl ? '/create-post?sharePage=' + encodeURIComponent(sharedPageUrl) : '/create-post')}
+          aria-label="Create a post"
+          className="ws-home-composer-entry"
+        >
+          <span className="ws-home-composer-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+          <span className="ws-home-composer-copy">
+            <strong>Create a post</strong>
+            <small>Share something with your community</small>
+          </span>
+          <span className="ws-home-composer-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <section className="ws-home-feed-section" aria-label="Community feed">
+          <div className="ws-home-feed-heading">
+            <div>
+              <h2>Community feed</h2>
+              <p>See what people are sharing</p>
+            </div>
+            <span className="ws-home-feed-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 17.5z" />
+                <path d="M4 7h16M8 11h8M8 15h5" />
+              </svg>
+            </span>
+          </div>
+          <div className="home-post-feed">
+            <PostFeed refreshKey={refreshKey} profileId={profileId} scope="public" />
+          </div>
+        </section>
       </div>
     </main>
   );
