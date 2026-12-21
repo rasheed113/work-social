@@ -147,6 +147,7 @@ function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = f
 export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewerId: string }) {
   const [page, setPage] = useState<PageRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingTimedOut, setLoadingTimedOut] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [tab, setTab] = useState<Tab>('Posts');
   const [followers, setFollowers] = useState(0);
@@ -280,6 +281,16 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   };
 
   useEffect(() => { void loadPage(); }, [pageKey, viewerId]);
+  useEffect(() => {
+    if (!loading) return;
+    const timeout = window.setTimeout(() => setLoadingTimedOut(true), 12000);
+    return () => window.clearTimeout(timeout);
+  }, [loading]);
+  const retryPageLoad = () => {
+    setLoadingTimedOut(false);
+    setLoading(false);
+    window.setTimeout(() => void loadPage(), 0);
+  };
 
   const isOwner = page?.owner_id === viewerId;
   const canManageContent = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
@@ -708,6 +719,11 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-showcase-form-head p{margin:4px 0 0;color:#64748B;font-size:12px}
       .ws-showcase-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
       .ws-showcase-upload{min-width:0}
+      .ws-page-loading{width:min(100%,720px);margin:0 auto;display:grid;gap:14px;padding:16px;border:1px solid #E4EDFA;border-radius:18px;background:linear-gradient(145deg,#fff,#F8FBFF);box-shadow:0 12px 34px rgba(37,99,235,.06)}
+      .ws-page-loading__bar{height:13px;border-radius:999px;background:linear-gradient(90deg,#EEF3FA 20%,#E2ECFA 38%,#EEF3FA 58%);background-size:220% 100%;animation:ws-page-loading-shimmer 1.35s ease-in-out infinite}
+      .ws-page-loading__cover{height:124px;border-radius:13px}.ws-page-loading__identity{display:flex;align-items:center;gap:12px}.ws-page-loading__avatar{width:58px;height:58px;flex:0 0 58px;border-radius:16px}.ws-page-loading__copy{flex:1;display:grid;gap:9px}.ws-page-loading__tabs{display:flex;gap:8px}.ws-page-loading__tabs .ws-page-loading__bar{height:34px;flex:1}
+      .ws-page-loading__message{width:min(100%,520px);margin:30px auto;padding:24px;border:1px solid #DBEAFE;border-radius:18px;background:#fff;text-align:center;box-shadow:0 12px 34px rgba(37,99,235,.07)}.ws-page-loading__message h2{margin:0 0 8px;font-size:18px}.ws-page-loading__message p{color:#64748B;font-size:13px;line-height:1.5}.ws-page-loading__message button{min-height:44px;margin:5px;padding:0 16px;border:1px solid #2563EB;border-radius:10px;background:#2563EB;color:#fff;font-weight:800}
+      @keyframes ws-page-loading-shimmer{to{background-position:-220% 0}}@media(prefers-reduced-motion:reduce){.ws-page-loading__bar{animation:none}}
       .ws-showcase-choose-file{width:100%;min-height:88px;display:flex;align-items:center;gap:12px;padding:13px;border:1.5px dashed #AFC9EF;border-radius:14px;background:#F8FBFF;color:#1D4ED8;text-align:left;cursor:pointer;transition:border-color .18s,background .18s}
       .ws-showcase-choose-file:hover{border-color:#5795EA;background:#F1F7FF}
       .ws-showcase-upload-icon{width:44px;height:44px;display:grid;place-items:center;flex:0 0 44px;border-radius:12px;background:#EAF2FF;color:#2563EB}
@@ -727,7 +743,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
 
     `}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
-    {loading ? <p className="ws-profile-muted" role="status">Loading Page…</p> : !page ? <section className="ws-profile-panel" role="alert"><h2>Page not found</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
+    {loading && !loadingTimedOut ? <section className="ws-page-loading" role="status" aria-label="Loading Page"><div className="ws-page-loading__bar ws-page-loading__cover"/><div className="ws-page-loading__identity"><div className="ws-page-loading__bar ws-page-loading__avatar"/><div className="ws-page-loading__copy"><div className="ws-page-loading__bar" style={{width:'58%'}}/><div className="ws-page-loading__bar" style={{width:'34%',height:10}}/></div></div><div className="ws-page-loading__tabs"><div className="ws-page-loading__bar"/><div className="ws-page-loading__bar"/><div className="ws-page-loading__bar"/></div><div className="ws-page-loading__bar" style={{height:90}}/><div className="ws-page-loading__bar" style={{height:90}}/></section> : loadingTimedOut ? <section className="ws-page-loading__message" role="alert"><h2>Page is taking longer than expected</h2><p>Check your connection and try loading this Page again.</p><button type="button" onClick={retryPageLoad}>Try again</button><button type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : !page ? <section className="ws-profile-panel" role="alert"><h2>Could not load this Page</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={retryPageLoad}>Try again</button><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
       <div className="ws-profile-cover">
         {page.cover_photo_url ? <button className="ws-photo-frame" type="button" onClick={() => setPhotoViewer({ kind: 'cover', url: page.cover_photo_url! })} aria-label="View cover photo full screen"><img src={page.cover_photo_url} alt={page.name + ' cover'} /></button> : <button className="ws-photo-frame" type="button" onClick={() => isOwner && coverPhotoInput.current?.click()} aria-label="Add cover photo"><span style={{display:'grid',height:'100%',placeItems:'center',color:'#1D4ED8',fontWeight:700}}>Add a cover photo</span></button>}
         {isOwner && <button className="ws-photo-edit" type="button" aria-label="Edit cover photo" title="Upload cover photo" onClick={() => coverPhotoInput.current?.click()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>}
