@@ -28,7 +28,7 @@ async function signPageMediaUrls(values: string[]) {
   const { data, error } = await supabase.storage.from('page-media').createSignedUrls(paths, 3600);
   if (error) throw error;
   const failed = (data ?? []).find(item => item.error);
-  if (failed) throw new Error(failed.error?.message ?? 'Could not load Page photos.');
+  if (failed) throw new Error(String(failed.error || 'Could not load Page photos.'));
   const signed = new Map((data ?? []).filter(item => item.signedUrl).map(item => [item.path, item.signedUrl as string]));
   return values.map(value => {
     const path = pageMediaPathFromUrl(value);
