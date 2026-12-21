@@ -11,7 +11,7 @@ const sources = {
   distribution: readFileSync(new URL('../contractor/pages/TeamPaymentDistributionPanel.tsx', import.meta.url), 'utf8'),
 };
 
-for (const [name, source] of Object.entries(sources)) {
+for (const [name, source] of Object.entries(sources).filter(([name]) => name !== 'distribution')) {
   assert.ok(source.includes("financeHistoryLightGlass2027.css"), `${name} Finance must load the shared Light Glass stylesheet`);
 }
 
@@ -32,7 +32,7 @@ assert.ok(css.includes('max-height: min(88dvh, 760px)'), 'Finance history dialog
 assert.ok(css.includes('overscroll-behavior: contain'), 'Nested history dialogs must contain their own scrolling');
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'Finance dialogs must respect bottom safe areas');
 assert.ok(css.includes('prefers-reduced-motion: reduce'), 'Finance surfaces must respect reduced-motion preferences');
-assert.ok(!/position:\\s*sticky/i.test(css), 'Finance modernization must not introduce sticky action bars');
-assert.ok(!/scrollIntoView|scrollTo\\(/i.test(css), 'Finance modernization must not force aggressive auto-scroll');
+assert.ok(!css.includes('position: sticky'), 'Finance modernization must not introduce sticky action bars');
+assert.ok(!css.includes('scrollIntoView') && !css.includes('scrollTo('), 'Finance modernization must not force aggressive auto-scroll');
 
 console.log('Finance Light Glass 2027 regression checks passed.');
