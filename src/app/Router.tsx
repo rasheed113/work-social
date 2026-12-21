@@ -183,7 +183,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
   let createPostInitialContent = '';
   if (sharedPageParam) { try { const shared = new URL(sharedPageParam); if (shared.origin === window.location.origin && /^\/pages\/[^/]+\/?$/.test(shared.pathname)) createPostInitialContent = 'Sharing this Page on Work Social:\n' + shared.toString(); } catch { /* Ignore invalid shared Page links. */ } }
   const pathname=window.location.pathname;
-  const pagePostIdFromPath = route === 'pagePostEditor' && /\\/posts\\/[^/]+\\/edit\\/?$/.test(pathname) ? decodeURIComponent(pathname.split('/').filter(Boolean)[3] || '') : undefined;
+  const pagePostIdFromPath = route === 'pagePostEditor' && /\/posts\/[^/]+\/edit\/?$/.test(pathname) ? decodeURIComponent(pathname.split('/').filter(Boolean)[3] || '') : undefined;
   const inboxPage:ReactNode=<ChatExperiencePage profileId={profileId} accountMode={accountMode}/>;
   const workPage:ReactNode=pathname==='/work/identity'
     ?<WorkerIdentityPage profileId={profileId}/>
