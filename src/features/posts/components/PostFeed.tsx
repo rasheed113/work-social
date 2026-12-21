@@ -382,16 +382,14 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     main.ws-home-page .ws-home-comment-row button[aria-label="Comment options"]{width:30px!important;height:30px!important;border-radius:10px!important;background:linear-gradient(145deg,#fff,#F1EEFC)!important;border-color:#E7E1F5!important}
     main.ws-home-page .ws-home-comment button[aria-haspopup="true"]{min-height:28px;border-radius:999px!important;background:#F0ECFC!important;border-color:#E5DFF7!important;color:#6855A9!important}
     main.ws-home-page .ws-home-comment button:not([aria-label="Comment options"]){-webkit-tap-highlight-color:transparent}
-    main.ws-home-page .ws-home-comments-list{max-height:min(560px,62vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D9D0F0 transparent;padding-bottom:calc(104px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(116px + env(safe-area-inset-bottom));box-sizing:border-box}
+    main.ws-home-page .ws-home-comments-list{max-height:none!important;height:auto!important;overflow:visible!important;overscroll-behavior:auto;scrollbar-width:auto;padding:2px 0 14px!important;scroll-margin-bottom:180px;box-sizing:border-box}
     main.ws-home-page .ws-home-comment-reply{border-left-color:#B9A9EA!important}
     main.ws-home-page .ws-home-comments-empty{border:1px dashed #DDD5F0;border-radius:15px;background:rgba(255,255,255,.62);margin-top:12px}
     main.ws-home-page .ws-home-post-composer{border-color:#DED7F1!important;background:linear-gradient(120deg,#F5F1FF,#EEF6FF)!important;box-shadow:inset 0 1px 0 #fff,0 5px 14px rgba(91,75,150,.045)!important}
     main.ws-home-page .ws-home-post-composer{scroll-margin-bottom:calc(120px + env(safe-area-inset-bottom))}
     main.ws-home-page .ws-home-post-composer:focus-within{border-color:#B7A7E8!important;box-shadow:0 0 0 3px rgba(167,139,250,.12),inset 0 1px 0 #fff!important}
     main.ws-home-page .ws-home-post-composer button{border:0!important;background:linear-gradient(120deg,#7965C9,#6599DF)!important;color:#fff!important;box-shadow:0 4px 10px rgba(105,83,181,.20)!important}
-    @media(max-width:560px){main.ws-home-page .ws-home-comments-panel{padding:11px!important;border-radius:17px!important}main.ws-home-page .ws-home-comments-list{max-height:min(500px,58vh);padding-bottom:calc(116px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(128px + env(safe-area-inset-bottom))}main.ws-home-page .ws-home-comment{padding-bottom:9px}main.ws-home-page .ws-home-comment-reply{margin-left:8px!important;padding-left:8px!important}}
-    @media(max-width:560px) and (max-height:700px){main.ws-home-page .ws-home-comments-list{max-height:38dvh}}
-    @media(max-width:560px) and (max-height:500px){main.ws-home-page .ws-home-comments-list{max-height:30dvh}}
+    @media(max-width:560px){main.ws-home-page .ws-home-comments-panel{padding:11px!important;border-radius:17px!important;margin-bottom:18px!important}main.ws-home-page .ws-home-comments-list{max-height:none!important;height:auto!important;overflow:visible!important;padding-bottom:14px!important;scroll-margin-bottom:190px}main.ws-home-page .ws-home-comment{padding-bottom:9px}main.ws-home-page .ws-home-comment-reply{margin-left:8px!important;padding-left:8px!important}}
     .ws-post-feed [role="menu"] button[role="menuitem"]{border-radius:11px!important;transition:background .14s ease,transform .14s ease!important}
     .ws-post-feed [role="menu"] button[role="menuitem"]:hover{background:linear-gradient(120deg,#EFF6FF,#ECFEFF)!important;color:#1D4ED8!important}
     .ws-post-feed [role="menu"] button[role="menuitem"][aria-checked="true"]{background:#EFF6FF!important;color:#1D4ED8!important}
