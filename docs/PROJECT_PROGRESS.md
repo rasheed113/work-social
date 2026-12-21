@@ -377,3 +377,12 @@ Append a dated entry for each substantial task:
 - Existing `useOnlinePresence` data and visibility rules are reused; no fabricated activity timestamps or backend changes.
 - Source commit: `d6649057beb5eb9dc99083603206ac13413b7377`.
 - Current-head CI and live visual verification pending.
+
+
+### Home contacts strip — colorful premium and typography refinement
+- Date: 2026-12-21.
+- Updated `src/app/pages/home-premium-2027.css` in the existing PR #295 branch.
+- Refined the contacts surface with layered lavender/blue ambient gradients, stronger elevation, a clearer section-heading hierarchy, a refined See all control, brighter multi-color 24-hour update rings, cleaner online indicators, and compact high-contrast name/last-seen typography.
+- Preserved the horizontal scroll, avatar/profile/update click behavior, online/offline ordering, status preview, presence data, and all existing handlers. No sample contacts, fake statuses, database/RLS/storage changes or new routes.
+- Responsive sizing remains compact at 360px; reduced-motion handling retained.
+- Verification: source styling committed. Current-head CI/build and browser/Android visual QA still need confirmation; no screenshot or device verification is claimed. PR #295 remains a draft and is not merged/deployed.
