@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/app/pages/PageProfilePage.tsx'
       - 'supabase/migrations/*_pages_multi_image_uploads.sql'
+      - 'supabase/migrations/*_grant_page_posts_insert.sql'
       - 'supabase/tests/page_media_multi_image.test.sql'
       - '.github/workflows/pages-media-regression.yml'
 
@@ -35,7 +36,8 @@ jobs:
             20261220023500_pages_module_database_rls.sql \
             20261220100000_page_content_visibility.sql \
             20261220130000_remove_page_post_approval.sql \
-            20261221070000_pages_multi_image_uploads.sql; do
+            20261221070000_pages_multi_image_uploads.sql \
+            20261221093000_grant_page_posts_insert.sql; do
             cp "$GITHUB_WORKSPACE/supabase/migrations/$migration" "supabase/migrations/$migration"
           done
 
