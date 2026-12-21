@@ -329,3 +329,9 @@ Append a dated entry for each substantial task:
 - Source update commit: `b8336d32513da623f2d8cdb208ce534190c5586b`.
 - Verification: source update committed. No workflow run was returned yet for this commit; current-head CI/build, browser screenshots, 360px/390px checks, keyboard-open Android testing, and upload/tag runtime checks remain pending. Do not mark Create a Post visually verified until those checks pass.
 - No schema, RLS, storage contract, auth, post business logic, production data, merge, or deployment changes.
+
+### Home Create a Post — distinct colorful action controls follow-up
+- User review identified that the first visual pass still left the action controls too white.
+- Updated `src/features/posts/components/CreatePostForm.tsx` in commit `983dd75f13a87ce821762ce6e291ec431a00e931`: Photo / Video now has a lavender fill, File a sky-blue fill, Location a mint fill, Public feed a stronger lavender-blue chip, Discard a pastel lavender-blue surface, and Publish a saturated violet-to-blue gradient.
+- Added visible keyboard focus rings. Existing keyboard viewport layout and all action handlers remain unchanged.
+- Verification: source commit pushed; current-head CI and screenshot/device visual QA pending. No merge or production deployment.
