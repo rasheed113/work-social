@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { navigate, useOverlayBack } from '../navigationHistory';
+import { goBack, navigate, useOverlayBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 
 type Visibility = 'public' | 'followers' | 'private';
@@ -26,6 +26,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -70,10 +71,10 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
     return () => { active = false; };
   }, [pageKey, viewerId, postId]);
 
-  const back = () => navigate('/pages/' + encodeURIComponent(page?.slug || pageKey));
+  const back = () => goBack('/pages/' + encodeURIComponent(page?.slug || pageKey));
   const requestClose = () => {
     if (busy) return;
-    if (content.trim() || files.length || existing) setConfirmDiscard(true);
+    if (existing ? content !== existing.content || files.length > 0 : content.trim() || files.length > 0) setConfirmDiscard(true);
     else back();
   };
   const addFiles = (selected: File[]) => {
@@ -95,7 +96,9 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
     setBusy(true); setError('');
     const uploaded: string[] = [];
     try {
-      for (const file of files) {
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        setUploadingPhoto(index + 1);
         const ext = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
         const path = viewerId + '/pages/' + page.id + '/posts/' + crypto.randomUUID() + '.' + ext;
         const { error: uploadError } = await supabase.storage.from('page-media').upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
@@ -112,7 +115,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (existing ? 'Could not update the Page post.' : 'Could not create the Page post.'));
       if (uploaded.length) await supabase.storage.from('page-media').remove(uploaded);
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setUploadingPhoto(0); }
   };
 
   return <main className="ws-page-post-editor">
@@ -152,6 +155,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         <input ref={inputRef} hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={event=>{addFiles(Array.from(event.target.files ?? []));event.target.value='';}} />
         <div className="ws-page-post-editor__grid">{existingUrls.map((url,index)=><div className="ws-page-post-editor__photo" key={'old-'+index}><img src={url} alt={'Existing post photo '+(index+1)} /></div>)}{previews.map((url,index)=><div className="ws-page-post-editor__photo" key={url}><img src={url} alt={'Selected photo '+(index+1)} /><button type="button" className="ws-page-post-editor__remove" aria-label={'Remove photo '+(index+1)} disabled={busy} onClick={()=>{URL.revokeObjectURL(url);setFiles(current=>current.filter((_,i)=>i!==index));setPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>
         <p style={{margin:'6px 0',color:'#64748b',fontSize:12}}>{(existing?.media_urls.length ?? 0)+files.length}/{MAX_PHOTOS} photos · Up to 20 MiB each · Original quality</p>
+        {busy && files.length > 0 && <p role="status" aria-live="polite" style={{padding:'10px 12px',borderRadius:10,background:'#eff6ff',color:'#1d4ed8',fontSize:13,fontWeight:700}}>Uploading photo {uploadingPhoto} of {files.length} in original quality. Keep this screen open.</p>}
         {error && <p className="ws-page-post-editor__error" role="alert">{error}</p>}
         <div className="ws-page-post-editor__footer"><button type="button" className="ws-page-post-editor__cancel" disabled={busy} onClick={requestClose}>Cancel</button><button type="submit" className="ws-page-post-editor__publish" disabled={busy}>{busy ? 'Publishing…' : existing ? 'Save Changes' : 'Publish Post'}</button></div>
       </form>}
