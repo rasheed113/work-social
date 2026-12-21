@@ -241,7 +241,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         postRows = (legacyPosts.data ?? []) as Array<typeof posts[number]>;
         showcaseRows = (legacyShowcase.data ?? []) as Array<typeof showcase[number]>;
         contentLoadFailed = Boolean(legacyPosts.error || legacyShowcase.error);
-        setVisibilitySchemaAvailable(!missingVisibilitySchema && !postResult.error && !showcaseResult.error);
+        setVisibilitySchemaAvailable(!missingVisibilitySchema && !postResult.error);
         setShowcaseMediaSchemaAvailable(!missingShowcaseMediaSchema && !missingVisibilitySchema && !legacyShowcase.error);
       } else {
         setVisibilitySchemaAvailable(!postResult.error && !showcaseResult.error);
