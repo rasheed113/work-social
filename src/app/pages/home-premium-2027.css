@@ -346,7 +346,7 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
   position:absolute; top:39px; right:2px; z-index:2; display:grid; place-items:center;
   width:21px; height:21px; padding:0; border:2px solid #fff; border-radius:50%;
   color:#fff; background:linear-gradient(140deg,#A27CF3,#648FEA);
-  box-shadow:0 3px 8px rgba(107,85,199,.28); font:800 15px/1 inherit; cursor:pointer;
+  box-shadow:0 3px 8px rgba(107,85,199,.28); font-family:inherit; font-size:15px; font-weight:800; line-height:1; cursor:pointer;
 }
 .ws-home-contact-add:focus-visible { outline:3px solid rgba(125,105,224,.45); outline-offset:2px; }
 @media(max-width:380px) {
