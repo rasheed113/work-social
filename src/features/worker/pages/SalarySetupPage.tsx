@@ -1,4 +1,5 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
+import '../../finance/financeHistoryLightGlass2027.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { navigate } from '../../../app/Router';
 import { useWorkerProfile } from '../hooks/useWorkerProfile';
