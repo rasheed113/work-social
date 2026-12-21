@@ -294,3 +294,18 @@ Append a dated entry for each substantial task:
 - **Runtime / visual verification:** Not run. 360px / 390px screenshots, full feed, nested menu/dialog states, and Android device/keyboard behavior remain pending.
 - **Status:** Implementation proposed in a Draft PR; not merged and not deployed.
 - **Next action:** Run the repository test/build commands and inspect full-page screenshots at 360px and 390px, including post menu, reactions, comments, report/tag dialogs, and media viewer. Fix any visual regressions before requesting review.
+
+
+---
+
+## Social Home warm glass redesign — 2026-12-21 (reworked)
+
+- **User direction:** Use the supplied Payrix-style text specification as the visual reference for warm fluid gradients, frosted surfaces, compact hierarchy, warm amber/sand-gold, slate and muted teal. The user's earlier clarification remains binding: this is a visual-language adaptation to the EXISTING Social Home; do not add a finance dashboard, weekly date strip, transaction rows, balances, ledger, or finance navigation to Social Home.
+- **PR / branch:** #292, `feat/social-home-warm-glass-2027`, base `main`; continuing the same Draft PR, not opening a new PR.
+- **Files changed in this pass:**
+  - `src/app/pages/HomePage.tsx`: replaced the previous small styling pass with a layered neutral-slate / misty-teal / amber-apricot canvas; translucent glass header and composer; refined shortcut, feed heading and post surface treatment; responsive compact spacing; reduced-motion and blur fallback.
+  - `src/features/posts/components/PostFeed.tsx`: changed the actual feed card surface constants and the feed-owned CSS for post cards, comments/reaction groups, action menus, dialogs, dropdowns, fields and selected states to the warm glass palette. Existing destructive red treatment remains distinct.
+- **Behavior preservation intent:** No JSX workflow, click handler, route, query, API call, auth, permission, RLS, schema, RPC, storage contract, post/comment/reaction/share/report/delete behavior was intentionally changed. No Finance UI content was added.
+- **Verification:** GitHub file writes succeeded. No local checkout/browser is available in this edit session; `npm test`, `npm run build`, current-head CI, screenshots, 360px/390px viewport checks, keyboard-open interaction, Android Back and real-device checks have NOT been run. Do not mark Home visually verified.
+- **Status:** Draft PR only; no merge, production deployment or database migration.
+- **Next action:** Inspect current-head CI and run repository tests/build; then obtain full-page browser/device screenshots at 360px and 390px and exercise post menus, reactions, comments, report/tag dialogs, media viewer and keyboard states.
