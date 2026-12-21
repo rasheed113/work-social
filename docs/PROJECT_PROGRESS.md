@@ -335,3 +335,16 @@ Append a dated entry for each substantial task:
 - Updated `src/features/posts/components/CreatePostForm.tsx` in commit `983dd75f13a87ce821762ce6e291ec431a00e931`: Photo / Video now has a lavender fill, File a sky-blue fill, Location a mint fill, Public feed a stronger lavender-blue chip, Discard a pastel lavender-blue surface, and Publish a saturated violet-to-blue gradient.
 - Added visible keyboard focus rings. Existing keyboard viewport layout and all action handlers remain unchanged.
 - Verification: source commit pushed; current-head CI and screenshot/device visual QA pending. No merge or production deployment.
+
+
+### Home quick navigation — Create a Post and Pages premium pass
+- Date: 2026-12-21.
+- Branch / PR: `feat/home-soft-colorful-premium-2027` / Draft PR #295.
+- Updated `src/app/pages/HomePage.tsx` and `src/app/pages/home-premium-2027.css`.
+- Create a post entry now has a stronger lavender-to-blue premium surface, gradient creation icon, compact uppercase context label, clearer copy and a dedicated arrow action surface.
+- Pages navigation now has a distinct warm gold/peach identity, larger flag icon surface, title + Explore communities helper text and a compact launch affordance.
+- Added focus-visible treatment and 360px-specific compact sizing; reduced-motion behavior is retained.
+- Existing `/pages` route, `/create-post` route, shared `sharePage` query propagation and all post/page business logic are unchanged. No new destination or placeholder action.
+- Source commits: b68a85f35b6854d53b9fda2c156b9cb423e0d002 (HomePage markup), 50698e660fd1a31d6ca6e494e3a0da2a65d6f725 (Home shortcut styling).
+- Verification: automated tests/build and current-head CI have not yet been checked for these commits. Browser screenshots, 360px/390px and real Android device QA remain pending. Do not claim visual runtime verification.
+- No database, RLS, storage, auth, finance/work logic, merge or production deployment.
