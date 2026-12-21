@@ -99,35 +99,63 @@ export function HomePage({ profileId }: HomePageProps) {
     <main className="ws-home-amber" style={{ width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', padding: '14px 0 96px', overflowX: 'hidden' }}>
       <style>{`
         .ws-home-amber {
-          --ws-canvas: #e9eeeb;
+          --ws-canvas: #e8eeec;
           --ws-glass: rgba(255, 253, 248, .82);
           --ws-glass-strong: rgba(255, 254, 250, .94);
           --ws-ink: #29343a;
           --ws-muted: #74817f;
-          --ws-amber: #d99a4b;
-          --ws-amber-deep: #b97835;
-          --ws-coral: #df8b68;
+          --ws-amber: #c99a62;
+          --ws-amber-deep: #a8794d;
+          --ws-coral: #cf987e;
           --ws-teal: #719d96;
           --ws-line: rgba(142, 151, 139, .25);
           --ws-shadow: 0 14px 36px rgba(76, 79, 68, .09), 0 3px 10px rgba(76,79,68,.035);
           position: relative; isolation: isolate; min-height: 100%;
           color: var(--ws-ink);
           background:
-            radial-gradient(ellipse at 100% 24%, rgba(244,184,125,.25), transparent 39%),
-            radial-gradient(ellipse at 0% 0%, rgba(123,165,154,.22), transparent 42%),
-            linear-gradient(145deg, #edf1ed 0%, #f4f0e8 52%, #f4e8dc 100%);
+            radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.94) 0%, rgba(246,248,244,.66) 32%, transparent 66%),
+            radial-gradient(ellipse at 8% 18%, rgba(130,174,166,.36), transparent 42%),
+            radial-gradient(ellipse at 94% 82%, rgba(214,174,139,.28), transparent 43%),
+            linear-gradient(145deg, #e6eeec 0%, #f2f1eb 48%, #e9e9e1 100%);
+          background-attachment: local;
         }
+        /* Galaxy-inspired abstract wallpaper: sculpted liquid forms, pearlescent highlights and layered depth. */
         .ws-home-amber::before,.ws-home-amber::after {
-          content:''; position:absolute; z-index:-1; pointer-events:none; border-radius:50%;
-          filter:blur(2px); opacity:.72;
+          content:''; position:absolute; z-index:-1; pointer-events:none;
+          will-change:transform; transform-style:preserve-3d;
         }
         .ws-home-amber::before {
-          width:min(76vw,520px); height:260px; top:-115px; left:-22%;
-          background:radial-gradient(ellipse,rgba(121,164,154,.22),transparent 70%);
+          width:min(116vw,900px); height:clamp(300px,48vw,510px);
+          top:-13%; left:-34%;
+          border-radius:42% 58% 63% 37% / 48% 38% 62% 52%;
+          transform:rotate(-17deg);
+          background:
+            radial-gradient(ellipse at 27% 23%,rgba(255,255,255,.96) 0%,rgba(255,255,255,.48) 13%,transparent 34%),
+            radial-gradient(ellipse at 72% 78%,rgba(82,139,135,.44),transparent 39%),
+            linear-gradient(128deg,rgba(194,220,213,.96) 2%,rgba(133,178,169,.92) 27%,rgba(218,231,222,.96) 48%,rgba(248,244,231,.88) 69%,rgba(177,205,197,.9) 100%);
+          border:1px solid rgba(255,255,255,.56);
+          box-shadow:inset 22px 24px 48px rgba(255,255,255,.56),inset -24px -30px 54px rgba(75,112,108,.16),0 28px 70px rgba(76,111,106,.13);
+          opacity:.88; filter:drop-shadow(0 18px 34px rgba(80,112,105,.10));
         }
         .ws-home-amber::after {
-          width:min(82vw,560px); height:330px; top:180px; right:-38%;
-          background:radial-gradient(ellipse,rgba(240,174,112,.23),transparent 70%);
+          width:min(122vw,980px); height:clamp(340px,54vw,590px);
+          top:23%; right:-48%;
+          border-radius:59% 41% 38% 62% / 42% 57% 43% 58%;
+          transform:rotate(-23deg);
+          background:
+            radial-gradient(ellipse at 25% 20%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.42) 12%,transparent 31%),
+            radial-gradient(ellipse at 66% 70%,rgba(194,143,112,.40),transparent 42%),
+            linear-gradient(138deg,rgba(250,247,236,.95) 0%,rgba(226,218,198,.93) 22%,rgba(199,183,157,.90) 39%,rgba(224,205,181,.96) 57%,rgba(239,230,211,.92) 74%,rgba(169,199,190,.84) 100%);
+          border:1px solid rgba(255,255,255,.66);
+          box-shadow:inset 25px 22px 54px rgba(255,255,255,.64),inset -28px -34px 62px rgba(119,103,81,.13),0 32px 76px rgba(125,105,82,.12);
+          opacity:.74; filter:drop-shadow(0 20px 38px rgba(112,105,89,.10));
+        }
+        @media(max-width:600px) {
+          .ws-home-amber::before { width:145vw;height:360px;top:-5%;left:-55%; }
+          .ws-home-amber::after { width:150vw;height:420px;top:29%;right:-73%; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+          .ws-home-amber::before,.ws-home-amber::after { will-change:auto; }
         }
         .ws-home-amber .ws-home-content {
           position:relative; width:100%; max-width:760px; min-width:0;
