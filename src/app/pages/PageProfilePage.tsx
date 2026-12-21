@@ -476,7 +476,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   };
 
   const startPostEdit = (post: typeof posts[number]) => {
-    setEditingPostId(post.id); setEditingPostText(post.content);
+    if (!page) return;
+    navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/posts/' + encodeURIComponent(post.id) + '/edit');
   };
   const savePostEdit = async (postId: string) => {
     if (!page || contentEditBusy) return;
@@ -831,7 +832,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       <section className="ws-profile-panel" role="tabpanel">
         {tab === 'Posts' && <>
           {canCreatePost && <>
-            {!showPostComposer ? <button className="ws-create-post-trigger" type="button" onClick={() => { setPostMessage(''); setShowPostComposer(true); }}>
+            {!showPostComposer ? <button className="ws-create-post-trigger" type="button" onClick={() => { setPostMessage(''); navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/posts/create'); }}>
               <span className="ws-create-post-plus" aria-hidden="true">＋</span>
               <span className="ws-create-post-copy"><strong>Create a Post</strong><span>Share an update with your followers</span></span>
             </button> : <form className="ws-post-composer" onSubmit={createPost}>
