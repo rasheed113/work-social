@@ -318,3 +318,14 @@ Append a dated entry for each substantial task:
 - No new navigation destinations, sample posts, fabricated comments, database/RLS/storage changes or production deployment.
 - Verification: branch is 11 commits ahead and 0 behind `main` at base `f9725e2`. GitHub build workflow is running for commit `86fb238`; a separate build for the latest `6452c3c` commit must be confirmed. Latest Cloudflare preview for these follow-up commits is not yet confirmed. Browser/device visual QA remains outstanding.
 - Status: Draft PR #295 remains open and unmerged.
+
+### Home Create a Post — Soft Colorful Premium 2027 visual pass
+- Date: 2026-12-21.
+- Branch / PR: `feat/home-soft-colorful-premium-2027` / Draft PR #295.
+- File updated: `src/features/posts/components/CreatePostForm.tsx`.
+- Applied the approved Social lavender + soft-blue visual language to the full-screen Create a Post experience: gradient header/brand mark, refined author identity and avatar ring, pastel audience chip, editorial composer surface, attachment tool controls, and violet-to-blue Publish action with compact secondary Discard action.
+- Improved small-screen/short-viewport spacing and scroll clearance around the action row, including safe-area padding and scroll padding while the Android keyboard reduces the visual viewport. No sticky action bar or forced focus auto-scroll was added.
+- Existing post creation API, profile lookup, media/file/location selection, attachment previews/removal, tag prompt/picker, RPC calls, and submit handlers were left unchanged. This is a presentation-only change.
+- Source update commit: `b8336d32513da623f2d8cdb208ce534190c5586b`.
+- Verification: source update committed. No workflow run was returned yet for this commit; current-head CI/build, browser screenshots, 360px/390px checks, keyboard-open Android testing, and upload/tag runtime checks remain pending. Do not mark Create a Post visually verified until those checks pass.
+- No schema, RLS, storage contract, auth, post business logic, production data, merge, or deployment changes.
