@@ -529,14 +529,14 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     }
 
     /* Premium identity treatment for the Home feed author row. */
-    main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>.ws-home-author-avatar{
+    main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button:first-child>.ws-home-author-avatar{
       display:grid!important;place-items:center!important;width:50px!important;height:50px!important;box-sizing:border-box!important;
       padding:3px!important;border:1px solid rgba(167,139,250,.55)!important;border-radius:50%!important;
       background:linear-gradient(135deg,#B9A5FF 0%,#9BC9F4 55%,#A8E7D8 100%)!important;
       box-shadow:0 0 0 3px rgba(255,255,255,.9),0 5px 14px rgba(103,83,174,.18)!important;
     }
-    main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>.ws-home-author-avatar img,
-    main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>.ws-home-author-avatar>span{
+    main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button:first-child>.ws-home-author-avatar img,
+    main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button:first-child>.ws-home-author-avatar>span{
       display:block!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
       border:2px solid #fff!important;border-radius:50%!important;object-fit:cover!important;
     }
@@ -564,9 +564,9 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
       background:#A4A3B5!important;box-shadow:0 0 0 3px rgba(164,163,181,.12)!important;
     }
     @media(max-width:560px){
-      main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>.ws-home-author-avatar{width:47px!important;height:47px!important}
-      main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>.ws-home-author-avatar img,
-      main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>.ws-home-author-avatar>span{width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important}
+      main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button:first-child>.ws-home-author-avatar{width:47px!important;height:47px!important}
+      main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button:first-child>.ws-home-author-avatar img,
+      main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button:first-child>.ws-home-author-avatar>span{width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important}
       main.ws-home-page .ws-post-feed article.ws-home-post-card .ws-home-author-name{font-size:13px!important}
     }
 
