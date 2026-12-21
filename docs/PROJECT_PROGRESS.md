@@ -276,3 +276,20 @@ Append a dated entry for each substantial task:
 - Existing profile APIs, Supabase queries/RPCs, avatar storage bucket, crop/upload flow, privacy settings persistence, follow/friend/chat/block actions and PostFeed integration were not intentionally changed.
 - Verification: source changes committed only. Current-head build/CI, browser rendering, 360px/390px layout, keyboard-open editing, avatar picker/crop/upload, privacy save, public-profile actions and Android Back remain pending. Profile is NOT marked Verified.
 - No auth, schema, RLS, migration, production data, merge or deployment changes.
+
+
+## 2026-12-21 — Page multi-image uploads (Draft PR work)
+
+- Verified latest `main` at task start: `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`.
+- Task branch: `feat/pages-multi-image-uploads-20mb`, created directly from that SHA.
+- Scope: Page profile Create Post and Showcase media only. Maximum 10 photos per post / Showcase item; 20 MiB maximum per photo; JPG, PNG, WebP and GIF. No automatic lossy compression.
+- Source findings: Page Posts already stores `media_urls text[]`; Showcase previously stored only `image_url text`. Existing `avatars` bucket was read-only inspected at 10 MiB and public; changing it would affect unrelated avatar uploads.
+- Storage design: dedicated private `page-media` bucket with a 20 MiB per-object limit. Signed reads are authorized through the existing Page post / Showcase RLS-visible rows. Upload policy checks Page publishing roles; delete policy is limited to uploader or Page managers. Existing buckets and production configuration were not modified.
+- Schema proposal: add `page_showcase.image_urls text[]`, backfill legacy `image_url`, and database-enforce the 10-photo maximum for both Page posts and Showcase.
+- UI implementation drafted in `src/app/pages/PageProfilePage.tsx`: multi-select, per-photo preview/removal, 10-photo count, 20 MiB/type validation, sequential per-file upload status, retained selection on failure for retry, signed private-media URLs, and Showcase photo add/remove during edit.
+- New migration: `supabase/migrations/20261221070000_pages_multi_image_uploads.sql`.
+- New catalog regression test: `supabase/tests/page_media_multi_image.test.sql`.
+- New isolated Supabase CI workflow: `.github/workflows/pages-media-regression.yml`.
+- Production database: read-only inspection only; no migration applied. No merge or deploy authorized or performed.
+- Verification status at this handoff: local npm / SQL tests and build not run in this environment; CI and UI/device checks remain pending. Do not mark the feature verified until the PR checks complete and the upload flows are manually exercised at 360px / 390px with keyboard and error/retry states.
+- Next action: inspect the committed diff, run the PR CI checks, fix any failures, and leave the PR in Draft for review.
