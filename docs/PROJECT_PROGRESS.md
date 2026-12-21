@@ -369,3 +369,11 @@ Append a dated entry for each substantial task:
 - Added Home-scoped premium pastel strip and responsive horizontal scrolling / update-preview styling in `src/app/pages/home-premium-2027.css`.
 - Preserved existing Home feed, composer, profile routes, friend relationships, presence RPC, status expiry, and existing update visibility enforced by RLS.
 - Verification: source and docs commits are on PR #295. Current-head CI/build, browser interaction, mobile horizontal-scroll, signed-media preview and Android device QA must still be checked. No production DB change, merge or production deployment.
+
+
+### Home contacts ordering correction
+- User reported offline contacts with long-inactive presence appearing before contacts last seen a few hours ago.
+- Corrected `HomeContactsStrip` ordering: online friends first; then the signed-in user's own tile; then offline friends sorted by `lastSeenAt` descending (most recently active first). Contacts without a visible last-seen timestamp are placed at the end of the offline group. Alphabetical order is only a tie-breaker.
+- Existing `useOnlinePresence` data and visibility rules are reused; no fabricated activity timestamps or backend changes.
+- Source commit: `d6649057beb5eb9dc99083603206ac13413b7377`.
+- Current-head CI and live visual verification pending.
