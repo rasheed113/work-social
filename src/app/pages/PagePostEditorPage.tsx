@@ -28,6 +28,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   const [busy, setBusy] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(0);
   const [keyboardInset, setKeyboardInset] = useState(0);
+  const viewportBaselineRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -36,18 +37,37 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   useEffect(() => { previewRef.current = previews; }, [previews]);
   useEffect(() => {
     const viewport = window.visualViewport;
+    const readViewport = () => viewport?.height ?? window.innerHeight;
+    viewportBaselineRef.current = Math.max(window.innerHeight, readViewport());
+    const isTextEntryFocused = () => {
+      const active = document.activeElement;
+      return active instanceof HTMLTextAreaElement || (active instanceof HTMLInputElement && !['button', 'checkbox', 'file', 'radio', 'submit'].includes(active.type)) || active instanceof HTMLSelectElement;
+    };
     const updateInset = () => {
-      const next = viewport ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)) : 0;
+      const height = readViewport();
+      const focused = isTextEntryFocused();
+      if (!focused && height >= viewportBaselineRef.current - 80) {
+        viewportBaselineRef.current = Math.max(window.innerHeight, height);
+      }
+      // Compare against the largest keyboard-hidden visual viewport observed in this session.
+      // This works when Android resizes either the layout viewport or only the visual viewport.
+      const obstruction = focused ? viewportBaselineRef.current - height - (viewport?.offsetTop ?? 0) : 0;
+      const next = Math.max(0, Math.round(obstruction));
       setKeyboardInset(current => current === next ? current : next);
     };
+    const onFocusChange = () => window.requestAnimationFrame(updateInset);
     updateInset();
     viewport?.addEventListener('resize', updateInset);
     viewport?.addEventListener('scroll', updateInset);
     window.addEventListener('resize', updateInset);
+    document.addEventListener('focusin', onFocusChange);
+    document.addEventListener('focusout', onFocusChange);
     return () => {
       viewport?.removeEventListener('resize', updateInset);
       viewport?.removeEventListener('scroll', updateInset);
       window.removeEventListener('resize', updateInset);
+      document.removeEventListener('focusin', onFocusChange);
+      document.removeEventListener('focusout', onFocusChange);
     };
   }, []);
   useEffect(() => () => previewRef.current.forEach(url => URL.revokeObjectURL(url)), []);
