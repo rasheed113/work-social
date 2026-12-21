@@ -386,3 +386,14 @@ Append a dated entry for each substantial task:
 - Preserved the horizontal scroll, avatar/profile/update click behavior, online/offline ordering, status preview, presence data, and all existing handlers. No sample contacts, fake statuses, database/RLS/storage changes or new routes.
 - Responsive sizing remains compact at 360px; reduced-motion handling retained.
 - Verification: source styling committed. Current-head CI/build and browser/Android visual QA still need confirmation; no screenshot or device verification is claimed. PR #295 remains a draft and is not merged/deployed.
+
+
+### Home contacts strip — compact height and live update avatar — 2026-12-21
+- Base: latest verified `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`; branch: `feat/home-contacts-compact-status-avatar`.
+- User request: reduce the contacts card's vertical footprint without changing avatar dimensions; connect the own-avatar plus control to real 24-hour update creation; show each contact's latest active posted image as their avatar preview until that update expires.
+- `HomeContactsStrip.tsx`: preserve existing 57px desktop / 53px narrow-mobile avatar dimensions; display the latest active image status using a short-lived signed URL bounded by its status expiry; reload contacts when the nearest active status expires; make the own-avatar plus control open the existing update composer flow.
+- `Router.tsx`: expose the existing `WorkSocialUpdatesPage` at `/updates` so the plus control reaches the real photo/video/text uploader and existing `work_social_statuses` create flow (not a placeholder).
+- `home-premium-2027.css`: reduce only card/header/track vertical spacing; keep avatar sizing unchanged and keep the contacts strip horizontally scrollable.
+- No schema, migration, RLS, storage bucket, auth, finance/work calculation, status expiry policy, or new backend API changes.
+- Verification at implementation time: source-level changes only; tests/build/CI and browser/device screenshots still pending. No merge/deploy or real-device verification.
+- Next exact action: run `npm test` and `npm run build`, inspect current-head CI, then review 360px/390px contacts strip, signed-image expiry refresh, and the plus-to-update publish flow on Android.
