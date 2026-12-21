@@ -1,4 +1,5 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
+import '../../finance/financeHistoryLightGlass2027.css';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../../app/Router';
 import { addSalaryFinanceRecord, getFinalizedSalaryTotals, getSalaryMonthAllowanceTotal, getSalaryMonthSummary, getSalaryPolicy, listSalaryFinanceRecords, type SalaryFinanceRecord, type SalaryFinanceRecordType } from '../api/salary';
@@ -71,10 +72,10 @@ export function SalaryFinancePage({ profileId }: { profileId: string }) {
     setAmount(''); setAddOpen(false); setNotice('Finance record added.'); await load();
   };
 
-  if (profileLoading || loading) return <main style={shell}><WorkSocialPremiumLoader title="Salary Finance" message="Loading Salary Finance…" /></main>;
-  if (!workerProfile) return <main style={shell}><p>Worker profile unavailable.</p></main>;
+  if (profileLoading || loading) return <main className="salary-finance-page" style={shell}><WorkSocialPremiumLoader title="Salary Finance" message="Loading Salary Finance…" /></main>;
+  if (!workerProfile) return <main className="salary-finance-page" style={shell}><p>Worker profile unavailable.</p></main>;
 
-  return <main style={{ ...shell, background: 'radial-gradient(circle at 8% 0%,rgba(99,102,241,.07),transparent 30%),radial-gradient(circle at 95% 18%,rgba(20,184,166,.06),transparent 30%)' }}>
+  return <main className="salary-finance-page" style={{ ...shell, background: 'radial-gradient(circle at 8% 0%,rgba(99,102,241,.07),transparent 30%),radial-gradient(circle at 95% 18%,rgba(20,184,166,.06),transparent 30%)' }}>
     <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
       <div><button className="finance-action" type="button" onClick={() => navigate('/work')} style={{ ...button, minHeight: 34, padding: '0 10px', fontSize: 12 }}>← Dashboard</button><div style={{ marginTop: 9, display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 8, height: 8, borderRadius: 99, background: '#10b981', boxShadow: '0 0 0 4px rgba(16,185,129,.10)' }} /><span style={{ color: '#047857', fontSize: 10, fontWeight: 950, letterSpacing: '.12em', textTransform: 'uppercase' }}>Salary Person · Finance</span></div><h1 style={{ margin: '4px 0 2px', fontSize: 'clamp(25px,6vw,34px)', letterSpacing: '-.04em', color: '#0f172a' }}>Salary Finance</h1><p style={{ margin: 0, color: '#64748b', fontSize: 12.5 }}>Track received salary and your current balance.</p></div>
       <button className="finance-action" type="button" onClick={() => navigate('/work/finance?setup=1')} style={{ ...button, fontSize: 11.5 }}>Salary Setup</button>
