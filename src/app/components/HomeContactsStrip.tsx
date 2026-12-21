@@ -141,10 +141,6 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
   }, [active]);
 
   return <section className="ws-home-contacts" aria-label="Your contacts and 24-hour updates">
-    <div className="ws-home-contacts-heading">
-      <div><h2>Contacts</h2><p>Friends &amp; 24-hour updates</p></div>
-      <button type="button" onClick={() => navigate('/friends')}>See all <span aria-hidden="true">↗</span></button>
-    </div>
     {loading ? <div className="ws-home-contacts-loading" role="status">Loading contacts…</div> : error ? <p className="ws-home-contacts-error" role="alert">{error}</p> : people.length === 0 ? <div className="ws-home-contacts-empty">Your friends will appear here when you connect.</div> : <div className="ws-home-contacts-track" aria-label="Scrollable contacts">
       {people.map(person => {
         const own = person.id === profileId;
@@ -157,8 +153,6 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
               {avatarUrl ? <img src={avatarUrl} alt="" loading="lazy"/> : <span className="ws-home-contact-fallback">{label(person).slice(0, 1).toUpperCase()}</span>}
               {online && !own && <i aria-label="Online"/>}
             </span>
-            <span className="ws-home-contact-name">{own ? 'Your update' : label(person)}</span>
-            {!own && <span className={`ws-home-contact-state ${online ? 'online' : ''}`}>{online ? 'Online' : presence[person.id]?.lastSeenAt ? `Last seen ${formatLastSeen(presence[person.id].lastSeenAt!)}` : 'Offline'}</span>}
           </button>
           {own && <button type="button" className="ws-home-contact-add" onClick={() => navigate('/updates')} aria-label="Share a 24-hour update" title="Share a 24-hour update">＋</button>}
         </div>;
