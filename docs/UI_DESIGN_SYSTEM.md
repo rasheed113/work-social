@@ -137,3 +137,86 @@ A module is not visually complete merely because its page header or outer contai
 - [ ] Reduced-motion and low-end-device fallbacks are respected.
 - [ ] Existing interactions and business behavior are unchanged.
 - [ ] Screenshots/runtime checks are recorded before a module is marked visually verified.
+
+## 9. Soft Colorful Premium 2027 — approved visual target
+
+**Approval:** User selected Option C and explicitly approved the generated eight-screen Work Social mockup on 2026-12-21 as the visual target. This is the current approved direction for future full-app visual redesign work.
+
+### 9.1 Overall visual character
+Create a light, soft, colorful, premium mobile-first product. The visual language should feel warm, modern and expressive while remaining professional and highly readable. It must not look childish, overly decorative, neon-heavy, flat, or like the existing interface with random pastel backgrounds applied.
+
+The approved reference composition demonstrates:
+- Social Feed: cool blue/lavender identity, polished author rows, colorful story/profile accents, rich media presentation and compact post actions.
+- Work dashboard: confident sky-blue earnings hero, blue/mint productivity tiles, clear chart and compact performance summaries.
+- Finance: mint/emerald balance hero, colorful action shortcuts, clean chart visualization and readable transaction rows.
+- Personal Diary: peach/pink/lavender warmth, expressive journal hero, compact calendar strip, entry previews and prominent new-entry action.
+- Games: violet/cyan energetic hero, colorful game tiles and category chips while retaining a premium finish.
+- Create Post and Edit Post: clean dedicated editor surfaces, clear audience controls, media previews and obvious Publish/Save/Cancel actions.
+- Settings: calm light surface, strong profile identity and colorful but consistent setting icons/rows.
+
+### 9.2 Core palette and semantic use
+| Token | Hex | Use |
+|---|---|---|
+| Cloud background | #F8FAFC | Main app canvas |
+| White surface | #FFFFFF | Main cards, sheets and editor surfaces |
+| Secondary surface | #F1F5F9 | Neutral grouped areas |
+| Primary text | #111827 | Headings and body text |
+| Secondary text | #64748B | Metadata and helper text |
+| Neutral border | #E8EDF4 | Fine separators and outlines |
+| Primary blue | #2563EB | Primary actions and core Work Social identity |
+| Blue hover/pressed | #1D4ED8 | Pressed/hover state |
+| Soft blue | #DBEAFE | Blue-tinted surfaces |
+| Lavender | #EDE9FE | Social and secondary accents |
+| Soft pink | #FCE7F3 | Diary and expressive accents |
+| Peach | #FFEDD5 | Diary/Finance warm highlights |
+| Mint | #D1FAE5 | Work and positive finance surfaces |
+| Soft cyan | #CFFAFE | Games/information accents |
+| Soft amber | #FEF3C7 | Warnings and highlights |
+| Violet | #7C3AED | Games/selected accents |
+| Emerald | #10B981 | Positive finance indicators |
+
+Use pastel tones primarily for soft surfaces, icon containers, selected states and illustration accents. Use stronger, accessible foreground colors for text, icons and important controls. Never place pale pastel text on white. Preserve clear contrast and semantic status meaning.
+
+### 9.3 Module color identities
+- **Social Media:** lavender + soft blue; warm identity accents and expressive but controlled reaction colors.
+- **Work:** sky/electric blue + mint; blue earnings hero, mint productivity/positive indicators, clear data visualization.
+- **Expense Manager / Finance:** mint + emerald + peach; positive/negative financial meaning remains explicit and must not rely on color alone.
+- **Personal Diary:** peach + pink + lavender; warm journal surfaces and calm entry presentation.
+- **Games:** violet + cyan + soft pink; energetic selection surfaces, never a dark/neon takeover.
+- **Settings and shared utilities:** neutral cloud/white base with restrained blue and per-setting icon accents.
+
+Each module has a recognizable accent identity but shares the same spacing, typography, radius, controls, elevation and interaction behavior.
+
+### 9.4 Surface, card and gradient treatment
+- Prefer a clean cloud/light canvas with white or lightly tinted surfaces.
+- Use soft pastel gradient transitions for selected hero panels, module headers, key actions and intentional highlights—not every card.
+- Use subtle multi-layer shadows, fine neutral borders and restrained ambient color.
+- Retain a light glass quality only as a supporting effect: translucent white highlight, optional subtle blur, and clear solid fallback. Do not make every card translucent.
+- Use compact rounded cards and rows with consistent geometry. Avoid large empty cards, thick colored borders, heavy dark shadows and excessive nested containers.
+- Charts and visual summaries must represent real application data and preserve existing calculations.
+
+### 9.5 Typography, density and controls
+- Keep Poppins and existing established typography unless an evidence-based reason requires a change.
+- Use clear heading/body/metadata hierarchy and readable financial numbers.
+- Compact spacing and card height without shrinking text or touch targets.
+- Use concise, distinct primary/secondary/destructive actions.
+- Use custom light dropdowns, date pickers, calendars, dialogs, sheets and menus where the product already owns the interaction. Do not expose dark native Android/browser controls in place of the established custom light UI.
+- Keep Create/Edit Post actions and every other form action reachable when the Android keyboard is open; follow the no-sticky/no-aggressive-auto-scroll requirement in AGENTS.md and FULL_UI_COVERAGE.md.
+
+### 9.6 Reference fidelity and content safety
+The approved mockup is a visual reference, not a pixel-perfect implementation contract and not production content. Do not copy sample identities, avatar photos, earnings, balances, transaction labels, chart values, post text or game artwork as hardcoded data. Use actual existing data, existing image assets and real working flows. Where the mockup depicts a component that does not exist in the real product, do not invent a feature; record the gap and request approval if needed.
+
+### 9.7 Visual acceptance checklist
+- [ ] Soft Colorful Premium direction is recognizably applied; not merely random pastel recoloring.
+- [ ] Light Coco/cloud base retained; no dark full-page theme.
+- [ ] Social, Work, Finance, Diary and Games each have the specified accent identity.
+- [ ] Shared typography, spacing, radii, controls and navigation remain consistent.
+- [ ] Gradients are purposeful and restrained; pastel text remains accessible.
+- [ ] Surfaces have refined depth without excessive blur, neon or heavy shadows.
+- [ ] Dashboards, feeds, forms, menus, dialogs, pickers, uploaders and nested states are covered.
+- [ ] Real content and real application state are used; no mockup sample data is copied.
+- [ ] 360px and 390px widths and short keyboard-open viewports remain usable.
+- [ ] Keyboard actions remain reachable without sticky bars or forced aggressive auto-scroll.
+- [ ] Reduced-motion, safe areas, low-end Android fallbacks and touch targets are respected.
+- [ ] Existing interactions, calculations, auth, RLS, data and navigation remain unchanged.
+- [ ] Screenshots and runtime evidence are recorded before a module is marked visually verified.

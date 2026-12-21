@@ -33,7 +33,7 @@ This file is the repository-level operating contract for Codex and every coding 
 
 ## Design contract
 - Follow `docs/UI_DESIGN_SYSTEM.md` and the complete interaction/keyboard audit in `docs/FULL_UI_COVERAGE.md`.
-- Design target: premium Light Glass 2027, compact, readable and mobile-first; adapt ERGS Dynamics' glass language while retaining Work Social's light theme.
+- Design target: Soft Colorful Premium 2027, compact, readable and mobile-first; use pastel module identities, subtle gradients, refined light surfaces and restrained glass depth.
 - Existing Work Social visual DNA: light Coco appearance; primary `#2563EB`, hover `#1D4ED8`, soft `#EFF6FF`, background `#FFFFFF`, surface `#F8F9FA`, text `#111827`, border `#E5E7EB`; Poppins; typical card radius 12px, control radius 8px, pill radius 999px, minimum comfortable touch target about 44px.
 - No Tailwind. Do not introduce a dark theme or dark native controls where the established light UI is required.
 - Compact does not mean tiny: preserve readability, accessible contrast, and touch targets.
@@ -83,12 +83,16 @@ Stop and report before proceeding if:
 - the task would require production merge/deploy without explicit approval.
 
 
-### Work Social Light Glass 2027 direction
-- The user explicitly approved ERGS Dynamics as the visual quality benchmark and asked for its glass-card/effect language across Work Social.
-- Work Social MUST remain light theme. Adapt ERGS Dynamics' glass surfaces, cyan edge accents, layered depth, restrained glow and polished interactions; do not copy its dark background/theme or brand-specific assets.
-- Keep Work Social's established white/light Coco base and blue primary (#2563EB); cyan (#00E5FF) is a secondary accent only.
-- Apply the treatment across the complete UI inventory, not just page headers: cards, rows, navigation, buttons, inputs, dropdowns, dialogs, upload surfaces, empty/loading/error states and nested/conditional screens.
-- Follow docs/UI_DESIGN_SYSTEM.md section 'Work Social — Light Glass 2027 visual direction'. Update the design document and progress ledger whenever the approved direction or implementation status changes.
-- A module is not complete when only its outer wrapper is styled. Review the actual visible child surfaces and interaction states.
-- Use backdrop blur as progressive enhancement with a solid light fallback; avoid expensive blur on long lists and low-end Android; respect reduced motion.
-- Preserve all existing business logic, auth, RLS, data and navigation. Visual direction does not authorize functional or backend changes.
+
+### Work Social — Soft Colorful Premium 2027 direction (latest approved target)
+- The user's latest approved visual target is the **Soft Colorful Premium** mobile UI reference mockup approved on 2026-12-21 (Social Feed, Work dashboard, Finance, Diary, Games, Create Post, Edit Post and Settings shown together).
+- This direction supersedes the earlier Light Glass-only styling emphasis wherever the two conflict. Retain the existing light Coco foundation and premium surface quality, but use a richer, softer pastel palette, purposeful module color identities, subtle gradients, refined depth and restrained glass highlights.
+- The target must feel colorful, welcoming and premium—not childish, neon-heavy, flat/boring, or like random recoloring. Keep layouts compact, readable, mobile-first and consistent.
+- Module identities: Social = lavender + soft blue; Work = sky blue + mint; Finance = mint/emerald + peach; Diary = peach + pink + lavender; Games = violet + cyan. These are accents and surface families, not permission to color every component.
+- Shared foundations: light/cloud background (#F8FAFC), white surfaces, soft neutral secondary surfaces, dark readable text, fine cool-neutral borders, Poppins, consistent rounded geometry, subtle shadows, carefully selected gradients and accessible high-contrast controls.
+- Use glass/blur only as restrained progressive enhancement over light surfaces. Keep solid fallbacks, avoid expensive blur on long lists/low-end Android, and respect reduced motion. Do not use dark full-page surfaces or neon overload.
+- The approved mockup is a visual target, not a source of production content. Do not copy its sample names, avatars, numbers, charts, posts, transaction data or decorative fake data. All displayed content must continue to come from existing real application state and APIs.
+- Apply the visual system across the full UI inventory: navigation, dashboards, feeds, cards, rows, tabs, forms, dropdowns, dialogs, pickers, uploaders, empty/loading/success/error states and nested/conditional screens. A styled outer wrapper alone is not completion.
+- Keep keyboard requirements from this file and docs/FULL_UI_COVERAGE.md. In particular, preserve the user's preference against sticky action bars and aggressive auto-scroll; primary actions must remain reachable through correct viewport/scroll behavior.
+- Preserve existing business logic, finance calculations, authentication, authorization, RLS, database schema, storage contracts and navigation unless the user separately approves a functional change. The visual direction alone authorizes no backend or behavior changes.
+- Follow docs/UI_DESIGN_SYSTEM.md section 'Soft Colorful Premium 2027 — approved visual target'. Update the design document and progress ledger whenever the approved direction or implementation status changes.

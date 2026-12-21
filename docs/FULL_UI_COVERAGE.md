@@ -212,3 +212,30 @@ Do not mark a module visually verified based only on a styled outer page wrapper
 - Required viewport checks: 360px and 390px, keyboard-open form scrolling, picker/popover placement, avatar camera/gallery/file selection, crop gestures, upload success/failure, profile-feed interactions, touch feedback, reduced-motion and Android Back.
 - Design requirement: Work Social remains light; apply translucent white/light glass, blue primary and restrained cyan accents. Do not import ERGS dark surfaces or branding.
 - Verification status: source styling committed in PR #288; runtime interaction and viewport evidence remains pending. Do not mark Profile Verified until all applicable checks above pass.
+
+
+## 8. Soft Colorful Premium 2027 — visual coverage extension
+
+The approved visual target is the Soft Colorful Premium eight-screen Work Social reference mockup (approved 2026-12-21). Apply this visual direction to every existing route and nested interaction discovered in source; the following is an acceptance overlay, not a substitute for the source-derived inventory.
+
+### Module visual coverage
+- **Social:** lavender/soft-blue identity; inspect feed, stories/identity accents, post cards, reactions, comments, menus, share flows, composer, media viewer and all privacy/report/delete states.
+- **Work:** sky-blue/mint identity; inspect all dashboard summaries, worker/team rows, entry forms, calculations, history, filters, trash and all role-specific states.
+- **Finance / Expense Manager:** mint/emerald/peach identity; inspect balance/summary surfaces, charts, income/expense forms, transactions, distribution, filters, pagination, confirmations and empty/error states. Never change financial semantics.
+- **Personal Diary:** peach/pink/lavender identity; inspect calendar, entry list, create/edit, attachments, selectors, delete/restore and empty/error states.
+- **Games:** violet/cyan/soft-pink identity; inspect game hub, modes, setup, board, wallet-only game currency surfaces, rules/help, result and all available game states. Do not imply unimplemented online play or real-money features.
+- **Shared surfaces:** navigation, global menus, Settings, account/profile, Page screens, Inbox, Marketplace, Notifications, Calls, AI entry surfaces, all pickers, dialogs, uploaders and feedback states.
+
+### Soft Colorful Premium visual audit
+For every discovered screen and child state, record:
+- Correct module accent identity without breaking shared Work Social consistency.
+- Light cloud/white base, accessible text contrast and clear semantic status.
+- Purposeful gradient usage, subtle elevation, consistent radii and compact spacing.
+- Real data binding; no sample names, avatars, balances, charts or mockup text hardcoded.
+- Responsive layout at 360px and 390px, plus larger mobile width and short keyboard-open viewport.
+- Touch/pressed, focus-visible, selected, disabled, loading, success, empty and failure states as applicable.
+- Keyboard reachability for Publish/Save/Update/Cancel/Submit and Android Back behavior.
+- Reduced-motion and low-end Android fallbacks.
+- Existing interactions and backend/business behavior preserved.
+
+**Status rule:** The mockup establishes the visual target only. It does not mean any application screen has been implemented or verified. Each module remains Not inventoried / Inventoried / In progress / Blocked / Verified according to actual source inspection and runtime evidence. Do not promote a status based on this documentation update alone.

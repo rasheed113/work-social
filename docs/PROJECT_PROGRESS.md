@@ -276,3 +276,17 @@ Append a dated entry for each substantial task:
 - Existing profile APIs, Supabase queries/RPCs, avatar storage bucket, crop/upload flow, privacy settings persistence, follow/friend/chat/block actions and PostFeed integration were not intentionally changed.
 - Verification: source changes committed only. Current-head build/CI, browser rendering, 360px/390px layout, keyboard-open editing, avatar picker/crop/upload, privacy save, public-profile actions and Android Back remain pending. Profile is NOT marked Verified.
 - No auth, schema, RLS, migration, production data, merge or deployment changes.
+
+
+### Approved visual direction update — Soft Colorful Premium 2027
+- Date: 2026-12-21.
+- User decision: selected Option C and explicitly approved the generated eight-screen Work Social UI mockup as the target visual direction. This is the latest approved visual standard and supersedes the earlier Light Glass-only emphasis wherever they conflict.
+- Reference composition: Social Feed, Work dashboard, Finance, Personal Diary, Games, Create Post, Edit Post and Settings.
+- Visual language: light cloud/white surfaces; soft pastel module identities; purposeful gradients; refined rounded surfaces; subtle shadows/depth; restrained glass highlights; compact readable typography and consistent controls.
+- Module palette: Social = lavender + soft blue; Work = sky blue + mint; Finance/Expense = mint/emerald + peach; Diary = peach + pink + lavender; Games = violet + cyan + soft pink. Strong accessible foreground colors remain mandatory.
+- Documentation scope: `AGENTS.md`, `docs/UI_DESIGN_SYSTEM.md`, and `docs/FULL_UI_COVERAGE.md` updated on branch `docs/soft-colorful-premium-2027`, based on verified `main` SHA `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`.
+- Engineering boundary: documentation/design direction only. No application source, schema, migrations, RLS, authentication, finance calculations, storage contracts, navigation, production data, merge or deployment changed.
+- Mockup fidelity boundary: reference content (sample profiles, balances, charts, posts, names and images) is illustrative only; Codex must use real existing app data and must not introduce mock data or invent missing product features.
+- Current status: design direction documented; full-app implementation has NOT started or been verified by this documentation change. Existing open PRs remain untouched, including Pages upload/editor PR #293 and Social Home PR #292.
+- Tests/build: not run; documentation-only changes. No visual runtime/device verification is claimed.
+- Next exact action: review the documentation PR, merge only after explicit approval, then prepare a source-derived full-app redesign inventory and implementation phases from the latest `main`.
