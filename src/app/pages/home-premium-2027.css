@@ -67,3 +67,48 @@
 }
 @media (prefers-reduced-motion:reduce) { .ws-home-pages-shortcut,.ws-home-composer-entry { transition:none; } }
 @supports not (overflow:clip) { .ws-home-page { overflow-x:hidden; } }
+
+/* Home-only navigation skin: keep the existing five routes and click handlers intact. */
+body:has(main.ws-home-page) .ws-global-bottom-nav {
+  left: 8px !important; right: 8px !important; bottom: max(7px, env(safe-area-inset-bottom)) !important;
+  gap: 5px !important; padding: 7px !important; padding-bottom: max(7px, env(safe-area-inset-bottom)) !important;
+  border: 1px solid rgba(196,181,253,.72) !important; border-radius: 21px !important;
+  background: linear-gradient(112deg,rgba(255,255,255,.97),rgba(246,242,255,.97) 52%,rgba(239,247,255,.97)) !important;
+  box-shadow: 0 12px 30px rgba(75,58,145,.16),0 3px 9px rgba(15,23,42,.045),inset 0 1px 0 #fff !important;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item {
+  min-height: 51px !important; height: 51px !important; gap: 4px !important; padding: 4px 2px !important;
+  border: 1px solid transparent !important; border-radius: 15px !important;
+  color: #6B6685 !important; background: transparent !important;
+  transition: background .16s ease,transform .16s ease,box-shadow .16s ease !important;
+}
+body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item > span:first-child {
+  display:grid !important; place-items:center !important; width:27px !important; height:27px !important;
+  border-radius:10px !important; background:linear-gradient(145deg,#F0EBFF,#EAF4FF) !important;
+  font-size:16px !important; line-height:1 !important;
+}
+body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item > span:nth-child(2) {
+  color:inherit !important; font-size:clamp(8px,2.35vw,10px) !important; font-weight:850 !important; line-height:1.05 !important;
+}
+body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item[aria-current="page"] {
+  border-color:rgba(255,255,255,.5) !important; color:#fff !important;
+  background:linear-gradient(135deg,#725CE7 0%,#8D70E8 52%,#659CEB 100%) !important;
+  box-shadow:0 6px 15px rgba(104,83,198,.25),inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item[aria-current="page"] > span:first-child {
+  color:#fff !important; background:rgba(255,255,255,.19) !important;
+}
+body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item:active { transform:scale(.96) !important; }
+body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item > b {
+  top:0 !important; right:2px !important; min-width:17px !important; height:17px !important;
+  display:grid !important; place-items:center !important; border:2px solid #fff !important;
+  border-radius:999px !important; background:linear-gradient(135deg,#F472B6,#E34B83) !important;
+  font-size:9px !important; line-height:1 !important;
+}
+@media(max-width:380px) {
+  body:has(main.ws-home-page) .ws-global-bottom-nav { left:6px !important; right:6px !important; gap:3px !important; padding:5px !important; border-radius:18px !important; }
+  body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item { min-height:48px !important; height:48px !important; border-radius:13px !important; }
+  body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item > span:first-child { width:25px !important; height:25px !important; }
+}
+@media(prefers-reduced-motion:reduce) { body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item { transition:none !important; } }
