@@ -290,3 +290,21 @@ Append a dated entry for each substantial task:
 - Current status: design direction documented; full-app implementation has NOT started or been verified by this documentation change. Existing open PRs remain untouched, including Pages upload/editor PR #293 and Social Home PR #292.
 - Tests/build: not run; documentation-only changes. No visual runtime/device verification is claimed.
 - Next exact action: review the documentation PR, merge only after explicit approval, then prepare a source-derived full-app redesign inventory and implementation phases from the latest `main`.
+
+
+---
+
+### Social Home — Soft Colorful Premium 2027 implementation started
+- Date: 2026-12-21.
+- Branch: `feat/home-soft-colorful-premium-2027`, created from verified latest `main` SHA `f9725e285516ecfab7ca286330f8583b2e3a3280`.
+- Scope: Social Home presentation only. The Home heading/intro, existing Pages shortcut, Create a post entry, community-feed heading and existing PostFeed surfaces are being adapted to the approved Social lavender + soft-blue identity.
+- Changed application files:
+  - `src/app/pages/HomePage.tsx`: compact Home hierarchy and semantic class-based layout; existing Pages navigation, shared-Page create-post deep link, notification-target lookup/focus, and public PostFeed mount are retained.
+  - `src/app/pages/home-premium-2027.css`: new scoped Home styles with cloud canvas, lavender/blue composer treatment, gold Pages icon accent, responsive 360px layout, reduced-motion handling and solid/light surfaces.
+  - `src/features/posts/components/PostFeed.tsx`: scoped Home-only overrides for existing feed cards, comment/action surfaces, menus, listboxes and dialogs; existing PostFeed handlers, Supabase queries and interaction state are not intentionally changed.
+- Source-derived scope inspected: `HomePage.tsx`, `PostFeed.tsx`, `Router.tsx`, `App.tsx`, existing global styles, and approved design/coverage documents. Home remains the existing social feed; no Finance dashboard, balances, transaction rows, fabricated posts, sample identities or new product features were added.
+- Preserved: routes/navigation, notification deep-link handling, Create a post route and shared Page parameter, PostFeed loading and existing post/comment/reaction/share/report/delete behavior, auth/RLS/schema/storage and all finance/work logic.
+- Verification: source changes are committed to the working branch. Automated tests and `npm run build` have not been run in this GitHub-only edit session; current-head CI and Cloudflare preview are pending. No runtime screenshots, 360px/390px browser checks or Android device verification are claimed.
+- Manual verification still required: full feed rendering, post menus/reactions/comments/replies, edit/report/tag/delete dialogs, media viewer, empty/error states, 360px/390px widths, short viewport, reduced motion, touch feedback and Android Back.
+- Status: implementation in progress; not merged and not production-deployed.
+- Next exact action: open a scoped Draft PR from latest `main`, inspect current-head CI/build and preview, then fix any reported issues before requesting device QA.
