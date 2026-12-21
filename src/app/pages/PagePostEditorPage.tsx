@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { goBack, useOverlayBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 
@@ -135,7 +135,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
     } finally { setBusy(false); setUploadingPhoto(0); }
   };
 
-  return <main className="ws-page-post-editor" style={{"--ws-keyboard-inset": `${keyboardInset}px`} as React.CSSProperties}>
+  return <main className="ws-page-post-editor" style={{"--ws-keyboard-inset": `${keyboardInset}px`} as CSSProperties}>
     <style>{`
       .ws-page-post-editor{min-height:100dvh;padding:18px 14px calc(132px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(145deg,#f8fbff,#fff 55%,#f3fbff);color:#111827}
       .ws-page-post-editor__shell{width:min(100%,720px);margin:0 auto}
