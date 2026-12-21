@@ -106,14 +106,15 @@ export function HomePage({ profileId }: HomePageProps) {
             <p>Your community, all in one place.</p>
           </div>
           <nav className="ws-home-shortcuts" aria-label="Social shortcuts">
-            <button type="button" onClick={() => navigate('/pages')} aria-label="Open Pages" className="ws-home-pages-shortcut">
+            <button type="button" onClick={() => navigate('/pages')} aria-label="Explore Pages" className="ws-home-pages-shortcut">
               <span className="ws-home-pages-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 21V4" /><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0" />
+                  <path d="M9 9.5c2 .2 3.6 1.1 5.2 1.1" />
                 </svg>
               </span>
-              <span>Pages</span>
-              <svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2"><path d="m7 4 6 6-6 6" /></svg>
+              <span className="ws-home-pages-copy"><strong>Pages</strong><small>Explore communities</small></span>
+              <span className="ws-home-pages-arrow" aria-hidden="true">↗</span>
             </button>
           </nav>
         </header>
@@ -125,15 +126,19 @@ export function HomePage({ profileId }: HomePageProps) {
           className="ws-home-composer-entry"
         >
           <span className="ws-home-composer-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 5v14M5 12h14" />
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 4v16M4 12h16" />
+              <path d="M18.5 5.5 20 4" />
             </svg>
           </span>
           <span className="ws-home-composer-copy">
+            <span className="ws-home-composer-kicker">SHARE WITH YOUR COMMUNITY</span>
             <strong>Create a post</strong>
-            <small>Share something with your community</small>
+            <small>Photos, updates and moments — all in one place</small>
           </span>
-          <span className="ws-home-composer-arrow" aria-hidden="true">→</span>
+          <span className="ws-home-composer-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </span>
         </button>
 
         <section className="ws-home-feed-section" aria-label="Community feed">
