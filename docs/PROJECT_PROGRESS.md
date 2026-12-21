@@ -293,3 +293,5 @@ Append a dated entry for each substantial task:
 - Production database: read-only inspection only; no migration applied. No merge or deploy authorized or performed.
 - Verification status at this handoff: local npm / SQL tests and build not run in this environment; CI and UI/device checks remain pending. Do not mark the feature verified until the PR checks complete and the upload flows are manually exercised at 360px / 390px with keyboard and error/retry states.
 - Next action: inspect the committed diff, run the PR CI checks, fix any failures, and leave the PR in Draft for review.
+
+- Pull request: #293 (Draft) — https://github.com/rasheed113/work-social/pull/293. Current head is updated as fixes are pushed; CI status must be rechecked against the latest head.
