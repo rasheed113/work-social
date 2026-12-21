@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { useMyOnlinePresence } from '../features/presence/useOnlinePresence';
 import { HomePage } from './pages/HomePage';
+import { WorkSocialUpdatesPage } from './pages/WorkSocialUpdatesPage';
 import { CreatePostForm } from '../features/posts/components/CreatePostForm';
 import { PagesModulePage } from './pages/PagesModulePage';
 import { PageProfilePage } from './pages/PageProfilePage';
@@ -30,10 +31,11 @@ import { consumeOverlayBack, goBack, navigate } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
-type Route = 'home' | 'createPost' | 'pages' | 'pageSettings' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
+type Route = 'home' | 'createPost' | 'updates' | 'pages' | 'pageSettings' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
 
 function routeFromPath(pathname: string): Route {
   if (pathname === '/create-post') return 'createPost';
+  if (pathname === '/updates') return 'updates';
   if (/^\/pages\/[^/]+\/settings\/?$/.test(pathname)) return 'pageSettings';
   if (pathname === '/pages' || pathname.startsWith('/pages/')) return 'pages';
   if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
@@ -85,6 +87,7 @@ function restoreLastVisitedRoute(): void {
       || target.pathname === '/marketplace'
       || target.pathname.startsWith('/marketplace/')
       || target.pathname === '/friends'
+      || target.pathname === '/updates'
       || target.pathname === '/notifications'
       || target.pathname === '/profile'
       || target.pathname.startsWith('/profile/')
@@ -200,6 +203,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
   const pages:Record<Route,ReactNode>={
     home:<HomePage profileId={profileId}/> ,
     createPost:<CreatePostForm profileId={profileId} fullScreen initialContent={createPostInitialContent} onExit={()=>goBack('/')}/> ,
+    updates:<WorkSocialUpdatesPage profileId={profileId}/>,
     pages:pathname==='/pages'?<PagesModulePage profileId={profileId} onNavigate={navigate}/>:<PageProfilePage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
     pageSettings:<PageSettingsPage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
     marketplace:<MarketplacePage profileId={profileId}/>,
