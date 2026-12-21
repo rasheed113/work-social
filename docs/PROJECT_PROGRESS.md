@@ -307,4 +307,5 @@ Append a dated entry for each substantial task:
 - Verification: source changes are committed to the working branch. Automated tests and `npm run build` have not been run in this GitHub-only edit session; current-head CI and Cloudflare preview are pending. No runtime screenshots, 360px/390px browser checks or Android device verification are claimed.
 - Manual verification still required: full feed rendering, post menus/reactions/comments/replies, edit/report/tag/delete dialogs, media viewer, empty/error states, 360px/390px widths, short viewport, reduced motion, touch feedback and Android Back.
 - Status: implementation in progress; not merged and not production-deployed.
-- Next exact action: open a scoped Draft PR from latest `main`, inspect current-head CI/build and preview, then fix any reported issues before requesting device QA.
+- Draft PR: #295 (`https://github.com/rasheed113/work-social/pull/295`), based on latest `main`; current-head CI/build and Cloudflare preview must be checked before device QA.
+- Follow-up correction: the Home-only PostFeed visual overrides were moved inside the existing JSX stylesheet template literal after source inspection; verify the corrected current head in CI before treating the branch as buildable.
