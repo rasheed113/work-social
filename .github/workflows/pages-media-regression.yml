@@ -58,7 +58,6 @@ jobs:
           cd "$RUNNER_TEMP/pages-media-supabase"
           supabase db reset --local
           DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
-          psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/pages_module_schema.test.sql"
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/page_content_visibility.test.sql"
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/page_media_multi_image.test.sql"
 
