@@ -29,7 +29,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     const ids = [profileId, ...friendIds];
     const [{ data: people, error: peopleError }, { data: updates, error: updatesError }] = await Promise.all([
       supabase.from('profiles').select('id,display_name,username,avatar_url').in('id', ids),
-      supabase.from('work_social_statuses').select('id,profile_id,text_content,media_path,media_type,created_at,expires_at').in('profile_id', ids).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: true }).limit(250),
+      supabase.from('work_social_statuses').select('id,profile_id,text_content,media_path,media_type,created_at,expires_at').in('profile_id', ids).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(250),
     ]);
     if (peopleError || updatesError) {
       setError((peopleError ?? updatesError)?.message ?? 'Contacts could not be loaded.');
