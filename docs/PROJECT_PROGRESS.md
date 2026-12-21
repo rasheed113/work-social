@@ -309,3 +309,16 @@ Append a dated entry for each substantial task:
 - **Verification:** GitHub file writes succeeded. No local checkout/browser is available in this edit session; `npm test`, `npm run build`, current-head CI, screenshots, 360px/390px viewport checks, keyboard-open interaction, Android Back and real-device checks have NOT been run. Do not mark Home visually verified.
 - **Status:** Draft PR only; no merge, production deployment or database migration.
 - **Next action:** Inspect current-head CI and run repository tests/build; then obtain full-page browser/device screenshots at 360px and 390px and exercise post menus, reactions, comments, report/tag dialogs, media viewer and keyboard states.
+
+
+---
+
+## Social Home Galaxy-inspired wallpaper background — 2026-12-21
+
+- **User clarification:** The Home background should resemble premium Samsung Galaxy abstract wallpapers, not a mostly flat canvas with a small orange tint.
+- **Implementation:** Replaced the prior two soft radial glow spots with layered, sculpted liquid forms using asymmetrical organic shapes, pearlescent highlights, teal/mist and champagne/sand transitions, inset lighting and soft depth shadows. Added mobile-specific shape sizing and reduced-motion-safe static rendering.
+- **File:** `src/app/pages/HomePage.tsx`.
+- **Commit:** `19698f200e63d9930af5ecf068411baa5953a531`.
+- **Scope:** Background presentation only. Existing Social Feed structure and behavior remain unchanged; no finance dashboard, date strip, transaction list or balances added.
+- **Verification:** Source update committed. Runtime screenshots, visual comparison on 360px/390px, performance profiling and device checks remain pending; this is not marked visually verified.
+- **Status:** Same Draft PR #292; no merge or production deployment.
