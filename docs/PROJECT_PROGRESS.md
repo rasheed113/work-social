@@ -295,3 +295,13 @@ Append a dated entry for each substantial task:
 - Next action: inspect the committed diff, run the PR CI checks, fix any failures, and leave the PR in Draft for review.
 
 - Pull request: #293 (Draft) — https://github.com/rasheed113/work-social/pull/293. Current head is updated as fixes are pushed; CI status must be rechecked against the latest head.
+
+
+### PR #293 CI evidence — 2026-12-21
+
+- Latest code + workflow head at this check: `fb46e758041461a14d69dd074a6854ae4ba829dd`.
+- Repository build workflow run `50759169262`: **SUCCESS**. `npm test`, `npm run build`, service-worker syntax check, Deno checks, and Deno tests all completed successfully.
+- First media regression workflow run `50758487928`: **FAILED** because it also invoked the older `pages_module_schema.test.sql`, whose expected policy name `page_showcase_public_select` is obsolete after the merged visibility migration replaced it with `page_showcase_visibility_select`. This was a test selection mismatch, not a failure of the new migration.
+- Corrected `.github/workflows/pages-media-regression.yml` to run the current `page_content_visibility.test.sql` plus the new `page_media_multi_image.test.sql`; it no longer runs that stale pre-visibility schema test.
+- Corrected media regression workflow run `50759169360`: **IN PROGRESS** at this update; local Supabase stack startup is still running. Do not claim SQL/RLS test pass until this run completes.
+- No local browser/device screenshot QA performed. No production migration, merge, or deploy.
