@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PostFeed } from '../../features/posts/components/PostFeed';
+import { HomeContactsStrip } from '../components/HomeContactsStrip';
 import { supabase } from '../../lib/supabase/client';
 import { navigate } from '../navigationHistory';
 import './home-premium-2027.css';
@@ -118,6 +119,8 @@ export function HomePage({ profileId }: HomePageProps) {
             </button>
           </nav>
         </header>
+
+        <HomeContactsStrip profileId={profileId} />
 
         <button
           type="button"
