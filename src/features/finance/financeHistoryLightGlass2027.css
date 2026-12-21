@@ -1,0 +1,204 @@
+/* Work Social Finance — Light Glass 2027
+ * Presentation-only treatment for finance summaries, ledgers and nested history surfaces.
+ * Keep all finance values, records, RPCs, authorization and action semantics in their source components.
+ */
+:where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) {
+  color: #111827;
+  color-scheme: light;
+  background-color: #F8F9FA;
+  font-family: 'Poppins', sans-serif;
+}
+:where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) :is(button,input,select,textarea) {
+  font-family: inherit;
+}
+:where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) :is(button,a) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) :is(button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible) {
+  outline: 2px solid rgba(37,99,235,.55);
+  outline-offset: 2px;
+}
+:where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) :is(section,article,.finance-card,.tf-card,.tpd-card,.wtf-card,.wtf-section) {
+  box-shadow: 0 5px 18px rgba(17,24,39,.045), inset 0 1px 0 rgba(255,255,255,.88);
+}
+:where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) :is(.finance-card,.tf-card,.tf-worker,.tpd-card,.tpd-entry,.tpd-trash-entry,.wtf-card,.wtf-history-item,.wtf-section) {
+  background: linear-gradient(145deg,rgba(255,255,255,.98),rgba(248,251,255,.94) 58%,rgba(239,248,255,.92)) !important;
+  border-color: rgba(203,213,225,.88) !important;
+  color: #111827 !important;
+  box-shadow: 0 7px 20px rgba(17,24,39,.055), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+:where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) :is(.finance-card,.tf-card,.tf-worker,.tpd-card,.tpd-entry,.tpd-trash-entry,.wtf-card,.wtf-history-item) {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+:where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) :is(.finance-card,.tf-card,.tf-worker,.tpd-card,.tpd-entry,.tpd-trash-entry,.wtf-card,.wtf-history-item):hover {
+  border-color: rgba(37,99,235,.24) !important;
+  box-shadow: 0 10px 24px rgba(37,99,235,.075), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+.worker-finance-page > section[aria-labelledby="finance-history-heading"] article,
+.worker-finance-page > section[aria-labelledby="finance-history-heading"] > div:not([role="toolbar"]) {
+  border-color: #DCE5F0 !important;
+}
+.worker-finance-page [role="dialog"],
+.salary-finance-page [role="dialog"],
+.contractor-finance-page [role="dialog"],
+.tf-page [role="dialog"],
+.tpd-page [role="dialog"],
+.wtf-page [role="dialog"] {
+  box-sizing: border-box;
+  max-height: min(88dvh, 760px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(150deg,rgba(255,255,255,.99),rgba(248,251,255,.97) 65%,rgba(239,248,255,.96)) !important;
+  border: 1px solid rgba(191,219,254,.72) !important;
+  box-shadow: 0 24px 64px rgba(17,24,39,.2), inset 0 1px 0 #fff !important;
+  color: #111827 !important;
+}
+.worker-finance-page [role="dialog"] :is(h2,h3,p,label,strong,span,div),
+.salary-finance-page [role="dialog"] :is(h2,h3,p,label,strong,span,div),
+.contractor-finance-page [role="dialog"] :is(h2,h3,p,label,strong,span,div),
+.tf-page [role="dialog"] :is(h2,h3,p,label,strong,span,div),
+.tpd-page [role="dialog"] :is(h2,h3,p,label,strong,span,div),
+.wtf-page [role="dialog"] :is(h2,h3,p,label,strong,span,div) {
+  text-shadow: none;
+}
+.worker-finance-page [role="dialog"] :is(input,select,textarea),
+.salary-finance-page [role="dialog"] :is(input,select,textarea),
+.contractor-finance-page [role="dialog"] :is(input,select,textarea),
+.tf-page [role="dialog"] :is(input,select,textarea),
+.tpd-page [role="dialog"] :is(input,select,textarea),
+.wtf-page [role="dialog"] :is(input,select,textarea) {
+  min-height: 42px;
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border-color: #CBD5E1 !important;
+  border-radius: 9px;
+}
+.worker-finance-page [role="dialog"] button,
+.salary-finance-page [role="dialog"] button,
+.contractor-finance-page [role="dialog"] button,
+.tf-page [role="dialog"] button,
+.tpd-page [role="dialog"] button,
+.wtf-page [role="dialog"] button {
+  min-height: 38px;
+}
+.salary-finance-page > section[aria-labelledby="finance-history-heading"] article {
+  border: 1px solid #DCE5F0 !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.98),rgba(241,248,255,.94)) !important;
+  box-shadow: 0 5px 15px rgba(17,24,39,.045), inset 0 1px 0 #fff !important;
+}
+.salary-finance-page .finance-card {
+  border-color: #DCE5F0 !important;
+}
+.contractor-finance-page {
+  background: radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.075),transparent 34%),radial-gradient(ellipse at 96% 8%,rgba(0,229,255,.06),transparent 28%),#F8F9FA !important;
+}
+.contractor-finance-page > section {
+  border-color: #DCE5F0 !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.98),rgba(248,251,255,.94) 60%,rgba(239,248,255,.92)) !important;
+  box-shadow: 0 7px 20px rgba(17,24,39,.055), inset 0 1px 0 #fff !important;
+}
+.contractor-finance-page [aria-label="Open Payable history"],
+.contractor-finance-page [aria-label="Open Received history"],
+.contractor-finance-page [aria-label="Open Due history"],
+.contractor-finance-page [aria-label="Open Advance history"],
+.contractor-finance-page [aria-label="Open Commission history"],
+.contractor-finance-page [aria-label="Open Coverage history"] {
+  min-height: 94px;
+  background: linear-gradient(145deg,#FFFFFF,#F2F8FF 72%,#ECFBFF) !important;
+  border-color: #D8E7F7 !important;
+}
+.tf-page {
+  background: radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.07),transparent 32%),radial-gradient(ellipse at 95% 12%,rgba(0,229,255,.055),transparent 30%),#F8F9FA !important;
+}
+.tf-page .tf-row,
+.tf-page .tf-detail > div,
+.tf-page .tf-form,
+.tf-page .tf-modal,
+.tf-page .tf-action,
+.tf-page .tf-success {
+  background: linear-gradient(145deg,#FFFFFF,#F5F9FF 76%,#F0FBFF) !important;
+  border-color: #DCE7F3 !important;
+  box-shadow: 0 7px 20px rgba(17,24,39,.06), inset 0 1px 0 #fff !important;
+}
+.tf-page .tf-overlay {
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.tf-page .tf-modal {
+  max-height: min(88dvh,760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.tpd-page {
+  background: radial-gradient(ellipse at 7% 0%,rgba(37,99,235,.07),transparent 34%),radial-gradient(ellipse at 96% 8%,rgba(0,229,255,.06),transparent 28%),#F8F9FA !important;
+}
+.tpd-page .tpd-card {
+  min-height: 98px;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.99),rgba(243,249,255,.95) 70%,rgba(236,251,255,.92)) !important;
+  border-color: #D8E7F7 !important;
+  box-shadow: 0 7px 20px rgba(17,24,39,.055), inset 0 1px 0 #fff !important;
+}
+.tpd-page .tpd-entry,
+.tpd-page .tpd-trash-entry {
+  border-radius: 13px !important;
+  background: linear-gradient(145deg,#FFFFFF,#F6FAFF 72%,#F0FBFF) !important;
+  border-color: #DCE7F3 !important;
+}
+.tpd-page .tpd-overlay {
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.tpd-page .tpd-modal {
+  max-height: min(88dvh,760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  border-radius: 18px !important;
+}
+.tpd-page .tpd-worker-menu {
+  background: #FFFFFF !important;
+  border-color: #BFDBFE !important;
+  box-shadow: 0 16px 34px rgba(17,24,39,.15) !important;
+}
+.wtf-page {
+  background: radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.07),transparent 32%),radial-gradient(ellipse at 95% 12%,rgba(0,229,255,.055),transparent 30%),#F8F9FA !important;
+}
+.wtf-page .wtf-modal-backdrop {
+  padding: 12px 10px max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wtf-page .wtf-modal {
+  max-height: min(88dvh,760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  border-radius: 18px !important;
+}
+.wtf-page .wtf-section {
+  border-color: #DCE7F3 !important;
+}
+@media (max-width: 560px) {
+  .contractor-finance-page > section[aria-label="Finance summary"] { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .contractor-finance-page [role="dialog"],
+  .tf-page [role="dialog"],
+  .tpd-page [role="dialog"],
+  .wtf-page [role="dialog"] { width: 100%; }
+  .tpd-page .tpd-cards { gap: 7px; }
+  .tpd-page .tpd-card { min-height: 92px; padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) *,
+  :where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) *::before,
+  :where(.worker-finance-page,.salary-finance-page,.contractor-finance-page,.tf-page,.wtf-page,.tpd-page) *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
