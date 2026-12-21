@@ -163,22 +163,11 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string;visibility:ContentVisibility}>>([]);
   const [visibilitySchemaAvailable, setVisibilitySchemaAvailable] = useState(false);
   const [postVisibility, setPostVisibility] = useState<ContentVisibility>('public');
-  const [editingPostId, setEditingPostId] = useState<string | null>(null);
-  const [editingPostText, setEditingPostText] = useState('');
   const [contentEditBusy, setContentEditBusy] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState<{ kind: 'post' | 'showcase'; id: string } | null>(null);
   const [removalBusy, setRemovalBusy] = useState(false);
   const [memberRole, setMemberRole] = useState<'owner'|'admin'|'editor'|null>(null);
-  const [postText, setPostText] = useState('');
-  const [postFiles, setPostFiles] = useState<File[]>([]);
-  const [showPostComposer, setShowPostComposer] = useState(false);
-  const [postPhotoPreviews, setPostPhotoPreviews] = useState<string[]>([]);
-  const postPhotoInput = useRef<HTMLInputElement>(null);
-  const postPreviewUrlsRef = useRef<string[]>([]);
-  const [postBusy, setPostBusy] = useState(false);
   const [postMessage, setPostMessage] = useState('');
-  useEffect(() => { postPreviewUrlsRef.current = postPhotoPreviews; }, [postPhotoPreviews]);
-  useEffect(() => () => postPreviewUrlsRef.current.forEach(url => URL.revokeObjectURL(url)), []);
   const [showcaseTitle, setShowcaseTitle] = useState('');
   const [showcaseDescription, setShowcaseDescription] = useState('');
   const [showcasePrice, setShowcasePrice] = useState('');
@@ -210,7 +199,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [editingShowcaseFilePreviews, setEditingShowcaseFilePreviews] = useState<string[]>([]);
   const editingShowcasePreviewUrlsRef = useRef<string[]>([]);
   const editingShowcasePhotoInput = useRef<HTMLInputElement>(null);
-  const [postUploadProgress, setPostUploadProgress] = useState(0);
   useEffect(() => { editingShowcasePreviewUrlsRef.current = editingShowcaseFilePreviews; }, [editingShowcaseFilePreviews]);
   useEffect(() => () => editingShowcasePreviewUrlsRef.current.forEach(url => URL.revokeObjectURL(url)), []);
   const [reviews, setReviews] = useState<Array<{id:string;rating:number;comment:string|null;created_at:string}>>([]);
@@ -412,34 +400,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     return path;
   };
 
-  const createPost = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!page || !canCreatePost || postBusy) return;
-    if (!postText.trim() && postFiles.length === 0) { setPostMessage('Add text or at least one photo.'); return; }
-    if (postFiles.length > PAGE_IMAGE_MAX_COUNT) { setPostMessage('You can add up to 10 photos.'); return; }
-    if (postFiles.some(file => !isPageImage(file))) { setPostMessage('Each photo must be JPG, PNG, WebP or GIF and 20 MB or smaller.'); return; }
-    setPostBusy(true); setPostMessage(''); setPostUploadProgress(0);
-    const uploaded: string[] = [];
-    try {
-      for (let index = 0; index < postFiles.length; index++) {
-        setPostUploadProgress(index + 1);
-        uploaded.push(await uploadPageMedia(postFiles[index], 'posts'));
-      }
-      const postPayload = { page_id: page.id, author_id: viewerId, content: postText.trim(), media_urls: uploaded, ...(visibilitySchemaAvailable ? { visibility: postVisibility } : {}) };
-      const { error } = await supabase.from('page_posts').insert(postPayload);
-      if (error) throw error;
-      setPostText(''); setPostVisibility('public'); setPostFiles([]); postPhotoPreviews.forEach(url => URL.revokeObjectURL(url)); setPostPhotoPreviews([]); setShowPostComposer(false); setPostUploadProgress(0);
-      setPostMessage('Post published.');
-      await loadPage();
-    } catch (error) {
-      setPostMessage(error instanceof Error ? error.message : 'Could not create the Page post.');
-      if (uploaded.length) {
-        const { error: cleanupError } = await supabase.storage.from('page-media').remove(uploaded);
-        if (cleanupError) setPostMessage((error instanceof Error ? error.message : 'Could not create the Page post.') + ' Some temporary uploads could not be cleaned up.');
-      }
-    } finally { setPostBusy(false); setPostUploadProgress(0); }
-  };
-
   const createShowcase = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!page || !canManageContent || showcaseBusy) return;
@@ -478,15 +438,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const startPostEdit = (post: typeof posts[number]) => {
     if (!page) return;
     navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/posts/' + encodeURIComponent(post.id) + '/edit');
-  };
-  const savePostEdit = async (postId: string) => {
-    if (!page || contentEditBusy) return;
-    setContentEditBusy(true);
-    const postUpdate = { content: editingPostText.trim() };
-    const { error } = await supabase.from('page_posts').update(postUpdate).eq('id', postId).eq('page_id', page.id);
-    if (error) setPostMessage('Could not update this post. Please try again.');
-    else { setEditingPostId(null); setPostMessage('Post updated.'); await loadPage(); }
-    setContentEditBusy(false);
   };
   const deletePagePost = async (postId: string) => {
     if (!page || !canManageContent) return;
@@ -831,45 +782,11 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       <div className="ws-profile-tabs" role="tablist" aria-label="Page sections">{tabs.map(item=><button key={item} type="button" role="tab" className="ws-profile-tab" aria-selected={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</div>
       <section className="ws-profile-panel" role="tabpanel">
         {tab === 'Posts' && <>
-          {canCreatePost && <>
-            {!showPostComposer ? <button className="ws-create-post-trigger" type="button" onClick={() => { setPostMessage(''); navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/posts/create'); }}>
-              <span className="ws-create-post-plus" aria-hidden="true">＋</span>
-              <span className="ws-create-post-copy"><strong>Create a Post</strong><span>Share an update with your followers</span></span>
-            </button> : <form className="ws-post-composer" onSubmit={createPost}>
-              <div className="ws-post-composer-head"><h2>Create a Post</h2><button className="ws-post-close" type="button" aria-label="Close post editor" disabled={postBusy} onClick={() => setShowPostComposer(false)}>×</button></div>
-              <textarea className="ws-post-textarea" aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
-              <label className="ws-visibility-field">Who can see this?
-                <VisibilityDropdown value={postVisibility} onChange={setPostVisibility} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post visibility"/>
-                <small className="ws-visibility-schema-note">Public is available now. Followers-only and Only Me require the Page privacy database update.</small>
-              </label>
-              <input ref={postPhotoInput} aria-label="Add up to 10 photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={event=>{
-                const selected=Array.from(event.target.files ?? []);
-                const valid=selected.filter(isPageImage);
-                const remaining=PAGE_IMAGE_MAX_COUNT-postFiles.length;
-                const accepted=valid.slice(0,Math.max(0,remaining));
-                const messages=[];
-                if(selected.some(file=>!PAGE_IMAGE_MIME_TYPES.has(file.type))) messages.push('Only JPG, PNG, WebP and GIF photos are supported.');
-                if(selected.some(file=>file.size>PAGE_IMAGE_MAX_BYTES)) messages.push('Each photo must be 20 MB or smaller.');
-                if(valid.length>remaining) messages.push('A Page post can contain up to 10 photos.');
-                setPostMessage(messages.join(' '));
-                setPostFiles(current=>[...current,...accepted]);
-                setPostPhotoPreviews(current=>[...current,...accepted.map(file=>URL.createObjectURL(file))]);
-                event.target.value='';
-              }}/>
-              <div className="ws-post-media-tools">
-                <button className="ws-post-add-photo" type="button" disabled={postBusy || postFiles.length>=PAGE_IMAGE_MAX_COUNT} onClick={()=>postPhotoInput.current?.click()}>
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
-                  Add photos
-                </button>
-                <span className="ws-profile-muted">{postFiles.length}/10 photos · Up to 20 MB each</span>
-              </div>
-              {postPhotoPreviews.length>0 && <div className="ws-post-photo-grid">{postPhotoPreviews.map((url,index)=><div className="ws-post-photo-thumb" key={url}><img src={url} alt={`Selected photo ${index+1}`}/><button className="ws-post-photo-remove" type="button" disabled={postBusy} aria-label={`Remove photo ${index+1}`} onClick={()=>{URL.revokeObjectURL(url);setPostFiles(current=>current.filter((_,i)=>i!==index));setPostPhotoPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>}
-              {postBusy && postFiles.length>0 && <PageUploadProgress files={postFiles} previews={postPhotoPreviews} current={postUploadProgress} label="Publishing Page post" />}
-              {postMessage && <p className="ws-profile-muted" role="status">{postMessage}</p>}
-              <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" disabled={postBusy} onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
-            </form>}
-          </>}
-          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.length>0 && <div className="ws-page-media-grid">{post.media_urls.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</div>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={post.visibility ?? 'public'} onChange={value=>void updatePostPrivacy(post.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
+          {canCreatePost && <button className="ws-create-post-trigger" type="button" onClick={() => { setPostMessage(''); navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/posts/create'); }}>
+            <span className="ws-create-post-plus" aria-hidden="true">＋</span>
+            <span className="ws-create-post-copy"><strong>Create a Post</strong><span>Share an update with your followers</span></span>
+          </button>}
+          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.length>0 && <div className="ws-page-media-grid">{post.media_urls.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}</div>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={post.visibility ?? 'public'} onChange={value=>void updatePostPrivacy(post.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
         </>}
         {tab === 'Showcase' && <>
           {canManageContent && !showcaseFormOpen && <button className="ws-showcase-trigger" type="button" onClick={() => { setShowcaseMessage(''); setShowcaseFormOpen(true); }}>
