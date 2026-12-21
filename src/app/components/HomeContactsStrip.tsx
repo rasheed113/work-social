@@ -60,8 +60,8 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
   useEffect(() => {
     let cancelled = false;
     const entries = [...statusGroups.entries()].flatMap(([ownerId, updates]) => {
-      const latest = updates[0];
-      return latest?.media_type === 'image' && latest.media_path ? [{ ownerId, status: latest }] : [];
+      const latestImage = updates.find(status => status.media_type === 'image' && status.media_path);
+      return latestImage ? [{ ownerId, status: latestImage }] : [];
     });
     void Promise.all(entries.map(async ({ ownerId, status }) => {
       const remainingSeconds = Math.floor((new Date(status.expires_at).getTime() - Date.now()) / 1000) - 10;
