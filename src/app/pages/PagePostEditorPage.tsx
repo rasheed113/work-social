@@ -27,12 +27,29 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   const [previews, setPreviews] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(0);
+  const [keyboardInset, setKeyboardInset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<string[]>([]);
   useEffect(() => { previewRef.current = previews; }, [previews]);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const updateInset = () => {
+      const next = viewport ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)) : 0;
+      setKeyboardInset(current => current === next ? current : next);
+    };
+    updateInset();
+    viewport?.addEventListener('resize', updateInset);
+    viewport?.addEventListener('scroll', updateInset);
+    window.addEventListener('resize', updateInset);
+    return () => {
+      viewport?.removeEventListener('resize', updateInset);
+      viewport?.removeEventListener('scroll', updateInset);
+      window.removeEventListener('resize', updateInset);
+    };
+  }, []);
   useEffect(() => () => previewRef.current.forEach(url => URL.revokeObjectURL(url)), []);
   useOverlayBack(confirmDiscard, () => { setConfirmDiscard(false); return false; });
 
@@ -118,9 +135,9 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
     } finally { setBusy(false); setUploadingPhoto(0); }
   };
 
-  return <main className="ws-page-post-editor">
+  return <main className="ws-page-post-editor" style={{"--ws-keyboard-inset": `${keyboardInset}px`} as React.CSSProperties}>
     <style>{`
-      .ws-page-post-editor{min-height:calc(100dvh - 64px);padding:18px 14px 32px;box-sizing:border-box;background:linear-gradient(145deg,#f8fbff,#fff 55%,#f3fbff);color:#111827}
+      .ws-page-post-editor{min-height:100dvh;padding:18px 14px calc(132px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(145deg,#f8fbff,#fff 55%,#f3fbff);color:#111827}
       .ws-page-post-editor__shell{width:min(100%,720px);margin:0 auto}
       .ws-page-post-editor__top{display:flex;align-items:center;gap:12px;margin:0 0 18px}
       .ws-page-post-editor__back{width:44px;height:44px;border:1px solid #dbeafe;border-radius:13px;background:rgba(255,255,255,.88);color:#1d4ed8;font-size:22px;cursor:pointer}
@@ -137,7 +154,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
       .ws-page-post-editor__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;margin:14px 0}
       .ws-page-post-editor__photo{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#f1f5f9}.ws-page-post-editor__photo img{width:100%;height:100%;object-fit:cover}
       .ws-page-post-editor__remove{position:absolute;top:5px;right:5px;width:30px;height:30px;border:0;border-radius:50%;background:#fff;color:#b91c1c;font-size:20px;cursor:pointer}
-      .ws-page-post-editor__footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:20px}
+      .ws-page-post-editor__footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:20px}.ws-page-post-editor__action-dock{position:fixed;left:50%;bottom:var(--ws-keyboard-inset,0px);z-index:1200;transform:translateX(-50%);width:min(calc(100% - 20px),720px);box-sizing:border-box;display:flex;justify-content:flex-end;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border:1px solid #dbeafe;border-bottom:0;border-radius:16px 16px 0 0;background:rgba(255,255,255,.97);box-shadow:0 -8px 28px rgba(15,23,42,.12);backdrop-filter:blur(14px)}.ws-page-post-editor__action-dock button{min-height:46px;padding:0 18px;border-radius:11px;font-weight:800;cursor:pointer}.ws-page-post-editor__action-dock .ws-page-post-editor__cancel{border:1px solid #dbe5f2;background:#fff;color:#475569}.ws-page-post-editor__action-dock .ws-page-post-editor__publish{border:1px solid #2563eb;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 5px 14px rgba(37,99,235,.2)}
       .ws-page-post-editor__footer button{min-height:46px;padding:0 18px;border-radius:11px;font-weight:800;cursor:pointer}
       .ws-page-post-editor__cancel{border:1px solid #dbe5f2;background:#fff;color:#475569}.ws-page-post-editor__publish{border:1px solid #2563eb;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 5px 14px rgba(37,99,235,.2)}
       .ws-page-post-editor__error{padding:11px 13px;border:1px solid #fecaca;border-radius:10px;background:#fff7f7;color:#b91c1c;font-size:13px}
@@ -157,9 +174,10 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         <p style={{margin:'6px 0',color:'#64748b',fontSize:12}}>{(existing?.media_urls.length ?? 0)+files.length}/{MAX_PHOTOS} photos · Up to 20 MiB each · Original quality</p>
         {busy && files.length > 0 && <p role="status" aria-live="polite" style={{padding:'10px 12px',borderRadius:10,background:'#eff6ff',color:'#1d4ed8',fontSize:13,fontWeight:700}}>Uploading photo {uploadingPhoto} of {files.length} in original quality. Keep this screen open.</p>}
         {error && <p className="ws-page-post-editor__error" role="alert">{error}</p>}
-        <div className="ws-page-post-editor__footer"><button type="button" className="ws-page-post-editor__cancel" disabled={busy} onClick={requestClose}>Cancel</button><button type="submit" className="ws-page-post-editor__publish" disabled={busy}>{busy ? 'Publishing…' : existing ? 'Save Changes' : 'Publish Post'}</button></div>
+        <div className="ws-page-post-editor__footer" aria-hidden="true" />
       </form>}
     </div>
+    {page && !loading && <div className="ws-page-post-editor__action-dock"><button type="button" className="ws-page-post-editor__cancel" disabled={busy} onClick={requestClose}>Cancel</button><button type="button" className="ws-page-post-editor__publish" disabled={busy} onClick={()=>{document.querySelector<HTMLFormElement>(".ws-page-post-editor form")?.requestSubmit();}}>{busy ? 'Saving…' : existing ? 'Save Changes' : 'Publish Post'}</button></div>}
     {confirmDiscard && <div className="ws-page-post-editor__dialog" role="presentation"><section role="alertdialog" aria-modal="true" aria-labelledby="ws-page-post-discard-title"><h2 id="ws-page-post-discard-title">Discard this post?</h2><p>Your unsaved changes and selected photos will be lost.</p><div className="ws-page-post-editor__footer"><button type="button" className="ws-page-post-editor__cancel" onClick={()=>setConfirmDiscard(false)}>Keep editing</button><button type="button" className="ws-page-post-editor__publish" onClick={back}>Discard</button></div></section></div>}
   </main>;
 }
