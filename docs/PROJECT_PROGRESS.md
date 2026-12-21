@@ -357,3 +357,15 @@ Append a dated entry for each substantial task:
 - Restyled the existing post-options three-dot trigger with a 40px lavender/blue elevated control and explicit expanded/haspopup accessibility state. Restyled the existing owner/non-owner action menu as a compact light glass surface with consistent touch rows, hover/focus states and distinct destructive action treatment.
 - Existing menu actions and handlers remain intact: owner tag people, audience/privacy changes, edit and delete; non-owner tag request, hide, report and copy link. No new actions or behavior/API changes.
 - Verification: source committed. Current-head CI/build and manual browser/device interaction checks remain pending; verify menu clipping/placement near viewport edges and 360px/390px widths. No merge or production deployment.
+
+
+### Social Home — contacts strip and 24-hour update preview
+- Date: 2026-12-21.
+- PR #295 branch: `feat/home-soft-colorful-premium-2027`.
+- Added `src/app/components/HomeContactsStrip.tsx` and mounted it between the Home header and Create a post entry in `src/app/pages/HomePage.tsx`.
+- Contacts are loaded from accepted `friends` relationships and real `profiles` rows; the signed-in user’s own update tile is included. No sample contacts or fabricated identities.
+- Contacts strip is horizontally scrollable with compact avatars, names, online indicators and last-seen labels. Online contacts sort before offline contacts. Each tile is clickable: active 24-hour update opens a Home overlay preview; otherwise it navigates to that member’s profile. See all opens Friends.
+- Active updates are queried from the existing `work_social_statuses` table with `expires_at > now()`; image/video previews use short-lived signed URLs from the existing private `work-social-status-media` bucket. Viewing a friend’s update records a row in the existing `work_social_status_views` table. No new schema, storage bucket, RLS policy or backend API was added.
+- Added Home-scoped premium pastel strip and responsive horizontal scrolling / update-preview styling in `src/app/pages/home-premium-2027.css`.
+- Preserved existing Home feed, composer, profile routes, friend relationships, presence RPC, status expiry, and existing update visibility enforced by RLS.
+- Verification: source and docs commits are on PR #295. Current-head CI/build, browser interaction, mobile horizontal-scroll, signed-media preview and Android device QA must still be checked. No production DB change, merge or production deployment.
