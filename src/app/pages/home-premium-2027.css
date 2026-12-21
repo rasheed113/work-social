@@ -21,7 +21,7 @@
   display:inline-flex; align-items:center; gap:7px; min-height:42px; padding:7px 11px 7px 8px;
   border:1px solid #E8E4F8; border-radius:14px; background:linear-gradient(135deg,#FFFFFF 0%,#F6F3FF 100%);
   color:#57469A; box-shadow:0 5px 14px rgba(91,75,150,.07),inset 0 1px 0 #fff;
-  font:700 12px/1 inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  font:inherit; font-size:12px; line-height:1; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
 }
 .ws-home-pages-icon { display:grid; place-items:center; width:28px; height:28px; border-radius:10px; color:#A87912; background:linear-gradient(145deg,#FFF7D6,#FDE68A); }
