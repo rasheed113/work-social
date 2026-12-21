@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { navigate, useOverlayBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
@@ -31,7 +31,6 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<string[]>([]);
-  const dirty = useMemo(() => Boolean(content.trim() || files.length || existing), [content, files.length, existing]);
   useEffect(() => { previewRef.current = previews; }, [previews]);
   useEffect(() => () => previewRef.current.forEach(url => URL.revokeObjectURL(url)), []);
   useOverlayBack(confirmDiscard, () => { setConfirmDiscard(false); return false; });
@@ -127,7 +126,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
       .ws-page-post-editor__identity{display:flex;align-items:center;gap:11px;padding-bottom:16px;border-bottom:1px solid #eaf0f8}
       .ws-page-post-editor__identity img,.ws-page-post-editor__avatar{width:44px;height:44px;flex:0 0 44px;border-radius:14px;object-fit:cover;background:#eff6ff;display:grid;place-items:center;color:#1d4ed8;font-weight:800}
       .ws-page-post-editor__identity strong{display:block;font-size:14px}.ws-page-post-editor__identity small{color:#64748b;font-size:12px}
-      .ws-page-post-editor textarea{width:100%;min-height:180px;margin:16px 0 12px;padding:14px;box-sizing:border-box;resize:vertical;border:1px solid #dbe5f2;border-radius:13px;background:#fbfdff;color:#111827;font:500 15px/1.6 inherit;outline:none}
+      .ws-page-post-editor textarea{width:100%;min-height:180px;margin:16px 0 12px;padding:14px;box-sizing:border-box;resize:vertical;border:1px solid #dbe5f2;border-radius:13px;background:#fbfdff;color:#111827;font:inherit;font-size:15px;line-height:1.6;font-weight:500;outline:none}
       .ws-page-post-editor textarea:focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
       .ws-page-post-editor__controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
       .ws-page-post-editor select{min-height:42px;padding:0 34px 0 12px;border:1px solid #dbe5f2;border-radius:10px;background:#fff;color:#1f2937;font-weight:700}
