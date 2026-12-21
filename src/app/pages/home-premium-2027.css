@@ -355,3 +355,42 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
   .ws-home-contact-item { flex-basis:63px; }
   .ws-home-contact-add { top:35px; right:1px; }
 }
+
+/* Avatar-only Home contacts: remove the enclosing card and all text chrome. */
+.ws-home-contacts {
+  margin:8px 0 10px !important; padding:0 !important; border:0 !important;
+  border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+}
+.ws-home-contacts-heading { display:none !important; }
+.ws-home-contacts-track {
+  align-items:center !important; gap:12px !important; padding:3px 2px 5px !important;
+  overflow-x:auto !important; overflow-y:hidden !important; scrollbar-width:none !important;
+}
+.ws-home-contacts-track::-webkit-scrollbar { display:none !important; }
+.ws-home-contact-item { flex:0 0 61px !important; width:61px !important; }
+.ws-home-contact-item .ws-home-contact {
+  display:grid !important; place-items:center !important; width:61px !important;
+  min-height:61px !important; padding:2px !important; gap:0 !important;
+  border:0 !important; border-radius:50% !important; background:transparent !important;
+}
+.ws-home-contact-name,.ws-home-contact-state { display:none !important; }
+.ws-home-contact-avatar-wrap {
+  width:57px !important; height:57px !important; flex-basis:57px !important;
+}
+.ws-home-contact-add {
+  top:auto !important; right:0 !important; bottom:0 !important;
+  width:17px !important; height:17px !important; padding:0 !important;
+  border:2px solid #fff !important; border-radius:50% !important;
+  color:#fff !important; background:linear-gradient(145deg,#A78BFA 0%,#6D8FEA 100%) !important;
+  box-shadow:0 2px 6px rgba(91,75,190,.26),inset 0 1px 0 rgba(255,255,255,.35) !important;
+  font-size:11px !important; font-weight:800 !important; line-height:1 !important;
+}
+.ws-home-contact-add:active { transform:scale(.91); }
+@media(max-width:380px) {
+  .ws-home-contacts { margin:7px 0 9px !important; padding:0 !important; }
+  .ws-home-contacts-track { gap:10px !important; padding:2px 1px 4px !important; }
+  .ws-home-contact-item { flex-basis:57px !important; width:57px !important; }
+  .ws-home-contact-item .ws-home-contact { width:57px !important; min-height:57px !important; }
+  .ws-home-contact-avatar-wrap { width:53px !important; height:53px !important; flex-basis:53px !important; }
+  .ws-home-contact-add { width:16px !important; height:16px !important; right:0 !important; bottom:0 !important; font-size:10px !important; }
+}
