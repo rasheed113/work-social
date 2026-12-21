@@ -309,3 +309,12 @@ Append a dated entry for each substantial task:
 - Status: implementation in progress; not merged and not production-deployed.
 - Draft PR: #295 (`https://github.com/rasheed113/work-social/pull/295`), based on latest `main`; current-head CI/build and Cloudflare preview must be checked before device QA.
 - Follow-up correction: the Home-only PostFeed visual overrides were moved inside the existing JSX stylesheet template literal after source inspection; verify the corrected current head in CI before treating the branch as buildable.
+
+
+### Social Home — navigation, post and comment visual pass
+- Date: 2026-12-21.
+- PR #295 follow-up commit: `86fb238` restyles the existing five-item global bottom navigation only while Social Home is active; route definitions, click handlers, unread badges and active-route semantics are unchanged.
+- PR #295 follow-up commit: `6452c3c` extends the existing Home-scoped PostFeed presentation to post headers/identity, privacy chip, reaction/share actions, latest-comment preview, expanded comments surface and comment composer. Existing PostFeed data loading, Supabase queries, comments/replies/reactions and event handlers are unchanged.
+- No new navigation destinations, sample posts, fabricated comments, database/RLS/storage changes or production deployment.
+- Verification: branch is 11 commits ahead and 0 behind `main` at base `f9725e2`. GitHub build workflow is running for commit `86fb238`; a separate build for the latest `6452c3c` commit must be confirmed. Latest Cloudflare preview for these follow-up commits is not yet confirmed. Browser/device visual QA remains outstanding.
+- Status: Draft PR #295 remains open and unmerged.
