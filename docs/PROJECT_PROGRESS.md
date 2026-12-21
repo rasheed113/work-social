@@ -348,3 +348,12 @@ Append a dated entry for each substantial task:
 - Source commits: b68a85f35b6854d53b9fda2c156b9cb423e0d002 (HomePage markup), 50698e660fd1a31d6ca6e494e3a0da2a65d6f725 (Home shortcut styling).
 - Verification: automated tests/build and current-head CI have not yet been checked for these commits. Browser screenshots, 360px/390px and real Android device QA remain pending. Do not claim visual runtime verification.
 - No database, RLS, storage, auth, finance/work logic, merge or production deployment.
+
+
+### Social Home — post three-dot options menu premium pass
+- Date: 2026-12-21.
+- Branch / PR: `feat/home-soft-colorful-premium-2027` / Draft PR #295.
+- Updated `src/features/posts/components/PostFeed.tsx` in commit `34d2a3731efd4f8f8b6a3f3a42666bae49b594d2`.
+- Restyled the existing post-options three-dot trigger with a 40px lavender/blue elevated control and explicit expanded/haspopup accessibility state. Restyled the existing owner/non-owner action menu as a compact light glass surface with consistent touch rows, hover/focus states and distinct destructive action treatment.
+- Existing menu actions and handlers remain intact: owner tag people, audience/privacy changes, edit and delete; non-owner tag request, hide, report and copy link. No new actions or behavior/API changes.
+- Verification: source committed. Current-head CI/build and manual browser/device interaction checks remain pending; verify menu clipping/placement near viewport edges and 360px/390px widths. No merge or production deployment.
