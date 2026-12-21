@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { goBack, navigate, useOverlayBack } from '../navigationHistory';
+import { goBack, useOverlayBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 
 type Visibility = 'public' | 'followers' | 'private';
