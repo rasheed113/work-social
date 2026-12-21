@@ -276,3 +276,16 @@ Append a dated entry for each substantial task:
 - Existing profile APIs, Supabase queries/RPCs, avatar storage bucket, crop/upload flow, privacy settings persistence, follow/friend/chat/block actions and PostFeed integration were not intentionally changed.
 - Verification: source changes committed only. Current-head build/CI, browser rendering, 360px/390px layout, keyboard-open editing, avatar picker/crop/upload, privacy save, public-profile actions and Android Back remain pending. Profile is NOT marked Verified.
 - No auth, schema, RLS, migration, production data, merge or deployment changes.
+
+
+## Finance History — Light Glass 2027 implementation
+
+- New independent Draft PR task branch: `feat/modern-2027-finance-history-light-glass`.
+- Base: latest verified `main` commit `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`.
+- Scope: five Finance surfaces — Worker Finance, Salary Finance, Contractor Finance, Contractor Team Finance (including nested Team Payment Distribution), and Worker Team Finance.
+- Added `src/features/finance/financeHistoryLightGlass2027.css`, a scoped light-glass presentation layer for finance cards, history rows, nested dialogs, scroll containment, safe-area padding, focus feedback and reduced-motion handling.
+- Wired the shared stylesheet into the five Finance page/component entry points. Added dedicated root visual scopes to Salary Finance and Contractor Finance.
+- Added `src/features/finance/financeHistoryLightGlass2027.test.mjs` and wired it into `npm test`. The test protects source presence of real history triggers and nested surfaces, shared style scopes, dialog scroll/safe-area behavior, reduced-motion, and the no-sticky/no-forced-auto-scroll contract.
+- No intended changes to Finance calculations, transaction records, RPCs, Supabase schema, RLS, auth, team context, payment distribution, payable/paid/advance allocation, or Trash semantics.
+- Verification status at this update: source edits committed to the task branch; automated test/build/CI not yet run; browser screenshots, 360px/390px, short viewport + keyboard-open, Android Back and real-device interaction checks not yet performed.
+- No merge, deployment, migration, or production data operation performed. Keep this PR Draft until CI and runtime evidence are reviewed.
