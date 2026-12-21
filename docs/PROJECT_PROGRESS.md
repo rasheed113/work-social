@@ -305,3 +305,11 @@ Append a dated entry for each substantial task:
 
 - PR created: Draft PR #290 — https://github.com/rasheed113/work-social/pull/290 (base `main`, base SHA `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f`, initial head SHA `9d3b998591a11da1c5e2120cd331282e1d87fe00`).
 - Initial PR CI run `50646478941` entered `in_progress`; build job was at dependency installation and no test/build conclusion was available at the time of this note. `pages-security-regression` was skipped. A later documentation-only progress update may create a newer CI run; verify the latest head run before reporting CI status.
+
+### Five Work Dashboards — CI regression matcher fix
+- Date: 2026-12-21.
+- PR #290 CI run `50646569089` failed in `src/features/workDashboardsLightGlass2027.test.mjs` at the dashboard customization dialog assertion.
+- Root cause: the test regex used over-escaped whitespace character classes (`[\\s\\S]`) and therefore did not match the existing JSX class names. `WorkerDashboardCustomize.tsx` already renders the scoped `ws-dashboard-customize-backdrop` and `ws-dashboard-customize-modal` classes.
+- Fix: corrected the matcher to use the intended JavaScript regex character classes (`[\s\S]`). No production component behavior or business logic changed; no assertion was removed or weakened.
+- Test fix commit: `bc61bd9ecd7875d80fb121e5b1fa0fbcb7eab415`.
+- Verification after fix: pending fresh CI on the new PR head. Browser/Android keyboard and responsive runtime checks remain pending.
