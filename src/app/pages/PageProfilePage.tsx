@@ -282,7 +282,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
 
   useEffect(() => { void loadPage(); }, [pageKey, viewerId]);
   useEffect(() => {
-    if (!loading) return;
+    if (!loading) { setLoadingTimedOut(false); return; }
     const timeout = window.setTimeout(() => setLoadingTimedOut(true), 12000);
     return () => window.clearTimeout(timeout);
   }, [loading]);
