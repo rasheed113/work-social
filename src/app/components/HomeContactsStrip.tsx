@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { navigate } from '../navigationHistory';
 import { useOnlinePresence } from '../../features/presence/useOnlinePresence';
+import { formatLastSeen } from '../../features/presence/presenceTime';
 
 type Contact = { id: string; display_name: string | null; username: string | null; avatar_url: string | null };
 type Status = { id: string; profile_id: string; text_content: string | null; media_path: string | null; media_type: 'text' | 'image' | 'video'; created_at: string; expires_at: string };
@@ -91,6 +92,13 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
   const closeViewer = () => { setActive(null); setMediaUrl(''); };
   const activeOwner = active ? contacts.find(person => person.id === active.profile_id) : null;
 
+  useEffect(() => {
+    if (!active) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') closeViewer(); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [active]);
+
   return <section className="ws-home-contacts" aria-label="Your contacts and 24-hour updates">
     <div className="ws-home-contacts-heading">
       <div><h2>People</h2><p>Friends &amp; 24-hour updates</p></div>
@@ -108,7 +116,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
             {own && !hasUpdate && <b aria-hidden="true">＋</b>}
           </span>
           <span className="ws-home-contact-name">{own ? 'Your update' : label(person)}</span>
-          {!own && <span className={`ws-home-contact-state ${online ? 'online' : ''}`}>{online ? 'Online' : 'Contact'}</span>}
+          {!own && <span className={`ws-home-contact-state ${online ? 'online' : ''}`}>{online ? 'Online' : presence[person.id]?.lastSeenAt ? `Last seen ${formatLastSeen(presence[person.id].lastSeenAt!)}` : 'Offline'}</span>}
         </button>;
       })}
     </div>}
