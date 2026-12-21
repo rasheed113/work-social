@@ -228,3 +228,106 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
   .ws-home-contact-avatar-wrap { width:50px; height:50px; flex-basis:50px; }
 }
 @media(prefers-reduced-motion:reduce) { .ws-home-contact { transition:none !important; } }
+
+
+/* Home contacts — richer Soft Colorful Premium finish + clearer type hierarchy. */
+.ws-home-contacts {
+  margin:16px 0 18px;
+  padding:14px 13px 11px;
+  border:1px solid rgba(169,151,239,.42);
+  border-radius:22px;
+  background:
+    radial-gradient(circle at 3% 0%,rgba(220,207,255,.58),transparent 9rem),
+    radial-gradient(circle at 100% 8%,rgba(190,226,255,.62),transparent 10rem),
+    linear-gradient(128deg,#FFFEFF 0%,#F7F1FF 46%,#EFF8FF 100%);
+  box-shadow:0 13px 27px rgba(102,82,183,.105),0 3px 8px rgba(57,72,125,.035),inset 0 1px 0 #fff;
+}
+.ws-home-contacts-heading { margin:0 2px 12px; align-items:center; }
+.ws-home-contacts-heading > div { min-width:0; }
+.ws-home-contacts-heading h2 {
+  display:flex; align-items:center; gap:7px;
+  color:#30245F; font-size:15px; line-height:1.15; font-weight:950; letter-spacing:-.035em;
+}
+.ws-home-contacts-heading h2::before {
+  content:""; width:5px; height:17px; flex:0 0 5px; border-radius:8px;
+  background:linear-gradient(180deg,#B18AF4 0%,#6C9BEF 100%);
+  box-shadow:0 3px 8px rgba(125,100,220,.24);
+}
+.ws-home-contacts-heading p {
+  margin:4px 0 0 12px; color:#777092; font-size:10px; line-height:1.35;
+  font-weight:650; letter-spacing:.005em;
+}
+.ws-home-contacts-heading button {
+  min-height:31px; padding:0 10px; border:1px solid rgba(154,132,226,.28);
+  border-radius:11px; color:#6550B4;
+  background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(239,233,255,.92));
+  box-shadow:0 4px 10px rgba(104,83,190,.09),inset 0 1px 0 #fff;
+  font-size:10px; font-weight:850; letter-spacing:.005em;
+}
+.ws-home-contacts-track {
+  gap:13px; padding:3px 2px 9px;
+  scrollbar-width:thin; scrollbar-color:rgba(133,111,213,.38) transparent;
+}
+.ws-home-contact {
+  flex-basis:68px; gap:6px; padding:2px 2px 5px;
+  border-radius:15px; transition:transform .16s ease,background .16s ease;
+}
+.ws-home-contact:active { transform:translateY(1px) scale(.95); background:rgba(225,216,255,.42); }
+.ws-home-contact-avatar-wrap {
+  width:57px; height:57px; flex-basis:57px; padding:3px;
+  border:2px solid rgba(176,177,205,.52);
+  background:linear-gradient(145deg,#FFF,#E8EAF8);
+  box-shadow:0 5px 13px rgba(76,73,135,.13),inset 0 1px 0 #fff;
+}
+.ws-home-contact-avatar-wrap.has-update {
+  padding:3px;
+  background:conic-gradient(from 18deg,#FF9FCB 0deg,#B18AF4 105deg,#72B8F6 205deg,#78D8C2 285deg,#FF9FCB 360deg);
+  box-shadow:0 5px 15px rgba(139,104,210,.27),0 0 0 3px rgba(255,255,255,.76);
+}
+.ws-home-contact-avatar-wrap img,.ws-home-contact-fallback { border-width:2px; }
+.ws-home-contact-fallback {
+  color:#6551B9;
+  background:linear-gradient(145deg,#F2E9FF 0%,#E5F1FF 100%);
+  font-size:19px; font-weight:950;
+}
+.ws-home-contact-avatar-wrap i {
+  right:-1px; bottom:0; width:14px; height:14px;
+  border:2.5px solid #fff; background:linear-gradient(145deg,#35D39A,#0DAB78);
+  box-shadow:0 2px 7px rgba(16,185,129,.34);
+}
+.ws-home-contact-avatar-wrap b {
+  width:20px; height:20px; color:#fff;
+  background:linear-gradient(145deg,#A27CF3,#648FEA);
+  box-shadow:0 3px 8px rgba(107,85,199,.25); font-size:14px;
+}
+.ws-home-contact-name {
+  color:#37305B; font-size:10px; line-height:1.2; font-weight:900;
+  letter-spacing:-.01em;
+}
+.ws-home-contact-state {
+  min-height:15px; margin-top:-2px; padding:3px 6px;
+  border:1px solid rgba(172,164,195,.18); border-radius:999px;
+  color:#817B98; background:rgba(255,255,255,.72);
+  font-size:8px; line-height:1; font-weight:750; letter-spacing:.005em;
+}
+.ws-home-contact-state.online {
+  border-color:rgba(52,190,143,.18); color:#11845F;
+  background:linear-gradient(135deg,#E5FFF4,#D9F8EB);
+}
+.ws-home-contacts-loading,.ws-home-contacts-empty {
+  padding:14px 6px; color:#777092; font-size:11px; line-height:1.45; font-weight:650;
+}
+.ws-home-contacts-error {
+  border:1px solid rgba(238,142,165,.25); border-radius:12px;
+  color:#A33E58; background:linear-gradient(120deg,#FFF1F4,#FFF8FA);
+  font-size:11px; line-height:1.45; font-weight:650;
+}
+@media(max-width:380px) {
+  .ws-home-contacts { margin:13px 0 15px; padding:12px 10px 9px; border-radius:19px; }
+  .ws-home-contacts-heading h2 { font-size:14px; }
+  .ws-home-contacts-track { gap:10px; }
+  .ws-home-contact { flex-basis:63px; }
+  .ws-home-contact-avatar-wrap { width:53px; height:53px; flex-basis:53px; }
+  .ws-home-contact-name { font-size:9px; }
+}
+@media(prefers-reduced-motion:reduce) { .ws-home-contact { transition:none !important; } }
