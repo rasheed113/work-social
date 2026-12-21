@@ -36,6 +36,7 @@ type Route = 'home' | 'createPost' | 'pages' | 'pageSettings' | 'pagePostEditor'
 function routeFromPath(pathname: string): Route {
   if (pathname === '/create-post') return 'createPost';
   if (/^\/pages\/[^/]+\/settings\/?$/.test(pathname)) return 'pageSettings';
+  if (/^\/pages\/[^/]+\/posts\/(create|[^/]+\/edit)\/?$/.test(pathname)) return 'pagePostEditor';
   if (pathname === '/pages' || pathname.startsWith('/pages/')) return 'pages';
   if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
   if (pathname === '/expense-manager' || pathname.startsWith('/expense-manager/')) return 'expenseManager';
