@@ -315,3 +315,14 @@ Append a dated entry for each substantial task:
 - Source commit: `45092de95b8dac72245c588c63f7cc9947d37a7e`.
 - Verification: source update committed. Current-head CI/build and real browser/device visual/upload QA are pending; do not mark verified until checks complete.
 - Production migration `pages_multi_image_uploads` applied and read-only verified separately: private `page-media` bucket exists with 20 MiB limit and JPEG/PNG/WebP/GIF allow-list; three Page media Storage policies exist; `page_showcase.image_urls` exists. No merge or deployment performed.
+
+
+### Page post publish failure — 2026-12-21
+- User reproduced the issue on the PR preview: photos uploaded successfully, but publishing ended with “Could not create the Page post.”
+- Supabase production logs identify the exact failure: `POST /rest/v1/page_posts` returned HTTP 403 / PostgreSQL SQLSTATE `42501`; PostgreSQL logged `permission denied for table page_posts` and explicitly reported missing INSERT privilege for role `authenticated`.
+- Read-only privilege inspection confirmed `authenticated` had SELECT and DELETE on `public.page_posts`, but no INSERT. The existing `page_posts_member_insert` RLS policy and `private.page_can_publish(uuid)` function remain present. The migration that introduced multi-image Page media granted Showcase column privileges but omitted the corresponding Page post INSERT column grant.
+- Fix committed on this same PR branch: `supabase/migrations/20261221093000_grant_page_posts_insert.sql` grants INSERT only on `page_id, author_id, content, media_urls, visibility` to `authenticated`. The existing RLS publishing check remains the authorization boundary; RLS is not disabled or broadened.
+- Extended `supabase/tests/page_media_multi_image.test.sql` to assert all five INSERT column grants and the continued presence of the RLS policy using `private.page_can_publish`.
+- Fix commits: `23bc685486f1860fa4ddc65905ce4f1c9d6a838f` (migration), `3904891aacb46b401610c1a43d70562ed2b4c14f` (regression assertion).
+- Production database: this new INSERT grant migration has NOT been applied. It requires separate approval before production schema/privilege change. Existing private `page-media` bucket and image storage policies were previously applied and verified.
+- Verification pending: latest-head CI, disposable Supabase regression, and a real preview publish retry. No merge or deployment performed.
