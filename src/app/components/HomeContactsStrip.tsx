@@ -63,7 +63,9 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
       return label(a).localeCompare(label(b));
     });
     const self = contacts.find(person => person.id === profileId);
-    return self ? [self, ...others] : others;
+    const onlineContacts = others.filter(person => presence[person.id]?.online);
+    const offlineContacts = others.filter(person => !presence[person.id]?.online);
+    return [...onlineContacts, ...(self ? [self] : []), ...offlineContacts];
   }, [contacts, presence, profileId]);
 
   const openUpdate = async (person: Contact) => {
@@ -101,7 +103,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
 
   return <section className="ws-home-contacts" aria-label="Your contacts and 24-hour updates">
     <div className="ws-home-contacts-heading">
-      <div><h2>People</h2><p>Friends &amp; 24-hour updates</p></div>
+      <div><h2>Contacts</h2><p>Friends &amp; 24-hour updates</p></div>
       <button type="button" onClick={() => navigate('/friends')}>See all <span aria-hidden="true">↗</span></button>
     </div>
     {loading ? <div className="ws-home-contacts-loading" role="status">Loading contacts…</div> : error ? <p className="ws-home-contacts-error" role="alert">{error}</p> : people.length === 0 ? <div className="ws-home-contacts-empty">Your friends will appear here when you connect.</div> : <div className="ws-home-contacts-track" aria-label="Scrollable contacts">
