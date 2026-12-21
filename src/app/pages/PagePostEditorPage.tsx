@@ -174,7 +174,6 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         <p style={{margin:'6px 0',color:'#64748b',fontSize:12}}>{(existing?.media_urls.length ?? 0)+files.length}/{MAX_PHOTOS} photos · Up to 20 MiB each · Original quality</p>
         {busy && files.length > 0 && <p role="status" aria-live="polite" style={{padding:'10px 12px',borderRadius:10,background:'#eff6ff',color:'#1d4ed8',fontSize:13,fontWeight:700}}>Uploading photo {uploadingPhoto} of {files.length} in original quality. Keep this screen open.</p>}
         {error && <p className="ws-page-post-editor__error" role="alert">{error}</p>}
-        <div className="ws-page-post-editor__footer" aria-hidden="true" />
       </form>}
     </div>
     {page && !loading && <div className="ws-page-post-editor__action-dock"><button type="button" className="ws-page-post-editor__cancel" disabled={busy} onClick={requestClose}>Cancel</button><button type="button" className="ws-page-post-editor__publish" disabled={busy} onClick={()=>{document.querySelector<HTMLFormElement>(".ws-page-post-editor form")?.requestSubmit();}}>{busy ? 'Saving…' : existing ? 'Save Changes' : 'Publish Post'}</button></div>}
