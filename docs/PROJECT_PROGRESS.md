@@ -305,3 +305,13 @@ Append a dated entry for each substantial task:
 - Corrected `.github/workflows/pages-media-regression.yml` to run the current `page_content_visibility.test.sql` plus the new `page_media_multi_image.test.sql`; it no longer runs that stale pre-visibility schema test.
 - Corrected media regression workflow run `50759169360`: **IN PROGRESS** at this update; local Supabase stack startup is still running. Do not claim SQL/RLS test pass until this run completes.
 - No local browser/device screenshot QA performed. No production migration, merge, or deploy.
+
+
+### Pages photo upload progress UI — 2026-12-21
+- Updated `src/app/pages/PageProfilePage.tsx` on the existing PR #293 branch.
+- Replaced plain-text upload status with a shared compact progress surface for Page Create a Post, Showcase item creation, and Showcase photo editing.
+- Progress surface shows the active photo thumbnail, current photo number / total, per-photo file name and size, progress track, animated upload indicator, and screen-open guidance. Includes accessible live status/progress semantics and reduced-motion handling.
+- Upload sequencing, original file bytes, storage paths, retry-preserved selections, 10-photo cap, 20 MiB per-image cap, and database/storage contracts remain unchanged.
+- Source commit: `45092de95b8dac72245c588c63f7cc9947d37a7e`.
+- Verification: source update committed. Current-head CI/build and real browser/device visual/upload QA are pending; do not mark verified until checks complete.
+- Production migration `pages_multi_image_uploads` applied and read-only verified separately: private `page-media` bucket exists with 20 MiB limit and JPEG/PNG/WebP/GIF allow-list; three Page media Storage policies exist; `page_showcase.image_urls` exists. No merge or deployment performed.
