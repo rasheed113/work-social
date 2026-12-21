@@ -290,3 +290,99 @@ Append a dated entry for each substantial task:
 - Current status: design direction documented; full-app implementation has NOT started or been verified by this documentation change. Existing open PRs remain untouched, including Pages upload/editor PR #293 and Social Home PR #292.
 - Tests/build: not run; documentation-only changes. No visual runtime/device verification is claimed.
 - Next exact action: review the documentation PR, merge only after explicit approval, then prepare a source-derived full-app redesign inventory and implementation phases from the latest `main`.
+
+
+---
+
+### Social Home — Soft Colorful Premium 2027 implementation started
+- Date: 2026-12-21.
+- Branch: `feat/home-soft-colorful-premium-2027`, created from verified latest `main` SHA `f9725e285516ecfab7ca286330f8583b2e3a3280`.
+- Scope: Social Home presentation only. The Home heading/intro, existing Pages shortcut, Create a post entry, community-feed heading and existing PostFeed surfaces are being adapted to the approved Social lavender + soft-blue identity.
+- Changed application files:
+  - `src/app/pages/HomePage.tsx`: compact Home hierarchy and semantic class-based layout; existing Pages navigation, shared-Page create-post deep link, notification-target lookup/focus, and public PostFeed mount are retained.
+  - `src/app/pages/home-premium-2027.css`: new scoped Home styles with cloud canvas, lavender/blue composer treatment, gold Pages icon accent, responsive 360px layout, reduced-motion handling and solid/light surfaces.
+  - `src/features/posts/components/PostFeed.tsx`: scoped Home-only overrides for existing feed cards, comment/action surfaces, menus, listboxes and dialogs; existing PostFeed handlers, Supabase queries and interaction state are not intentionally changed.
+- Source-derived scope inspected: `HomePage.tsx`, `PostFeed.tsx`, `Router.tsx`, `App.tsx`, existing global styles, and approved design/coverage documents. Home remains the existing social feed; no Finance dashboard, balances, transaction rows, fabricated posts, sample identities or new product features were added.
+- Preserved: routes/navigation, notification deep-link handling, Create a post route and shared Page parameter, PostFeed loading and existing post/comment/reaction/share/report/delete behavior, auth/RLS/schema/storage and all finance/work logic.
+- Verification: source changes are committed to the working branch. Automated tests and `npm run build` have not been run in this GitHub-only edit session; current-head CI and Cloudflare preview are pending. No runtime screenshots, 360px/390px browser checks or Android device verification are claimed.
+- Manual verification still required: full feed rendering, post menus/reactions/comments/replies, edit/report/tag/delete dialogs, media viewer, empty/error states, 360px/390px widths, short viewport, reduced motion, touch feedback and Android Back.
+- Status: implementation in progress; not merged and not production-deployed.
+- Draft PR: #295 (`https://github.com/rasheed113/work-social/pull/295`), based on latest `main`; current-head CI/build and Cloudflare preview must be checked before device QA.
+- Follow-up correction: the Home-only PostFeed visual overrides were moved inside the existing JSX stylesheet template literal after source inspection; verify the corrected current head in CI before treating the branch as buildable.
+
+
+### Social Home — navigation, post and comment visual pass
+- Date: 2026-12-21.
+- PR #295 follow-up commit: `86fb238` restyles the existing five-item global bottom navigation only while Social Home is active; route definitions, click handlers, unread badges and active-route semantics are unchanged.
+- PR #295 follow-up commit: `6452c3c` extends the existing Home-scoped PostFeed presentation to post headers/identity, privacy chip, reaction/share actions, latest-comment preview, expanded comments surface and comment composer. Existing PostFeed data loading, Supabase queries, comments/replies/reactions and event handlers are unchanged.
+- No new navigation destinations, sample posts, fabricated comments, database/RLS/storage changes or production deployment.
+- Verification: branch is 11 commits ahead and 0 behind `main` at base `f9725e2`. GitHub build workflow is running for commit `86fb238`; a separate build for the latest `6452c3c` commit must be confirmed. Latest Cloudflare preview for these follow-up commits is not yet confirmed. Browser/device visual QA remains outstanding.
+- Status: Draft PR #295 remains open and unmerged.
+
+### Home Create a Post — Soft Colorful Premium 2027 visual pass
+- Date: 2026-12-21.
+- Branch / PR: `feat/home-soft-colorful-premium-2027` / Draft PR #295.
+- File updated: `src/features/posts/components/CreatePostForm.tsx`.
+- Applied the approved Social lavender + soft-blue visual language to the full-screen Create a Post experience: gradient header/brand mark, refined author identity and avatar ring, pastel audience chip, editorial composer surface, attachment tool controls, and violet-to-blue Publish action with compact secondary Discard action.
+- Improved small-screen/short-viewport spacing and scroll clearance around the action row, including safe-area padding and scroll padding while the Android keyboard reduces the visual viewport. No sticky action bar or forced focus auto-scroll was added.
+- Existing post creation API, profile lookup, media/file/location selection, attachment previews/removal, tag prompt/picker, RPC calls, and submit handlers were left unchanged. This is a presentation-only change.
+- Source update commit: `b8336d32513da623f2d8cdb208ce534190c5586b`.
+- Verification: source update committed. No workflow run was returned yet for this commit; current-head CI/build, browser screenshots, 360px/390px checks, keyboard-open Android testing, and upload/tag runtime checks remain pending. Do not mark Create a Post visually verified until those checks pass.
+- No schema, RLS, storage contract, auth, post business logic, production data, merge, or deployment changes.
+
+### Home Create a Post — distinct colorful action controls follow-up
+- User review identified that the first visual pass still left the action controls too white.
+- Updated `src/features/posts/components/CreatePostForm.tsx` in commit `983dd75f13a87ce821762ce6e291ec431a00e931`: Photo / Video now has a lavender fill, File a sky-blue fill, Location a mint fill, Public feed a stronger lavender-blue chip, Discard a pastel lavender-blue surface, and Publish a saturated violet-to-blue gradient.
+- Added visible keyboard focus rings. Existing keyboard viewport layout and all action handlers remain unchanged.
+- Verification: source commit pushed; current-head CI and screenshot/device visual QA pending. No merge or production deployment.
+
+
+### Home quick navigation — Create a Post and Pages premium pass
+- Date: 2026-12-21.
+- Branch / PR: `feat/home-soft-colorful-premium-2027` / Draft PR #295.
+- Updated `src/app/pages/HomePage.tsx` and `src/app/pages/home-premium-2027.css`.
+- Create a post entry now has a stronger lavender-to-blue premium surface, gradient creation icon, compact uppercase context label, clearer copy and a dedicated arrow action surface.
+- Pages navigation now has a distinct warm gold/peach identity, larger flag icon surface, title + Explore communities helper text and a compact launch affordance.
+- Added focus-visible treatment and 360px-specific compact sizing; reduced-motion behavior is retained.
+- Existing `/pages` route, `/create-post` route, shared `sharePage` query propagation and all post/page business logic are unchanged. No new destination or placeholder action.
+- Source commits: b68a85f35b6854d53b9fda2c156b9cb423e0d002 (HomePage markup), 50698e660fd1a31d6ca6e494e3a0da2a65d6f725 (Home shortcut styling).
+- Verification: automated tests/build and current-head CI have not yet been checked for these commits. Browser screenshots, 360px/390px and real Android device QA remain pending. Do not claim visual runtime verification.
+- No database, RLS, storage, auth, finance/work logic, merge or production deployment.
+
+
+### Social Home — post three-dot options menu premium pass
+- Date: 2026-12-21.
+- Branch / PR: `feat/home-soft-colorful-premium-2027` / Draft PR #295.
+- Updated `src/features/posts/components/PostFeed.tsx` in commit `34d2a3731efd4f8f8b6a3f3a42666bae49b594d2`.
+- Restyled the existing post-options three-dot trigger with a 40px lavender/blue elevated control and explicit expanded/haspopup accessibility state. Restyled the existing owner/non-owner action menu as a compact light glass surface with consistent touch rows, hover/focus states and distinct destructive action treatment.
+- Existing menu actions and handlers remain intact: owner tag people, audience/privacy changes, edit and delete; non-owner tag request, hide, report and copy link. No new actions or behavior/API changes.
+- Verification: source committed. Current-head CI/build and manual browser/device interaction checks remain pending; verify menu clipping/placement near viewport edges and 360px/390px widths. No merge or production deployment.
+
+
+### Social Home — contacts strip and 24-hour update preview
+- Date: 2026-12-21.
+- PR #295 branch: `feat/home-soft-colorful-premium-2027`.
+- Added `src/app/components/HomeContactsStrip.tsx` and mounted it between the Home header and Create a post entry in `src/app/pages/HomePage.tsx`.
+- Contacts are loaded from accepted `friends` relationships and real `profiles` rows; the signed-in user’s own update tile is included. No sample contacts or fabricated identities.
+- Contacts strip is horizontally scrollable with compact avatars, names, online indicators and last-seen labels. Online contacts sort before offline contacts. Each tile is clickable: active 24-hour update opens a Home overlay preview; otherwise it navigates to that member’s profile. See all opens Friends.
+- Active updates are queried from the existing `work_social_statuses` table with `expires_at > now()`; image/video previews use short-lived signed URLs from the existing private `work-social-status-media` bucket. Viewing a friend’s update records a row in the existing `work_social_status_views` table. No new schema, storage bucket, RLS policy or backend API was added.
+- Added Home-scoped premium pastel strip and responsive horizontal scrolling / update-preview styling in `src/app/pages/home-premium-2027.css`.
+- Preserved existing Home feed, composer, profile routes, friend relationships, presence RPC, status expiry, and existing update visibility enforced by RLS.
+- Verification: source and docs commits are on PR #295. Current-head CI/build, browser interaction, mobile horizontal-scroll, signed-media preview and Android device QA must still be checked. No production DB change, merge or production deployment.
+
+
+### Home contacts ordering correction
+- User reported offline contacts with long-inactive presence appearing before contacts last seen a few hours ago.
+- Corrected `HomeContactsStrip` ordering: online friends first; then the signed-in user's own tile; then offline friends sorted by `lastSeenAt` descending (most recently active first). Contacts without a visible last-seen timestamp are placed at the end of the offline group. Alphabetical order is only a tie-breaker.
+- Existing `useOnlinePresence` data and visibility rules are reused; no fabricated activity timestamps or backend changes.
+- Source commit: `d6649057beb5eb9dc99083603206ac13413b7377`.
+- Current-head CI and live visual verification pending.
+
+
+### Home contacts strip — colorful premium and typography refinement
+- Date: 2026-12-21.
+- Updated `src/app/pages/home-premium-2027.css` in the existing PR #295 branch.
+- Refined the contacts surface with layered lavender/blue ambient gradients, stronger elevation, a clearer section-heading hierarchy, a refined See all control, brighter multi-color 24-hour update rings, cleaner online indicators, and compact high-contrast name/last-seen typography.
+- Preserved the horizontal scroll, avatar/profile/update click behavior, online/offline ordering, status preview, presence data, and all existing handlers. No sample contacts, fake statuses, database/RLS/storage changes or new routes.
+- Responsive sizing remains compact at 360px; reduced-motion handling retained.
+- Verification: source styling committed. Current-head CI/build and browser/Android visual QA still need confirmation; no screenshot or device verification is claimed. PR #295 remains a draft and is not merged/deployed.
