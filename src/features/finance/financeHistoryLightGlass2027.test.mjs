@@ -29,6 +29,7 @@ for (const selector of ['.worker-finance-page', '.salary-finance-page', '.contra
   assert.ok(css.includes(selector), `Shared Finance stylesheet must scope ${selector}`);
 }
 assert.ok(css.includes('max-height: min(88dvh, 760px)'), 'Finance history dialogs must fit within the visible viewport');
+assert.ok(css.includes('.contractor-finance-page [role="dialog"] > section'), 'Contractor Finance modal content must scroll without clipping the full-screen backdrop');
 assert.ok(css.includes('overscroll-behavior: contain'), 'Nested history dialogs must contain their own scrolling');
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'Finance dialogs must respect bottom safe areas');
 assert.ok(css.includes('prefers-reduced-motion: reduce'), 'Finance surfaces must respect reduced-motion preferences');
