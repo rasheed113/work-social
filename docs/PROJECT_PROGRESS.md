@@ -276,3 +276,21 @@ Append a dated entry for each substantial task:
 - Existing profile APIs, Supabase queries/RPCs, avatar storage bucket, crop/upload flow, privacy settings persistence, follow/friend/chat/block actions and PostFeed integration were not intentionally changed.
 - Verification: source changes committed only. Current-head build/CI, browser rendering, 360px/390px layout, keyboard-open editing, avatar picker/crop/upload, privacy save, public-profile actions and Android Back remain pending. Profile is NOT marked Verified.
 - No auth, schema, RLS, migration, production data, merge or deployment changes.
+
+
+---
+
+## Social Home warm glass visual pass — 2026-12-21
+
+- **Task:** Apply the user's latest warm amber / sand-gold / slate / muted-teal Payrix-inspired visual language to the EXISTING Social Home only. The reference is a visual-language guide; no finance dashboard or transaction content is added to Home.
+- **Base:** `main` at `4bc68dbfedd5cd314fcd3ae7a37f26fb0738f81f` (confirmed from the base SHA of open PR #291 at task start).
+- **Branch:** `feat/social-home-warm-glass-2027`.
+- **Implementation commit:** `96e38cd386df459d3eebaee45d9d9cd16bc3dd61`.
+- **Changed application file:** `src/app/pages/HomePage.tsx`.
+- **Scope:** Existing Home heading, Pages shortcut, Create a post entry surface, feed section heading, and scoped styling for existing PostFeed cards, action surfaces, menus, listboxes and dialogs. The existing `PostFeed` component and all its event handlers/data flows remain in place.
+- **Preservation intent:** No route, Supabase query, auth, RLS, schema, RPC, storage, permission, post/reaction/comment/share/report/delete behavior, or finance workflow change is intended. This is a scoped presentation change.
+- **Visual direction used:** warm amber/sand-gold highlights, soft slate text, muted teal focus accents, warm translucent surfaces, restrained blur, compact hierarchy and soft depth. No finance dashboard, balances, dates strip, or ledger rows were added to Social Home.
+- **Automated tests:** Not run in this GitHub-only edit session; no test/build result is claimed.
+- **Runtime / visual verification:** Not run. 360px / 390px screenshots, full feed, nested menu/dialog states, and Android device/keyboard behavior remain pending.
+- **Status:** Implementation proposed in a Draft PR; not merged and not deployed.
+- **Next action:** Run the repository test/build commands and inspect full-page screenshots at 360px and 390px, including post menu, reactions, comments, report/tag dialogs, and media viewer. Fix any visual regressions before requesting review.
