@@ -5,6 +5,8 @@ const panel = readFileSync(new URL('../../features/profile/components/ProfilePan
 const page = readFileSync(new URL('./ProfilePage.tsx', import.meta.url), 'utf8');
 const avatar = readFileSync(new URL('../../features/profile/components/AvatarUploader.tsx', import.meta.url), 'utf8');
 const profileApi = readFileSync(new URL('../../features/profile/api/updateProfile.ts', import.meta.url), 'utf8');
+const router = readFileSync(new URL('../Router.tsx', import.meta.url), 'utf8');
+const terms = readFileSync(new URL('./TermsAndConditionsPage.tsx', import.meta.url), 'utf8');
 
 // Profile presentation contract.
 assert.match(panel, /profile-cover/, 'Profile must include its new cover treatment');
@@ -74,6 +76,19 @@ assert.match(panel, /block_user/, 'Block action must retain its RPC');
 assert.match(panel, /unblock_user/, 'Unblock action must retain its RPC');
 assert.match(page, /<ProfilePanel profileId=\{profileId\} viewerId=\{viewerId\} \/>/, 'Profile page must keep its shared owner/public profile panel');
 assert.match(page, /signOut\(\)/, 'Owner sign-out must remain available');
+const signOutIndex = page.indexOf('className="account-signout-button"');
+const termsIndex = page.indexOf('className="account-terms-button"');
+assert.ok(signOutIndex >= 0 && termsIndex > signOutIndex, 'Terms & Conditions must appear directly below Sign out in the Account section');
+assert.match(page, /navigate\('\/terms-and-conditions'\)/, 'The Account Terms & Conditions action must navigate to the real legal page');
+assert.match(page, /flex-direction: column/, 'Account actions must be arranged vertically so Terms appears below Sign out');
+assert.match(router, /pathname === '\/terms-and-conditions'\) return 'terms'/, 'The router must resolve the Terms & Conditions deep link');
+assert.match(router, /target\.pathname === '\/terms-and-conditions'/, 'The Terms & Conditions route must be eligible for last-visited route restoration');
+assert.match(router, /terms:<TermsAndConditionsPage\/>/, 'The router must render the actual Terms & Conditions page');
+assert.match(terms, /Terms &amp; Conditions/, 'The legal page must have a visible Terms & Conditions heading');
+assert.match(terms, /Your account/, 'The legal page must explain account responsibilities');
+assert.match(terms, /Your content and interactions/, 'The legal page must explain user content responsibilities');
+assert.match(terms, /Work, team and financial records/, 'The legal page must explain the scope of work and financial record tools');
+assert.match(terms, /goBack\('\/profile'\)/, 'The legal page must provide a working return-to-profile action');
 assert.match(avatar, /const BUCKET = 'avatars'/, 'Avatar uploads must keep the existing storage bucket');
 assert.match(avatar, /storage\.from\(BUCKET\)/, 'Avatar uploads must use the configured storage bucket');
 assert.match(avatar, /MAX_FILE_SIZE = 10 \* 1024 \* 1024/, 'Avatar upload must retain its 10 MB limit');
