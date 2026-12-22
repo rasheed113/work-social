@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [inbox, chat, updates, calls, pkg, reactionMigration, router] = await Promise.all([
+const [inbox, chat, updates, calls, pkg, reactionMigration, router, homeContacts, statusInteractionMigration, statusInteractionTest] = await Promise.all([
   read('./InboxPage.tsx'),
   read('./ChatExperiencePage.tsx'),
   read('./WorkSocialUpdatesPage.tsx'),
@@ -10,6 +10,9 @@ const [inbox, chat, updates, calls, pkg, reactionMigration, router] = await Prom
   read('../../../package.json'),
   read('../../../supabase/migrations/20261215124000_allow_full_emoji_message_reactions.sql'),
   read('../Router.tsx'),
+  read('../components/HomeContactsStrip.tsx'),
+  read('../../../supabase/migrations/20261222090000_work_social_status_reactions_and_inbox_replies.sql'),
+  read('../../../supabase/tests/work_social_status_interactions.test.sql'),
 ]);
 
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
@@ -110,3 +113,18 @@ assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions mus
 assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\\(\\)\\}/, 'Picker mouse-down callbacks must remain reachable');
 
 assert.match(router, /route==='inbox'\?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick=\{\(\)=>navigate\('\/'\)\}>← Home<\/button>/, 'Inbox must expose a visible Home exit navigation instead of trapping users on the chat route');
+
+assert.match(homeContacts, /const viewerQueue = useMemo/, 'Home avatar viewer must build one cross-contact update queue');
+assert.match(homeContacts, /aUnseen = aStatuses\.some\(status => !viewedStatusIds\.has\(status\.id\)\) \? 0 : 1/, 'Contacts with unseen updates must sort before contacts whose updates were viewed');
+assert.match(homeContacts, /const first = updates\.find\(status => !viewedStatusIds\.has\(status\.id\)\) \?\? updates\[0\]/, 'Opening a contact must start at its first unseen update');
+assert.match(homeContacts, /setActiveSequence\(sequence\)/, 'Home viewer must retain a stable queue while seen state changes');
+assert.match(homeContacts, /rpc\('react_to_work_social_status'/, 'Status reactions must persist through the database RPC');
+assert.match(homeContacts, /rpc\('reply_to_work_social_status'/, 'Status replies must persist through the Inbox reply RPC');
+assert.match(homeContacts, /work_social_status_views/,'Home viewer must use persisted view records');
+assert.match(homeContacts, /activeViewers\.length/, 'Status owner must see the real view count');
+assert.match(statusInteractionMigration, /create table if not exists public\.work_social_status_reactions/i, 'Status reactions need durable database storage');
+assert.match(statusInteractionMigration, /create table if not exists public\.work_social_status_replies/i, 'Status replies need a durable link to Inbox messages');
+assert.match(statusInteractionMigration, /public\.create_direct_conversation\(v_owner\)/, 'Status interactions must open the existing direct Inbox conversation');
+assert.match(statusInteractionMigration, /insert into public\.messages/, 'Status reactions and replies must be delivered as real Inbox messages');
+assert.match(statusInteractionMigration, /private\.can_view_work_social_status\(v_owner\)/, 'Status interaction RPCs must enforce the existing status audience rules');
+assert.match(statusInteractionTest, /Clients must write status interactions only through validated RPCs/, 'Status interaction regression SQL must protect direct table writes');
