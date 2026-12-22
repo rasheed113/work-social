@@ -577,3 +577,10 @@ Append a dated entry for each substantial task:
 - Updated `src/app/Router.tsx`: a one-time session marker plus manual browser scroll restoration resets the viewport to the top after that reload. Normal navigation to a different route and other footer tabs are unchanged.
 - No data/API, auth, RLS, database, listing, notification or feed business logic changed.
 - Verification: GitHub source writes and post-write source fetch are required; build/tests and browser/Android runtime checks are not yet run. No merge or deployment.
+
+
+### Global footer bottom-edge alignment — 2026-12-22
+- User reported a small visible gap below the Global Footer and requested it sit flush with the bottom edge of the screen.
+- Adjusted only the fixed Global Footer anchor in `src/app/Router.tsx` from `bottom: 0px` to `bottom: -2px` to cover the thin viewport/border seam. Existing safe-area bottom padding remains in place so footer controls retain device inset clearance.
+- No footer navigation routes, dimensions, item layout, or page behavior changed.
+- Source write/fetch verification required; no runtime device screenshot or Android QA claimed. No merge or deployment.
