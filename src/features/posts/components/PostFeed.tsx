@@ -119,7 +119,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     const { data: commentReactionRows, error: commentReactionError } = await supabase.from('comment_reactions').select('comment_id, profile_id, reaction').in('comment_id', commentIds);
     if (commentReactionError) return setError(commentReactionError.message);
     const commentCounts: Record<string, Record<string, number>> = {};
-    const commentMine: Record<string, ReactionName | null> = {};
+    const commentMine: Record<string, CommentReactionName | null> = {};
     (commentReactionRows ?? []).forEach((row: any) => {
       commentCounts[row.comment_id] ??= {};
       commentCounts[row.comment_id][row.reaction] = (commentCounts[row.comment_id][row.reaction] ?? 0) + 1;
