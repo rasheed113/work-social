@@ -345,7 +345,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       <div className="ws-pages-hero-copy"><span className="ws-pages-eyebrow">WORK SOCIAL · COMMUNITY</span><h1 className="ws-pages-title">Pages</h1><p className="ws-pages-sub">Showcase your work and business to everyone</p></div>
     </header>
     <button className="ws-pages-create" type="button" onClick={() => { setShowCreate(true); setCategoryOpen(false); setError(''); }}>
-      {showCreate ? 'Close Form' : <><PlusIcon />Create a Page</>}
+      {<><PlusIcon />Create a Page</>}
     </button>
     {success && <p className="ws-pages-notice" role="status">{success}</p>}
     <dialog
