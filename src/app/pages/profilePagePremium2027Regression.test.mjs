@@ -49,6 +49,7 @@ assert.match(panel, /setSocialCounts\(current=>current\?\{\.\.\.current,follower
 assert.doesNotMatch(panel, /window\.confirm/, 'Profile actions must not use a blocking native confirmation dialog');
 assert.match(panel, /role="alertdialog" aria-modal="true" aria-labelledby="profile-block-title"/, 'Blocking another profile must use the accessible in-app confirmation dialog');
 assert.match(panel, /profile-confirm-actions/, 'Block confirmation must provide explicit in-app Cancel and Block actions');
+assert.match(panel, /event\.key==='Escape'/, 'Block confirmation must close on Escape when no block request is running');
 assert.match(panel, /supabase\.from\('friends'\)/, 'Friendship state must remain connected');
 assert.match(panel, /supabase\.from\('friend_requests'\)/, 'Friend requests must remain connected');
 assert.match(panel, /create_direct_conversation/, 'Profile chat must retain its real conversation RPC');
