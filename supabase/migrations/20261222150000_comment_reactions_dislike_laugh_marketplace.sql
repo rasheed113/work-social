@@ -1,5 +1,9 @@
 -- Align Home comment/reply reactions with the six-reaction product set
 -- and add isolated reaction storage for Marketplace comments and replies.
+update public.comment_reactions
+set reaction = case reaction when 'haha' then 'laugh' when 'wow' then 'like' else reaction end
+where reaction in ('haha', 'wow');
+
 alter table public.comment_reactions
   drop constraint if exists comment_reactions_reaction_check;
 alter table public.comment_reactions
