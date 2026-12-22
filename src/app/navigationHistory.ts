@@ -166,8 +166,11 @@ export function consumeOverlayBack(): boolean {
       count += 1;
     }
     if (count > 0) {
-      suppressNextPop = true;
+      // This popstate landed on a stale overlay entry left behind when its
+      // owning route unmounted. Skip that entry, then let the next popstate
+      // synchronize the actual underlying route.
       window.history.go(-count);
+      return true;
     }
     return false;
   }
