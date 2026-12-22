@@ -536,3 +536,6 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-update-viewer-card:fullscreen .ws-home-update-stage{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important}
 .ws-home-update-viewer-card:fullscreen .ws-home-update-video,.ws-home-update-viewer-card:fullscreen .ws-home-update-media{width:100vw!important;height:100vh!important;height:100dvh!important;object-fit:contain!important}
 @media(max-width:480px){.ws-home-video-controls{gap:6px;padding-left:9px;padding-right:9px}.ws-home-video-controls button{width:32px;height:32px;flex-basis:32px}.ws-home-video-controls span{font-size:9px}}
+
+.ws-home-status-interactions.is-video{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media(max-width:480px){.ws-home-status-interactions.is-video{bottom:calc(145px + env(safe-area-inset-bottom))}}
