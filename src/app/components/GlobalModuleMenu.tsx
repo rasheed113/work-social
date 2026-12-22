@@ -80,6 +80,11 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
 
   const closeAll = () => { setOpen(false); setAccountOpen(false); };
   const openAccountSwitcher = () => { setOpen(false); setAccountOpen(true); setAccounts(getRegisteredAccounts()); };
+  useEffect(() => {
+    const openFromProfile = () => openAccountSwitcher();
+    window.addEventListener('work-social:open-account-switcher', openFromProfile);
+    return () => window.removeEventListener('work-social:open-account-switcher', openFromProfile);
+  }, []);
 
   const selectAccount = async (account: RegisteredAccount) => {
     if (switching) return;
