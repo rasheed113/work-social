@@ -323,10 +323,10 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       }
       @media(prefers-reduced-motion:reduce){.ws-pages-card,.ws-pages-create,.ws-pages-back{transition:none!important}}
       /* Dedicated Create Page modal: soft-colorful, keyboard-aware and mobile-safe. */
-      .ws-pages-create-dialog{position:fixed;inset-block-start:var(--ws-pages-viewport-top,0px);inset-inline:0;width:min(560px,calc(100vw - 24px));max-width:560px;max-height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);margin:0 auto;padding:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #E6DFF7;border-radius:24px;background:linear-gradient(145deg,#FFFFFF 0%,#FBF9FF 62%,#F4F8FF 100%);color:#24243D;box-shadow:0 24px 70px rgba(38,34,82,.25)}
+      .ws-pages-create-dialog{position:fixed;inset-block-start:calc(var(--ws-pages-viewport-top,0px) + 8px);inset-inline:0;width:min(560px,calc(100vw - 24px));height:min(760px,calc(var(--ws-pages-viewport-height,100dvh) - 16px));max-width:560px;max-height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);margin:0 auto;padding:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #E6DFF7;border-radius:24px;background:linear-gradient(145deg,#FFFFFF 0%,#FBF9FF 62%,#F4F8FF 100%);color:#24243D;box-shadow:0 24px 70px rgba(38,34,82,.25)}
       .ws-pages-create-dialog:not([open]){display:none}
       .ws-pages-create-dialog::backdrop{background:rgba(31,31,57,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-      .ws-pages-create-form{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;width:100%;max-height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);overflow:hidden;background:transparent}
+      .ws-pages-create-form{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;width:100%;max-height:100%;overflow:hidden;background:transparent}
       .ws-pages-modal-head{position:relative;display:flex;align-items:center;gap:13px;padding:19px 20px 15px;border-bottom:1px solid #EEEAF7;background:linear-gradient(115deg,#F5F0FF 0%,#F0F5FF 56%,#EEFAF8 100%)}
       .ws-pages-modal-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid #E2D9FA;border-radius:16px;background:linear-gradient(145deg,#FFFFFF,#EDE7FF);color:#6657C9;box-shadow:0 5px 13px rgba(103,83,174,.1)}
       .ws-pages-modal-icon svg{width:23px;height:23px}
@@ -348,8 +348,8 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       .ws-pages-modal-footer .ws-pages-save{background:linear-gradient(105deg,#7565DF 0%,#527FE8 58%,#4B9DDF 100%);box-shadow:0 6px 14px rgba(91,105,211,.2)}
       .ws-pages-modal-error{padding:10px 12px;border:1px solid #F4CFD6;border-radius:12px;background:#FFF3F5;color:#B4233B;font-size:12px;line-height:1.45;font-weight:700}
       @media(max-width:520px){
-        .ws-pages-create-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:21px}
-        .ws-pages-create-form{max-height:calc(100dvh - 16px)}
+         .ws-pages-create-dialog{width:calc(100vw - 16px);height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);max-height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);border-radius:21px}
+         .ws-pages-create-form{height:100%;max-height:100%}
         .ws-pages-modal-head{padding:15px 14px 13px;gap:10px}
         .ws-pages-modal-icon{width:43px;height:43px;flex-basis:43px;border-radius:14px}
         .ws-pages-create-dialog .ws-pages-form-title{font-size:19px}
@@ -359,8 +359,8 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
         .ws-pages-modal-footer{gap:8px;padding:11px 14px max(12px,env(safe-area-inset-bottom))}
       }
       @media(max-height:560px){
-        .ws-pages-create-dialog{max-height:calc(100dvh - 10px)}
-        .ws-pages-create-form{max-height:calc(100dvh - 10px)}
+         .ws-pages-create-dialog{height:calc(var(--ws-pages-viewport-height,100dvh) - 10px);max-height:calc(var(--ws-pages-viewport-height,100dvh) - 10px)}
+         .ws-pages-create-form{height:100%;max-height:100%}
         .ws-pages-modal-head{padding-top:10px;padding-bottom:9px}
         .ws-pages-modal-icon{width:38px;height:38px;flex-basis:38px}
         .ws-pages-modal-body{gap:10px;padding-top:10px;padding-bottom:9px}
