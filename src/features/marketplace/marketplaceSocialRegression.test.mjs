@@ -19,5 +19,7 @@ assert.match(migration, /enable row level security/i, 'Marketplace interaction t
 assert.match(migration, /marketplace_listing_comments_insert_own/, 'comment creation must be owner-authenticated');
 assert.match(migration, /marketplace_listing_reactions_insert_own/, 'reaction creation must be owner-authenticated');
 assert.match(api, /hidden_marketplace_listings/, 'hidden listings must be filtered from the browse feed');
+assert.match(api, /profiles!marketplace_listings_profile_id_fkey\(/, 'listing profile embeds must name the exact foreign-key relationship');
+assert.match(social, /profiles!marketplace_listing_comments_profile_id_fkey\(/, 'comment profile embeds must name the exact foreign-key relationship');
 
 console.log('Marketplace social interaction regression checks passed.');
