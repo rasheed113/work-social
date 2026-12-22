@@ -100,6 +100,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const [responseListing, setResponseListing] = useState<MarketplaceListing | null>(null);
   const [responseMessage, setResponseMessage] = useState('');
   const [saleListing, setSaleListing] = useState<MarketplaceListing | null>(null);
+  const [confirmDeleteListing, setConfirmDeleteListing] = useState<MarketplaceListing | null>(null);
   const [saleSource, setSaleSource] = useState<SaleSource>('work_social');
   const [kind, setKind] = useState<MarketplaceKind>('sale');
   const [newCategory, setNewCategory] = useState<MarketplaceCategory>('machinery');
@@ -142,12 +143,11 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   }
 
   async function removeListing(listing: MarketplaceListing) {
-    if (!window.confirm('Delete this Marketplace listing permanently? This cannot be undone.')) return;
     setSaving(true); setError('');
     const result = await deleteMarketplaceListing(listing.id, profileId);
     setSaving(false);
     if (result.error) { setError(result.error.message); return; }
-    setSaleListing(null); setNotice('Listing and its photos have been deleted.'); await load();
+    setConfirmDeleteListing(null); setSaleListing(null); setNotice('Listing and its photos have been deleted.'); await load();
   }
 
   async function submitListing() {
@@ -282,6 +282,72 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       .ws-marketplace-dialog button:disabled{filter:saturate(.65)}
       @media(prefers-reduced-motion:reduce){.ws-marketplace .ws-marketplace-card,.ws-marketplace .ws-marketplace-card button,.ws-marketplace-dialog button{transition:none!important}}
 
+
+      /* Soft Colorful Premium 2027 — aligned with the approved Social Home visual language. */
+      .ws-marketplace{padding:12px 12px calc(108px + env(safe-area-inset-bottom))!important;background:radial-gradient(ellipse at 0% 0%,rgba(221,214,254,.58),transparent 28rem),radial-gradient(ellipse at 100% 8%,rgba(186,230,253,.62),transparent 25rem),linear-gradient(180deg,#F7F5FF 0%,#F8FAFC 46%,#F8FAFC 100%);border-radius:0;color:#211B4B!important}
+      .ws-marketplace-header{isolation:isolate!important;min-height:142px!important;padding:18px 16px 16px!important;border:1px solid rgba(255,255,255,.72)!important;border-radius:25px!important;background:linear-gradient(118deg,#6D5AE6 0%,#8B70E8 48%,#5796E8 100%)!important;box-shadow:0 15px 32px rgba(91,75,190,.20),inset 0 1px 0 rgba(255,255,255,.42)!important}
+      .ws-marketplace-header:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:62px;top:-116px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+      .ws-marketplace-header:after{width:145px!important;height:145px!important;right:-40px!important;top:auto!important;bottom:-88px!important;background:rgba(186,230,253,.28)!important;box-shadow:-82px -22px 0 -45px rgba(255,255,255,.24)}
+      .ws-marketplace-header>div{position:relative;z-index:1}
+      .ws-marketplace-header>div>div:first-child{color:#F5F3FF!important;font-size:9px!important;letter-spacing:.13em!important}
+      .ws-marketplace-header h1{color:#fff!important;font-size:clamp(29px,6vw,36px)!important;line-height:1.04!important;letter-spacing:-.05em!important;text-shadow:0 2px 10px rgba(43,34,112,.12)}
+      .ws-marketplace-header p{color:rgba(255,255,255,.9)!important;font-size:12px!important;line-height:1.4!important}
+      .ws-marketplace-header>button{min-height:48px!important;padding:7px 12px!important;border:1px solid rgba(255,255,255,.62)!important;border-radius:16px!important;background:linear-gradient(138deg,#FFF9E8 0%,#FFECC2 52%,#FBE2D5 100%)!important;color:#765019!important;box-shadow:0 10px 20px rgba(40,31,104,.16),inset 0 1px 0 #fff!important;font-weight:850!important}
+      .ws-marketplace-tabs{width:100%!important;gap:5px!important;margin:0 0 13px!important;padding:5px!important;border:1px solid rgba(196,181,253,.55)!important;border-radius:17px!important;background:linear-gradient(112deg,rgba(255,255,255,.96),rgba(246,242,255,.96) 52%,rgba(239,247,255,.96))!important;box-shadow:0 8px 20px rgba(75,58,145,.09),inset 0 1px 0 #fff!important}
+      .ws-marketplace-tabs button{min-height:42px!important;padding:0 9px!important;border:1px solid transparent!important;border-radius:12px!important;color:#6B6685!important;font-size:11px!important;font-weight:850!important}
+      .ws-marketplace-tabs button[aria-pressed=true]{border-color:rgba(255,255,255,.55)!important;color:#fff!important;background:linear-gradient(135deg,#725CE7 0%,#8D70E8 52%,#659CEB 100%)!important;box-shadow:0 6px 14px rgba(104,83,198,.22),inset 0 1px 0 rgba(255,255,255,.24)!important}
+      .ws-marketplace-search-panel{padding:12px!important;border:1px solid #DED7FB!important;border-radius:20px!important;background:linear-gradient(108deg,#FFFFFF 0%,#F2EDFF 48%,#E8F4FF 100%)!important;box-shadow:0 12px 27px rgba(105,83,194,.10),0 3px 8px rgba(15,23,42,.025),inset 0 1px 0 #fff!important}
+      .ws-marketplace-search-panel input{min-height:46px!important;border:1px solid #E2DDF8!important;border-radius:14px!important;background:rgba(255,255,255,.94)!important;color:#211B4B!important;box-shadow:0 3px 10px rgba(91,75,190,.045)!important}
+      .ws-marketplace-cats{gap:7px!important;padding:3px 0 7px!important;scrollbar-width:none!important}
+      .ws-marketplace-cat{min-height:38px!important;padding:0 12px!important;border:1px solid rgba(196,181,253,.55)!important;border-radius:13px!important;background:rgba(255,255,255,.86)!important;color:#625A83!important;box-shadow:0 3px 9px rgba(91,75,190,.045)!important;font-size:11px!important;font-weight:800!important}
+      .ws-marketplace-cat[aria-pressed=true]{border-color:#A99AEF!important;background:linear-gradient(120deg,#EDE9FE,#E8F4FF)!important;color:#5140A2!important;box-shadow:0 4px 12px rgba(105,83,194,.12)!important}
+      .ws-marketplace-grid{gap:13px!important}
+      .ws-marketplace-card{border:1px solid rgba(196,181,253,.45)!important;border-radius:20px!important;background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(246,244,255,.94) 62%,rgba(239,248,255,.92))!important;box-shadow:0 10px 24px rgba(91,75,145,.075),inset 0 1px 0 #fff!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+      .ws-marketplace-card>div:first-child{padding:11px 12px 0!important}
+      .ws-marketplace-card>div:last-child{padding:12px!important}
+      .ws-marketplace-card h2{color:#282052!important;font-size:15px!important;letter-spacing:-.025em!important}
+      .ws-marketplace-card p{color:#66708A!important}
+      .ws-marketplace-image{height:184px!important;background:linear-gradient(135deg,#F0EBFF,#EAF4FF)!important}
+      .ws-marketplace-gallery-open{background:linear-gradient(135deg,#F0EBFF,#EAF4FF)!important}
+      .ws-marketplace-gallery-arrow{width:36px!important;height:40px!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:13px!important;background:rgba(62,53,117,.62)!important;backdrop-filter:blur(10px)}
+      .ws-marketplace-gallery-count{border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important;background:rgba(62,53,117,.62)!important;backdrop-filter:blur(10px)}
+      .ws-marketplace-thumbnails{padding:8px 12px 11px!important;background:linear-gradient(135deg,#F6F2FF,#EEF7FF)!important}
+      .ws-marketplace-thumbnails button{border:2px solid rgba(196,181,253,.55)!important;border-radius:11px!important}
+      .ws-marketplace-thumbnails button.is-active{border-color:#8068E9!important;box-shadow:0 0 0 2px rgba(128,104,233,.15)!important}
+      .ws-marketplace-placeholder{background:linear-gradient(135deg,#F0EBFF,#EAF4FF)!important;color:#8068E9!important}
+      .ws-marketplace-dropdown-menu{border:1px solid rgba(196,181,253,.7)!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#F5F2FF)!important;box-shadow:0 16px 34px rgba(91,75,145,.16)!important}
+      .ws-marketplace-dropdown-menu button[aria-selected=true],.ws-marketplace-dropdown-menu button:hover{background:#EEEAFE!important;color:#5140A2!important}
+      .ws-marketplace-modal{background:rgba(43,35,83,.34)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+      .ws-marketplace-dialog{border:1px solid rgba(196,181,253,.62)!important;border-radius:22px!important;background:linear-gradient(150deg,rgba(255,255,255,.99),rgba(246,244,255,.98) 62%,rgba(239,248,255,.97))!important;box-shadow:0 24px 64px rgba(43,35,83,.22),inset 0 1px 0 #fff!important}
+      .ws-marketplace-dialog--composer{max-height:calc(100dvh - 20px)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{background:linear-gradient(110deg,#FFFFFF,#F2EDFF 55%,#EAF4FF)!important;border-bottom-color:#E6E0FA!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header h2,.ws-marketplace-dialog h2{color:#282052!important;letter-spacing:-.035em!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding-bottom:24px!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{position:static!important;bottom:auto!important;background:rgba(255,255,255,.96)!important;box-shadow:none!important;border-top-color:#E6E0FA!important}
+      .ws-marketplace-dialog input:not([type=file]),.ws-marketplace-dialog textarea,.ws-marketplace-dialog select,.ws-marketplace-dropdown>button{border:1px solid rgba(180,168,229,.48)!important;border-radius:12px!important;background:rgba(255,255,255,.96)!important;color:#211B4B!important}
+      .ws-marketplace-dialog input:focus,.ws-marketplace-dialog textarea:focus,.ws-marketplace-dropdown>button:focus{outline:3px solid rgba(128,104,233,.13)!important;border-color:#A99AEF!important}
+      .ws-marketplace-dialog button:active,.ws-marketplace-card button:active{transform:scale(.98)}
+      .ws-marketplace button:focus-visible,.ws-marketplace input:focus-visible,.ws-marketplace select:focus-visible,.ws-marketplace textarea:focus-visible{outline:2px solid #725CE7!important;outline-offset:3px}
+      .ws-marketplace button:disabled{cursor:not-allowed!important;opacity:.58}
+      @media(max-width:560px){
+        .ws-marketplace{padding:10px 11px calc(104px + env(safe-area-inset-bottom))!important}
+        .ws-marketplace-header{min-height:130px!important;gap:8px!important;margin-bottom:12px!important;padding:15px 12px 13px!important;border-radius:21px!important}
+        .ws-marketplace-header h1{font-size:29px!important}
+        .ws-marketplace-header p{max-width:190px!important;font-size:11px!important}
+        .ws-marketplace-header>button{min-height:44px!important;width:auto!important;padding:0 10px!important;font-size:11px!important}
+        .ws-marketplace-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+        .ws-marketplace-tabs button{padding:0 5px!important;font-size:10px!important}
+        .ws-marketplace-search-panel{padding:10px!important}
+        .ws-marketplace-grid{grid-template-columns:1fr!important;gap:12px!important}
+        .ws-marketplace-image{height:220px!important}
+        .ws-marketplace-dialog--composer{width:100%!important;max-height:calc(100dvh - 16px)!important;border-radius:19px!important}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding:15px 15px 12px!important}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding:13px 15px 22px!important}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{padding:12px 15px calc(14px + env(safe-area-inset-bottom))!important}
+      }
+      @media(max-width:380px){.ws-marketplace-header{gap:7px!important;padding:14px 11px 12px!important}.ws-marketplace-header p{max-width:160px!important}.ws-marketplace-header>button{font-size:10px!important;padding-inline:8px!important}.ws-marketplace-tabs button{font-size:9.5px!important}}
+      @media(prefers-reduced-motion:reduce){.ws-marketplace-card,.ws-marketplace-card button,.ws-marketplace button{transition:none!important;animation:none!important}}
+
     `}</style>
     <header className="ws-marketplace-header" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '17px 18px', marginBottom: 13 }}>
       <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>Marketplace</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>Jobs, machinery, products, rentals and business opportunities.</p></div>
@@ -362,14 +428,15 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     {responseListing && <div className="ws-marketplace-modal"><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-response-title"><h2 id="ws-marketplace-response-title" style={{ margin: '0 0 5px', fontSize: 18 }}>{responseListing.kind === 'job' ? 'Apply for this job' : 'Contact listing owner'}</h2><p style={{ margin: '0 0 12px', color: '#6B7280', fontSize: 12 }}>{responseListing.title}</p><textarea style={{ ...control, minHeight: 110 }} value={responseMessage} onChange={(event) => setResponseMessage(event.target.value)} placeholder={responseListing.kind === 'job' ? 'Introduce yourself and share relevant experience…' : 'Write your question or offer…'}/><div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}><button type="button" style={secondary} onClick={() => setResponseListing(null)}>Cancel</button><button type="button" style={primary} disabled={saving || responseMessage.trim().length < 2} onClick={() => void submitResponse()}>{saving ? 'Sending…' : 'Send'}</button></div></section></div>}
     {saleListing && <div className="ws-marketplace-modal"><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-manage-title"><h2 id="ws-marketplace-manage-title" style={{ margin: '0 0 5px', fontSize: 18 }}>Manage listing</h2><p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 12 }}>{saleListing.title}</p><div style={{ display: 'grid', gap: 9 }}>
       <button type="button" style={{ ...secondary, borderColor: '#BFDBFE', color: '#1D4ED8' }} disabled={saving} onClick={() => openEditListing(saleListing)}>✎ Edit listing</button>
-      <button type="button" style={{ ...secondary, borderColor: '#FECACA', color: '#B91C1C' }} disabled={saving} onClick={() => void removeListing(saleListing)}>Delete listing</button>
+      <button type="button" style={{ ...secondary, borderColor: '#FECACA', color: '#B91C1C' }} disabled={saving} onClick={() => setConfirmDeleteListing(saleListing)}>Delete listing</button>
       {saleListing.status !== 'available' && <button type="button" style={{ ...secondary, borderColor: '#A7F3D0', color: '#047857' }} disabled={saving} onClick={() => void changeStatus(saleListing, 'available')}>✓ Available — confirm still available</button>}
       {(saleListing.status === 'available' || saleListing.status === 'availability_unconfirmed') && saleListing.kind === 'sale' && <button type="button" style={{ ...secondary, borderColor: '#FECACA', color: '#B91C1C' }} onClick={() => setSaleListing({ ...saleListing, status: 'sold' })}>Mark as Sold</button>}
-      {saleListing.status === 'sold' && <><p style={{ margin: 0, color: '#374151', fontSize: 12, fontWeight: 800 }}>Where was it sold?</p><select style={control} value={saleSource} onChange={(event) => setSaleSource(event.target.value as SaleSource)}><option value="work_social">Work Social</option><option value="local_offline">Local / Offline</option><option value="other_platform">Other platform</option></select><button type="button" style={primary} disabled={saving} onClick={() => void changeStatus(saleListing, 'sold', saleSource)}>Confirm Sold</button></>}
+      {saleListing.status === 'sold' && <><p style={{ margin: 0, color: '#374151', fontSize: 12, fontWeight: 800 }}>Where was it sold?</p><MarketplaceDropdown label="Sale source" value={saleSource} onChange={(value) => setSaleSource(value as SaleSource)} options={[{ value: 'work_social', label: 'Work Social' }, { value: 'local_offline', label: 'Local / Offline' }, { value: 'other_platform', label: 'Other platform' }]}/><button type="button" style={primary} disabled={saving} onClick={() => void changeStatus(saleListing, 'sold', saleSource)}>Confirm Sold</button></>}
       {saleListing.kind === 'rental' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'rented_out')}>Mark Rented Out</button>}
       {saleListing.kind === 'job' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'filled')}>Mark Position Filled</button>}
       {(saleListing.kind === 'wanted' || saleListing.kind === 'service' || saleListing.kind === 'business_opportunity') && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'completed')}>Mark Completed</button>}
       {saleListing.status !== 'closed' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'closed')}>Close listing</button>}
     </div><div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}><button type="button" style={secondary} onClick={() => setSaleListing(null)}>Done</button></div></section></div>}
+    {confirmDeleteListing && <div className="ws-marketplace-modal" role="presentation"><section className="ws-marketplace-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ws-marketplace-delete-title" aria-describedby="ws-marketplace-delete-description"><div style={{ display:'grid',placeItems:'center',width:46,height:46,marginBottom:12,borderRadius:15,background:'linear-gradient(145deg,#FFE4E6,#FCE7F3)',color:'#BE123C',fontSize:22 }}>!</div><h2 id="ws-marketplace-delete-title" style={{ margin:'0 0 7px',fontSize:18 }}>Delete this listing?</h2><p id="ws-marketplace-delete-description" style={{ margin:'0 0 18px',color:'#667085',fontSize:13,lineHeight:1.55 }}>“{confirmDeleteListing.title}” and its uploaded photos will be permanently deleted. This action cannot be undone.</p><div style={{ display:'flex',justifyContent:'flex-end',gap:8,flexWrap:'wrap' }}><button type="button" style={secondary} disabled={saving} onClick={() => setConfirmDeleteListing(null)}>Keep listing</button><button type="button" style={{ ...primary,background:'linear-gradient(135deg,#E11D48,#BE123C)',borderColor:'#BE123C' }} disabled={saving} onClick={() => void removeListing(confirmDeleteListing)}>{saving ? 'Deleting…' : 'Delete permanently'}</button></div></section></div>}
   </main>;
 }
