@@ -499,3 +499,11 @@ Append a dated entry for each substantial task:
 - Scope limited to `src/app/pages/home-premium-2027.css`; regression assertions added to `src/app/pages/chatExperienceRegression.test.mjs`.
 - Commits: `40a6668` (visual styling), `5f9e6f9` (regression assertions).
 - PR #296 remains Draft; no merge or Cloudflare deployment. CI for the latest styling/test commits must be checked before claiming pass.
+
+
+### PR #296 — Home status video viewer controls polish (2026-12-22)
+- Replaced overlapping invisible side navigation tap-zones with explicit Previous / Next footer controls.
+- Rebuilt the video toolbar as a compact glass control rail with a single premium play/pause control, seek timeline, elapsed/duration labels, mute, and fullscreen.
+- Reserved independent vertical space for the video stage, toolbar, reactions/reply area, and bottom navigation; included mobile safe-area spacing.
+- Preserved video playback duration tracking, ended-to-next behavior, final-item close behavior, and fullscreen viewer ownership.
+- Validation pending on the new commit: regression suite and production build via GitHub Actions. No merge or Cloudflare deployment authorized.
