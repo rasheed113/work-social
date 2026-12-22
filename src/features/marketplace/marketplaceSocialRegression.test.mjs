@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 const page = readFileSync(new URL('./pages/MarketplacePage.tsx', import.meta.url), 'utf8');
 const notifications = readFileSync(new URL('../../app/pages/NotificationsPage.tsx', import.meta.url), 'utf8');
 const social = readFileSync(new URL('./components/MarketplaceListingSocial.tsx', import.meta.url), 'utf8');
+const home = readFileSync(new URL('../posts/components/PostFeed.tsx', import.meta.url), 'utf8');
 const api = readFileSync(new URL('./api/marketplace.ts', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../../../supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql', import.meta.url), 'utf8');
 const threadsMigration = readFileSync(new URL('../../../supabase/migrations/20261222140000_marketplace_comment_threads_mentions.sql', import.meta.url), 'utf8');
+const commentReactionsMigration = readFileSync(new URL('../../../supabase/migrations/20261222150000_comment_reactions_dislike_laugh_marketplace.sql', import.meta.url), 'utf8');
 
 assert.match(page, /MarketplaceListingSocial listingId=\{listing\.id\}/, 'listing cards must render the real social interaction component');
 assert.match(page, /create_direct_conversation/, 'Marketplace Chat must use the existing direct-conversation RPC');
@@ -33,5 +35,18 @@ assert.match(threadsMigration, /support replies to top-level comments only/, 'da
 assert.match(threadsMigration, /notify_marketplace_listing_comment/, 'Marketplace comments must create notifications');
 assert.match(threadsMigration, /mention_comment/, 'Marketplace mentions must use the existing mention notification type');
 assert.ok(notifications.includes("navigate('/marketplace?listing='+encodeURIComponent(item.metadata.listing_id))"), 'Marketplace comment/mention notifications must open the correct listing');
+
+assert.match(social, /marketplace_listing_comment_reactions/, 'Marketplace comments and replies must load and persist their own reactions');
+assert.match(social, /commentOptions\.map/, 'Marketplace comments and replies must expose the six comment reactions');
+assert.match(social, /reactToComment\(row\.id, item\.value\)/, 'each Marketplace comment and reply must react independently');
+assert.match(home, /commentReactionOptions/, 'Home comments and replies must use the dedicated six-reaction set');
+for (const reaction of ['like', 'dislike', 'angry', 'love', 'sad', 'laugh']) {
+  assert.match(home, new RegExp(`value: '${reaction}'`), `Home comment reactions must include ${reaction}`);
+  assert.match(social, new RegExp(`value: '${reaction}'`), `Marketplace comment reactions must include ${reaction}`);
+}
+assert.match(commentReactionsMigration, /marketplace_listing_comment_reactions/, 'Marketplace comment reactions must have isolated storage');
+assert.match(commentReactionsMigration, /enable row level security/i, 'Marketplace comment reaction storage must enforce RLS');
+assert.match(commentReactionsMigration, /comment_reactions_reaction_check/, 'Home comment reaction constraint must be updated');
+assert.match(commentReactionsMigration, /when 'haha' then 'laugh' when 'wow' then 'like'/, 'existing Home comment reactions must be migrated without violating the new constraint');
 
 console.log('Marketplace social interaction regression checks passed.');
