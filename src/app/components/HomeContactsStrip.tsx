@@ -17,6 +17,8 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [active, setActive] = useState<Status | null>(null);
+  const [activeSequence, setActiveSequence] = useState<Status[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [mediaUrl, setMediaUrl] = useState('');
   const [opening, setOpening] = useState(false);
 
@@ -107,30 +109,42 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     return [...onlineContacts, ...(self ? [self] : []), ...offlineContacts];
   }, [contacts, presence, profileId]);
 
-  const openUpdate = async (person: Contact) => {
-    const updates = statusGroups.get(person.id) ?? [];
-    if (!updates.length) { navigate(person.id === profileId ? '/profile' : `/profile/${encodeURIComponent(person.id)}`); return; }
+  const openStatus = async (row: Status, sequence: Status[]) => {
     setOpening(true);
-    const first = updates[0];
+    setError('');
     let nextUrl = '';
-    if (first.media_path) {
-      const seconds = Math.floor((new Date(first.expires_at).getTime() - Date.now()) / 1000) - 10;
+    if (row.media_path) {
+      const seconds = Math.floor((new Date(row.expires_at).getTime() - Date.now()) / 1000) - 10;
       if (seconds <= 0) { await load(); setOpening(false); return; }
-      const { data, error: signedError } = await supabase.storage.from(STATUS_BUCKET).createSignedUrl(first.media_path, seconds);
+      const { data, error: signedError } = await supabase.storage.from(STATUS_BUCKET).createSignedUrl(row.media_path, seconds);
       if (signedError || !data?.signedUrl) { setError(signedError?.message ?? 'Update media could not be opened.'); setOpening(false); return; }
       nextUrl = data.signedUrl;
     }
+    setActiveSequence(sequence);
+    setActiveIndex(Math.max(0, sequence.findIndex(item => item.id === row.id)));
     setMediaUrl(nextUrl);
-    setActive(first);
+    setActive(row);
     setOpening(false);
-    if (first.profile_id !== profileId) {
+    if (row.profile_id !== profileId) {
       const { error: seenError } = await supabase.from('work_social_status_views')
-        .upsert({ status_id: first.id, viewer_id: profileId }, { onConflict: 'status_id,viewer_id', ignoreDuplicates: true });
+        .upsert({ status_id: row.id, viewer_id: profileId }, { onConflict: 'status_id,viewer_id', ignoreDuplicates: true });
       if (seenError) setError(seenError.message);
     }
   };
 
-  const closeViewer = () => { setActive(null); setMediaUrl(''); };
+  const openUpdate = async (person: Contact) => {
+    const updates = statusGroups.get(person.id) ?? [];
+    if (!updates.length) { navigate(person.id === profileId ? '/profile' : `/profile/${encodeURIComponent(person.id)}`); return; }
+    await openStatus(updates[0], updates);
+  };
+
+  const navigateUpdate = async (direction: -1 | 1) => {
+    const nextIndex = activeIndex + direction;
+    const next = activeSequence[nextIndex];
+    if (next) await openStatus(next, activeSequence);
+  };
+
+  const closeViewer = () => { setActive(null); setMediaUrl(''); setActiveSequence([]); setActiveIndex(0); };
   const activeOwner = active ? contacts.find(person => person.id === active.profile_id) : null;
 
   useEffect(() => {
@@ -158,18 +172,26 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
         </div>;
       })}
     </div>}
-    {active && <div className="ws-home-update-viewer" role="dialog" aria-modal="true" aria-label="24-hour update preview" onClick={closeViewer}>
+    {active && <div className="ws-home-update-viewer" role="dialog" aria-modal="true" aria-label="Full-screen 24-hour update" onClick={closeViewer}>
       <div className="ws-home-update-viewer-card" onClick={event => event.stopPropagation()}>
+        <div className="ws-home-update-progress">{activeSequence.map((item,index)=><span key={item.id} className={index<=activeIndex?'done':''}/>)}</div>
         <div className="ws-home-update-viewer-top">
           <div className="ws-home-update-owner">
             {activeOwner?.avatar_url ? <img src={activeOwner.avatar_url} alt=""/> : <span>{activeOwner ? label(activeOwner).slice(0,1).toUpperCase() : 'W'}</span>}
-            <div><strong>{active.profile_id === profileId ? 'Your update' : activeOwner ? label(activeOwner) : 'Contact update'}</strong><small>{new Date(active.created_at).toLocaleString()}</small></div>
+            <div><strong>{active.profile_id === profileId ? 'Your update' : activeOwner ? label(activeOwner) : 'Contact update'}</strong><small>{new Date(active.created_at).toLocaleString()} · {activeIndex+1}/{activeSequence.length}</small></div>
           </div>
-          <button type="button" onClick={closeViewer} aria-label="Close update preview">×</button>
+          <button type="button" onClick={closeViewer} aria-label="Close update viewer">×</button>
         </div>
-        {active.media_type === 'video' && mediaUrl ? <video className="ws-home-update-media" src={mediaUrl} controls playsInline/> : active.media_type === 'image' && mediaUrl ? <img className="ws-home-update-media" src={mediaUrl} alt="24-hour update"/> : null}
-        {active.text_content && <p className="ws-home-update-copy">{active.text_content}</p>}
-        <div className="ws-home-update-footer">Disappears after 24 hours</div>
+        <div className="ws-home-update-stage">
+          {active.media_type === 'video' && mediaUrl ? <video key={active.id} className="ws-home-update-media" src={mediaUrl} controls playsInline autoPlay/> : active.media_type === 'image' && mediaUrl ? <><img className="ws-home-update-backdrop" src={mediaUrl} alt="" aria-hidden="true"/><img className="ws-home-update-media" src={mediaUrl} alt="24-hour update"/></> : <div className="ws-home-update-text-only">{active.text_content}</div>}
+          {active.text_content && active.media_type !== 'text' && <p className="ws-home-update-copy">{active.text_content}</p>}
+          <button type="button" className="ws-home-update-nav prev" aria-label="Previous update" disabled={activeIndex===0} onClick={()=>void navigateUpdate(-1)}/>
+          <button type="button" className="ws-home-update-nav next" aria-label="Next update" disabled={activeIndex>=activeSequence.length-1} onClick={()=>void navigateUpdate(1)}/>
+        </div>
+        <div className="ws-home-update-footer">
+          <span>Disappears after 24 hours</span>
+          <div><button type="button" disabled={activeIndex===0} onClick={()=>void navigateUpdate(-1)}>Previous</button><button type="button" disabled={activeIndex>=activeSequence.length-1} onClick={()=>void navigateUpdate(1)}>Next</button></div>
+        </div>
       </div>
     </div>}
   </section>;
