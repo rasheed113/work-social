@@ -460,7 +460,7 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-update-owner strong{color:#fff!important;font-size:13px!important}
 .ws-home-update-owner small{color:rgba(255,255,255,.76)!important;font-size:10px!important}
 .ws-home-update-viewer-top>button{width:38px!important;height:38px!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:50%!important;color:#fff!important;background:rgba(0,0,0,.32)!important;font-size:24px!important;backdrop-filter:blur(12px)}
-.ws-home-update-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#05070B}
+.ws-home-update-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#05070B;padding-bottom:calc(150px + env(safe-area-inset-bottom));box-sizing:border-box}
 .ws-home-update-backdrop{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(26px) brightness(.42);transform:scale(1.04)}
 .ws-home-update-media{position:relative;z-index:1;display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;border:0!important;border-radius:0!important;background:transparent!important}
 .ws-home-update-text-only{max-width:88%;color:#fff;font-size:clamp(23px,6vw,34px);font-weight:800;line-height:1.4;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -468,10 +468,14 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-update-nav{position:absolute;z-index:4;top:18%;bottom:18%;width:23%;border:0;background:transparent}
 .ws-home-update-nav.prev{left:0}.ws-home-update-nav.next{right:0}
 .ws-home-update-nav:disabled{pointer-events:none}
-.ws-home-update-footer{position:absolute;z-index:8;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:24px 14px calc(12px + env(safe-area-inset-bottom))!important;color:rgba(255,255,255,.8)!important;background:linear-gradient(0deg,rgba(0,0,0,.76),rgba(0,0,0,.3) 70%,transparent);font-size:11px!important}
-.ws-home-update-footer>div{display:flex;gap:8px}
-.ws-home-update-footer button{min-height:34px;padding:0 13px;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff;background:rgba(255,255,255,.12);font-size:11px;font-weight:750}
-.ws-home-update-footer button:disabled{opacity:.3}
+.ws-home-update-footer{position:absolute;z-index:12;left:0;right:0;bottom:0;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box;color:rgba(255,255,255,.8)!important;background:linear-gradient(0deg,rgba(0,0,0,.94),rgba(0,0,0,.76) 72%,rgba(0,0,0,.08));font-size:10px!important}
+.ws-home-update-expiry{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.72);font-size:10px;font-weight:650}
+.ws-home-update-navigation{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.ws-home-update-footer button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:94px;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.24);border-radius:14px;color:#fff;background:rgba(255,255,255,.11);font-size:12px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);-webkit-tap-highlight-color:transparent}
+.ws-home-update-footer .ws-home-update-next{border-color:rgba(144,173,255,.58);background:linear-gradient(125deg,#397CF5,#6552D9);box-shadow:0 5px 16px rgba(45,91,220,.32),inset 0 1px 0 rgba(255,255,255,.24)}
+.ws-home-update-footer button span{font-size:18px;line-height:1}
+.ws-home-update-footer button:disabled{opacity:.28;box-shadow:none}
+.ws-home-update-footer button:active:not(:disabled){transform:scale(.97)}
 @media(max-width:480px){.ws-home-update-footer{padding-left:12px!important;padding-right:12px!important}.ws-home-update-copy{left:12px;right:12px}}
 
 
@@ -527,18 +531,21 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 /* Home avatar viewer custom inline video controls */
 .ws-home-update-video{position:relative;z-index:1;display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;background:#05070B!important}
 .ws-home-video-center{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:70px;height:70px;padding-left:4px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.92);color:#111827;font-size:27px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-.ws-home-video-controls{position:absolute;z-index:8;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:36px 12px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.45) 65%,transparent)}
-.ws-home-video-controls button{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:15px;font-weight:800}
-.ws-home-video-controls span{flex:0 0 auto;color:#fff;font-size:10px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
-.ws-home-video-controls input{flex:1;min-width:0;height:4px;margin:0;accent-color:#fff}
+.ws-home-video-controls{position:absolute;z-index:11;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:7px;min-height:54px;padding:9px 10px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:linear-gradient(110deg,rgba(10,16,31,.86),rgba(28,29,54,.78));box-shadow:0 10px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-sizing:border-box}
+.ws-home-video-controls button{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.10);color:#fff;font-size:15px;font-weight:850;-webkit-tap-highlight-color:transparent}
+.ws-home-video-controls .ws-home-video-play-toggle{border-color:rgba(255,255,255,.4);border-radius:50%;background:linear-gradient(145deg,#4389ff,#315ee8 52%,#7048d8);box-shadow:0 4px 14px rgba(37,99,235,.34),inset 0 1px 0 rgba(255,255,255,.3)}
+.ws-home-video-controls .ws-home-video-play-toggle span{font-size:13px;font-weight:900}
+.ws-home-video-controls .ws-home-video-utility span{font-size:16px;line-height:1}
+.ws-home-video-controls .ws-home-video-time{flex:0 0 auto;color:#fff;font-size:9px;font-variant-numeric:tabular-nums;font-weight:750;text-shadow:0 1px 3px #000}
+.ws-home-video-controls input{flex:1 1 50px;width:100%;min-width:38px;height:4px;margin:0;accent-color:#78A5FF;touch-action:pan-y}
 .ws-home-video-controls button:focus-visible,.ws-home-video-controls input:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .ws-home-update-viewer-card:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;background:#05070B!important}
 .ws-home-update-viewer-card:fullscreen .ws-home-update-stage{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important}
 .ws-home-update-viewer-card:fullscreen .ws-home-update-video,.ws-home-update-viewer-card:fullscreen .ws-home-update-media{width:100vw!important;height:100vh!important;height:100dvh!important;object-fit:contain!important}
-@media(max-width:480px){.ws-home-video-controls{gap:6px;padding-left:9px;padding-right:9px}.ws-home-video-controls button{width:32px;height:32px;flex-basis:32px}.ws-home-video-controls span{font-size:9px}}
+@media(max-width:480px){.ws-home-video-controls{left:8px;right:8px;gap:5px;min-height:50px;padding:7px 8px;border-radius:16px}.ws-home-video-controls button{width:32px;height:32px;flex-basis:32px;border-radius:11px}.ws-home-video-controls .ws-home-video-play-toggle{border-radius:50%}.ws-home-video-controls .ws-home-video-time{font-size:8px}.ws-home-update-footer{min-height:64px;padding-left:10px!important;padding-right:10px!important}.ws-home-update-footer button{min-width:84px;min-height:38px;padding:0 10px;font-size:11px}.ws-home-update-expiry{font-size:9px}}
 
 .ws-home-status-interactions.is-video{bottom:calc(150px + env(safe-area-inset-bottom))}
-@media(max-width:480px){.ws-home-status-interactions.is-video{bottom:calc(145px + env(safe-area-inset-bottom))}}
+@media(max-width:480px){.ws-home-status-interactions.is-video{bottom:calc(148px + env(safe-area-inset-bottom))}}
 
 .ws-home-update-progress span{position:relative;overflow:hidden}
 .ws-home-update-progress span i{display:block;width:0;height:100%;border-radius:inherit;background:#fff;transition:width .05s linear}
@@ -555,3 +562,10 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-video-controls button:first-child{background:linear-gradient(145deg,rgba(67,137,255,.92),rgba(87,67,203,.92));border-color:rgba(255,255,255,.4);box-shadow:0 5px 18px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.28)}
 @media(max-width:480px){.ws-home-video-center{width:70px;height:70px}}
 @media(prefers-reduced-motion:reduce){.ws-home-video-center{transition:none}}
+
+
+/* Video viewer layout guard: controls and navigation occupy separate safe-area rows. */
+.ws-home-update-viewer-card:fullscreen .ws-home-update-stage{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.ws-home-update-viewer-card:fullscreen .ws-home-video-controls{bottom:calc(76px + env(safe-area-inset-bottom))}
+.ws-home-status-owner-tools{bottom:calc(78px + env(safe-area-inset-bottom))}
+@media(max-width:380px){.ws-home-video-controls{left:6px;right:6px;gap:4px;padding:6px}.ws-home-video-controls button{width:30px;height:30px;flex-basis:30px}.ws-home-video-controls .ws-home-video-time{font-size:8px}.ws-home-update-footer button{min-width:76px;padding:0 8px}}
