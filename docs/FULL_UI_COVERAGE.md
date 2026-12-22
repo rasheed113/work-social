@@ -289,3 +289,11 @@ A request such as "fully modify this screen", "complete redesign", or "A to Z" m
 - [ ] Evidence: capture full-page and each changed overlay/conditional state. Real Android device QA must be labeled separately from browser/CI checks.
 
 Do not mark the Pages module Verified until all applicable child checks above have evidence. Styling and static regression assertions alone do not prove interaction persistence, authorization, keyboard behavior or device layout.
+
+
+## 2026-12-22 — Page profile About, Showcase social and Inbox contact inventory
+- `/pages/:slug` → About tab: Page description/bio; City; WhatsApp public contact and external WhatsApp action; Rate; Message in Work Social Inbox action; loading and contact failure feedback.
+- `/pages/:slug` → Showcase tab → each existing Showcase item: persisted item reaction picker and selected/count state; expandable comments; root comment and one-level reply; comment reaction picker/counts; author avatar/profile navigation; reply mention chip showing original author's display name; stored username mention token; rendered mention profile navigation; loading, empty and error states.
+- Backend dependencies: dedicated `page_showcase_reactions`, `page_showcase_comments`, `page_showcase_comment_reactions` tables; visibility-aware RLS; same-item/one-level reply integrity trigger; notification trigger for replies and @mentions. Review migration `20261222170000_page_showcase_social_interactions.sql`; do not treat it as production-applied.
+- Inbox action uses existing `create_direct_conversation(target_profile)` RPC and existing `/inbox?conversation=...` route. No new conversation schema or chat route.
+- Responsive/keyboard/Android Back/manual device states remain pending until device QA is recorded.
