@@ -2,16 +2,23 @@ import { useEffect } from 'react';
 
 const STORAGE_KEY = 'work-social-ai-launcher-position-v1';
 const LAUNCHER_SIZE = 44;
-const EDGE_GAP = 8;
+const EDGE_GAP = 10;
 const DRAG_THRESHOLD = 5;
 const IDLE_DELAY_MS = 1800;
 
 type SavedPosition = { left: number; top: number };
 
 function clampPosition(left: number, top: number): SavedPosition {
-  const maxLeft = Math.max(EDGE_GAP, window.innerWidth - LAUNCHER_SIZE - EDGE_GAP);
-  const maxTop = Math.max(EDGE_GAP, window.innerHeight - LAUNCHER_SIZE - EDGE_GAP);
-  return { left: Math.min(Math.max(EDGE_GAP, left), maxLeft), top: Math.min(Math.max(EDGE_GAP, top), maxTop) };
+  const viewport = window.visualViewport;
+  const viewportLeft = viewport?.offsetLeft ?? 0;
+  const viewportTop = viewport?.offsetTop ?? 0;
+  const viewportWidth = viewport?.width ?? document.documentElement.clientWidth ?? window.innerWidth;
+  const viewportHeight = viewport?.height ?? window.innerHeight;
+  const minLeft = viewportLeft + EDGE_GAP;
+  const minTop = viewportTop + EDGE_GAP;
+  const maxLeft = Math.max(minLeft, viewportLeft + viewportWidth - LAUNCHER_SIZE - EDGE_GAP);
+  const maxTop = Math.max(minTop, viewportTop + viewportHeight - LAUNCHER_SIZE - EDGE_GAP);
+  return { left: Math.min(Math.max(minLeft, left), maxLeft), top: Math.min(Math.max(minTop, top), maxTop) };
 }
 function readSavedPosition(): SavedPosition | null {
   try { const raw = window.localStorage.getItem(STORAGE_KEY); if (!raw) return null; const parsed = JSON.parse(raw) as Partial<SavedPosition>; if (!Number.isFinite(parsed.left) || !Number.isFinite(parsed.top)) return null; return clampPosition(parsed.left!, parsed.top!); } catch { return null; }
@@ -59,12 +66,12 @@ export function MovableAiLauncher() {
       const finishPointer = (event: PointerEvent) => { if (!dragging || pointerId !== event.pointerId) return; wake(); if (moved) { const rect = launcher.getBoundingClientRect(); savePosition(clampPosition(rect.left, rect.top)); } dragging = false; pointerId = null; try { launcher.releasePointerCapture?.(event.pointerId); } catch { /* already released */ } };
       const onClick = (event: MouseEvent) => { wake(); if (!moved) return; event.preventDefault(); event.stopImmediatePropagation(); moved = false; };
       const onResize = () => { const rect = launcher.getBoundingClientRect(); const next = clampPosition(rect.left, rect.top); launcher.style.left = `${next.left}px`; launcher.style.top = `${next.top}px`; launcher.style.right = 'auto'; launcher.style.bottom = 'auto'; savePosition(next); };
-      launcher.addEventListener('pointerdown', onPointerDown); launcher.addEventListener('pointermove', onPointerMove); launcher.addEventListener('pointerup', finishPointer); launcher.addEventListener('pointercancel', finishPointer); launcher.addEventListener('click', onClick, true); window.addEventListener('resize', onResize);
+      launcher.addEventListener('pointerdown', onPointerDown); launcher.addEventListener('pointermove', onPointerMove); launcher.addEventListener('pointerup', finishPointer); launcher.addEventListener('pointercancel', finishPointer); launcher.addEventListener('click', onClick, true); window.addEventListener('resize', onResize); window.visualViewport?.addEventListener('resize', onResize);
 
       detachLauncher = () => {
         if (idleTimer !== null) window.clearTimeout(idleTimer);
         launcher.classList.remove('ws-ai-brand-logo', 'ws-ai-awake');
-        launcher.removeEventListener('pointerdown', onPointerDown); launcher.removeEventListener('pointermove', onPointerMove); launcher.removeEventListener('pointerup', finishPointer); launcher.removeEventListener('pointercancel', finishPointer); launcher.removeEventListener('click', onClick, true); window.removeEventListener('resize', onResize);
+        launcher.removeEventListener('pointerdown', onPointerDown); launcher.removeEventListener('pointermove', onPointerMove); launcher.removeEventListener('pointerup', finishPointer); launcher.removeEventListener('pointercancel', finishPointer); launcher.removeEventListener('click', onClick, true); window.removeEventListener('resize', onResize); window.visualViewport?.removeEventListener('resize', onResize);
       };
     };
 
