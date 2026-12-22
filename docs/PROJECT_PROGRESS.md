@@ -527,3 +527,10 @@ Append a dated entry for each substantial task:
 - Regression assertions added for the Recent updates hierarchy, real media type/count fields, design direction marker and 360px rules. Tests/build/current-head CI and browser/Android visual/keyboard QA have not yet been run for this change.
 - PR #296 remains Draft/open. No merge, production deployment, schema/RLS/storage/auth or business-logic change.
 - Next action: run focused regression + `npm test` + `npm run build`, inspect exact-head CI, then verify 360px/390px and keyboard-open Android layouts with screenshots.
+
+
+### CI failure triage — Updates media picker regression assertion — 2026-12-22
+- Exact failing workflow: GitHub Actions run `50977013052`, job `build`, at commit `5948178515e896d584565208b2eb3dcfa3371870`.
+- `npm install` succeeded. `npm test` failed in `src/app/pages/chatExperienceRegression.test.mjs:72`: the old assertion searched for contiguous literal `＋ Photo / Video`, but premium JSX correctly separates the plus icon and label into nested spans. This was a stale test selector, not a runtime/product failure.
+- Updated the assertion to verify exactly one `.ws-update-media-picker` and its plus icon + Photo / Video label in the actual JSX structure.
+- Focused test, full test suite and build must rerun on the new commit; previous run skipped build because `npm test` failed. No merge/deploy.
