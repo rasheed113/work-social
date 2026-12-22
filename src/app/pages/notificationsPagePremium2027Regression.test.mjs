@@ -17,6 +17,9 @@ assert.match(source, /max-width:360px/, 'Compact mobile layout must be covered')
 // Preserve real notification data, realtime updates and user actions.
 assert.match(source, /supabase\.from\('notifications'\)\.select/, 'Notifications must load from Supabase');
 assert.match(source, /postgres_changes/, 'Realtime notification updates must remain connected');
+assert.match(source, /NOTIFICATIONS_PAGE_SIZE = 50/, 'Notifications must have a fixed 50-item page cap');
+assert.match(source, /\.limit\(NOTIFICATIONS_PAGE_SIZE\)/, 'Supabase must fetch only the latest 50 notifications');
+assert.match(source, /slice\(0,NOTIFICATIONS_PAGE_SIZE\)/, 'Realtime inserts must not grow the visible list beyond the cap');
 assert.match(source, /supabase\.from\('notifications'\)\.update\(\{is_read:true\}\)/, 'Mark all read must retain its real update');
 assert.match(source, /respond_to_contractor_team_invitation/, 'Team invitation responses must retain the RPC');
 assert.match(source, /respond_to_post_tag/, 'Post tag responses must retain the RPC');
