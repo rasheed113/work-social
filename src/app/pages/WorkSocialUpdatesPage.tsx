@@ -37,6 +37,40 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => { const params=new URLSearchParams(window.location.search);const raw=params.get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(url.pathname)){setDraft('A Page update from Work Social:\n'+url.toString());params.delete('shareUpdate');const query=params.toString();window.history.replaceState(window.history.state,'',window.location.pathname+(query?'?'+query:'')+window.location.hash);}}catch{} }, []);
   const swipeStartX = useRef<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const viewerStageRef = useRef<HTMLDivElement>(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(false);
+  const [videoTime, setVideoTime] = useState(0);
+  const [videoDuration, setVideoDuration] = useState(0);
+  const [viewerFullscreen, setViewerFullscreen] = useState(false);
+
+  useEffect(() => {
+    setVideoPlaying(false); setVideoTime(0); setVideoDuration(0); setVideoMuted(false);
+    const syncFullscreen = () => setViewerFullscreen(document.fullscreenElement === viewerStageRef.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, [active?.id]);
+
+  const toggleVideoPlayback = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) { try { await video.play(); } catch { setError('Video playback start nahi ho saka. Play dobara tap karein.'); } }
+    else video.pause();
+  };
+  const toggleViewerFullscreen = async () => {
+    const stage = viewerStageRef.current;
+    if (!stage) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (stage.requestFullscreen) await stage.requestFullscreen();
+    } catch { setError('Fullscreen mode is not supported by this browser.'); }
+  };
+  const formatMediaTime = (seconds: number) => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const value = Math.floor(seconds);
+    return `${Math.floor(value / 60)}:${String(value % 60).padStart(2,'0')}`;
+  };
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -241,6 +275,16 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .ws-status-viewer-seen strong{font-size:11px}
       .ws-status-viewer-seen-row{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:11px}
       .ws-status-viewer-card small{color:rgba(255,255,255,.75)!important}
+      .ws-status-video{position:relative;z-index:1;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:transparent;display:block}
+      .ws-status-video-center{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76px;height:76px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(255,255,255,.9);color:#111827;box-shadow:0 12px 38px rgba(0,0,0,.28);font-size:29px;padding-left:4px}
+      .ws-status-video-controls{position:absolute;z-index:6;left:0;right:0;bottom:0;display:flex;align-items:center;gap:11px;padding:36px 16px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.48) 60%,transparent)}
+      .ws-status-video-control{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:17px}
+      .ws-status-video-clock{flex:0 0 auto;color:#fff;font-size:11px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+      .ws-status-video-seek{min-width:0;flex:1;height:4px;margin:0;accent-color:#fff;cursor:pointer}
+      .ws-status-video-controls button:focus-visible,.ws-status-video-seek:focus-visible{outline:2px solid #fff;outline-offset:3px}
+      .ws-status-viewer-stage:fullscreen{background:#05070c}
+      .ws-status-viewer-stage:fullscreen .ws-status-viewer-media,.ws-status-viewer-stage:fullscreen .ws-status-video{width:100vw;height:100vh;object-fit:contain}
+      @media(max-width:480px){.ws-status-video-controls{gap:8px;padding-left:13px;padding-right:13px}.ws-status-video-clock{font-size:10px}.ws-status-video-center{width:68px;height:68px}}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
       @media(prefers-reduced-motion:reduce){.ws-status-viewer *{scroll-behavior:auto!important;transition:none!important}}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
@@ -279,8 +323,8 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
           <div className="ws-status-viewer-identity"><strong className="ws-status-viewer-name">{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span className="ws-status-viewer-time">{timeLabel(active.created_at)} · {statusSequence.findIndex(row=>row.id===active.id)+1} of {statusSequence.length}</span></div>
           <button className="ws-status-viewer-close" type="button" onClick={()=>setActive(null)} aria-label="Close update viewer">×</button>
         </header>
-        <div className="ws-status-viewer-stage">
-          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline autoPlay/> : <><img className="ws-status-viewer-backdrop" src={urls[active.media_path]} alt="" aria-hidden="true"/><img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/></>)}
+        <div className="ws-status-viewer-stage" ref={viewerStageRef}>
+          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <><video key={active.id} ref={videoRef} className="ws-status-video" src={urls[active.media_path]} playsInline autoPlay muted={videoMuted} onLoadedMetadata={event=>setVideoDuration(event.currentTarget.duration || 0)} onTimeUpdate={event=>setVideoTime(event.currentTarget.currentTime)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>setVideoPlaying(false)} onClick={()=>void toggleVideoPlayback()}/>{!videoPlaying && <button type="button" className="ws-status-video-center" onClick={()=>void toggleVideoPlayback()} aria-label="Play video">▶</button>}<div className="ws-status-video-controls"><button type="button" className="ws-status-video-control" onClick={()=>void toggleVideoPlayback()} aria-label={videoPlaying?'Pause video':'Play video'}>{videoPlaying?'Ⅱ':'▶'}</button><span className="ws-status-video-clock">{formatMediaTime(videoTime)}</span><input className="ws-status-video-seek" type="range" min="0" max={Math.max(videoDuration,0.1)} step="0.1" value={Math.min(videoTime,videoDuration || 0)} aria-label="Seek video" onChange={event=>{const next=Number(event.target.value);if(videoRef.current){videoRef.current.currentTime=next;setVideoTime(next);}}}/><span className="ws-status-video-clock">{formatMediaTime(videoDuration)}</span><button type="button" className="ws-status-video-control" onClick={()=>setVideoMuted(current=>!current)} aria-label={videoMuted?'Unmute video':'Mute video'}>{videoMuted?'◖':'◖))'}</button><button type="button" className="ws-status-video-control" onClick={()=>void toggleViewerFullscreen()} aria-label={viewerFullscreen?'Exit fullscreen':'Enter fullscreen'}>{viewerFullscreen?'⤢':'⛶'}</button></div></> : <><img className="ws-status-viewer-backdrop" src={urls[active.media_path]} alt="" aria-hidden="true"/><img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/></>)}
           {!active.media_path && active.text_content && <div className="ws-status-viewer-text" style={{position:'static',maxHeight:'80%',margin:'auto',fontSize:22,textAlign:'center',background:'transparent',border:0,backdropFilter:'none'}}>{renderUpdateText(active.text_content)}</div>}
           {active.media_path && active.text_content && <p className="ws-status-viewer-text">{renderUpdateText(active.text_content)}</p>}
           <button className="ws-status-viewer-nav prev" type="button" aria-label="Previous update" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}/>
