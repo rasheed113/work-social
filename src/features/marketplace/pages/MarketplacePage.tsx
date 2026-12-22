@@ -348,6 +348,66 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       @media(max-width:380px){.ws-marketplace-header{gap:7px!important;padding:14px 11px 12px!important}.ws-marketplace-header p{max-width:160px!important}.ws-marketplace-header>button{font-size:10px!important;padding-inline:8px!important}.ws-marketplace-tabs button{font-size:9.5px!important}}
       @media(prefers-reduced-motion:reduce){.ws-marketplace-card,.ws-marketplace-card button,.ws-marketplace button{transition:none!important;animation:none!important}}
 
+
+      /* Listing/post cards and every nested Marketplace surface share one 2027 card system. */
+      .ws-marketplace-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))!important;align-items:stretch!important;gap:15px!important}
+      .ws-marketplace-card{display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important;border:1px solid rgba(196,181,253,.52)!important;border-radius:22px!important;background:linear-gradient(155deg,#FFFFFF 0%,#FBFAFF 54%,#F1F8FF 100%)!important;box-shadow:0 12px 28px rgba(91,75,145,.085),inset 0 1px 0 #fff!important;transition:transform .18s ease,box-shadow .18s ease!important}
+      .ws-marketplace-card>div:first-child{padding:13px 14px 0!important}
+      .ws-marketplace-card>div:last-child{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;padding:13px 14px 14px!important}
+      .ws-marketplace-card>div:last-child>div:last-child{margin-top:auto!important;padding-top:12px!important;border-top:1px solid #EAE6F8!important}
+      .ws-marketplace-card>div:first-child>button{min-height:42px!important;border-radius:13px!important}
+      .ws-marketplace-card>div:first-child img,.ws-marketplace-card>div:first-child button>span:first-of-type{box-shadow:0 0 0 3px #F0ECFF!important}
+      .ws-marketplace-card h2{font-size:16px!important;line-height:1.3!important}
+      .ws-marketplace-card strong{letter-spacing:-.02em}
+      .ws-marketplace-card>div:last-child>div:first-child>span:first-child{padding:5px 8px!important;border-radius:8px!important;background:#EEEAFE!important;color:#5946B5!important}
+      .ws-marketplace-card>div:last-child>div:first-child>span:last-child{padding:5px 9px!important;border:1px solid rgba(16,185,129,.12)!important}
+      .ws-marketplace-card>div:last-child>div:last-child button{min-height:39px!important;padding-inline:14px!important;border-radius:12px!important;font-size:11px!important;font-weight:850!important}
+      .ws-marketplace-card button:focus-visible{outline-offset:3px!important}
+      .ws-marketplace-photo-viewer{background:rgba(26,21,55,.96)!important;backdrop-filter:blur(16px)!important}
+      .ws-marketplace-photo-viewer button{border:1px solid rgba(255,255,255,.18)!important;border-radius:14px!important;background:rgba(255,255,255,.12)!important;color:#fff!important}
+      .ws-marketplace-dialog{display:flex!important;flex-direction:column!important;min-width:0!important;max-height:min(92dvh,900px)!important;overflow:hidden!important}
+      .ws-marketplace-dialog--composer{width:min(100% - 24px,680px)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{flex:0 0 auto!important;gap:12px!important;padding:17px 19px 14px!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header h2{font-size:21px!important;line-height:1.15!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header p{font-size:11px!important;line-height:1.5!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:15px 19px 20px!important;scrollbar-width:thin;scrollbar-color:#C7BDF1 transparent}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{flex:0 0 auto!important;display:flex!important;justify-content:flex-end!important;gap:9px!important;padding:12px 19px calc(13px + env(safe-area-inset-bottom))!important;border-top:1px solid #E8E2FA!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer button{min-width:112px!important;min-height:46px!important;border-radius:13px!important;font-weight:850!important}
+      .ws-marketplace-form-grid{gap:11px!important}
+      .ws-marketplace-dialog--composer label{color:#39315F!important;font-size:11px!important;font-weight:850!important;line-height:1.45!important}
+      .ws-marketplace-dialog--composer label>span{font-size:10px!important;font-weight:650!important}
+      .ws-marketplace-dialog--composer input:not([type=file]),.ws-marketplace-dialog--composer textarea{width:100%!important;min-width:0!important;min-height:47px!important;padding:11px 13px!important;border:1px solid #E2DDF8!important;border-radius:13px!important;background:linear-gradient(180deg,#FFFFFF,#FCFBFF)!important;color:#211B4B!important;font-size:13px!important;box-shadow:0 3px 9px rgba(91,75,190,.035)!important}
+      .ws-marketplace-dialog--composer textarea{min-height:112px!important;line-height:1.55!important}
+      .ws-marketplace-dialog--composer input::placeholder,.ws-marketplace-dialog--composer textarea::placeholder{color:#9B96B1!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-optional-empty{background:linear-gradient(110deg,#FFFFFF,#F8F6FF)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-required-empty{border-color:#F0A6B4!important;background:#FFF8FA!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dropdown>button{min-height:47px!important;padding:0 12px!important;border-radius:13px!important;background:#fff!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dropdown-menu{z-index:30!important;max-height:230px!important;overflow:auto!important}
+      .ws-marketplace-dialog--composer [style*="border: 1.5px dashed"]{min-height:104px!important;border:1.5px dashed #B7A9F1!important;border-radius:17px!important;background:linear-gradient(115deg,#F7F3FF 0%,#F0F7FF 100%)!important;box-shadow:inset 0 1px 0 #fff!important}
+      .ws-marketplace-dialog--composer [style*="grid-template-columns: repeat(3"]{gap:9px!important}
+      .ws-marketplace-dialog--composer [role="alert"]{border-radius:13px!important;background:linear-gradient(110deg,#FFF4F5,#FFF8F0)!important}
+      .ws-marketplace-dialog:not(.ws-marketplace-dialog--composer){width:min(100% - 28px,460px)!important;padding:20px!important;gap:10px!important}
+      .ws-marketplace-dialog:not(.ws-marketplace-dialog--composer)>h2{font-size:19px!important;line-height:1.2!important}
+      .ws-marketplace-dialog:not(.ws-marketplace-dialog--composer)>p{line-height:1.55!important}
+      .ws-marketplace-dialog:not(.ws-marketplace-dialog--composer) button{min-height:42px!important;padding:0 13px!important;border-radius:12px!important;font-weight:800!important}
+      .ws-marketplace-modal{z-index:1000!important;padding:12px!important}
+      @media(hover:hover){.ws-marketplace-card:hover{transform:translateY(-2px)!important;box-shadow:0 17px 34px rgba(91,75,145,.13),inset 0 1px 0 #fff!important}}
+      @media(max-width:560px){
+        .ws-marketplace-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+        .ws-marketplace-card{border-radius:19px!important}
+        .ws-marketplace-card>div:first-child{padding:12px 12px 0!important}
+        .ws-marketplace-card>div:last-child{padding:12px!important}
+        .ws-marketplace-image{height:218px!important}
+        .ws-marketplace-dialog--composer{width:100%!important;max-height:calc(100dvh - 12px)!important;border-radius:20px!important}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding:15px 14px 12px!important}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding:12px 14px 18px!important}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{padding:10px 14px calc(12px + env(safe-area-inset-bottom))!important}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer button{flex:1 1 0!important;min-width:0!important}
+        .ws-marketplace-form-grid{grid-template-columns:1fr!important;gap:10px!important}
+      }
+      @media(max-height:620px){.ws-marketplace-dialog--composer{max-height:calc(100dvh - 8px)!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding-top:10px!important;padding-bottom:9px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding-top:9px!important;padding-bottom:12px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{padding-top:8px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}}
+      @media(prefers-reduced-motion:reduce){.ws-marketplace-card{transition:none!important}.ws-marketplace-card:hover{transform:none!important}}
+
     `}</style>
     <header className="ws-marketplace-header" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '17px 18px', marginBottom: 13 }}>
       <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>Marketplace</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>Jobs, machinery, products, rentals and business opportunities.</p></div>
