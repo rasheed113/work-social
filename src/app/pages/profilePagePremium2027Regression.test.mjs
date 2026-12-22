@@ -11,6 +11,10 @@ assert.match(panel, /profile-cover/, 'Profile must include its new cover treatme
 assert.match(panel, /role="tablist" aria-label="Profile sections"/, 'Profile must expose accessible Posts and About tabs');
 assert.match(panel, /aria-selected=\{activeTab==='posts'\}/, 'Posts tab must expose its selected state');
 assert.match(panel, /aria-selected=\{activeTab==='about'\}/, 'About tab must expose its selected state');
+assert.match(panel, /ArrowRight/, 'Profile tabs must support right-arrow keyboard navigation');
+assert.match(panel, /ArrowLeft/, 'Profile tabs must support left-arrow keyboard navigation');
+assert.match(panel, /tabIndex=\{activeTab==='posts'\?0:-1\}/, 'Only the active profile tab should be in the tab sequence');
+assert.match(panel, /tabIndex=\{activeTab==='about'\?0:-1\}/, 'Only the active About tab should be in the tab sequence');
 assert.match(panel, /role="tabpanel" id="profile-posts-panel"/, 'Posts tab must own a real posts panel');
 assert.match(panel, /<PostFeed refreshKey=\{0\} profileId=\{profileId\} feedProfileId=\{profileId\} scope="profile"\/>/, 'Profile posts must continue using the real profile feed');
 assert.match(panel, /role="tabpanel" id="profile-about-panel"/, 'About tab must own a real about panel');
