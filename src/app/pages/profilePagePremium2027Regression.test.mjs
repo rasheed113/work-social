@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const panel = readFileSync(new URL('./ProfilePanel.tsx', import.meta.url), 'utf8');
+const page = readFileSync(new URL('./ProfilePage.tsx', import.meta.url), 'utf8');
+const avatar = readFileSync(new URL('../../features/profile/components/AvatarUploader.tsx', import.meta.url), 'utf8');
+const profileApi = readFileSync(new URL('../../features/profile/api/updateProfile.ts', import.meta.url), 'utf8');
+
+// Profile presentation contract.
+assert.match(panel, /profile-cover/, 'Profile must include its new cover treatment');
+assert.match(panel, /role="tablist" aria-label="Profile sections"/, 'Profile must expose accessible Posts and About tabs');
+assert.match(panel, /aria-selected=\{activeTab==='posts'\}/, 'Posts tab must expose its selected state');
+assert.match(panel, /aria-selected=\{activeTab==='about'\}/, 'About tab must expose its selected state');
+assert.match(panel, /role="tabpanel" id="profile-posts-panel"/, 'Posts tab must own a real posts panel');
+assert.match(panel, /<PostFeed refreshKey=\{0\} profileId=\{profileId\} feedProfileId=\{profileId\} scope="profile"\/>/, 'Profile posts must continue using the real profile feed');
+assert.match(panel, /role="tabpanel" id="profile-about-panel"/, 'About tab must own a real about panel');
+assert.match(panel, /profile\.bio/, 'About must show the profile bio when provided');
+assert.match(panel, /profile\.location/, 'About must show the profile location when provided');
+assert.match(panel, /profile\.website/, 'About must show the profile website when provided');
+assert.match(panel, /formatJoinedDate\(profile\.created_at\)/, 'About must show the real account join date');
+assert.match(panel, /target="_blank" rel="noopener noreferrer"/, 'External profile websites must open safely');
+assert.match(panel, /@media\(max-width:360px\)/, 'Profile layout must have a narrow-phone treatment');
+assert.match(panel, /prefers-reduced-motion:reduce/, 'Profile motion must respect reduced-motion preferences');
+
+// Preserve profile data, privacy, social actions, and permissions.
+assert.match(panel, /getProfile\(profileId\)/, 'Profile must load from the existing profile API');
+assert.match(panel, /updateProfile\(profileId,normalized\)/, 'Profile edits must use the existing validated update API');
+assert.match(panel, /supabase\.from\('user_settings'\)/, 'Privacy settings must retain their real persistence path');
+assert.match(panel, /tag_privacy/, 'Tag privacy must remain available');
+assert.match(panel, /show_online_status/, 'Online status privacy must remain available');
+assert.match(panel, /supabase\.from\('follows'\)/, 'Follow and unfollow must retain their real persistence path');
+assert.match(panel, /supabase\.from\('friends'\)/, 'Friendship state must remain connected');
+assert.match(panel, /supabase\.from\('friend_requests'\)/, 'Friend requests must remain connected');
+assert.match(panel, /create_direct_conversation/, 'Profile chat must retain its real conversation RPC');
+assert.match(panel, /get_block_status/, 'Block visibility checks must remain connected');
+assert.match(panel, /block_user/, 'Block action must retain its RPC');
+assert.match(panel, /unblock_user/, 'Unblock action must retain its RPC');
+assert.match(page, /<ProfilePanel profileId=\{profileId\} viewerId=\{viewerId\} \/>/, 'Profile page must keep its shared owner/public profile panel');
+assert.match(page, /signOut\(\)/, 'Owner sign-out must remain available');
+assert.match(avatar, /from\('avatars'\)/, 'Avatar uploads must keep the existing storage bucket');
+assert.match(avatar, /MAX_FILE_SIZE = 10 \* 1024 \* 1024/, 'Avatar upload must retain its 10 MB limit');
+assert.match(avatar, /updateAvatar\(userId,data\.publicUrl\)/, 'Avatar upload must persist the real public URL');
+assert.match(profileApi, /website must be a valid HTTP or HTTPS URL/i, 'Profile website validation must remain intact');
+
+console.log('Profile Soft Colorful Premium regression checks passed.');
