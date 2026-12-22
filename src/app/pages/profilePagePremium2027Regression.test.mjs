@@ -118,8 +118,13 @@ console.log('Profile Soft Colorful Premium regression checks passed.');
 
 assert.match(router, /src="\/icons\/work-social\.png"/, 'The global header must use the real Work Social app icon instead of the old text mark');
 assert.match(router, /Connect · Work · Grow/, 'The global header must use the refreshed brand tagline');
+assert.match(router, /color:#6D28D9;-webkit-text-fill-color:#6D28D9/, 'The Work Social brand name must use a solid high-contrast purple instead of a low-contrast gradient');
+assert.match(router, /border-radius:14px;background:linear-gradient\(135deg,#F5F0FF,#EAF2FF\);color:#5B21B6/, 'Invite control must use the modern soft-purple treatment');
+assert.match(router, /border-radius:14px;color:#5B21B6;background:linear-gradient\(135deg,#F4EDFF,#E8F0FF\)/, 'Chat control must use the modern soft-purple treatment');
 assert.match(router, /background:linear-gradient\(105deg,#EAF2FF 0%,#F2EDFF 48%,#FFF0F7 100%\)/, 'The global header must use the refreshed soft-color surface');
 assert.match(router, /ws-global-bottom-nav__icon/, 'The global footer must render modern icon containers');
 assert.match(router, /renderNavIcon\(item\.icon\)/, 'The global footer must render scalable vector navigation icons, not legacy text glyphs');
 assert.match(router, /ws-global-bottom-nav__item\[data-active=true\]/, 'The global footer must have a distinct premium active state');
 assert.match(router, /safe-area-inset-bottom/, 'The refreshed global footer must preserve Android safe-area spacing');
+const globalMenu = readFileSync(new URL('../components/GlobalModuleMenu.tsx', import.meta.url), 'utf8');
+assert.match(globalMenu, /border-radius:14px;color:#6D28D9;background:linear-gradient\(145deg,#F5F0FF,#EAF2FF\)/, 'The three-line global menu trigger must use the modern purple treatment');
