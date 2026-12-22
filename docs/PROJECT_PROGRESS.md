@@ -534,3 +534,11 @@ Append a dated entry for each substantial task:
 - `npm install` succeeded. `npm test` failed in `src/app/pages/chatExperienceRegression.test.mjs:72`: the old assertion searched for contiguous literal `＋ Photo / Video`, but premium JSX correctly separates the plus icon and label into nested spans. This was a stale test selector, not a runtime/product failure.
 - Updated the assertion to verify exactly one `.ws-update-media-picker` and its plus icon + Photo / Video label in the actual JSX structure.
 - Focused test, full test suite and build must rerun on the new commit; previous run skipped build because `npm test` failed. No merge/deploy.
+
+### Updates hero — Soft Colorful Premium typography refinement — 2026-12-22
+- Continued the existing Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`.
+- Refined the Updates hero into a compact pale blue-to-lavender surface with a soft 24h mark, refined blue-violet Share update action, and improved title/supporting-copy contrast. Tuned My Day, expiry, Recent updates and row metadata text colors to a coordinated soft-ink/muted-blue palette.
+- Added 480px and 360px responsive refinements; no content/data, status lifecycle, upload, expiry, viewer, authorization, schema or backend behavior changed.
+- Changed: `src/app/pages/WorkSocialUpdatesPage.tsx`, `src/app/pages/chatExperienceRegression.test.mjs`, this progress ledger.
+- Commits: `fc6f6d6` (hero and typography), `1f14c7d` (regression assertions).
+- Tests/build and exact-head CI have not yet been run for these latest commits. Browser screenshots and 360px/390px/Android visual QA remain pending. PR #296 remains Draft/open; no merge or Cloudflare deployment.
