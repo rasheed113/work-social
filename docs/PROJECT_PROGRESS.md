@@ -569,3 +569,11 @@ Append a dated entry for each substantial task:
 - Follow-up scope added per user request: expanded the 2027 visual system across every listing/post card and nested Marketplace posting surface, not just the discovery header. Listing cards now have consistent elevated surfaces, seller identity treatment, category/status chips, image/gallery framing, compact metadata and action rows. Full-screen photo viewer controls, Create/Edit Listing composer fields, dropdowns, optional/required field states, photo-picker/upload affordance, previews, response/manage/delete dialogs and short-viewport layout received matching styling.
 - Composer now explicitly uses a flex column with independently scrollable form body and a non-sticky, always-visible action footer; mobile safe-area and short-height refinements preserve Cancel/Publish/Save access while scrolling. No business logic or upload behavior was changed.
 - Follow-up implementation commit: `1c6f4ca070fce5aa7d7eb6f5e5f61c1004114273`. Visual/source inspection only; runtime screenshots, tests and build remain pending.
+
+
+### Same-tab refresh and scroll reset — 2026-12-22
+- User requested that re-tapping the active Global Footer tab on Home, Activity/Notifications or Marketplace should refresh that current page and return it to the top.
+- Updated `src/app/navigationHistory.ts`: selecting the already-active route for `/`, `/notifications` or `/marketplace` (including Marketplace subpaths) now performs a real browser reload instead of silently returning.
+- Updated `src/app/Router.tsx`: a one-time session marker plus manual browser scroll restoration resets the viewport to the top after that reload. Normal navigation to a different route and other footer tabs are unchanged.
+- No data/API, auth, RLS, database, listing, notification or feed business logic changed.
+- Verification: GitHub source writes and post-write source fetch are required; build/tests and browser/Android runtime checks are not yet run. No merge or deployment.
