@@ -334,7 +334,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  if(blockedMe)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><h2>Profile unavailable</h2><p>This profile is not available.</p></section></section>;
  if(error&&!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p role="alert">{error}</p></section></section>;
  if(!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p>Profile not found.</p></section></section>;
-  if(settingsPanelOpen&&isOwner)return <section className="foundation-card edit-profile-card premium-profile-panel profile-settings-accordion">
+  if(settingsPanelOpen&&isOwner)return <section className="foundation-card premium-profile-panel profile-settings-accordion">
     <style>{`${profilePremiumStyles}
       .profile-settings-accordion .edit-profile-card{min-width:0;box-sizing:border-box;padding:14px;border:1px solid rgba(148,183,220,.32);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91));box-shadow:0 8px 22px rgba(37,99,235,.06),inset 0 1px 0 #fff}
       .profile-settings-accordion .edit-profile-heading{margin:0 0 12px;font-size:20px;font-weight:900;color:#111827}
@@ -342,7 +342,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       .profile-settings-accordion .edit-profile-fields{display:grid;gap:10px;min-width:0}
       .profile-settings-accordion .edit-profile-field{display:grid;gap:5px;min-width:0}
       .profile-settings-accordion .edit-profile-field>span{font-size:12px;font-weight:800;color:#344256}
-      .profile-settings-accordion .edit-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+      .profile-settings-accordion .edit-profile-actions{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;padding:10px 0 6px;background:linear-gradient(180deg,rgba(245,249,255,0),rgba(245,249,255,.97) 28%,rgba(245,249,255,.99));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
       .profile-settings-accordion .edit-profile-actions button{min-height:42px;padding:9px 15px;border:1px solid transparent;border-radius:999px;font-weight:850;cursor:pointer}
       .profile-settings-accordion .edit-save{background:linear-gradient(135deg,#2563EB,#159ED4);color:#fff}
       .profile-settings-accordion .edit-cancel{background:#EFF6FF;border-color:#DBEAFE;color:#1D4ED8}
@@ -351,7 +351,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       .profile-settings-accordion .tag-privacy-options{border:1px solid rgba(119,166,218,.38);border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(17,48,91,.14)}
       .profile-settings-accordion .tag-privacy-option{min-height:42px;border:0;border-radius:9px;background:#fff;color:#374151;text-align:left}
       .profile-settings-accordion .tag-privacy-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8;font-weight:800}
-      .profile-settings-accordion{display:grid;gap:10px;min-width:0}
+      .profile-settings-accordion{display:grid;gap:10px;min-width:0;height:auto!important;min-height:0;max-height:none!important;overflow:visible!important;overflow-y:visible!important;box-sizing:border-box;padding:14px;margin-bottom:14px}.premium-profile-page .foundation-card.profile-settings-accordion{height:auto!important;max-height:none!important;overflow:visible!important;overflow-y:visible!important}.profile-settings-accordion .settings-section{scroll-margin-block:16px}
       .profile-settings-accordion .settings-section{min-width:0;overflow:visible;border:1px solid rgba(119,166,218,.34);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(242,248,255,.94) 62%,rgba(235,252,255,.9));box-shadow:0 9px 24px rgba(37,99,235,.065),inset 0 1px 0 #fff}
       .profile-settings-accordion .settings-section-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:12px 15px;border:0;border-radius:16px;background:transparent;color:#172554;font:inherit;font-size:15px;font-weight:900;text-align:left;cursor:pointer}
       .profile-settings-accordion .settings-section-trigger:focus-visible{outline:3px solid rgba(37,99,235,.22);outline-offset:2px}
@@ -360,7 +360,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       .profile-settings-accordion .settings-chevron{color:#2563EB;font-size:18px;transition:transform .18s ease}
       .profile-settings-accordion .settings-section-trigger[aria-expanded=true] .settings-chevron{transform:rotate(90deg)}
       .profile-settings-accordion .settings-section-content{padding:0 12px 13px;min-width:0}
-      @media(max-width:480px){.profile-settings-accordion{gap:8px}.profile-settings-accordion .settings-section-trigger{min-height:51px;padding:10px 12px;font-size:14px}.profile-settings-accordion .settings-section-content{padding:0 9px 10px}}
+      @media(max-width:767px){.premium-profile-page .foundation-card.profile-settings-accordion{height:auto!important;max-height:none!important;min-height:0;overflow:visible!important;overflow-y:visible!important;padding:12px;margin-bottom:14px}.profile-settings-accordion .settings-section-trigger{scroll-margin-top:16px}}@media(max-width:480px){.profile-settings-accordion{gap:8px}.profile-settings-accordion .settings-section-trigger{min-height:51px;padding:10px 12px;font-size:14px}.profile-settings-accordion .settings-section-content{padding:0 9px 10px}}
     
       .profile-settings-accordion .privacy-setting{padding:13px 0;border-top:1px solid #E5E7EB}
       .profile-settings-accordion .privacy-setting label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750;color:#111827}
