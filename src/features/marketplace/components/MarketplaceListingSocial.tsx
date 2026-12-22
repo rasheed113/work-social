@@ -21,6 +21,7 @@ const commentSelect = `id,listing_id,profile_id,parent_comment_id,content,create
 
 export function MarketplaceListingSocial({ listingId, profileId }: { listingId: string; profileId: string }) {
   const [reactions, setReactions] = useState<ReactionRow[]>([]);
+  const [listingOwnerId, setListingOwnerId] = useState<string | null>(null);
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [comment, setComment] = useState('');
   const [replyToId, setReplyToId] = useState<string | null>(null);
@@ -37,13 +38,15 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const [reactionResult, commentResult] = await Promise.all([
+    const [reactionResult, commentResult, listingResult] = await Promise.all([
       supabase.from('marketplace_listing_reactions').select('profile_id,reaction').eq('listing_id', listingId),
       supabase.from('marketplace_listing_comments').select(commentSelect).eq('listing_id', listingId).order('created_at', { ascending: true }).limit(200),
+      supabase.from('marketplace_listings').select('profile_id').eq('id', listingId).maybeSingle(),
     ]);
-    if (reactionResult.error || commentResult.error) {
-      setError((reactionResult.error ?? commentResult.error)?.message ?? 'Interactions could not be loaded.');
+    if (reactionResult.error || commentResult.error || listingResult.error) {
+      setError((reactionResult.error ?? commentResult.error ?? listingResult.error)?.message ?? 'Interactions could not be loaded.');
     } else {
+      setListingOwnerId(listingResult.data?.profile_id ?? null);
       setReactions((reactionResult.data ?? []) as ReactionRow[]);
       setComments((commentResult.data ?? []) as unknown as CommentRow[]);
       setError('');
@@ -144,6 +147,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     const person = profileOf(row);
     const name = person?.display_name || person?.username || 'Work Social member';
     const isMine = row.profile_id === profileId;
+    const canDelete = isMine || (depth === 0 && listingOwnerId === profileId);
     const isEditing = editingId === row.id;
     return <div key={row.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, minWidth: 0, marginTop: depth ? 9 : 11, marginLeft: depth ? 13 : 0, paddingLeft: depth ? 10 : 0, borderLeft: depth ? '2px solid #DCE8FF' : 0 }}>
       {avatar(row)}
@@ -152,10 +156,10 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
           <button type="button" onClick={() => person?.id && navigate('/profile/' + encodeURIComponent(person.id))} style={{ minWidth: 0, padding: 0, border: 0, background: 'transparent', color: '#36456A', font: 'inherit', fontSize: 11, fontWeight: 850, textAlign: 'left', overflowWrap: 'anywhere', cursor: 'pointer' }}>{name}</button>
           <small style={{ color: '#929AB0', fontSize: 9, overflowWrap: 'anywhere' }}>{new Date(row.created_at).toLocaleString()}</small>
           <div style={{ position: 'relative', marginLeft: 'auto', flexShrink: 0 }}>
-            <button type="button" aria-label="Comment options" onClick={() => setMenuId(menuId === row.id ? null : row.id)} style={{ width: 25, height: 25, border: 0, borderRadius: 8, background: '#F3F5FC', color: '#687493', fontSize: 16, cursor: 'pointer' }}>⋯</button>
-            {menuId === row.id && (isMine || depth === 0) && <div role="menu" style={{ position: 'absolute', right: 0, top: 27, zIndex: 8, display: 'grid', gap: 3, minWidth: 92, padding: 5, border: '1px solid #E4E8F3', borderRadius: 10, background: '#FFFFFF', boxShadow: '0 8px 24px rgba(38,52,92,.14)' }}>
+            {canDelete && <button type="button" aria-label="Comment options" onClick={() => setMenuId(menuId === row.id ? null : row.id)} style={{ width: 25, height: 25, border: 0, borderRadius: 8, background: '#F3F5FC', color: '#687493', fontSize: 16, cursor: 'pointer' }}>⋯</button>}
+            {menuId === row.id && canDelete && <div role="menu" style={{ position: 'absolute', right: 0, top: 27, zIndex: 8, display: 'grid', gap: 3, minWidth: 92, padding: 5, border: '1px solid #E4E8F3', borderRadius: 10, background: '#FFFFFF', boxShadow: '0 8px 24px rgba(38,52,92,.14)' }}>
               {isMine && <button type="button" onClick={() => { setEditingId(row.id); setEditingText(row.content); setMenuId(null); }} style={{ ...button, border: 0, borderRadius: 7, textAlign: 'left' }}>Edit</button>}
-              {(isMine || depth === 0) && <button type="button" onClick={() => void deleteComment(row.id)} style={{ ...button, border: 0, borderRadius: 7, color: '#C2414B', textAlign: 'left' }}>Delete</button>}
+              {canDelete && <button type="button" onClick={() => void deleteComment(row.id)} style={{ ...button, border: 0, borderRadius: 7, color: '#C2414B', textAlign: 'left' }}>Delete</button>}
             </div>}
           </div>
         </div>
