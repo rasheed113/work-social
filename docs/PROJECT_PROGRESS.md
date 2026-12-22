@@ -706,5 +706,7 @@ Append a dated entry for each substantial task:
 - Updated `src/features/marketplace/pages/MarketplacePage.tsx`: constrained the page and nested cards/dialogs to their parent width; mobile header stacks its title and Post an Ad action; tabs use three equal minmax columns; search and listing grid cannot establish an oversized inline width; safe-area gutters are respected.
 - Updated `src/features/posts/components/CreatePostForm.tsx`: full-screen composer now follows its parent content width rather than a desktop max-width on mobile; text/media tools and publish actions wrap within the viewport; form controls and author row are shrink-safe.
 - Updated `src/app/pages/home-premium-2027.css`: Home canvas/feed are width-constrained; the Home hero header wraps on narrow screens so the heading and Pages shortcut cannot push the right edge; 360px gutters are tightened. Existing horizontal contacts rail is preserved.
-- Commits: `61b10b1` (global viewport contract), `49c4925` (Home), `5e205df` (Marketplace), `d7c1e98` and `69a612a` (Create Post mobile sizing).
+- Commits: `61b10b1` (global viewport contract), `49c4925` (Home), `5e205df` (Marketplace), `8423501` (Create Post mobile sizing).
 - Verification is pending on the latest exact PR head. No browser screenshot/device measurements are claimed yet; specifically validate 320/360/375/390px widths, landscape and keyboard-open composer states. No merge, production migration or deployment.
+
+- Follow-up source verification caught that the initial Create Post style insertion had not changed the file; the actual mobile composer rules were then inserted and fetched back successfully in commit `8423501d65e16487fc52930d8d4bbd5af4d82ef2`. This correction supersedes the earlier no-op attempts.
