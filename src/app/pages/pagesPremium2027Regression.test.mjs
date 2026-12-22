@@ -20,10 +20,10 @@ assert.match(directory, /ws-pages-category-pill/, 'Page rows must distinguish ca
 assert.match(directory, /ws-pages-retry/, 'Retry action must use the coordinated soft-color button style');
 assert.match(directory, /\.ws-pages-head:after/, 'Pages directory hero must retain its soft decorative gradient accent');
 assert.match(directory, /\.ws-pages-category-menu/, 'Create Page category dropdown must be styled');
-assert.match(directory, /<dialog[\\s\\S]*className="ws-pages-create-dialog"/, 'Create New Page must use its own accessible modal dialog');
-assert.match(directory, /showModal\\(\\)/, 'Create Page must open as a real modal, not an inline form');
-assert.match(directory, /pageNameInputRef\\.current\\?\\.focus\\(\\)/, 'Opening the modal must focus the first field for keyboard entry');
-assert.match(directory, /max-height:calc\\(100dvh - 16px\\)/, 'Create Page modal must fit short mobile viewports and keyboard layouts');
+assert.match(directory, /<dialog[\s\S]*className="ws-pages-create-dialog"/, 'Create New Page must use its own accessible modal dialog');
+assert.match(directory, /showModal\(\)/, 'Create Page must open as a real modal, not an inline form');
+assert.match(directory, /pageNameInputRef\.current\?\.focus\(\)/, 'Opening the modal must focus the first field for keyboard entry');
+assert.match(directory, /max-height:calc\(100dvh - 16px\)/, 'Create Page modal must fit short mobile viewports and keyboard layouts');
 assert.match(directory, /enterKeyHint="next"/, 'Text fields must guide mobile keyboard navigation');
 assert.match(directory, /autoComplete="organization"/, 'Page name must use the organization keyboard autofill context');
 assert.match(directory, /inputMode="tel"/, 'WhatsApp field must open a telephone keypad');
