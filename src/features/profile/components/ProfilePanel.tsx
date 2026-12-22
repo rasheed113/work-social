@@ -315,45 +315,24 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  if(blockedMe)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><h2>Profile unavailable</h2><p>This profile is not available.</p></section></section>;
  if(error&&!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p role="alert">{error}</p></section></section>;
  if(!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p>Profile not found.</p></section></section>;
- if(privacySettingsOpen&&isOwner)return <section className="foundation-card edit-profile-card premium-profile-panel">
-   <style>{`${profilePremiumStyles}\n.edit-profile-card{min-width:0;box-sizing:border-box;padding:18px;border:1px solid rgba(148,183,220,.32);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91));box-shadow:0 12px 30px rgba(37,99,235,.075),inset 0 1px 0 #fff;backdrop-filter:blur(13px)}.edit-profile-card h2{margin:0 0 14px;font-size:21px;font-weight:900;color:#111827}.privacy-setting{padding:13px 0;border-top:1px solid #E5E7EB}.privacy-setting label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750;color:#111827}.privacy-setting p{margin:5px 0 0;color:#6B7280;font-size:12px;line-height:1.5}.tag-privacy-control{position:relative;margin-top:8px}.tag-privacy-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 13px;border:1px solid #D1D5DB;border-radius:12px;background:#FFFFFF;color:#111827;font:inherit;font-size:13px;font-weight:750;text-align:left;box-shadow:0 1px 3px rgba(17,24,39,.04);cursor:pointer}.tag-privacy-trigger:focus-visible{outline:3px solid rgba(37,99,235,.18);border-color:#2563EB}.tag-privacy-chevron{color:#6B7280;font-size:15px;transition:transform .18s ease}.tag-privacy-trigger[aria-expanded=true] .tag-privacy-chevron{transform:rotate(180deg)}.tag-privacy-options{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;display:grid;gap:3px;padding:6px;border:1px solid #E5E7EB;border-radius:14px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.14)}.tag-privacy-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:9px;background:#FFFFFF;color:#374151;font:inherit;font-size:13px;text-align:left;cursor:pointer}.tag-privacy-option:hover{background:#F8F9FA}.tag-privacy-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8;font-weight:800}.tag-privacy-option-check{color:#2563EB;font-weight:900}.edit-profile-card .edit-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.edit-profile-card .edit-profile-actions button{border:1px solid transparent;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}.edit-profile-card .edit-save{background:#2563EB;color:#FFFFFF}.edit-profile-card .edit-save:disabled{opacity:.55;cursor:default}`}</style>
-   <button type="button" className="edit-cancel" onClick={()=>setPrivacySettingsOpen(false)} style={{minHeight:38,marginBottom:12,border:'1px solid #E5E7EB',borderRadius:999,padding:'7px 13px',background:'#F8F9FA',color:'#1D4ED8',fontWeight:800}}>← Back to Edit Profile</button>
-   <h2>Privacy Settings</h2>
-   {privacyLoading?<p>Loading privacy settings…</p>:<>
-    <section className="privacy-setting">
-      <strong style={{display:'block',fontSize:14,fontWeight:850,color:'#111827'}}>Tag Privacy</strong>
-      <p>Choose who is allowed to send you a tag request. Every tag still needs your approval before it appears on your profile.</p>
-      <div className="tag-privacy-control">
-        <button type="button" className="tag-privacy-trigger" aria-label="Who can tag you" aria-haspopup="listbox" aria-expanded={tagPrivacyMenuOpen} disabled={privacySaving} onClick={()=>setTagPrivacyMenuOpen(open=>!open)}>
-          <span>{tagPrivacy==='everyone'?'Everyone — any Work Social member':tagPrivacy==='friends'?'Friends only':tagPrivacy==='followers'?'Followers only':'No one — tagging off'}</span>
-          <span className="tag-privacy-chevron" aria-hidden="true">⌄</span>
-        </button>
-        {tagPrivacyMenuOpen&&<div className="tag-privacy-options" role="listbox" aria-label="Tag privacy options">
-          {([{value:'everyone',label:'Everyone — any Work Social member'},{value:'friends',label:'Friends only'},{value:'followers',label:'Followers only'},{value:'off',label:'No one — tagging off'}] as const).map(option=><button key={option.value} type="button" role="option" aria-selected={tagPrivacy===option.value} className="tag-privacy-option" onClick={()=>{setTagPrivacy(option.value);setTagPrivacyMenuOpen(false);}}>
-            <span>{option.label}</span>{tagPrivacy===option.value&&<span className="tag-privacy-option-check" aria-hidden="true">✓</span>}
-          </button>)}
-        </div>}
-      </div>
-      <p style={{fontSize:11}}>Your choice controls who can request a tag; it does not automatically publish tags.</p>
-    </section>
-    <section className="privacy-setting">
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
-        <div style={{minWidth:0,flex:1}}>
-          <strong style={{display:'block',fontSize:14,fontWeight:850,color:'#111827'}}>Online Status Privacy</strong>
-          <p style={{marginTop:5}}>{showOnlineStatus?'People can see your online status and Last Seen when mutual visibility allows it.':'Your online status and Last Seen are hidden. You also cannot see other people’s status or Last Seen.'}</p>
-        </div>
-        <button type="button" role="switch" aria-checked={showOnlineStatus} aria-label="Online Status Privacy" disabled={privacySaving} onClick={()=>setShowOnlineStatus(value=>!value)} style={{position:'relative',width:50,height:29,flex:'0 0 50px',padding:3,border:0,borderRadius:999,background:showOnlineStatus?'#2563EB':'#9CA3AF',cursor:privacySaving?'default':'pointer',transition:'background .18s ease'}}>
-          <span style={{display:'block',width:23,height:23,borderRadius:'50%',background:'#FFFFFF',boxShadow:'0 1px 3px rgba(0,0,0,.2)',transform:showOnlineStatus?'translateX(21px)':'translateX(0)',transition:'transform .18s ease'}} />
-        </button>
-      </div>
-      <small style={{display:'block',marginTop:7,color:'#6B7280',fontSize:11,fontWeight:750}}>{showOnlineStatus?'ON':'OFF'}</small>
-    </section>
-    {privacyError&&<p role="alert" style={{color:'#B91C1C',fontSize:12}}>{privacyError}</p>}{privacySaved&&<p role="status" style={{color:'#15803D',fontSize:12}}>Privacy settings saved.</p>}
-    <div className="edit-profile-actions"><button className="edit-save" type="button" onClick={()=>void savePrivacySettings()} disabled={privacySaving}>{privacySaving?'Saving…':'Save Privacy Settings'}</button></div>
-   </>}
- </section>;
- if(editing&&isOwner)return <section className="foundation-card edit-profile-card premium-profile-panel">
-   <style>{`${profilePremiumStyles}
+  if((editing||privacySettingsOpen)&&isOwner)return <section className="premium-profile-panel profile-settings-accordion">
+    <style>{`${profilePremiumStyles}
+      .profile-settings-accordion{display:grid;gap:10px;min-width:0}
+      .profile-settings-accordion .settings-section{min-width:0;overflow:visible;border:1px solid rgba(119,166,218,.34);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(242,248,255,.94) 62%,rgba(235,252,255,.9));box-shadow:0 9px 24px rgba(37,99,235,.065),inset 0 1px 0 #fff}
+      .profile-settings-accordion .settings-section-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:12px 15px;border:0;border-radius:16px;background:transparent;color:#172554;font:inherit;font-size:15px;font-weight:900;text-align:left;cursor:pointer}
+      .profile-settings-accordion .settings-section-trigger:focus-visible{outline:3px solid rgba(37,99,235,.22);outline-offset:2px}
+      .profile-settings-accordion .settings-section-trigger span:first-child{display:flex;align-items:center;gap:10px}
+      .profile-settings-accordion .settings-section-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#DBEAFE,#CFFAFE);color:#1D4ED8}
+      .profile-settings-accordion .settings-chevron{color:#2563EB;font-size:18px;transition:transform .18s ease}
+      .profile-settings-accordion .settings-section-trigger[aria-expanded=true] .settings-chevron{transform:rotate(90deg)}
+      .profile-settings-accordion .settings-section-content{padding:0 12px 13px;min-width:0}
+      @media(max-width:480px){.profile-settings-accordion{gap:8px}.profile-settings-accordion .settings-section-trigger{min-height:51px;padding:10px 12px;font-size:14px}.profile-settings-accordion .settings-section-content{padding:0 9px 10px}}
+    `}</style>
+    <section className="settings-section">
+      <button type="button" className="settings-section-trigger" aria-expanded={editing&&!privacySettingsOpen} aria-controls="profile-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);setEditing(true);}else{setEditing(value=>!value);}}}>
+        <span><span className="settings-section-icon" aria-hidden="true">✎</span>Profile Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
+      </button>
+      {editing&&!privacySettingsOpen&&<div className="settings-section-content" id="profile-settings-content"><style>{`{`${profilePremiumStyles}
      .edit-profile-card { min-width: 0; box-sizing: border-box; padding: 18px; border: 1px solid rgba(148,183,220,.32); border-radius: 20px; background: linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91)); box-shadow: 0 12px 30px rgba(37,99,235,.075),inset 0 1px 0 #fff; backdrop-filter:blur(13px); }
      .edit-profile-card .edit-profile-heading { margin:0 0 14px; font-size:21px; font-weight:900; letter-spacing:-.025em; color:#111827; }
      .edit-profile-card .edit-profile-avatar { padding:13px; margin-bottom:13px; border:1px solid rgba(148,183,220,.30); border-radius:15px; background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(239,248,255,.78)); box-shadow:inset 0 1px 0 #fff; }
@@ -403,7 +382,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
      .edit-profile-card button:disabled { opacity:.55; cursor:default; }
      .edit-profile-card .edit-status { margin:9px 0 0; font-size:13px; }
      @media(max-width:767px){.edit-profile-card{padding:15px}.edit-profile-card .edit-profile-heading{font-size:20px}}
-   `}</style>
+   `}`}</style>
    <h2 className="edit-profile-heading">Edit your profile</h2>
    <button type="button" onClick={()=>void openPrivacySettings()} disabled={privacySaving} style={{width:'100%',minHeight:44,marginBottom:13,padding:'9px 13px',border:'1px solid #BFDBFE',borderRadius:10,background:'#EFF6FF',color:'#1D4ED8',fontWeight:850,textAlign:'left',cursor:'pointer'}}>Privacy Settings <span style={{float:'right'}}>›</span></button>
    <div className="edit-profile-avatar"><AvatarUploader userId={profileId} avatarUrl={profile.avatar_url} onUploaded={(url)=>setProfile(p=>p?{...p,avatar_url:url}:p)}/></div>
@@ -424,7 +403,50 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
    </div>
    {error&&<p className="edit-status" role="alert">{error}</p>}
    <div className="edit-profile-actions"><button className="edit-save" type="button" onClick={()=>void handleSave()} disabled={saving}>{saving?'Saving…':'Save profile'}</button><button className="edit-cancel" type="button" onClick={()=>setEditing(false)} disabled={saving}>Cancel</button></div>
- </section>;
+ </div>}
+    </section>
+    <section className="settings-section">
+      <button type="button" className="settings-section-trigger" aria-expanded={privacySettingsOpen} aria-controls="privacy-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);setEditing(true);}else{setEditing(false);void openPrivacySettings();}}}>
+        <span><span className="settings-section-icon" aria-hidden="true">♧</span>Privacy Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
+      </button>
+      {privacySettingsOpen&&<div className="settings-section-content" id="privacy-settings-content"><style>{`{`${profilePremiumStyles}\n.edit-profile-card{min-width:0;box-sizing:border-box;padding:18px;border:1px solid rgba(148,183,220,.32);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91));box-shadow:0 12px 30px rgba(37,99,235,.075),inset 0 1px 0 #fff;backdrop-filter:blur(13px)}.edit-profile-card h2{margin:0 0 14px;font-size:21px;font-weight:900;color:#111827}.privacy-setting{padding:13px 0;border-top:1px solid #E5E7EB}.privacy-setting label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750;color:#111827}.privacy-setting p{margin:5px 0 0;color:#6B7280;font-size:12px;line-height:1.5}.tag-privacy-control{position:relative;margin-top:8px}.tag-privacy-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 13px;border:1px solid #D1D5DB;border-radius:12px;background:#FFFFFF;color:#111827;font:inherit;font-size:13px;font-weight:750;text-align:left;box-shadow:0 1px 3px rgba(17,24,39,.04);cursor:pointer}.tag-privacy-trigger:focus-visible{outline:3px solid rgba(37,99,235,.18);border-color:#2563EB}.tag-privacy-chevron{color:#6B7280;font-size:15px;transition:transform .18s ease}.tag-privacy-trigger[aria-expanded=true] .tag-privacy-chevron{transform:rotate(180deg)}.tag-privacy-options{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;display:grid;gap:3px;padding:6px;border:1px solid #E5E7EB;border-radius:14px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.14)}.tag-privacy-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:9px;background:#FFFFFF;color:#374151;font:inherit;font-size:13px;text-align:left;cursor:pointer}.tag-privacy-option:hover{background:#F8F9FA}.tag-privacy-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8;font-weight:800}.tag-privacy-option-check{color:#2563EB;font-weight:900}.edit-profile-card .edit-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.edit-profile-card .edit-profile-actions button{border:1px solid transparent;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}.edit-profile-card .edit-save{background:#2563EB;color:#FFFFFF}.edit-profile-card .edit-save:disabled{opacity:.55;cursor:default}`}`}</style>
+   <button type="button" className="edit-cancel" onClick={()=>{setPrivacySettingsOpen(false);setEditing(true);}} style={{minHeight:38,marginBottom:12,border:'1px solid #E5E7EB',borderRadius:999,padding:'7px 13px',background:'#F8F9FA',color:'#1D4ED8',fontWeight:800}}>← Back to Edit Profile</button>
+   <h2>Privacy Settings</h2>
+   {privacyLoading?<p>Loading privacy settings…</p>:<>
+    <section className="privacy-setting">
+      <strong style={{display:'block',fontSize:14,fontWeight:850,color:'#111827'}}>Tag Privacy</strong>
+      <p>Choose who is allowed to send you a tag request. Every tag still needs your approval before it appears on your profile.</p>
+      <div className="tag-privacy-control">
+        <button type="button" className="tag-privacy-trigger" aria-label="Who can tag you" aria-haspopup="listbox" aria-expanded={tagPrivacyMenuOpen} disabled={privacySaving} onClick={()=>setTagPrivacyMenuOpen(open=>!open)}>
+          <span>{tagPrivacy==='everyone'?'Everyone — any Work Social member':tagPrivacy==='friends'?'Friends only':tagPrivacy==='followers'?'Followers only':'No one — tagging off'}</span>
+          <span className="tag-privacy-chevron" aria-hidden="true">⌄</span>
+        </button>
+        {tagPrivacyMenuOpen&&<div className="tag-privacy-options" role="listbox" aria-label="Tag privacy options">
+          {([{value:'everyone',label:'Everyone — any Work Social member'},{value:'friends',label:'Friends only'},{value:'followers',label:'Followers only'},{value:'off',label:'No one — tagging off'}] as const).map(option=><button key={option.value} type="button" role="option" aria-selected={tagPrivacy===option.value} className="tag-privacy-option" onClick={()=>{setTagPrivacy(option.value);setTagPrivacyMenuOpen(false);}}>
+            <span>{option.label}</span>{tagPrivacy===option.value&&<span className="tag-privacy-option-check" aria-hidden="true">✓</span>}
+          </button>)}
+        </div>}
+      </div>
+      <p style={{fontSize:11}}>Your choice controls who can request a tag; it does not automatically publish tags.</p>
+    </section>
+    <section className="privacy-setting">
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
+        <div style={{minWidth:0,flex:1}}>
+          <strong style={{display:'block',fontSize:14,fontWeight:850,color:'#111827'}}>Online Status Privacy</strong>
+          <p style={{marginTop:5}}>{showOnlineStatus?'People can see your online status and Last Seen when mutual visibility allows it.':'Your online status and Last Seen are hidden. You also cannot see other people’s status or Last Seen.'}</p>
+        </div>
+        <button type="button" role="switch" aria-checked={showOnlineStatus} aria-label="Online Status Privacy" disabled={privacySaving} onClick={()=>setShowOnlineStatus(value=>!value)} style={{position:'relative',width:50,height:29,flex:'0 0 50px',padding:3,border:0,borderRadius:999,background:showOnlineStatus?'#2563EB':'#9CA3AF',cursor:privacySaving?'default':'pointer',transition:'background .18s ease'}}>
+          <span style={{display:'block',width:23,height:23,borderRadius:'50%',background:'#FFFFFF',boxShadow:'0 1px 3px rgba(0,0,0,.2)',transform:showOnlineStatus?'translateX(21px)':'translateX(0)',transition:'transform .18s ease'}} />
+        </button>
+      </div>
+      <small style={{display:'block',marginTop:7,color:'#6B7280',fontSize:11,fontWeight:750}}>{showOnlineStatus?'ON':'OFF'}</small>
+    </section>
+    {privacyError&&<p role="alert" style={{color:'#B91C1C',fontSize:12}}>{privacyError}</p>}{privacySaved&&<p role="status" style={{color:'#15803D',fontSize:12}}>Privacy settings saved.</p>}
+    <div className="edit-profile-actions"><button className="edit-save" type="button" onClick={()=>void savePrivacySettings()} disabled={privacySaving}>{privacySaving?'Saving…':'Save Privacy Settings'}</button></div>
+   </>}
+ </div>}
+    </section>
+  </section>;
 
  return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-hero-card"><div className="profile-cover" aria-hidden="true"/><div className="profile-hero-content">{profile.avatar_url?<img className="profile-avatar" src={profile.avatar_url} alt={`${profile.display_name} profile`} width={112} height={112} style={{borderRadius:'50%',objectFit:'cover'}}/>:<div className="profile-fallback-avatar" aria-hidden="true">👤</div>}<h2 className="profile-name">{profile.display_name}</h2>{!isOwner&&<div style={{display:'flex',justifyContent:'center',marginTop:5}}><OnlineStatusLabel status={presence[profileId]}/></div>}<p className="profile-handle">@{profile.username}</p>{socialCounts&&<div className="profile-social-counts" aria-label="Profile social statistics"><span><strong>{socialCounts.followers.toLocaleString()}</strong> Followers</span><span><strong>{socialCounts.following.toLocaleString()}</strong> Following</span></div>}{profile.bio&&<p className="profile-bio">{profile.bio}</p>} {profile.location&&<p className="profile-location">📍 {profile.location}</p>}
  <div className="profile-actions">{isOwner?<><button className="profile-action-button" type="button" onClick={()=>navigate('/friends')}>Friends</button><button className="profile-action-button primary" type="button" onClick={openEditor}>Profile &amp; Privacy Settings</button><button className="profile-action-button danger" type="button" onClick={()=>navigate('/blocked-users')}>🚫 Blocked Users</button></>:<><button className="profile-action-button primary" type="button" onClick={()=>void chatWithProfile()} disabled={busyAction}>💬 Chat with {profile.display_name}</button><button className="profile-action-button" type="button" onClick={()=>void toggleFollow()} disabled={busyAction}>{following?'Following':'Follow'}</button><button className="profile-action-button" type="button" onClick={()=>void sendFriendRequest()} disabled={busyAction||friend}>{friend?'Friends':friendPending?'Request sent':'Add as Friend'}</button><button className="profile-action-button danger" type="button" onClick={()=>setBlockConfirmOpen(true)} disabled={busyAction}>🚫 Block</button></>}</div>{error&&<p className="profile-feedback" role="alert">{error}</p>}{saved&&<p className="profile-feedback" role="status">Profile saved.</p>}</div></section><div className="profile-tabs" role="tablist" aria-label="Profile sections"><button className="profile-tab" type="button" role="tab" id="profile-posts-tab" aria-controls="profile-posts-panel" aria-selected={activeTab==='posts'} tabIndex={activeTab==='posts'?0:-1} onKeyDown={handleProfileTabKeyDown} onClick={()=>setActiveTab('posts')}>Posts</button><button className="profile-tab" type="button" role="tab" id="profile-about-tab" aria-controls="profile-about-panel" aria-selected={activeTab==='about'} tabIndex={activeTab==='about'?0:-1} onKeyDown={handleProfileTabKeyDown} onClick={()=>setActiveTab('about')}>About</button></div>
