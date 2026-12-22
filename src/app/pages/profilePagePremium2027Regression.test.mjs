@@ -121,6 +121,12 @@ assert.match(router, /Connect · Work · Grow/, 'The global header must use the 
 assert.match(router, /color:#6D28D9;-webkit-text-fill-color:#6D28D9/, 'The Work Social brand name must use a solid high-contrast purple instead of a low-contrast gradient');
 assert.match(router, /border-radius:14px;background:linear-gradient\(135deg,#F5F0FF,#EAF2FF\);color:#5B21B6/, 'Invite control must use the modern soft-purple treatment');
 assert.match(router, /border-radius:14px;color:#5B21B6;background:linear-gradient\(135deg,#F4EDFF,#E8F0FF\)/, 'Chat control must use the modern soft-purple treatment');
+assert.match(router, /ws-header-action-icon/, 'Invite and Chat must use consistent scalable vector icons');
+assert.match(router, /<path d="M12 16V3m-5 5 5-5 5 5"\/>/, 'Invite must use a clear share/upload icon instead of a text arrow glyph');
+assert.match(router, /<path d="M20 11\\.5a7\\.5 7\\.5 0 0 1-7\\.5 7\\.5H6l-3 2v-6\\.5A7\\.5 7\\.5 0 1 1 20 11\\.5Z"\/>/, 'Chat must use a clean message icon instead of an emoji');
+assert.match(router, /ws-header-action-label/, 'Header navigation labels must remain explicit and readable');
+assert.match(router, /min-height:44px/, 'Header navigation must retain accessible mobile tap targets');
+
 assert.match(router, /background:linear-gradient\(105deg,#EAF2FF 0%,#F2EDFF 48%,#FFF0F7 100%\)/, 'The global header must use the refreshed soft-color surface');
 assert.match(router, /ws-global-bottom-nav__icon/, 'The global footer must render modern icon containers');
 assert.match(router, /renderNavIcon\(item\.icon\)/, 'The global footer must render scalable vector navigation icons, not legacy text glyphs');
