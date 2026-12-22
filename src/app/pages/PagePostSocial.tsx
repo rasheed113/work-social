@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { navigate } from '../../../app/navigationHistory';
-import { supabase } from '../../../lib/supabase/client';
-import { ReactionPickerModal } from '../../posts/components/ReactionPickerModal';
+import { navigate } from '../navigationHistory';
+import { supabase } from '../../lib/supabase/client';
+import { ReactionPickerModal } from '../../features/posts/components/ReactionPickerModal';
 
 type PostReaction = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
 type CommentReaction = 'like' | 'dislike' | 'angry' | 'love' | 'sad' | 'laugh';
