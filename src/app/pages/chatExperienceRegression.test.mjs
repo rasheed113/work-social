@@ -82,6 +82,11 @@ assert.match(updates, /ws-status-row-meta/, 'Recent update cards must show compa
 assert.match(updates, /group\.latest\.media_type==='video'/, 'Recent update card media type must come from the actual latest status');
 assert.match(updates, /ws-status-count/, 'Recent update cards must expose the real per-person update count');
 assert.match(updates, /Soft Colorful Premium 2027 — Updates page and Recent updates cards/, 'Updates page must follow the documented Soft Colorful Premium direction');
+
+assert.match(updates, /ws-updates-page \.ws-updates-hero/, 'Updates hero must use the scoped premium pastel surface');
+assert.match(updates, /#F0F6FF 0%,#F5F2FF 58%,#FBF7FF 100%/, 'Updates hero must use the soft blue-lavender gradient');
+assert.match(updates, /\.ws-updates-page \.ws-updates-title\{color:#28365D/, 'Updates heading must use the refined soft-ink text color');
+assert.match(updates, /\.ws-updates-page \.ws-updates-sub\{max-width:270px;color:#7180A0/, 'Updates supporting copy must use readable muted blue text');
 assert.match(updates, /@media\(max-width:360px\)/, 'Updates cards must have a narrow 360px responsive layout');
 
 assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must render one publish action');
