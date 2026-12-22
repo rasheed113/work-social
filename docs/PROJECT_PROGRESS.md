@@ -864,3 +864,14 @@ Append a dated entry for each substantial task:
 - Updated Friends regression assertions for tinted card surfaces, refreshed button gradients, compact mobile rows and touch-friendly controls. Existing Supabase request/friend/follow/presence/navigation paths remain unchanged.
 - Follow-up commits: `d08b55a5` (compact people cards and mobile layout), `5c1d360a` (regression coverage).
 - Exact-head CI and runtime Android visual QA are pending; no merge or deployment.
+
+
+### Profile A-to-Z upgrade follow-up — 2026-12-22
+- Continued the existing PR #300 branch `fix/pages-create-modal-keyboard-footer`; base remains `main`. User approval is for implementation and review only; merge/deploy remains unapproved.
+- Profile follow state now updates the visible live follower count immediately after a successful Supabase follow/unfollow write, without waiting for a page reload. The underlying `follows` insert/delete paths are unchanged.
+- Replaced the profile's blocking browser `window.confirm` block prompt with a Work Social soft-colorful accessible `alertdialog` containing explicit Cancel and Block actions. The existing `block_user` RPC remains the only persistence path.
+- Posts/About tabs now support ArrowLeft/ArrowRight/Home/End keyboard navigation and roving tab focus while preserving their existing real panels and profile PostFeed.
+- Added regression assertions for immediate follower count updates, accessible block confirmation, removal of native confirm, and keyboard tab navigation.
+- Latest implementation commits: `922b60d8` (profile block confirmation and live follow count), `f1a86d2f` (regression coverage), `72e1e236` (tab keyboard navigation), `04556937` (tab regression coverage).
+- Verification status: full npm test/build and exact-head CI for the latest commit still pending. Real Android device QA for profile editor keyboard/footer and narrow-screen layout remains pending; do not claim visual completion until checked on device.
+- No schema, RLS, migration, auth, finance/business logic, or production data changes. No merge or production deployment.
