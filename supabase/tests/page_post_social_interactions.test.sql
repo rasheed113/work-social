@@ -60,6 +60,9 @@ insert into public.page_posts (page_id, author_id, content)
 values ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','Published Page post fixture');
 insert into public.page_posts (page_id, author_id, content)
 values ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Pending Page post fixture');
+select set_config('test.pending_page_post_id', id::text, true)
+from public.page_posts
+where page_id='40000000-0000-4000-8000-000000000002' and content='Pending Page post fixture';
 reset role;
 
 -- A follower can react/comment/reply on a published Page post.
@@ -106,9 +109,7 @@ do $test$
 begin
   begin
     insert into public.page_post_reactions (post_id, profile_id, reaction)
-    select id, '30000000-0000-4000-8000-000000000002', 'like'
-    from public.page_posts
-    where page_id='40000000-0000-4000-8000-000000000002' and content='Pending Page post fixture';
+    values (current_setting('test.pending_page_post_id')::uuid, '30000000-0000-4000-8000-000000000002', 'like');
     raise exception 'FAIL: follower reacted to a pending Page post';
   exception
     when insufficient_privilege then
