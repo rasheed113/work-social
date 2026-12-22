@@ -5,6 +5,7 @@ const page = readFileSync(new URL('./pages/MarketplacePage.tsx', import.meta.url
 const social = readFileSync(new URL('./components/MarketplaceListingSocial.tsx', import.meta.url), 'utf8');
 const api = readFileSync(new URL('./api/marketplace.ts', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../../../supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql', import.meta.url), 'utf8');
+const threadsMigration = readFileSync(new URL('../../../supabase/migrations/20261222140000_marketplace_comment_threads_mentions.sql', import.meta.url), 'utf8');
 
 assert.match(page, /MarketplaceListingSocial listingId=\{listing\.id\}/, 'listing cards must render the real social interaction component');
 assert.match(page, /create_direct_conversation/, 'Marketplace Chat must use the existing direct-conversation RPC');
@@ -21,5 +22,14 @@ assert.match(migration, /marketplace_listing_reactions_insert_own/, 'reaction cr
 assert.match(api, /hidden_marketplace_listings/, 'hidden listings must be filtered from the browse feed');
 assert.match(api, /profiles!marketplace_listings_profile_id_fkey\(/, 'listing profile embeds must name the exact foreign-key relationship');
 assert.match(social, /profiles!marketplace_listing_comments_profile_id_fkey\(/, 'comment profile embeds must name the exact foreign-key relationship');
+
+assert.match(social, /parent_comment_id/, 'Marketplace comments must load and submit threaded replies');
+assert.match(social, /See \\d+ more replies/, 'reply threads must collapse after the first two replies');
+assert.match(social, /replyMention/, 'reply composer must support the automatic author mention');
+assert.match(social, /navigate\\('\/profile\\//, 'resolved comment mentions must link to member profiles');
+assert.match(threadsMigration, /marketplace_listing_comments_parent_comment_id_fkey/, 'reply parent relationship must be enforced by the database');
+assert.match(threadsMigration, /support replies to top-level comments only/, 'database must prevent comment nesting beyond two levels');
+assert.match(threadsMigration, /notify_marketplace_listing_comment/, 'Marketplace comments must create notifications');
+assert.match(threadsMigration, /mention_comment/, 'Marketplace mentions must use the existing mention notification type');
 
 console.log('Marketplace social interaction regression checks passed.');
