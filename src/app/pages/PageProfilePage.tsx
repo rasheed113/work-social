@@ -837,7 +837,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       @media(max-width:380px){.ws-page-about-grid{grid-template-columns:minmax(0,1fr)}.ws-page-about-whatsapp{grid-column:auto}}
 
       @media(prefers-reduced-motion:reduce){.ws-page-profile *{transition:none!important;scroll-behavior:auto!important}}
-`}
       /* Dedicated Page Post + Showcase composers — soft-colorful and keyboard-safe */
       .ws-page-profile .ws-page-composer-dialog{position:fixed!important;top:calc(var(--ws-page-dialog-viewport-top,0px) + 8px)!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important;padding:0!important;width:min(620px,calc(100vw - 22px))!important;height:min(760px,calc(var(--ws-page-dialog-viewport-height,100dvh) - 16px))!important;max-width:none!important;max-height:calc(var(--ws-page-dialog-viewport-height,100dvh) - 16px)!important;overflow:hidden!important;border:1px solid #E7E0F7!important;border-radius:21px!important;background:linear-gradient(145deg,#FFFFFF,#FAF8FF)!important;color:#20243A!important;box-shadow:0 24px 70px rgba(45,42,88,.24)!important}
       .ws-page-profile .ws-page-composer-dialog::backdrop{background:rgba(34,35,61,.42);backdrop-filter:blur(5px)}
@@ -864,7 +863,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-page-profile .ws-page-composer-publish:disabled{opacity:.65;cursor:wait}
       @media(max-width:420px){.ws-page-profile .ws-page-composer-dialog{width:calc(100vw - 16px)!important;border-radius:18px!important}.ws-page-profile .ws-post-composer-head,.ws-page-profile .ws-showcase-form-head{padding:12px!important}.ws-page-profile .ws-page-composer-body{gap:11px;padding:12px!important}.ws-page-profile .ws-page-composer-footer{padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important}.ws-page-profile .ws-page-composer-footer>button{min-height:44px;font-size:12px}}
       @media(prefers-reduced-motion:reduce){.ws-page-profile .ws-page-composer-dialog *{transition:none!important}}
-</style>
+`}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
     {loading ? <p className="ws-profile-muted" role="status">Loading Page…</p> : !page ? <section className="ws-profile-panel" role="alert"><h2>Page not found</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
       <div className="ws-profile-cover">
