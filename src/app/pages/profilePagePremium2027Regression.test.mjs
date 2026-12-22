@@ -47,7 +47,7 @@ assert.match(page, /signOut\(\)/, 'Owner sign-out must remain available');
 assert.match(avatar, /const BUCKET = 'avatars'/, 'Avatar uploads must keep the existing storage bucket');
 assert.match(avatar, /storage\.from\(BUCKET\)/, 'Avatar uploads must use the configured storage bucket');
 assert.match(avatar, /MAX_FILE_SIZE = 10 \* 1024 \* 1024/, 'Avatar upload must retain its 10 MB limit');
-assert.match(avatar, /updateAvatar\(userId,data\.publicUrl\)/, 'Avatar upload must persist the real public URL');
+assert.match(avatar, /updateAvatar\(userId,\s*data\.publicUrl\)/, 'Avatar upload must persist the real public URL');
 assert.match(profileApi, /website must be a valid HTTP or HTTPS URL/i, 'Profile website validation must remain intact');
 
 console.log('Profile Soft Colorful Premium regression checks passed.');
