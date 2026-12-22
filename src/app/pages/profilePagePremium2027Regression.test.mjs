@@ -18,6 +18,10 @@ assert.match(panel, /profile\.bio/, 'About must show the profile bio when provid
 assert.match(panel, /profile\.location/, 'About must show the profile location when provided');
 assert.match(panel, /profile\.website/, 'About must show the profile website when provided');
 assert.match(panel, /formatJoinedDate\(profile\.created_at\)/, 'About must show the real account join date');
+assert.match(panel, /profile-social-counts/, 'Profile must display its compact social statistics');
+assert.match(panel, /count:'exact',head:true/, 'Follower and following totals must come from live Supabase counts');
+assert.match(panel, /eq\('following_id',profileId\)/, 'Follower count must target the viewed profile');
+assert.match(panel, /eq\('follower_id',profileId\)/, 'Following count must target the viewed profile');
 assert.match(panel, /target="_blank" rel="noopener noreferrer"/, 'External profile websites must open safely');
 assert.match(panel, /@media\(max-width:360px\)/, 'Profile layout must have a narrow-phone treatment');
 assert.match(panel, /--ws-visual-viewport-height,100dvh/, 'Profile editor must size itself to the visible viewport when the keyboard opens');
