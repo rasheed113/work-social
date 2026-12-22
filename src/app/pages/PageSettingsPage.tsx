@@ -214,7 +214,31 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       .ws-settings-member-role .ws-settings-select{min-height:38px;padding:7px 10px;font-size:13px}
       .ws-settings-member-id{color:#475569;font-weight:600}
       @media(max-width:420px){.ws-page-settings{padding:10px 10px 32px}.ws-settings-head{padding:11px;border-radius:15px}.ws-settings-section{padding:14px;border-radius:15px}.ws-settings-title{font-size:21px}.ws-settings-row{gap:9px}}
-    `}</style>
+    
+
+      /* Soft Colorful Premium 2027 — Page settings */
+      .ws-page-settings{background:#F8FAFC!important;color:#20243A!important}
+      .ws-settings-head{border:1px solid #E7E1F5!important;border-radius:18px!important;background:linear-gradient(125deg,#FFFFFF,#F5F0FF 60%,#EEF5FF)!important;box-shadow:0 7px 20px rgba(86,75,155,.07)!important}
+      .ws-settings-back{border-color:#E2DAF7!important;background:#F1EDFF!important;color:#6554C8!important;border-radius:13px!important}
+      .ws-settings-title{color:#20243A!important;font-size:22px!important;letter-spacing:-.03em!important}
+      .ws-settings-sub{color:#758097!important}
+      .ws-settings-section{border-color:#E9E6F1!important;border-radius:16px!important;background:#FFFFFF!important;box-shadow:0 4px 13px rgba(55,65,100,.045)!important}
+      .ws-settings-section h2{color:#292D43!important;font-size:16px!important}
+      .ws-settings-label{color:#47516A!important;font-size:12px!important;font-weight:750!important}
+      .ws-settings-hint{color:#748097!important;font-size:12px!important;line-height:1.5!important}
+      .ws-settings-input,.ws-settings-textarea,.ws-light-select-trigger{border-color:#E1E5EF!important;border-radius:12px!important;background:#FFFFFF!important;color:#20283A!important}
+      .ws-settings-input:focus,.ws-settings-textarea:focus,.ws-light-select-trigger:focus-visible{border-color:#9A8BEA!important;box-shadow:0 0 0 3px #F0ECFF!important;outline:none!important}
+      .ws-settings-row{border-bottom-color:#F0EDF6!important}
+      .ws-settings-switch[aria-checked=true]{background:#665CE4!important}
+      .ws-light-select-menu{border-color:#E4DFF1!important;border-radius:14px!important;box-shadow:0 15px 32px rgba(55,52,95,.15)!important}
+      .ws-light-select-option.is-selected{background:#F1EDFF!important;color:#5D4CC3!important}
+      .ws-settings-primary{background:linear-gradient(112deg,#477CF0,#665CE4)!important;box-shadow:0 5px 13px rgba(91,103,218,.17)!important;border-radius:12px!important}
+      .ws-settings-danger{border-color:#F3C9D0!important;background:#FFF1F3!important;color:#B4233B!important;border-radius:11px!important}
+      .ws-settings-member{border-bottom-color:#F0EDF6!important}
+      .ws-settings-notice{padding:10px 12px;border:1px solid #CDEEDD;border-radius:12px;background:#ECFAF2;color:#18764A}
+      @media(max-width:420px){.ws-settings-head{padding:11px!important}.ws-settings-section{padding:13px!important}.ws-settings-title{font-size:20px!important}.ws-settings-member{flex-wrap:wrap}.ws-settings-member-id{flex-basis:100%}}
+      @media(prefers-reduced-motion:reduce){.ws-page-settings *{transition:none!important}}
+`}</style>
     <header className="ws-settings-head">
       <button className="ws-settings-back" type="button" aria-label="Back to Page" onClick={() => navigate('/pages/' + encodeURIComponent(pageKey))}>‹</button>
       <div style={{flex:1,minWidth:0}}><h1 className="ws-settings-title">Page Settings</h1><p className="ws-settings-sub">{pageName || 'Manage your Page'}</p></div>
