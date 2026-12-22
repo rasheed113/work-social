@@ -875,3 +875,15 @@ Append a dated entry for each substantial task:
 - Latest implementation commits: `922b60d8` (profile block confirmation and live follow count), `f1a86d2f` (regression coverage), `72e1e236` (tab keyboard navigation), `04556937` (tab regression coverage).
 - Verification status: full npm test/build and exact-head CI for the latest commit still pending. Real Android device QA for profile editor keyboard/footer and narrow-screen layout remains pending; do not claim visual completion until checked on device.
 - No schema, RLS, migration, auth, finance/business logic, or production data changes. No merge or production deployment.
+
+
+### Profile Account — Terms & Conditions page — 2026-12-22
+- Added a Terms & Conditions action directly below Sign out in the owner Profile > Account section. The account card now stacks its actions vertically; the existing Sign out action and sign-out API are unchanged.
+- Added the full-screen-style, responsive `/terms-and-conditions` route with a readable light Soft Colorful Premium layout, effective date, ten sections covering account responsibilities, acceptable use, user content, work/financial records, Pages/Marketplace, service availability, restrictions, disclaimers and questions.
+- The legal page has a Back to Profile action and participates in last-visited route restoration. The global app navigation remains available.
+- Added regression assertions for Account action order, navigation, route resolution/restoration and key legal-page content.
+- Changed files: `src/app/pages/ProfilePage.tsx`, `src/app/pages/TermsAndConditionsPage.tsx` (new), `src/app/Router.tsx`, `src/app/pages/profilePagePremium2027Regression.test.mjs`, and this progress ledger.
+- Base: latest verified `main` SHA `36d09390d1fc3b98dba6907a8285f633323ea50f`; branch: `fix/pages-create-modal-keyboard-footer`; PR #300 remains the only PR for this work.
+- No database/schema/RLS/migration, authentication, sign-out behavior, finance calculation, storage, production data, merge or deployment changes.
+- Verification: source-level regression assertions added; `npm test`, `npm run build`, exact-head CI and Android visual QA have not yet been run/verified in this environment. Legal wording is a general product-terms draft and should receive owner/legal review before being treated as final legal advice or a jurisdiction-specific agreement.
+- Next action: run the regression test, full test suite and production build on the exact latest PR head; then inspect the Account layout and Terms route at 360px/390px and on a real Android device.
