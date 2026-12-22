@@ -650,3 +650,15 @@ Append a dated entry for each substantial task:
 - Marketplace social footer action label changed from “Comments” to “View comments” and retains the comment count with a 99+ cap.
 - Regression assertions added for summary limits, More control, horizontal picker layout and Marketplace View comments label.
 - No database migration, production data change, merge or deployment was performed for these UI refinements. Runtime build/tests and browser/Android QA remain pending.
+
+
+### Cross-module post and comment reaction picker — 2026-12-22
+- Continued the existing Draft PR #297 branch `feat/marketplace-home-premium-a-to-z`; no new branch or PR.
+- Added shared `src/features/posts/components/ReactionPickerModal.tsx`: accessible dedicated dialog, backdrop dismissal, Escape handling, body-scroll lock, selected-reaction state, responsive reaction grid, and a More reactions control that expands from the first four supported reactions to the complete existing module-specific list.
+- Home: replaced the inline post and comment/reply reaction strips/popovers in `PostFeed.tsx` with the shared modal. Existing Home post/comment reaction persistence, counts and selected reaction state are retained.
+- Marketplace: replaced listing-post and comment/reply inline reaction pickers in `MarketplaceListingSocial.tsx` with the same shared modal. Existing Marketplace reaction/comment tables and persistence are retained.
+- Pages: added `src/app/pages/PagePostSocial.tsx` and mounted it in each Page post card through `PageProfilePage.tsx`. Page posts now have persisted post reactions, comments, one-level replies, and per-comment/reply reactions using dedicated Page tables; both reaction types use the shared modal.
+- Added migration `supabase/migrations/20261222160000_page_post_social_interactions.sql` for isolated Page post reactions, comments/replies and comment reactions, with indexes, authenticated grants, RLS policies and a trigger enforcing same-post, one-level reply structure. Migration is committed to PR #297 only and has NOT been applied to production.
+- Updated `marketplaceSocialRegression.test.mjs` to cover shared modal usage, More expansion, Pages UI wiring, Pages persistence tables and RLS/reply constraints.
+- Source writes and subsequent GitHub fetches confirm the new files and module integration points are present. GitHub Actions build workflow was queued/running on intermediate commits at the time of this entry; final exact-head result is still pending. No local build, full test suite, disposable-Supabase migration/RLS execution, or browser/Android visual QA is claimed.
+- No production migration, merge, Cloudflare deployment or production data changes. PR #297 remains the review target; wait for final CI and manual review before requesting Boss approval.
