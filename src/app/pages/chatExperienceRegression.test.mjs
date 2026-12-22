@@ -140,5 +140,11 @@ assert.match(homeContacts, /onEnded=\{\(\)=>\{setVideoPlaying\(false\);void navi
 assert.match(homeContacts, /videoCurrentTime\/videoDuration/, 'Video progress segment must follow actual playback duration');
 assert.match(homeContacts, /else if \(direction === 1\) closeViewer\(\)/, 'Viewer must close after the final update in the queue');
 
+assert.match(homeContacts, /className="ws-home-video-controls" aria-label="Video controls"/, 'Video toolbar must be a dedicated accessible control rail');
+assert.match(homeContacts, /className="ws-home-video-play-toggle"/, 'Video toolbar must expose one premium play/pause control');
+assert.match(homeContacts, /className="ws-home-update-navigation"/, 'Previous and Next must live in a dedicated footer navigation row');
+assert.doesNotMatch(homeContacts, /className="ws-home-update-nav (?:prev|next)"/, 'Invisible side navigation overlays must not cover video controls');
+assert.match(homeCss, /\.ws-home-video-controls\{position:absolute;z-index:11;left:10px;right:10px;bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)/, 'Video toolbar must sit in its own safe-area-aware row above footer navigation');
+assert.match(homeCss, /\.ws-home-update-navigation\{display:flex;align-items:center;gap:8px/, 'Footer navigation must use a compact aligned control row');
 assert.match(homeCss, /\.ws-home-video-center::before/, 'Status video play affordance must use a custom premium play glyph');
 assert.match(homeCss, /linear-gradient\(145deg,#4389ff 0%,#315ee8 48%,#7048d8 100%\)/, 'Status video play affordance must use the premium blue-violet gradient instead of a flat white disc');
