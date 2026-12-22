@@ -233,6 +233,27 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  const [privacySettingsOpen,setPrivacySettingsOpen]=useState(false); const [tagPrivacy,setTagPrivacy]=useState<'everyone'|'friends'|'followers'|'off'>('everyone'); const [tagPrivacyMenuOpen,setTagPrivacyMenuOpen]=useState(false); const [showOnlineStatus,setShowOnlineStatus]=useState(true); const [privacyLoading,setPrivacyLoading]=useState(false); const [privacySaving,setPrivacySaving]=useState(false); const [privacyError,setPrivacyError]=useState<string|null>(null); const [privacySaved,setPrivacySaved]=useState(false);
  const [following,setFollowing]=useState(false); const [friend,setFriend]=useState(false); const [friendPending,setFriendPending]=useState(false); const [busyAction,setBusyAction]=useState(false); const [blockedByMe,setBlockedByMe]=useState(false); const [blockedMe,setBlockedMe]=useState(false);
 
+ // Keep profile editor height synchronized with the actual visible viewport, not the
+ // layout viewport. Android's keyboard resizes visualViewport while 100dvh can remain
+ // larger on some WebView/browser combinations.
+ useEffect(()=>{
+   const root=document.documentElement;
+   const property='--ws-visual-viewport-height';
+   const previous=root.style.getPropertyValue(property);
+   const viewport=window.visualViewport;
+   const update=()=>root.style.setProperty(property,`${Math.max(0,Math.round(viewport?.height??window.innerHeight))}px`);
+   update();
+   viewport?.addEventListener('resize',update);
+   viewport?.addEventListener('scroll',update);
+   window.addEventListener('resize',update);
+   return()=>{
+     viewport?.removeEventListener('resize',update);
+     viewport?.removeEventListener('scroll',update);
+     window.removeEventListener('resize',update);
+     if(previous)root.style.setProperty(property,previous);else root.style.removeProperty(property);
+   };
+ },[]);
+
  useEffect(()=>{let active=true;(async()=>{
    setLoading(true);setError(null);
    if(!isOwner&&viewerId){
