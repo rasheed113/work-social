@@ -349,6 +349,10 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
       @media(prefers-reduced-motion:reduce){.ws-status-viewer *{scroll-behavior:auto!important;transition:none!important}}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
+      .ws-updates-page .ws-updates-title{font-size:25px;font-weight:900;letter-spacing:-.04em;margin:0 0 3px;color:#111827}
+      .ws-updates-page .ws-updates-sub{font-size:12px;line-height:1.45;color:#64748B;margin:0}
+      .ws-updates-page .ws-my-day-summary{padding:14px 15px;border:1px solid #E4E9F5;border-radius:20px;background:linear-gradient(115deg,#fff,#F4F7FF 58%,#F8F3FF);box-shadow:0 8px 22px rgba(38,57,112,.055)}
+      @media(max-width:480px){.ws-updates-page .ws-updates-title{font-size:22px}.ws-updates-page .ws-updates-sub{font-size:10px}}
     `}</style>
     <header className="ws-updates-hero">
       <div className="ws-updates-heading"><span className="ws-updates-mark" aria-hidden="true">24</span><div><h1 className="ws-updates-title">Updates</h1><p className="ws-updates-sub">My Day stays visible for 24 hours, then expires automatically.</p></div></div>
