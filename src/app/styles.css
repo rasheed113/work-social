@@ -408,3 +408,57 @@ body:has([aria-modal="true"]:not(.ws-ai-panel):not(.ws-ai-panel *)) .ws-chat-tab
     transition: none !important;
   }
 }
+
+
+/* Mobile viewport contract — prevent route content and flex/grid children from
+   sizing the app wider than the device while preserving intentional inner
+   horizontal scrollers (contacts, category chips, media thumbnails). */
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+body { overflow-x: clip; }
+.app-shell:not(.auth-screen) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.work-social-router-shell,
+.work-social-page-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.work-social-router-shell > *,
+.work-social-page-content > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.work-social-page-content > main,
+.work-social-page-content > section {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  html, body, #root { overflow-x: clip; }
+  .work-social-router-shell { overflow-x: clip; }
+  .work-social-page-content {
+    overflow-x: clip !important;
+    overscroll-behavior-x: none;
+  }
+  .work-social-page-content > main,
+  .work-social-page-content > section,
+  .work-social-page-content > div {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .work-social-page-content :where(img, video, canvas, iframe) {
+    max-width: 100%;
+  }
+}
