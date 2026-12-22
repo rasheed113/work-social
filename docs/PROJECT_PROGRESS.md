@@ -804,3 +804,13 @@ Append a dated entry for each substantial task:
 - Commits: `cc3812897c1e1a8c7c3351d115887d06e906702b` (modal), `25222712c52474279b3543768a24842b1ab41fa2` (regression checks), `f9e37babf771d0e3158e95c00add095cc5274779` (Escape behavior), `429a7f2b4bc2f1cff981d9dccce0b1c2f767443e` (modal styling), `fac08b9d29f05e1e658ece3b98e70338607b60d5` (stable trigger label).
 - Verification: automated regression, full `npm test`, `npm run build`, GitHub CI and real Android 360px/390px keyboard-open visual QA are not yet verified. Do not claim pass or visual completion.
 - No merge, production migration or Cloudflare deploy performed. Open a Draft PR from this branch for review; production remains unchanged.
+
+
+### Pages Create New Page — Android keyboard-safe action footer — 2026-12-22
+- Branch: `fix/pages-create-modal-keyboard-footer`, created from latest `main` SHA `36d09390d1fc3b98dba6907a8285f633323ea50f` (PR #299 merged).
+- Fixes the reported Create New Page modal issue where Cancel and Create Page actions could be obscured by the Android on-screen keyboard.
+- `src/app/pages/PagesModulePage.tsx`: synchronizes dialog viewport height/top with `window.visualViewport` resize and scroll events; the form becomes a constrained flex column, the fields area shrinks and scrolls, and the action footer is non-shrinking so both actions stay visible above the keyboard. Viewport listeners and CSS variables are cleaned up when the modal closes.
+- `src/app/pages/pagesPremium2027Regression.test.mjs`: adds source regression assertions for visualViewport tracking, dynamic height/top and the shrinkable body/non-shrinking footer layout.
+- No Supabase insert logic, schema, RLS, migrations, auth, permissions, page fields or business workflows changed.
+- Verification pending: focused Pages regression, full `npm test`, `npm run build`, exact-head GitHub Actions and real Android keyboard-open visual QA. Do not claim these passed until evidence is available.
+- PR review only: no merge, production migration or production deployment authorized or performed.
