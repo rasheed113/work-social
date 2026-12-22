@@ -20,6 +20,9 @@ assert.match(panel, /profile\.website/, 'About must show the profile website whe
 assert.match(panel, /formatJoinedDate\(profile\.created_at\)/, 'About must show the real account join date');
 assert.match(panel, /target="_blank" rel="noopener noreferrer"/, 'External profile websites must open safely');
 assert.match(panel, /@media\(max-width:360px\)/, 'Profile layout must have a narrow-phone treatment');
+assert.match(panel, /--ws-visual-viewport-height,100dvh/, 'Profile editor must size itself to the visible viewport when the keyboard opens');
+assert.match(panel, /position:sticky;bottom:0;z-index:25/, 'Profile edit actions must remain visible while the form scrolls');
+assert.match(panel, /safe-area-inset-bottom/, 'Profile edit actions must respect the device safe area');
 assert.match(panel, /prefers-reduced-motion:reduce/, 'Profile motion must respect reduced-motion preferences');
 
 // Preserve profile data, privacy, social actions, and permissions.
