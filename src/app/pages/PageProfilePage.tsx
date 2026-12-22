@@ -235,10 +235,15 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const messagePageOwner = async () => {
     if (!page || page.owner_id === viewerId || pageChatBusy) return;
     setPageChatBusy(true); setShareMessage('');
-    const { data, error } = await supabase.rpc('create_direct_conversation', { target_profile: page.owner_id });
-    setPageChatBusy(false);
-    if (error || !data) { setShareMessage(error?.message ?? 'Could not open the Page inbox chat. Please try again.'); return; }
-    navigate('/inbox?conversation=' + encodeURIComponent(data as string));
+    try {
+      const { data, error } = await supabase.rpc('create_direct_conversation', { target_profile: page.owner_id });
+      if (error || !data) { setShareMessage(error?.message ?? 'Could not open the Page inbox chat. Please try again.'); return; }
+      navigate('/inbox?conversation=' + encodeURIComponent(data as string));
+    } catch {
+      setShareMessage('Could not connect to Inbox. Check your connection and try again.');
+    } finally {
+      setPageChatBusy(false);
+    }
   };
 
   const pageShareUrl = () => page ? window.location.origin + '/pages/' + encodeURIComponent(page.slug || page.id) : '';
