@@ -154,7 +154,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
               {online && !own && <i aria-label="Online"/>}
             </span>
           </button>
-          {own && <button type="button" className="ws-home-contact-add" onClick={() => navigate('/updates')} aria-label="Share a 24-hour update" title="Share a 24-hour update">＋</button>}
+          {own && <button type="button" className="ws-home-contact-add" onClick={() => navigate('/updates')} aria-label="Share a 24-hour update" title="Share a 24-hour update"><span className="ws-home-contact-add-mark" aria-hidden="true">＋</span></button>}
         </div>;
       })}
     </div>}
