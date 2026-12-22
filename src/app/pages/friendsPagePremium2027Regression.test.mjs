@@ -8,6 +8,10 @@ assert.match(source, /#F8FAFC/, 'Friends page must retain the light cloud canvas
 assert.match(source, /#EDE9FE/, 'Friends page must use its lavender social identity');
 assert.match(source, /ws-friends-eyebrow/, 'Friends hero must include its compact branded eyebrow');
 assert.match(source, /ws-friends-search:focus-within/, 'Search must have a visible premium focus state');
+assert.match(source, /ws-friends-search-heading/, 'Search people must have its own clear section label');
+assert.match(source, /linear-gradient\(115deg,#FFFFFF 0%,#F7F4FF 54%,#EFF6FF 100%\)/, 'Search field must use the soft colorful premium surface');
+assert.match(source, /type="search" inputMode="search" enterKeyHint="search"/, 'Search input must expose mobile search keyboard semantics');
+assert.match(source, /ws-friends-people-count/, 'Search result count must use a distinct compact badge');
 assert.match(source, /ws-friends-row/, 'People and request rows must use the coordinated visual treatment');
 assert.match(source, /#F1EDFF/, 'People cards must use a soft tinted surface instead of plain white');
 assert.match(source, /#8B5CF6/, 'Add friend must use the refreshed colorful gradient');
