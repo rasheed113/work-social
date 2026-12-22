@@ -642,7 +642,53 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-showcase-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
       @media(max-width:420px){.ws-profile-panel{padding:13px}.ws-profile-edit{padding:13px}.ws-showcase-trigger{padding:12px}.ws-showcase-photo-preview img{width:68px;height:68px;flex-basis:68px}.ws-showcase-browse{padding:7px 9px}}
 
-    `}</style>
+    
+
+      /* Soft Colorful Premium 2027 — Page profile and all nested surfaces */
+      .ws-page-profile{background:#F8FAFC!important;color:#20243A!important;padding:12px 12px 34px!important}
+      .ws-profile-back{border-color:#E3DDF7!important;background:#F1EDFF!important;color:#6554C8!important;border-radius:13px!important}
+      .ws-profile-cover{height:176px!important;margin-top:11px!important;border:1px solid #E8E4F4!important;border-radius:19px!important;background:linear-gradient(125deg,#EDE7FF,#E8F2FF 62%,#FCECF4)!important;box-shadow:0 7px 18px rgba(66,73,120,.06)!important}
+      .ws-profile-identity{gap:12px!important;padding:0 12px!important}
+      .ws-profile-avatar{width:96px!important;height:96px!important;flex-basis:96px!important;border:5px solid #FFFFFF!important;background:linear-gradient(145deg,#F0EAFF,#E6F1FF)!important;color:#6353C7!important;box-shadow:0 5px 16px rgba(49,56,99,.15)!important}
+      .ws-profile-name{color:#20243A!important;font-size:22px!important;letter-spacing:-.025em!important}
+      .ws-profile-category{display:inline-flex!important;align-items:center!important;margin-top:6px!important;padding:4px 9px!important;border:1px solid #E5DFFA!important;border-radius:999px!important;background:#F3EFFF!important;color:#6655C5!important;font-size:11px!important;font-weight:750!important}
+      .ws-profile-actions{gap:8px!important;margin:13px 0!important;padding:0 3px!important}
+      .ws-profile-action{min-height:42px!important;border:1px solid #E2DCF7!important;border-radius:12px!important;background:#F4F0FF!important;color:#5E50BE!important;font-size:12px!important;font-weight:800!important}
+      .ws-profile-action.primary{border:0!important;background:linear-gradient(112deg,#477CF0,#665CE4)!important;color:#FFFFFF!important;box-shadow:0 5px 13px rgba(91,103,218,.18)!important}
+      .ws-page-share-menu{border-color:#E5E0F3!important;border-radius:15px!important;box-shadow:0 16px 34px rgba(55,52,95,.16)!important}
+      .ws-page-share-menu button{border-radius:10px!important;color:#34405A!important}
+      .ws-page-share-menu button:hover,.ws-page-share-menu button:focus-visible{background:#F2EEFF!important;color:#5D4CC3!important}
+      .ws-profile-stats{gap:10px 18px!important;margin:8px 3px 15px!important;padding:12px 13px!important;border:1px solid #E9E6F2!important;border-radius:15px!important;background:linear-gradient(115deg,#FFFFFF,#F7F5FF 68%,#F1F7FF)!important;color:#69758B!important;font-size:12px!important}
+      .ws-profile-stats strong{color:#252A40!important;font-size:14px!important}
+      .ws-followers-trigger strong{color:#6252C6!important;text-decoration-color:#CFC5F2!important}
+      .ws-profile-tabs{top:0!important;gap:4px!important;padding:5px!important;border:1px solid #E6E2F1!important;border-radius:14px!important;background:#F0EDFA!important;box-shadow:0 4px 12px rgba(66,60,112,.08)!important}
+      .ws-profile-tab{min-height:42px!important;border-radius:10px!important;color:#68738A!important;font-size:11px!important;font-weight:800!important}
+      .ws-profile-tab[aria-selected=true]{background:#FFFFFF!important;color:#5D4CC3!important;box-shadow:0 2px 7px rgba(75,66,139,.12)!important}
+      .ws-profile-panel,.ws-profile-item{border-color:#E9E7F1!important;border-radius:16px!important;background:#FFFFFF!important;box-shadow:0 4px 14px rgba(55,65,100,.045)!important}
+      .ws-create-post-trigger,.ws-showcase-trigger{border-color:#E3DDF7!important;border-radius:15px!important;background:linear-gradient(120deg,#F4F0FF,#EEF5FF)!important;color:#5D50BC!important}
+      .ws-create-post-plus,.ws-showcase-trigger-icon{border-radius:12px!important;background:#E8E1FF!important;color:#6252C8!important}
+      .ws-post-composer,.ws-showcase-form,.ws-profile-edit{border-color:#E7E0F7!important;border-radius:17px!important;background:linear-gradient(145deg,#FFFFFF,#FAF8FF)!important;box-shadow:0 8px 22px rgba(93,80,164,.07)!important}
+      .ws-post-composer-head h2,.ws-showcase-form-head h2{color:#292D43!important}
+      .ws-post-textarea,.ws-content-editor,.ws-showcase-form input,.ws-showcase-form textarea{border-color:#E1E5EF!important;border-radius:12px!important;background:#FFFFFF!important;color:#20283A!important}
+      .ws-post-textarea:focus,.ws-content-editor:focus,.ws-showcase-form input:focus,.ws-showcase-form textarea:focus{border-color:#9A8BEA!important;box-shadow:0 0 0 3px #F0ECFF!important;outline:none!important}
+      .ws-post-add-photo,.ws-showcase-choose-file{border-color:#D8D0F2!important;border-radius:13px!important;background:#F7F4FF!important;color:#6252C8!important}
+      .ws-post-photo-thumb,.ws-showcase-photo-preview{border-color:#E7E2F2!important;border-radius:13px!important;background:#FFFFFF!important}
+      .ws-content-action{border-color:#E6E1F2!important;border-radius:10px!important;background:#F8F6FF!important;color:#5D50BC!important}
+      .ws-content-action.danger,.ws-remove-confirm{border-color:#F3C9D0!important;background:#C9344B!important;color:#FFFFFF!important}
+      .ws-visibility-dropdown-trigger{border-color:#E2DCF3!important;border-radius:11px!important;background:#FFFFFF!important;color:#4C5570!important}
+      .ws-visibility-dropdown-menu{z-index:5000!important;border:1px solid #E4DFF1!important;border-radius:14px!important;background:#FFFFFF!important;box-shadow:0 16px 34px rgba(55,52,95,.16)!important;color:#273149!important}
+      .ws-visibility-dropdown-option{min-height:44px!important;border-radius:10px!important;background:#FFFFFF!important;color:#46516A!important}
+      .ws-visibility-dropdown-option.selected{background:#F1EDFF!important;color:#5D4CC3!important}
+      .ws-followers-dialog{border-color:#E5E0F2!important;border-radius:19px!important;box-shadow:0 22px 60px rgba(44,43,82,.22)!important}
+      .ws-followers-head{background:linear-gradient(110deg,#FFFFFF,#F6F2FF)!important}
+      .ws-follower-avatar{background:linear-gradient(145deg,#EEE8FF,#E5F0FF)!important;color:#6252C8!important}
+      .ws-followers-more{border-color:#E1D9F5!important;border-radius:11px!important;background:#F2EEFF!important;color:#5D4CC3!important}
+      .ws-remove-dialog{border-color:#E8E3F1!important;border-radius:19px!important}
+      .ws-showcase-upload-icon{background:#EAE4FF!important;color:#6554C8!important}
+      .ws-showcase-browse{border-color:#E2DCF4!important;background:#FFFFFF!important;color:#5D4CC3!important}
+      @media(max-width:420px){.ws-profile-cover{height:154px!important;border-radius:16px!important}.ws-profile-identity{padding:0 8px!important}.ws-profile-avatar{width:84px!important;height:84px!important;flex-basis:84px!important}.ws-profile-name{font-size:19px!important}.ws-profile-tabs{gap:2px!important;padding:4px!important}.ws-profile-tab{min-height:40px!important;padding:6px 1px!important;font-size:10px!important}.ws-profile-panel{padding:12px!important}}
+      @media(prefers-reduced-motion:reduce){.ws-page-profile *{transition:none!important;scroll-behavior:auto!important}}
+`}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
     {loading ? <p className="ws-profile-muted" role="status">Loading Page…</p> : !page ? <section className="ws-profile-panel" role="alert"><h2>Page not found</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
       <div className="ws-profile-cover">
