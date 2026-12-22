@@ -782,3 +782,14 @@ Append a dated entry for each substantial task:
 - Commit: composer UI `afe53b55`; regression test/package wiring and this progress entry follow in the next commit(s).
 - Verification status: focused regression, full `npm test`, `npm run build`, exact-head CI, and 360px/390px plus short-height/keyboard-open Android visual checks are pending. Do not claim verified until evidence exists.
 - PR #298 remains Draft/Open. No merge, production migration, production deployment or production data operation performed.
+
+
+### Pages About, Showcase social and Inbox chat — 2026-12-22
+- Continued Draft PR #298 on `fix/marketplace-reply-composer-anchor`; base remains `main` SHA `c630234d0436aac36fe6cca026d9f53c0682891f`.
+- About tab: replaced plain text rows with responsive soft-colorful profile layout for Page bio, City, WhatsApp and Rate. WhatsApp action opens the existing public number through wa.me. Values continue to come from the loaded Page record.
+- Page contact: added Message action for non-owners; it calls existing `create_direct_conversation(target_profile)` RPC and navigates to the real `/inbox?conversation=...` flow used by Marketplace and Inbox. No new chat backend or route.
+- Showcase: added `PageShowcaseSocial` for each Showcase item with persisted item reactions, comments, comment reactions, one-level replies and an automatic reply mention chip using the original comment author's profile display name. Stored mention token remains the canonical username; rendered mentions link to real profiles.
+- Added isolated Showcase social tables, indexes, unique-reaction constraints, reply-integrity trigger, visibility-aware RLS/grants and reply/mention notification trigger in `20261222170000_page_showcase_social_interactions.sql`. Review-only migration; production DB untouched.
+- Added disposable-Supabase schema/RLS behavior test `supabase/tests/page_showcase_social_interactions.test.sql`; CI workflow now includes PR #298, applies the migration only to its temporary local Supabase stack and executes the test. Added focused source regression and wired into `npm test`.
+- Verification pending: focused regression, full `npm test`, `npm run build`, exact-head GitHub Actions including disposable Supabase, and 360px/390px Android visual QA. No test result is claimed passed.
+- No merge, production migration, production deploy or production data change. PR #298 remains Draft/Open.
