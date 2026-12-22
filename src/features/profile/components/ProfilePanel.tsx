@@ -8,6 +8,7 @@ import { ModernDatePicker } from './ModernDatePicker';
 import { PostFeed } from '../../posts/components/PostFeed';
 import { supabase } from '../../../lib/supabase/client';
 import { navigate } from '../../../app/Router';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { useOnlinePresence } from '../../presence/useOnlinePresence';
 import { OnlineStatusLabel } from '../../presence/OnlineStatusLabel';
 
@@ -263,6 +264,37 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  const [settingsPanelOpen,setSettingsPanelOpen]=useState(false); const [editing,setEditing]=useState(false); const [genderMenuOpen,setGenderMenuOpen]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState<string|null>(null); const [saved,setSaved]=useState(false);
  const [privacySettingsOpen,setPrivacySettingsOpen]=useState(false); const [tagPrivacy,setTagPrivacy]=useState<'everyone'|'friends'|'followers'|'off'>('everyone'); const [tagPrivacyMenuOpen,setTagPrivacyMenuOpen]=useState(false); const [showOnlineStatus,setShowOnlineStatus]=useState(true); const [privacyLoading,setPrivacyLoading]=useState(false); const [privacySaving,setPrivacySaving]=useState(false); const [privacyError,setPrivacyError]=useState<string|null>(null); const [privacySaved,setPrivacySaved]=useState(false);
  const [following,setFollowing]=useState(false); const [friend,setFriend]=useState(false); const [blockConfirmOpen,setBlockConfirmOpen]=useState(false); const [friendPending,setFriendPending]=useState(false); const [busyAction,setBusyAction]=useState(false); const [blockedByMe,setBlockedByMe]=useState(false); const [blockedMe,setBlockedMe]=useState(false);
+
+ // Android Back closes the most local UI layer before leaving the Profile route:
+ // keyboard (handled globally), dropdown, open accordion, then the settings panel.
+ useOverlayBack(settingsPanelOpen && isOwner, () => {
+   setSettingsPanelOpen(false);
+   setEditing(false);
+   setPrivacySettingsOpen(false);
+   setGenderMenuOpen(false);
+   setTagPrivacyMenuOpen(false);
+   return true;
+ });
+ useOverlayBack(settingsPanelOpen && isOwner && (editing || privacySettingsOpen), () => {
+   setEditing(false);
+   setPrivacySettingsOpen(false);
+   setGenderMenuOpen(false);
+   setTagPrivacyMenuOpen(false);
+   return true;
+ });
+ useOverlayBack(settingsPanelOpen && isOwner && editing && genderMenuOpen, () => {
+   setGenderMenuOpen(false);
+   return true;
+ });
+ useOverlayBack(settingsPanelOpen && isOwner && privacySettingsOpen && tagPrivacyMenuOpen, () => {
+   setTagPrivacyMenuOpen(false);
+   return true;
+ });
+ useOverlayBack(blockConfirmOpen, () => {
+   if (busyAction) return false;
+   setBlockConfirmOpen(false);
+   return true;
+ });
 
  // Keep profile editor height synchronized with the actual visible viewport, not the
  // layout viewport. Android's keyboard resizes visualViewport while 100dvh can remain
