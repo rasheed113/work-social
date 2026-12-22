@@ -69,7 +69,8 @@ assert.match(updates, /Seen list for this update/, 'Seen list must appear inside
 assert.match(updates, /seenBy\(active\.id\)/, 'Viewer must show only the active update\'s viewers');
 assert.doesNotMatch(updates, /seenOpen && ownStatuses/, 'Global combined Seen List panel must not render');
 assert.match(updates, /setDeleteConfirm\(active\)/,'Delete must ask for confirmation before removing a status');
-assert.equal((updates.match(/＋ Photo \/ Video/g) ?? []).length, 1,'Updates page must render one media action');
+assert.equal((updates.match(/className="ws-update-media-picker"/g) ?? []).length, 1,'Updates page must render one media picker action');
+assert.match(updates, /className="ws-update-media-icon">＋[\s\S]*?<strong>Photo \/ Video<\/strong>/, 'Media picker must retain its premium plus icon and Photo / Video label');
 assert.match(updates, /ws-updates-share-trigger/, 'Updates page must expose one premium Share update entry point');
 assert.match(updates, /role="dialog" aria-modal="true" aria-labelledby="ws-update-composer-title"/, 'Share update must open a dedicated accessible composer window');
 assert.match(updates, /ws-update-publish/, 'Dedicated composer must provide a premium Publish action');
