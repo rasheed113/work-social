@@ -1,5 +1,6 @@
 import { ProfilePanel } from '../../features/profile/components/ProfilePanel';
 import { signOut } from '../../features/auth/api/signOut';
+import { navigate } from '../navigationHistory';
 
 interface ProfilePageProps { profileId: string; viewerId?: string; }
 
@@ -141,9 +142,10 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         margin-top: 18px;\n        margin-bottom: 18px;
         padding: 14px 16px;
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 10px;
         background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(250,245,255,.95));
       }
       .premium-profile-page > section.foundation-card[aria-label="Account"] h2 {
@@ -165,16 +167,57 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
         font-size: 14px;
       }
-      .premium-profile-page > section.foundation-card[aria-label="Account"] button {
+      .premium-profile-page .account-signout-button {
+        width: 100%;
+        min-height: 42px;
         flex-shrink: 0;
-        min-height: 36px;
         border-color: rgba(220,38,38,.15);
         background: linear-gradient(135deg, rgba(254,242,242,.98), rgba(255,247,247,.96));
         color: #b4232d;
       }
-      .premium-profile-page > section.foundation-card[aria-label="Account"] button:hover:not(:disabled) {
+      .premium-profile-page .account-signout-button:hover:not(:disabled) {
         border-color: rgba(220,38,38,.28);
         box-shadow: 0 8px 18px rgba(127,29,29,.10);
+      }
+      .premium-profile-page .account-terms-button {
+        width: 100%;
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 13px;
+        border: 1px solid rgba(99,102,241,.16);
+        border-radius: 12px;
+        background: linear-gradient(110deg, #f5f3ff, #eff6ff 70%, #f0fdfa);
+        color: #3730a3;
+        text-align: left;
+      }
+      .premium-profile-page .account-terms-button:hover:not(:disabled) {
+        border-color: rgba(79,70,229,.3);
+        box-shadow: 0 8px 18px rgba(79,70,229,.09);
+      }
+      .premium-profile-page .account-terms-button__label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .premium-profile-page .account-terms-button__icon {
+        width: 29px;
+        height: 29px;
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 29px;
+        border-radius: 9px;
+        background: rgba(255,255,255,.82);
+        color: #4f46e5;
+        font-size: 15px;
+      }
+      .premium-profile-page .account-terms-button__chevron {
+        color: #6366f1;
+        font-size: 22px;
+        line-height: 1;
       }
       @media (max-width: 767px) {\n        .premium-profile-page { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }\n        .premium-profile-page > h1 { margin-bottom: 13px; }
         .premium-profile-page > section > section.foundation-card[style*="text-align:center"] { padding: 22px 14px 19px; border-radius: 19px; }
@@ -187,7 +230,11 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
     <ProfilePanel profileId={profileId} viewerId={viewerId} />
     {isOwner && <section className="foundation-card" aria-label="Account">
       <h2>Account</h2>
-      <button type="button" onClick={() => void signOut()}>Sign out</button>
+      <button type="button" className="account-signout-button" onClick={() => void signOut()}>Sign out</button>
+      <button type="button" className="account-terms-button" onClick={() => navigate('/terms-and-conditions')}>
+        <span className="account-terms-button__label"><span className="account-terms-button__icon" aria-hidden="true">▤</span>Terms &amp; Conditions</span>
+        <span className="account-terms-button__chevron" aria-hidden="true">›</span>
+      </button>
     </section>}
   </main>;
 }
