@@ -175,7 +175,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
   useEffect(() => {
     if (!active || active.profile_id !== profileId) { setActiveViewers([]); return; }
     let current = true;
-    void (async () => {
+    const refreshViewers = async () => {
       const { data, error: viewsError } = await supabase.from('work_social_status_views')
         .select('viewer_id,viewed_at').eq('status_id', active.id).order('viewed_at', { ascending: false });
       if (!current) return;
@@ -192,8 +192,12 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
         const person:any = byId.get(row.viewer_id);
         return { ...row, name: person?.display_name || person?.username || 'Work Social member', avatar_url: person?.avatar_url ?? null };
       }));
-    })();
-    return () => { current = false; };
+    };
+    void refreshViewers();
+    const channel = supabase.channel(`status-view-count:${active.id}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'work_social_status_views', filter: `status_id=eq.${active.id}` }, () => void refreshViewers())
+      .subscribe();
+    return () => { current = false; void supabase.removeChannel(channel); };
   }, [active?.id, active?.profile_id, profileId]);
 
   const sendStatusReaction = async (emoji: string) => {
