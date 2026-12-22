@@ -710,3 +710,15 @@ Append a dated entry for each substantial task:
 - Verification is pending on the latest exact PR head. No browser screenshot/device measurements are claimed yet; specifically validate 320/360/375/390px widths, landscape and keyboard-open composer states. No merge, production migration or deployment.
 
 - Follow-up source verification caught that the initial Create Post style insertion had not changed the file; the actual mobile composer rules were then inserted and fetched back successfully in commit `8423501d65e16487fc52930d8d4bbd5af4d82ef2`. This correction supersedes the earlier no-op attempts.
+
+
+### Cross-app mobile viewport and footer navigation correction — 2026-12-22 (PR #297)
+- Reworked the app viewport contract in `src/app/styles.css`: document/root width is capped at the viewport, horizontal overflow is clipped at the document edge, and the app/router shell no longer uses blanket overflow clipping that can cut fixed descendants.
+- Updated `src/app/App.tsx` so the app and router shell preserve visible overflow for fixed-position UI; the route content remains the intentional vertical scroll region.
+- Updated `src/app/Router.tsx`: global Home / Marketplace / Friends / Activity / Profile navigation is fixed flush to the viewport bottom with full-width sizing, safe-area bottom padding, horizontal safe gutters, and a higher navigation layer. Main route content now reserves at least 84px plus the bottom safe area; Home keeps its larger feed clearance.
+- Updated `src/app/pages/home-premium-2027.css` to remove the competing Home-only bottom offset and duplicate safe-area padding. Home and non-Home navigation now share the same bottom-edge contract.
+- Updated `src/features/marketplace/pages/MarketplacePage.tsx`: Marketplace root/header/tabs/search/cards are shrink-safe; tabs use three `minmax(0,1fr)` tracks; category pills remain a dedicated horizontal scroller; listing identity/actions can shrink/wrap without pushing the options button outside the card; dialogs stay within viewport width.
+- Updated `src/features/ai/components/MovableAiLauncher.tsx`: initial, saved, dragged and resized launcher positions are clamped against the visual viewport with a 10px edge gap; visual viewport resize also reclamps the launcher.
+- Commits: `431c83ab` (global CSS), `9d2e5fda` (App shell), `ff98421f` (Router footer), `18846bd1` (Home nav), `70449096` (Marketplace), `3eec56e7` + `361ae2da` (AI launcher).
+- Verification at this handoff: source writes committed directly to existing Draft PR #297; GitHub Actions build run `51002371438` was queued at the latest check. No local build/test or browser screenshot verification is claimed. 360px/390px visual QA across Marketplace, feed and reply views remains pending because no connected browser/device screenshot runner is available in this session.
+- No PR merge, production Supabase migration, or Cloudflare deployment was performed. Keep PR #297 Draft until CI and real viewport/device review pass.
