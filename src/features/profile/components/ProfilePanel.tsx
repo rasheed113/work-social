@@ -189,6 +189,28 @@ const profilePremiumStyles = `
     .premium-profile-panel .profile-tabs { position:sticky;top:0;z-index:5; }
     .premium-profile-panel .profile-about-card { padding:14px;border-radius:16px; }
   }
+
+  .premium-profile-panel.edit-profile-card {
+    max-height:calc(var(--ws-visual-viewport-height,100dvh) - 24px);
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));
+  }
+  .premium-profile-panel.edit-profile-card .edit-profile-actions {
+    position:sticky;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:12px 0 calc(5px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg,rgba(245,249,255,0),rgba(245,249,255,.96) 24%,rgba(245,249,255,.99));
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  }
+  .premium-profile-panel.edit-profile-card .edit-profile-actions button { min-width:0;min-height:44px; }
+  .premium-profile-panel.edit-profile-card .modern-calendar-popover { max-width:100%; }
+  .premium-profile-panel.edit-profile-card .modern-gender-options,
+  .premium-profile-panel.edit-profile-card .tag-privacy-options { max-height: min(42vh,280px);overflow-y:auto;overscroll-behavior:contain; }
+  @media(max-width:767px) {
+    .premium-profile-panel.edit-profile-card { max-height:calc(var(--ws-visual-viewport-height,100dvh) - 14px);border-radius:18px; }
+    .premium-profile-panel.edit-profile-card .edit-profile-actions { position:sticky;bottom:0; }
+  }
+
   @media(max-width:360px) {
     .premium-profile-panel .profile-hero-content { padding-left:10px;padding-right:10px; }
     .premium-profile-panel .profile-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
