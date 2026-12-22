@@ -126,5 +126,6 @@ assert.match(router, /ws-global-bottom-nav__icon/, 'The global footer must rende
 assert.match(router, /renderNavIcon\(item\.icon\)/, 'The global footer must render scalable vector navigation icons, not legacy text glyphs');
 assert.match(router, /ws-global-bottom-nav__item\[data-active=true\]/, 'The global footer must have a distinct premium active state');
 assert.match(router, /safe-area-inset-bottom/, 'The refreshed global footer must preserve Android safe-area spacing');
-const globalMenu = readFileSync(new URL('../components/GlobalModuleMenu.tsx', import.meta.url), 'utf8');
+// Reuse the globalMenu source loaded above for the menu-trigger assertions.
+
 assert.match(globalMenu, /border-radius:14px;color:#6D28D9;background:linear-gradient\(145deg,#F5F0FF,#EAF2FF\)/, 'The three-line global menu trigger must use the modern purple treatment');
