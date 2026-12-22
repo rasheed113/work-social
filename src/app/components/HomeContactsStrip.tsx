@@ -317,7 +317,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
         {active.profile_id === profileId ? <div className="ws-home-status-owner-tools">
           <button type="button" onClick={()=>setViewersOpen(value=>!value)} aria-expanded={viewersOpen}>◉ {activeViewers.length} views</button>
           {viewersOpen && <div className="ws-home-status-viewers">{activeViewers.length ? activeViewers.map(viewer=><div key={viewer.viewer_id}>{viewer.avatar_url ? <img src={viewer.avatar_url} alt=""/> : <span>{viewer.name.slice(0,1).toUpperCase()}</span>}<strong>{viewer.name}</strong><small>{new Date(viewer.viewed_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</small></div>) : <p>No views yet.</p>}</div>}
-        </div> : <div className="ws-home-status-interactions">
+        </div> : <div className={`ws-home-status-interactions ${active.media_type === 'video' ? 'is-video' : ''}`}>
           <div className="ws-home-status-reactions">{['❤️','😂','👍','🔥','😮'].map(emoji=><button type="button" key={emoji} disabled={interactionBusy} onClick={()=>void sendStatusReaction(emoji)} aria-label={'React '+emoji}>{emoji}</button>)}</div>
           <form onSubmit={event=>{event.preventDefault();void sendStatusReply()}}><input value={replyText} onChange={event=>setReplyText(event.target.value)} maxLength={4000} placeholder="Reply to this update…" aria-label="Reply to update"/><button type="submit" disabled={interactionBusy||!replyText.trim()}>Send</button></form>
           {interactionNotice && <small role="status">{interactionNotice}</small>}{error && active && <small role="alert">{error}</small>}
