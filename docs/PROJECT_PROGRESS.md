@@ -768,7 +768,7 @@ Append a dated entry for each substantial task:
 - Updated `src/app/pages/PagesModulePage.tsx`: soft lavender/blue community hero with decorative gradient accent and eyebrow; coordinated gradient Create/Retry actions; premium search surface and focus state; compact Page rows with category pills, city metadata, refined avatar surfaces and arrow affordance; responsive 360px treatment.
 - Preserved the existing Pages query, `visiblePages` search filtering, owner/discovery split, navigation, create-page Supabase insert, loading/error/success states and form/category behavior. No API, schema, RLS, storage, auth or business logic change intended.
 - Added regression assertions in `src/app/pages/pagesPremium2027Regression.test.mjs` for the directory hero, search surface, category metadata, retry styling and decorative accent.
-- Commit(s): `42f362b8` (directory UI), `acdec0af` (regression assertions).
+- Commit(s): `42f362b8` (directory UI), `acdec0af` (regression assertions). `9d10f501` (search icon alignment).
 - Verification: automated test, full `npm test`, `npm run build`, exact-head CI and 360px/390px Android visual QA have not yet been run for this update. Do not report visually verified or CI passed.
 - PR #298 remains Draft/Open. No merge, production migration or production deployment performed.
 - Next action: run the focused Pages regression, full test/build, inspect exact-head CI and manually verify directory at 360px/390px including search typing, Page row navigation and Create Page form.
