@@ -584,3 +584,18 @@ Append a dated entry for each substantial task:
 - Adjusted only the fixed Global Footer anchor in `src/app/Router.tsx` from `bottom: 0px` to `bottom: -2px` to cover the thin viewport/border seam. Existing safe-area bottom padding remains in place so footer controls retain device inset clearance.
 - No footer navigation routes, dimensions, item layout, or page behavior changed.
 - Source write/fetch verification required; no runtime device screenshot or Android QA claimed. No merge or deployment.
+
+
+### Marketplace listing social interactions + direct seller chat — 2026-12-22
+- Continued the existing Draft PR #297 branch `feat/marketplace-home-premium-a-to-z`; no new PR or branch.
+- Source audit compared `src/features/marketplace/pages/MarketplacePage.tsx` with `src/features/posts/components/PostFeed.tsx`, `src/app/pages/InboxPage.tsx`, the existing Marketplace API/schema and current RLS contracts.
+- Added `src/features/marketplace/components/MarketplaceListingSocial.tsx`: real six-option reactions (one per profile/listing), reaction counts/current-user state, real comment loading and insertion, compact Home-inspired pastel comment surface, avatar/name, keyboard Enter-to-send and loading/error handling.
+- Added migration `supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql`: listing reactions, listing comments and per-user hidden listings, indexes, RLS policies and authenticated grants. Comments/reactions are readable only for active listings or by the listing owner; inserts require the authenticated profile and an active listing owned by someone else; comment deletion permits author or listing owner.
+- Marketplace cards now include the real interaction component; direct Chat invokes the existing `create_direct_conversation(target_profile)` RPC and navigates to `/inbox?conversation=<id>`. Existing Apply/Contact inquiry flow is preserved.
+- Added a premium 3-dot listing menu: owner gets Manage listing; other viewers get Message seller and Hide this listing; all viewers get Copy listing link. Hidden listings are filtered from the browse API using the new per-user hide table. Shared links include the listing ID and scroll to that card when the Marketplace page loads.
+- Added `src/features/marketplace/marketplaceSocialRegression.test.mjs` and included it in `npm test` via `package.json`.
+- Commits: `ebb4db5` (social component), `407be96` (migration), `a11ae4d` (Marketplace UI/chat/menu integration), `cb5bec3` (hidden listing filter), `4920df2` (regression assertions), `9ec71c2` (test script).
+- Verification status at this entry: source fetch confirms files and integration points exist. The regression test, full test suite, TypeScript build, CI and disposable-database RLS execution have not yet been run. Migration is committed to the PR only; it has NOT been applied to production. Android keyboard, Back, 360px/390px and actual Inbox chat QA remain pending.
+- No merge, production migration, Cloudflare deployment or production data changes.
+- Known limitations to review before marking complete: comment replies/edit/delete and comment-level reactions are not yet included in this Marketplace interaction component; listing reports are not included in the 3-dot menu. The existing Home Feed implementation supports richer comment-thread actions, so this remains a deliberate gap against full parity.
+- Next action: run exact-head CI/build/tests, execute the migration and RLS tests against a disposable Supabase database, then complete browser and Android device interaction QA before review.
