@@ -264,13 +264,13 @@ from anon, authenticated;
 
 grant select on public.page_post_reactions, public.page_post_comments, public.page_post_comment_reactions to anon, authenticated;
 grant insert (post_id, profile_id, reaction) on public.page_post_reactions to authenticated;
-grant update (reaction, updated_at) on public.page_post_reactions to authenticated;
+grant update (post_id, profile_id, reaction) on public.page_post_reactions to authenticated;
 grant delete on public.page_post_reactions to authenticated;
 grant insert (post_id, page_id, profile_id, parent_comment_id, content) on public.page_post_comments to authenticated;
 grant update (content, updated_at) on public.page_post_comments to authenticated;
 grant delete on public.page_post_comments to authenticated;
 grant insert (comment_id, profile_id, reaction) on public.page_post_comment_reactions to authenticated;
-grant update (reaction, updated_at) on public.page_post_comment_reactions to authenticated;
+grant update (comment_id, profile_id, reaction) on public.page_post_comment_reactions to authenticated;
 grant delete on public.page_post_comment_reactions to authenticated;
 
 commit;
