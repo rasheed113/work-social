@@ -723,3 +723,73 @@ Append a dated entry for each substantial task:
 - Narrow-screen follow-up: corrected the Home-only `max-width:380px` footer override so it no longer reintroduces side offsets or removes bottom safe-area padding; commit `1b7e32d0`.
 - Verification at this handoff: source writes committed directly to existing Draft PR #297; GitHub Actions build run `51002371438` was queued at the latest check. No local build/test or browser screenshot verification is claimed. 360px/390px visual QA across Marketplace, feed and reply views remains pending because no connected browser/device screenshot runner is available in this session.
 - No PR merge, production Supabase migration, or Cloudflare deployment was performed. Keep PR #297 Draft until CI and real viewport/device review pass.
+
+
+## Marketplace reply composer anchor fix — 2026-12-22
+
+- Base: `main` at `c630234d0436aac36fe6cca026d9f53c0682891f`.
+- Branch: `fix/marketplace-reply-composer-anchor`.
+- Scope: Marketplace listing comment/reply composer placement only.
+- Root cause: reply persistence intentionally targets the top-level comment (the database prohibits nested replies), but the UI also used that root ID as the render anchor. Tapping Reply on a child reply therefore mounted the composer beneath the root comment rather than beneath the selected child.
+- Implementation: split the visual composer anchor (`replyAnchorId`, exact selected comment ID) from the persisted parent (`replyToId`, top-level root ID). Composer now renders under the selected comment at either depth; submission still uses the root parent ID. Cancel clears both IDs. Removed smooth `scrollIntoView` from composer focus to avoid aggressive automatic scrolling.
+- Regression coverage: extended `src/features/marketplace/marketplaceSocialRegression.test.mjs` to assert exact selected-comment anchoring, root-parent persistence, and cancel cleanup.
+- Changed files: `src/features/marketplace/components/MarketplaceListingSocial.tsx`, `src/features/marketplace/marketplaceSocialRegression.test.mjs`, this progress ledger.
+- Tests/build: not run in this environment; CI result pending after PR creation.
+- Manual verification still required: Android app at 360px/390px; reply to a top-level comment and to a reply; confirm composer appears immediately below the selected row, mention is correct, send persists under the root thread, keyboard does not jump the page, and cancel closes the composer.
+- Database/RLS/schema/auth/business logic: unchanged. No migration or production DB operation in this task.
+- Merge/deploy: not performed; draft PR only.
+- Next action: inspect PR CI and complete real-device interaction checks before requesting merge approval.
+
+
+## 2026-12-22 — Marketplace reply mention display label
+- Updated the existing `fix/marketplace-reply-composer-anchor` PR branch.
+- Reply mention storage still uses the author's username as the actual mention token for existing mention matching/notifications.
+- The visible reply mention chip now uses the author's `profiles.display_name`; if that profile field is empty it shows the neutral label `Member`, never the username/email fallback.
+- Removing/canceling/submitting a reply clears both mention token and display label state.
+- Added regression assertions for profile-name display and the no-username/email fallback.
+- No schema, RLS, auth, merge, or deployment changes.
+
+
+### Pages — Soft Colorful Premium 2027 visual pass — 2026-12-22
+- Continued the existing Draft PR #298 branch `fix/marketplace-reply-composer-anchor`; no new PR or branch.
+- Baseline `main` SHA: `c630234d0436aac36fe6cca026d9f53c0682891f`. PR #298 remains based on this exact main commit; branch head before this Pages pass was `b5a099bacd8b0a483f55806ed7b6070ab865cc9e`.
+- Read `AGENTS.md`, `docs/UI_DESIGN_SYSTEM.md`, `docs/FULL_UI_COVERAGE.md`, `docs/RELEASE_GATES.md`, and reconciled current `docs/PROJECT_PROGRESS.md`. No dedicated Pages blueprint file exists at the expected docs paths checked.
+- Source-derived Pages inventory: `/pages` directory and Create Page form/category dropdown/search/My Pages/discovery; `/pages/:slug` profile with cover/profile photo upload and viewer, Follow/Unfollow, follower list dialog/pagination, Share menu, Posts/Showcase/Reviews/About tabs, post composer/photo previews/privacy menu/edit/delete confirmation, showcase add/edit/upload/privacy/remove confirmation, Page post reactions/comments/replies; `/pages/:slug/settings` profile fields/custom category dropdown, post settings, role management/custom role dropdown, privacy explanation, save feedback and Danger Zone.
+- Applied Pages' approved lavender + soft-blue module identity with restrained mint success and red destructive states across directory/create, Page profile/nested surfaces, Page settings, and Page post social interactions. Preserved light cloud canvas, readable contrast, custom light dropdowns, compact mobile geometry and reduced-motion fallbacks.
+- No route, API, Supabase query, storage path, permission, auth, RLS, schema, migration, or business behavior was intentionally changed. No Pages migration was applied.
+- Added `src/app/pages/pagesPremium2027Regression.test.mjs` and wired it into `npm test`; it checks design markers and guards the existing real Supabase/storage/role/social flow references.
+- Verification: source writes are committed on the existing PR branch. The new regression test, `npm test`, `npm run build`, exact-head CI and responsive/browser/device checks have NOT yet been run. Manual review remains required for directory/create dropdown, profile tabs, followers/share menus, uploads/viewer, post/showcase forms and confirmations, settings role dropdown, 360px/390px and keyboard-open states.
+- No merge or production deployment authorized or performed. Cloudflare may create an automatic PR preview; that is not a production deployment.
+- Next action: inspect the complete diff, run the focused Pages regression test plus full test/build and exact-head CI, then complete visual interaction QA before asking for merge approval.
+
+
+### Pages directory — hero, search and list soft-color pass — 2026-12-22
+- Continued existing Draft PR #298 on `fix/marketplace-reply-composer-anchor`; no new branch or PR.
+- Updated `src/app/pages/PagesModulePage.tsx`: soft lavender/blue community hero with decorative gradient accent and eyebrow; coordinated gradient Create/Retry actions; premium search surface and focus state; compact Page rows with category pills, city metadata, refined avatar surfaces and arrow affordance; responsive 360px treatment.
+- Preserved the existing Pages query, `visiblePages` search filtering, owner/discovery split, navigation, create-page Supabase insert, loading/error/success states and form/category behavior. No API, schema, RLS, storage, auth or business logic change intended.
+- Added regression assertions in `src/app/pages/pagesPremium2027Regression.test.mjs` for the directory hero, search surface, category metadata, retry styling and decorative accent.
+- Commit(s): `42f362b8` (directory UI), `acdec0af` (regression assertions). `9d10f501` (search icon alignment).
+- Verification: automated test, full `npm test`, `npm run build`, exact-head CI and 360px/390px Android visual QA have not yet been run for this update. Do not report visually verified or CI passed.
+- PR #298 remains Draft/Open. No merge, production migration or production deployment performed.
+- Next action: run the focused Pages regression, full test/build, inspect exact-head CI and manually verify directory at 360px/390px including search typing, Page row navigation and Create Page form.
+
+
+### Marketplace Create a Post composer — Soft Colorful Premium A–Z pass — 2026-12-22
+- Continued the existing Draft PR #298 branch `fix/marketplace-reply-composer-anchor`; no new PR or branch.
+- Restyled the actual Marketplace Create/Edit composer in `src/features/marketplace/pages/MarketplacePage.tsx`: branded header and close action, colorful intro panel, compact step indicators, grouped Listing details / Pricing & location / Contact details / Photos sections, refreshed field typography/focus states, custom light dropdown styling, live title/description character counters, photo-picker surface, existing-photo count, inline validation/error surface, and distinct gradient Publish/Save vs Cancel actions.
+- Responsive styling is scoped to the composer, with compact mobile spacing and reduced-motion support. Existing 10-photo cap, file input/camera-gallery entry, preview/removal, edit-existing-photo retention, title validation, create/update API calls, saving/error/success states and navigation remain connected. No Supabase query, storage path, schema, RLS, auth, permission or business logic change intended.
+- Added `src/features/marketplace/marketplaceComposerVisualRegression.test.mjs` and wired it into `npm test`; assertions cover visual structure and guard the real create/update/dropdown/photo-picker/close paths.
+- Commit: composer UI `afe53b55`; regression test/package wiring and this progress entry follow in the next commit(s).
+- Verification status: focused regression, full `npm test`, `npm run build`, exact-head CI, and 360px/390px plus short-height/keyboard-open Android visual checks are pending. Do not claim verified until evidence exists.
+- PR #298 remains Draft/Open. No merge, production migration, production deployment or production data operation performed.
+
+
+### Pages About, Showcase social and Inbox chat — 2026-12-22
+- Continued Draft PR #298 on `fix/marketplace-reply-composer-anchor`; base remains `main` SHA `c630234d0436aac36fe6cca026d9f53c0682891f`.
+- About tab: replaced plain text rows with responsive soft-colorful profile layout for Page bio, City, WhatsApp and Rate. WhatsApp action opens the existing public number through wa.me. Values continue to come from the loaded Page record.
+- Page contact: added Message action for non-owners; it calls existing `create_direct_conversation(target_profile)` RPC and navigates to the real `/inbox?conversation=...` flow used by Marketplace and Inbox. No new chat backend or route.
+- Showcase: added `PageShowcaseSocial` for each Showcase item with persisted item reactions, comments, comment reactions, one-level replies and an automatic reply mention chip using the original comment author's profile display name. Stored mention token remains the canonical username; rendered mentions link to real profiles.
+- Added isolated Showcase social tables, indexes, unique-reaction constraints, reply-integrity trigger, visibility-aware RLS/grants and reply/mention notification trigger in `20261222170000_page_showcase_social_interactions.sql`. Review-only migration; production DB untouched.
+- Added disposable-Supabase schema/RLS behavior test `supabase/tests/page_showcase_social_interactions.test.sql`; CI workflow now includes PR #298, applies the migration only to its temporary local Supabase stack and executes the test. Added focused source regression and wired into `npm test`.
+- Verification pending: focused regression, full `npm test`, `npm run build`, exact-head GitHub Actions including disposable Supabase, and 360px/390px Android visual QA. No test result is claimed passed.
+- No merge, production migration, production deploy or production data change. PR #298 remains Draft/Open.

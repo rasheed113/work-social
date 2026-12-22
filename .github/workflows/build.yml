@@ -30,7 +30,7 @@ jobs:
       - run: deno test supabase/functions/_shared/universalEyesHistory.test.ts
 
   pages-security-regression:
-    if: github.event_name == 'pull_request' && (github.event.pull_request.number == 283 || github.event.pull_request.number == 297)
+    if: github.event_name == 'pull_request' && (github.event.pull_request.number == 283 || github.event.pull_request.number == 297 || github.event.pull_request.number == 298)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -61,6 +61,8 @@ jobs:
             supabase/migrations/20261220100000_page_content_visibility.sql
           cp "$GITHUB_WORKSPACE/supabase/migrations/20261222160000_page_post_social_interactions.sql" \
             supabase/migrations/20261222160000_page_post_social_interactions.sql
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261222170000_page_showcase_social_interactions.sql" \
+            supabase/migrations/20261222170000_page_showcase_social_interactions.sql
           echo "Temporary Supabase project created under runner temp directory."
           echo "No production URL, production key, database password, or Supabase project secret is configured."
 
@@ -95,6 +97,9 @@ jobs:
             echo
             echo "=== Page post social interaction schema and RLS checks ==="
             psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/page_post_social_interactions.test.sql"
+            echo
+            echo "=== Page Showcase social interaction schema and RLS checks ==="
+            psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/page_showcase_social_interactions.test.sql"
           } 2>&1 | tee "$LOG"
 
       - name: Stop and destroy disposable Supabase stack

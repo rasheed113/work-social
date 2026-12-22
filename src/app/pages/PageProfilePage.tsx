@@ -4,6 +4,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { goBack, navigate } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 import { PagePostSocial } from './PagePostSocial';
+import { PageShowcaseSocial } from './PageShowcaseSocial';
 
 type PageRecord = {
   id: string; owner_id: string; name: string; slug: string | null; category: string;
@@ -20,6 +21,14 @@ const visibilityOptions: Array<{value: ContentVisibility; label: string}> = [
 ];
 
 const tabs: Tab[] = ['Posts', 'Showcase', 'Reviews', 'About'];
+
+function whatsappUrl(value: string) {
+  const digits = value.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0')) return 'https://wa.me/92' + digits.slice(1);
+  if (digits.length === 10 && digits.startsWith('3')) return 'https://wa.me/92' + digits;
+  return 'https://wa.me/' + digits;
+}
 
 function formatRate(rate: number | null) {
   if (rate === null || !Number.isFinite(Number(rate))) return 'Not provided';
@@ -108,6 +117,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [following, setFollowing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [pageChatBusy, setPageChatBusy] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string;visibility:ContentVisibility}>>([]);
   const [visibilitySchemaAvailable, setVisibilitySchemaAvailable] = useState(false);
@@ -222,6 +232,20 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const isOwner = page?.owner_id === viewerId;
   const canManageContent = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
   const canCreatePost = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
+  const messagePageOwner = async () => {
+    if (!page || page.owner_id === viewerId || pageChatBusy) return;
+    setPageChatBusy(true); setShareMessage('');
+    try {
+      const { data, error } = await supabase.rpc('create_direct_conversation', { target_profile: page.owner_id });
+      if (error || !data) { setShareMessage(error?.message ?? 'Could not open the Page inbox chat. Please try again.'); return; }
+      navigate('/inbox?conversation=' + encodeURIComponent(data as string));
+    } catch {
+      setShareMessage('Could not connect to Inbox. Check your connection and try again.');
+    } finally {
+      setPageChatBusy(false);
+    }
+  };
+
   const pageShareUrl = () => page ? window.location.origin + '/pages/' + encodeURIComponent(page.slug || page.id) : '';
   const copyPageLink = async () => {
     const url = pageShareUrl();
@@ -642,7 +666,128 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-showcase-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
       @media(max-width:420px){.ws-profile-panel{padding:13px}.ws-profile-edit{padding:13px}.ws-showcase-trigger{padding:12px}.ws-showcase-photo-preview img{width:68px;height:68px;flex-basis:68px}.ws-showcase-browse{padding:7px 9px}}
 
-    `}</style>
+    
+
+      /* Reviews — Soft Colorful Premium 2027 */
+      .ws-page-reviews{display:grid;gap:14px;min-width:0}
+      .ws-page-reviews-heading{display:flex;align-items:center;gap:11px;padding:4px 2px}
+      .ws-page-reviews-mark{width:43px;height:43px;display:grid;place-items:center;flex:0 0 43px;border-radius:14px;background:linear-gradient(145deg,#FFF2D8,#FFE7F0);color:#D78A20;font-size:23px}
+      .ws-page-reviews-heading h2{margin:0;color:#292D43;font-size:17px;font-weight:850}
+      .ws-page-reviews-heading p{margin:4px 0 0;color:#7B8498;font-size:11px;line-height:1.45}
+      .ws-page-reviews-summary{display:grid;grid-template-columns:minmax(105px,.72fr) minmax(0,1.5fr);gap:14px;align-items:center;padding:15px;border:1px solid #E9E2F5;border-radius:17px;background:linear-gradient(125deg,#FFF9EC 0%,#F8F4FF 52%,#EEF6FF 100%)}
+      .ws-page-reviews-score{display:grid;justify-items:center;gap:3px;padding:5px;border-right:1px solid #E8E1F1}
+      .ws-page-reviews-score strong{color:#282B45;font-size:35px;line-height:1;font-weight:900;letter-spacing:-.04em}
+      .ws-page-reviews-score span,.ws-page-review-stars{color:#E6A32C;letter-spacing:2px;font-size:14px;white-space:nowrap}
+      .ws-page-reviews-score small{color:#7C8295;font-size:10px;font-weight:700}
+      .ws-page-reviews-breakdown{display:grid;gap:7px}
+      .ws-page-reviews-bar{display:grid;grid-template-columns:28px minmax(0,1fr) 17px;align-items:center;gap:6px;color:#6C7186;font-size:10px;font-weight:750}
+      .ws-page-reviews-bar i{height:7px;overflow:hidden;border-radius:99px;background:#E9E6F0}
+      .ws-page-reviews-bar i b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#F3B84F,#E78D7B)}
+      .ws-page-reviews-bar small{text-align:right;color:#85899A;font-size:10px}
+      .ws-page-review-form{display:grid;gap:9px;padding:15px;border:1px solid #E5DFF4;border-radius:17px;background:linear-gradient(145deg,#FFFFFF,#FAF7FF 65%,#F4F8FF);box-shadow:0 5px 16px rgba(85,74,145,.055)}
+      .ws-page-review-form-heading{display:flex;align-items:center;gap:9px;margin-bottom:2px}
+      .ws-page-review-form-heading>span{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#F0EAFF;color:#6554C8;font-size:18px}
+      .ws-page-review-form-heading h3,.ws-page-reviews-list-heading h3{margin:0;color:#30334A;font-size:14px;font-weight:850}
+      .ws-page-review-form-heading p{margin:3px 0 0;color:#81869A;font-size:10px;line-height:1.4}
+      .ws-page-review-label{margin-top:3px;color:#555D74;font-size:11px;font-weight:800}
+      .ws-page-review-rating{display:flex;align-items:center;gap:10px}
+      .ws-page-review-rating select{min-height:40px;max-width:170px;padding:7px 30px 7px 10px;border:1px solid #E2DCF1;border-radius:11px;background:#FFFFFF;color:#4F4A75;color-scheme:light;font:inherit;font-size:12px;font-weight:750}
+      .ws-page-review-rating>span{color:#E6A32C;font-size:18px;letter-spacing:2px}
+      .ws-page-review-textarea{width:100%;min-height:94px;padding:11px 12px;border:1px solid #E2DCF1;border-radius:12px;background:#FFFFFF;color:#30364B;font:inherit;font-size:12px;line-height:1.5;resize:vertical}
+      .ws-page-review-textarea:focus,.ws-page-review-rating select:focus{outline:none;border-color:#A99AE8;box-shadow:0 0 0 3px #F1EDFF}
+      .ws-page-review-form-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+      .ws-page-review-form-footer small{color:#9295A5;font-size:10px}
+      .ws-page-review-form-footer button{min-height:39px;padding:0 13px;font-size:11px}
+      .ws-page-review-feedback,.ws-page-reviews-notice{margin:0;padding:10px 11px;border:1px solid #DCE9FA;border-radius:11px;background:#F2F7FF;color:#4B64A1;font-size:11px;line-height:1.45}
+      .ws-page-reviews-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px}
+      .ws-page-reviews-list-heading span{padding:4px 8px;border-radius:999px;background:#F1EDFF;color:#6554C8;font-size:10px;font-weight:800}
+      .ws-page-review-card{display:grid;gap:6px;padding:13px;border:1px solid #EAE6F2;border-radius:15px;background:linear-gradient(145deg,#FFFFFF,#FCFBFF);box-shadow:0 3px 10px rgba(55,65,100,.035)}
+      .ws-page-review-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .ws-page-review-card-top time{color:#9699A8;font-size:10px}
+      .ws-page-review-card>strong{color:#565C72;font-size:10px}
+      .ws-page-review-card p{margin:0;color:#4D566D;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+      .ws-page-review-card p.ws-page-review-no-comment{color:#999BAD;font-size:11px;font-style:italic}
+      .ws-page-reviews-empty{display:grid;justify-items:center;gap:5px;padding:25px 12px;border:1px dashed #DED7EF;border-radius:15px;background:linear-gradient(145deg,#FCFAFF,#F5F8FF);text-align:center}
+      .ws-page-reviews-empty>span{color:#9B8BE0;font-size:27px}
+      .ws-page-reviews-empty strong{color:#44435F;font-size:13px}
+      .ws-page-reviews-empty p{margin:0;color:#85899C;font-size:11px}
+      @media(max-width:380px){.ws-page-reviews-summary{grid-template-columns:92px minmax(0,1fr);gap:8px;padding:11px}.ws-page-reviews-score strong{font-size:30px}.ws-page-review-form{padding:12px}.ws-page-review-rating{flex-wrap:wrap}}
+
+      /* Soft Colorful Premium 2027 — Page profile and all nested surfaces */
+      .ws-page-profile{background:#F8FAFC!important;color:#20243A!important;padding:12px 12px 34px!important}
+      .ws-profile-back{border-color:#E3DDF7!important;background:#F1EDFF!important;color:#6554C8!important;border-radius:13px!important}
+      .ws-profile-cover{height:176px!important;margin-top:11px!important;border:1px solid #E8E4F4!important;border-radius:19px!important;background:linear-gradient(125deg,#EDE7FF,#E8F2FF 62%,#FCECF4)!important;box-shadow:0 7px 18px rgba(66,73,120,.06)!important}
+      .ws-profile-identity{gap:12px!important;padding:0 12px!important}
+      .ws-profile-avatar{width:96px!important;height:96px!important;flex-basis:96px!important;border:5px solid #FFFFFF!important;background:linear-gradient(145deg,#F0EAFF,#E6F1FF)!important;color:#6353C7!important;box-shadow:0 5px 16px rgba(49,56,99,.15)!important}
+      .ws-profile-name{color:#20243A!important;font-size:22px!important;letter-spacing:-.025em!important}
+      .ws-profile-category{display:inline-flex!important;align-items:center!important;margin-top:6px!important;padding:4px 9px!important;border:1px solid #E5DFFA!important;border-radius:999px!important;background:#F3EFFF!important;color:#6655C5!important;font-size:11px!important;font-weight:750!important}
+      .ws-profile-actions{gap:8px!important;margin:13px 0!important;padding:0 3px!important}
+      .ws-profile-action{min-height:42px!important;border:1px solid #E2DCF7!important;border-radius:12px!important;background:#F4F0FF!important;color:#5E50BE!important;font-size:12px!important;font-weight:800!important}
+      .ws-profile-action.primary{border:0!important;background:linear-gradient(112deg,#477CF0,#665CE4)!important;color:#FFFFFF!important;box-shadow:0 5px 13px rgba(91,103,218,.18)!important}
+      .ws-page-share-menu{border-color:#E5E0F3!important;border-radius:15px!important;box-shadow:0 16px 34px rgba(55,52,95,.16)!important}
+      .ws-page-share-menu button{border-radius:10px!important;color:#34405A!important}
+      .ws-page-share-menu button:hover,.ws-page-share-menu button:focus-visible{background:#F2EEFF!important;color:#5D4CC3!important}
+      .ws-profile-stats{gap:10px 18px!important;margin:8px 3px 15px!important;padding:12px 13px!important;border:1px solid #E9E6F2!important;border-radius:15px!important;background:linear-gradient(115deg,#FFFFFF,#F7F5FF 68%,#F1F7FF)!important;color:#69758B!important;font-size:12px!important}
+      .ws-profile-stats strong{color:#252A40!important;font-size:14px!important}
+      .ws-followers-trigger strong{color:#6252C6!important;text-decoration-color:#CFC5F2!important}
+      .ws-profile-tabs{top:0!important;gap:4px!important;padding:5px!important;border:1px solid #E6E2F1!important;border-radius:14px!important;background:#F0EDFA!important;box-shadow:0 4px 12px rgba(66,60,112,.08)!important}
+      .ws-profile-tab{min-height:42px!important;border-radius:10px!important;color:#68738A!important;font-size:11px!important;font-weight:800!important}
+      .ws-profile-tab[aria-selected=true]{background:#FFFFFF!important;color:#5D4CC3!important;box-shadow:0 2px 7px rgba(75,66,139,.12)!important}
+      .ws-profile-panel,.ws-profile-item{border-color:#E9E7F1!important;border-radius:16px!important;background:#FFFFFF!important;box-shadow:0 4px 14px rgba(55,65,100,.045)!important}
+      .ws-create-post-trigger,.ws-showcase-trigger{border-color:#E3DDF7!important;border-radius:15px!important;background:linear-gradient(120deg,#F4F0FF,#EEF5FF)!important;color:#5D50BC!important}
+      .ws-create-post-plus,.ws-showcase-trigger-icon{border-radius:12px!important;background:#E8E1FF!important;color:#6252C8!important}
+      .ws-post-composer,.ws-showcase-form,.ws-profile-edit{border-color:#E7E0F7!important;border-radius:17px!important;background:linear-gradient(145deg,#FFFFFF,#FAF8FF)!important;box-shadow:0 8px 22px rgba(93,80,164,.07)!important}
+      .ws-post-composer-head h2,.ws-showcase-form-head h2{color:#292D43!important}
+      .ws-post-textarea,.ws-content-editor,.ws-showcase-form input,.ws-showcase-form textarea{border-color:#E1E5EF!important;border-radius:12px!important;background:#FFFFFF!important;color:#20283A!important}
+      .ws-post-textarea:focus,.ws-content-editor:focus,.ws-showcase-form input:focus,.ws-showcase-form textarea:focus{border-color:#9A8BEA!important;box-shadow:0 0 0 3px #F0ECFF!important;outline:none!important}
+      .ws-post-add-photo,.ws-showcase-choose-file{border-color:#D8D0F2!important;border-radius:13px!important;background:#F7F4FF!important;color:#6252C8!important}
+      .ws-post-photo-thumb,.ws-showcase-photo-preview{border-color:#E7E2F2!important;border-radius:13px!important;background:#FFFFFF!important}
+      .ws-content-action{border-color:#E6E1F2!important;border-radius:10px!important;background:#F8F6FF!important;color:#5D50BC!important}
+      .ws-content-action.danger,.ws-remove-confirm{border-color:#F3C9D0!important;background:#C9344B!important;color:#FFFFFF!important}
+      .ws-visibility-dropdown-trigger{border-color:#E2DCF3!important;border-radius:11px!important;background:#FFFFFF!important;color:#4C5570!important}
+      .ws-visibility-dropdown-menu{z-index:5000!important;border:1px solid #E4DFF1!important;border-radius:14px!important;background:#FFFFFF!important;box-shadow:0 16px 34px rgba(55,52,95,.16)!important;color:#273149!important}
+      .ws-visibility-dropdown-option{min-height:44px!important;border-radius:10px!important;background:#FFFFFF!important;color:#46516A!important}
+      .ws-visibility-dropdown-option.selected{background:#F1EDFF!important;color:#5D4CC3!important}
+      .ws-followers-dialog{border-color:#E5E0F2!important;border-radius:19px!important;box-shadow:0 22px 60px rgba(44,43,82,.22)!important}
+      .ws-followers-head{background:linear-gradient(110deg,#FFFFFF,#F6F2FF)!important}
+      .ws-follower-avatar{background:linear-gradient(145deg,#EEE8FF,#E5F0FF)!important;color:#6252C8!important}
+      .ws-followers-more{border-color:#E1D9F5!important;border-radius:11px!important;background:#F2EEFF!important;color:#5D4CC3!important}
+      .ws-remove-dialog{border-color:#E8E3F1!important;border-radius:19px!important}
+      .ws-showcase-upload-icon{background:#EAE4FF!important;color:#6554C8!important}
+      .ws-showcase-browse{border-color:#E2DCF4!important;background:#FFFFFF!important;color:#5D4CC3!important}
+      @media(max-width:420px){.ws-profile-cover{height:154px!important;border-radius:16px!important}.ws-profile-identity{padding:0 8px!important}.ws-profile-avatar{width:84px!important;height:84px!important;flex-basis:84px!important}.ws-profile-name{font-size:19px!important}.ws-profile-tabs{gap:2px!important;padding:4px!important}.ws-profile-tab{min-height:40px!important;padding:6px 1px!important;font-size:10px!important}.ws-profile-panel{padding:12px!important}}
+
+      /* Page About and Inbox contact — Soft Colorful Premium 2027 */
+      .ws-page-message-action{background:linear-gradient(125deg,#ECFDF5,#EAF7FF)!important;border-color:#CDEEE2!important;color:#167A62!important}
+      .ws-page-about{display:grid;gap:13px;min-width:0}
+      .ws-page-about-heading{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #E5DFF6;border-radius:15px;background:linear-gradient(112deg,#F3EEFF,#EEF5FF 62%,#EDFCF7)}
+      .ws-page-about-mark{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:13px;background:linear-gradient(140deg,#725CE7,#5796E8);color:#fff;font-size:19px;box-shadow:0 5px 12px rgba(105,83,194,.17)}
+      .ws-page-about-heading h2{margin:0;color:#30275D;font-size:15px;font-weight:900;letter-spacing:-.02em}
+      .ws-page-about-heading p{margin:3px 0 0;color:#77718F;font-size:11px;line-height:1.4}
+      .ws-page-about-bio{padding:13px;border:1px solid #EAE5F8;border-radius:15px;background:linear-gradient(145deg,#fff,#FAF8FF)}
+      .ws-page-about-label{display:inline-flex;padding:4px 8px;border-radius:999px;background:#F0EBFF;color:#6654C4;font-size:9px;font-weight:900;letter-spacing:.08em}
+      .ws-page-about-bio p{margin:9px 0 0;color:#30344A;font-size:14px;font-weight:750;line-height:1.55;overflow-wrap:anywhere}
+      .ws-page-about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .ws-page-about-detail{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #E9E5F2;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(55,65,100,.035)}
+      .ws-page-about-detail>div{display:grid;gap:4px;min-width:0}
+      .ws-page-about-detail small{color:#8B86A0;font-size:10px;font-weight:750}
+      .ws-page-about-detail strong{color:#30344A;font-size:12px;font-weight:850;overflow-wrap:anywhere}
+      .ws-page-about-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#EEE9FF;color:#6554C8;font-size:17px;font-weight:900}
+      .ws-page-about-city .ws-page-about-icon{background:#EAF2FF;color:#3674D8}
+      .ws-page-about-rate .ws-page-about-icon{background:#FFF1E7;color:#C47737}
+      .ws-page-about-whatsapp{grid-column:1/-1;background:linear-gradient(110deg,#F0FCF6,#F3FAFF)}
+      .ws-page-about-whatsapp .ws-page-about-icon{background:#DDF8E9;color:#13865F}
+      .ws-page-about-whatsapp a{margin-left:auto;padding:8px 10px;border:1px solid #CDEEDB;border-radius:999px;background:#fff;color:#16805E;font-size:10px;font-weight:900;text-decoration:none;white-space:nowrap}
+      .ws-page-about-inbox{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;column-gap:10px;width:100%;min-height:62px;padding:10px 12px;border:1px solid #DCD6F4;border-radius:15px;background:linear-gradient(112deg,#F3EEFF,#EEF5FF 62%,#EDFCF7);color:#5145A5;text-align:left;cursor:pointer}
+      .ws-page-about-inbox>span{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,#725CE7,#5796E8);color:#fff;font-size:17px}
+      .ws-page-about-inbox strong{font-size:12px;font-weight:900}
+      .ws-page-about-inbox small{grid-column:2;color:#77718F;font-size:10px}
+      .ws-page-about-inbox b{grid-column:3;grid-row:1/3;color:#6554C8;font-size:22px}
+      .ws-page-about-inbox:disabled{opacity:.6;cursor:wait}
+      @media(max-width:380px){.ws-page-about-grid{grid-template-columns:minmax(0,1fr)}.ws-page-about-whatsapp{grid-column:auto}}
+
+      @media(prefers-reduced-motion:reduce){.ws-page-profile *{transition:none!important;scroll-behavior:auto!important}}
+`}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
     {loading ? <p className="ws-profile-muted" role="status">Loading Page…</p> : !page ? <section className="ws-profile-panel" role="alert"><h2>Page not found</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
       <div className="ws-profile-cover">
@@ -663,7 +808,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       {photoBusy && <p className="ws-photo-feedback" role="status">Uploading {photoBusy === 'profile' ? 'profile' : 'cover'} photo…</p>}
       {photoMessage && <p className="ws-photo-feedback" role="status">{photoMessage}</p>}
       <div className="ws-profile-actions">
-        {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/settings')}>Page Settings</button> : <button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button>}
+        {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/settings')}>Page Settings</button> : <><button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button><button className="ws-profile-action ws-page-message-action" type="button" disabled={pageChatBusy} onClick={() => void messagePageOwner()}>{pageChatBusy ? 'Opening Inbox…' : '✉ Message'}</button></>}
         <div className="ws-page-share-menu-wrap">
           <button className="ws-profile-action" type="button" aria-haspopup="menu" aria-expanded={shareMenuOpen} onClick={() => setShareMenuOpen(value=>!value)}>Share <span aria-hidden="true">⌄</span></button>
           {shareMenuOpen && <>
@@ -770,18 +915,37 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             {showcaseMessage && <p className="ws-profile-muted" role="status">{showcaseMessage}</p>}
             <div className="ws-showcase-form-actions"><button className="ws-post-cancel" type="button" onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview(''); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button></div>
           </form>}
-          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
+          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}<PageShowcaseSocial pageId={page.id} showcaseId={item.id} viewerId={viewerId} />{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
         </>}
-        {tab === 'Reviews' && <>
-          {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-profile-edit" onSubmit={submitReview}><h2>Write a Review</h2>
-            <label>Rating<select value={reviewRating} onChange={event=>setReviewRating(event.target.value)}><option value="5">5 - Excellent</option><option value="4">4 - Very Good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select></label>
-            <label>Review<textarea value={reviewComment} onChange={event=>setReviewComment(event.target.value)} maxLength={1000} placeholder="Share your experience…"/></label>
-            {reviewMessage && <p className="ws-profile-muted" role="status">{reviewMessage}</p>}
-            <button className="ws-profile-action primary" type="submit" disabled={reviewBusy}>{reviewBusy ? 'Submitting…' : 'Submit Review'}</button>
+        {tab === 'Reviews' && <section className="ws-page-reviews">
+          <header className="ws-page-reviews-heading"><span className="ws-page-reviews-mark">★</span><div><h2>Reviews & Ratings</h2><p>Real feedback from people who experienced {page.name}.</p></div></header>
+          <div className="ws-page-reviews-summary">
+            <div className="ws-page-reviews-score"><strong>{reviews.length ? (reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length).toFixed(1) : '—'}</strong><span aria-label="Average rating">{reviews.length ? '★★★★★'.slice(0, Math.round(reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length)) : '☆☆☆☆☆'}</span><small>{reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</small></div>
+            <div className="ws-page-reviews-breakdown">{[5,4,3,2,1].map(star=>{const count=reviews.filter(review=>Number(review.rating)===star).length;const percent=reviews.length?count/reviews.length*100:0;return <div className="ws-page-reviews-bar" key={star}><span>{star} ★</span><i><b style={{width:percent+'%'}}/></i><small>{count}</small></div>})}</div>
+          </div>
+          {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-page-review-form" onSubmit={submitReview}>
+            <div className="ws-page-review-form-heading"><span>✦</span><div><h3>Share your experience</h3><p>Your feedback helps others make a confident choice.</p></div></div>
+            <label className="ws-page-review-label" htmlFor="ws-page-review-rating">Your rating</label>
+            <div className="ws-page-review-rating"><select id="ws-page-review-rating" value={reviewRating} onChange={event=>setReviewRating(event.target.value)}><option value="5">5 · Excellent</option><option value="4">4 · Very good</option><option value="3">3 · Good</option><option value="2">2 · Fair</option><option value="1">1 · Poor</option></select><span aria-hidden="true">{'★'.repeat(Number(reviewRating))}{'☆'.repeat(5-Number(reviewRating))}</span></div>
+            <label className="ws-page-review-label" htmlFor="ws-page-review-comment">Your review</label>
+            <textarea id="ws-page-review-comment" className="ws-page-review-textarea" value={reviewComment} onChange={event=>setReviewComment(event.target.value)} maxLength={1000} placeholder="What did you like? Tell the community about your experience…"/>
+            <div className="ws-page-review-form-footer"><small>{reviewComment.length}/1000 characters</small><button className="ws-profile-action primary" type="submit" disabled={reviewBusy}>{reviewBusy ? 'Submitting…' : '✦  Submit review'}</button></div>
+            {reviewMessage && <p className="ws-page-review-feedback" role="status">{reviewMessage}</p>}
           </form>}
-          {reviews.length ? reviews.map(review=><article className="ws-profile-item" key={review.id}><strong>{review.rating} / 5</strong>{review.comment && <p>{review.comment}</p>}</article>) : <p className="ws-profile-muted">No reviews yet.</p>}
-        </>}
-        {tab === 'About' && <><h2>About</h2><p className="ws-profile-muted">{page.bio || 'No Page description has been added yet.'}</p><div className="ws-profile-item"><strong>City</strong><p>{page.location || 'Not provided'}</p></div><div className="ws-profile-item"><strong>WhatsApp</strong><p>{page.whatsapp || 'Not provided'}</p></div><div className="ws-profile-item"><strong>Rate</strong><p>{formatRate(page.rate)}</p></div></>}
+          {page.settings?.reviews_enabled === false && <div className="ws-page-reviews-notice">Reviews are currently turned off for this Page.</div>}
+          <div className="ws-page-reviews-list-heading"><h3>Community feedback</h3><span>{reviews.length} total</span></div>
+          {reviews.length ? reviews.map(review=><article className="ws-page-review-card" key={review.id}><div className="ws-page-review-card-top"><span className="ws-page-review-stars" aria-label={review.rating+' out of 5 stars'}>{'★'.repeat(Math.max(0,Math.min(5,Number(review.rating))))}{'☆'.repeat(5-Math.max(0,Math.min(5,Number(review.rating))))}</span><time>{new Date(review.created_at).toLocaleDateString()}</time></div><strong>{review.rating} out of 5</strong>{review.comment ? <p>{review.comment}</p> : <p className="ws-page-review-no-comment">Rating shared without a written comment.</p>}</article>) : <div className="ws-page-reviews-empty"><span>✧</span><strong>No reviews yet</strong><p>Be the first to share an experience with this Page.</p></div>}
+        </section>}
+        {tab === 'About' && <section className="ws-page-about">
+          <header className="ws-page-about-heading"><span className="ws-page-about-mark">✦</span><div><h2>About this Page</h2><p>Get to know {page.name} and connect directly.</p></div></header>
+          <div className="ws-page-about-bio"><span className="ws-page-about-label">ABOUT</span><p>{page.bio?.trim() || 'No Page description has been added yet.'}</p></div>
+          <div className="ws-page-about-grid">
+            <article className="ws-page-about-detail ws-page-about-city"><span className="ws-page-about-icon">⌖</span><div><small>City</small><strong>{page.location?.trim() || 'Not provided'}</strong></div></article>
+            <article className="ws-page-about-detail ws-page-about-rate"><span className="ws-page-about-icon">＄</span><div><small>Rate</small><strong>{formatRate(page.rate)}</strong></div></article>
+            <article className="ws-page-about-detail ws-page-about-whatsapp"><span className="ws-page-about-icon">◉</span><div><small>WhatsApp</small><strong>{page.whatsapp?.trim() || 'Not provided'}</strong></div>{page.whatsapp?.trim() && <a href={'https://wa.me/' + whatsappUrl(page.whatsapp)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">Chat ↗</a>}</article>
+          </div>
+          {!isOwner && <button className="ws-page-about-inbox" type="button" disabled={pageChatBusy} onClick={() => void messagePageOwner()}><span>✉</span><strong>{pageChatBusy ? 'Opening Inbox…' : 'Message in Work Social Inbox'}</strong><small>Start a private conversation with the Page owner</small><b>›</b></button>}
+        </section>}
       </section>
     </>}
     {pendingRemoval && <div className="ws-remove-dialog-backdrop" role="presentation" onClick={() => !removalBusy && setPendingRemoval(null)}><section className="ws-remove-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ws-remove-title" aria-describedby="ws-remove-description" onClick={event => event.stopPropagation()}><div className="ws-remove-dialog-icon" aria-hidden="true">!</div><h2 id="ws-remove-title">Remove {pendingRemoval.kind === 'post' ? 'Page post' : 'Showcase item'}?</h2><p id="ws-remove-description">This action cannot be undone. The selected {pendingRemoval.kind === 'post' ? 'post' : 'Showcase item'} will be permanently removed.</p><div className="ws-remove-dialog-actions"><button type="button" className="ws-remove-cancel" disabled={removalBusy} onClick={() => setPendingRemoval(null)}>Cancel</button><button type="button" className="ws-remove-confirm" disabled={removalBusy} onClick={async () => { if (!page || !pendingRemoval || removalBusy) return; setRemovalBusy(true); const target = pendingRemoval; const result = target.kind === 'post' ? await supabase.from('page_posts').delete().eq('id', target.id).eq('page_id', page.id) : await supabase.from('page_showcase').delete().eq('id', target.id).eq('page_id', page.id); setRemovalBusy(false); setPendingRemoval(null); if (result.error) { if (target.kind === 'post') setPostMessage('Could not remove this post. Please try again.'); else setShowcaseMessage('Could not remove this showcase item.'); } else { if (target.kind === 'post') setPostMessage('Post removed.'); else setShowcaseMessage('Showcase item removed.'); await loadPage(); } }}>{removalBusy ? 'Removing…' : 'Remove'}</button></div></section></div>}

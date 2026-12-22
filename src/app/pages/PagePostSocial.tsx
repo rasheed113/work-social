@@ -145,7 +145,16 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
     </div>;
   };
 
-  return <div style={{ marginTop: 10, paddingTop: 9, borderTop: '1px solid #E8EAF2' }}>
+  return <div className="ws-page-post-social" style={{ marginTop: 10, paddingTop: 9, borderTop: '1px solid #E8EAF2' }}>
+    <style>{`
+      .ws-page-post-social{margin-top:11px!important;padding-top:11px!important;border-top-color:#E8E3F2!important;color:#34405A}
+      .ws-page-post-social>div:first-child>button{min-height:34px!important;border:1px solid #E5DFF3!important;border-radius:999px!important;background:linear-gradient(120deg,#F4F0FF,#EEF5FF)!important;color:#5D50BC!important}
+      .ws-page-post-social section{border-color:#E6E0F2!important;border-radius:15px!important;background:linear-gradient(145deg,#FFFFFF,#FAF8FF)!important}
+      .ws-page-post-social input{border-color:#E1E5EF!important;border-radius:12px!important;background:#FFFFFF!important;color:#273149!important;font-size:13px!important}
+      .ws-page-post-social input:focus{outline:none!important;border-color:#9A8BEA!important;box-shadow:0 0 0 3px #F0ECFF!important}
+      .ws-page-post-social button:focus-visible{outline:2px solid #A99AEF!important;outline-offset:2px}
+      @media(prefers-reduced-motion:reduce){.ws-page-post-social *{transition:none!important}}
+    `}</style>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <button type="button" onClick={() => setPostPickerOpen(true)} disabled={busy} style={{ ...postButton, color: myPostReaction ? '#5145A5' : '#53617D', background: myPostReaction ? 'linear-gradient(135deg,#EEF2FF,#FCE7F3)' : postButton.background }}>
         {myPostReaction ? postOptions.find(item => item.value === myPostReaction)?.emoji + ' ' + postOptions.find(item => item.value === myPostReaction)?.label : '♡ React'}{postTotal ? ' · ' + (postTotal > 99 ? '99+' : postTotal) : ''}

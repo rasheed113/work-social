@@ -262,3 +262,38 @@ A request such as "fully modify this screen", "complete redesign", or "A to Z" m
 - Ask only when a genuine product/business requirement is missing or requirements conflict, or when security-sensitive/irreversible choices cannot be safely inferred.
 - "A to Z" does not grant permission to merge, deploy, apply production migrations, alter production data/secrets, remove unrelated functionality or expand into unrelated modules. Those still require explicit approval.
 - Never report "fully complete" while applicable child flows, states, tests or device checks remain pending. Label each item accurately as inventoried, implemented, automated-test verified, CI verified, manually device verified, blocked or not tested.
+
+
+## Pages module — source-derived inventory (2026-12-22)
+
+**Inventory status:** Inventoried from the current router and implementation. **Visual verification status:** In progress; no real-device pass is implied by this inventory.
+
+| Route / entry | Source | Visible and conditional child surfaces | Backend / role notes | Current audit state |
+|---|---|---|---|---|
+| `/pages` | `src/app/pages/PagesModulePage.tsx` | Back navigation; Create Page toggle/form; custom category listbox; search; My Pages and discovery lists; loading, load-error/retry, empty and create-success/error states. | Reads active `pages`; creates a Page for the signed-in profile; owner vs other Page cards. | Inventoried; 2027 visual pass in progress. |
+| `/pages/:slug` | `src/app/pages/PageProfilePage.tsx` | Cover/profile photo upload and full-screen viewer; Follow/Unfollow; Share menu (copy, Home, Inbox, WhatsApp, native share); follower list dialog and pagination; Posts/Showcase/Reviews/About tabs; post composer, 4-photo previews/removal, visibility dropdown and publish feedback; post edit/privacy controls; Showcase add/edit/photo preview/privacy controls; post/showcase remove confirmation; loading/not-found/error/success states. | Page owner/admin/editor content management; follower/member/visitor variants; Supabase Pages, followers, posts, showcase and reviews; avatar storage bucket uploads. | Inventoried; 2027 visual pass in progress. |
+| `/pages/:slug/settings` | `src/app/pages/PageSettingsPage.tsx` | Profile fields; custom category dropdown; save/notice/error states; comments/reviews switches; Page roles and role dropdown/remove action; privacy explanation; Danger Zone delete flow. | Owner-gated Page settings and role management; existing Supabase updates and delete flow. | Inventoried; 2027 visual pass in progress. |
+| Page post interactions | `src/app/pages/PagePostSocial.tsx`, mounted by `PageProfilePage.tsx` | Post reaction picker; comment expansion; loading/empty/error; comment/reply composers; reply expansion; comment/reply reaction picker; profile navigation. | Uses existing Page post/comment/reaction tables and shared `ReactionPickerModal`; only published/approved posts mount the interaction surface. | Inventoried; 2027 visual pass in progress. |
+
+### Required Pages interaction checks before marking visually verified
+
+- [ ] Directory: open/close Create Page; category menu selection/Escape; search; My Pages/discovery open; loading, empty, retry, duplicate-name and success feedback.
+- [ ] Profile identity: owner vs visitor; profile/cover upload success/failure; full-screen image viewer close; Follow/Unfollow and follower count.
+- [ ] Followers/share: open/close followers dialog; load more; empty/error; all share destinations and cancel/return behavior.
+- [ ] Tabs: Posts, Showcase, Reviews and About; sticky tab behavior and long-page scroll.
+- [ ] Post flow: text-only and multi-photo publish, preview/remove, privacy menu, edit/save, visibility update, destructive confirmation/cancel, upload failure and keyboard-open action reachability.
+- [ ] Showcase flow: open/close form, image choose/preview/remove, valid/invalid price, privacy selection, create/edit/remove, confirmation and storage failure.
+- [ ] Page social: reaction modal open/select/close; comments expand/collapse; reply submit/cancel; nested reply expansion; loading/empty/error and profile links.
+- [ ] Settings: save success/error; custom category and role dropdowns; role update/remove; switches and Danger Zone confirmation/cancel.
+- [ ] Viewports: 360px and 390px widths, short viewport, keyboard open at first/middle/last applicable fields, Android Back, safe areas, no horizontal clipping, no sticky action bars or aggressive auto-scroll.
+- [ ] Evidence: capture full-page and each changed overlay/conditional state. Real Android device QA must be labeled separately from browser/CI checks.
+
+Do not mark the Pages module Verified until all applicable child checks above have evidence. Styling and static regression assertions alone do not prove interaction persistence, authorization, keyboard behavior or device layout.
+
+
+## 2026-12-22 — Page profile About, Showcase social and Inbox contact inventory
+- `/pages/:slug` → About tab: Page description/bio; City; WhatsApp public contact and external WhatsApp action; Rate; Message in Work Social Inbox action; loading and contact failure feedback.
+- `/pages/:slug` → Showcase tab → each existing Showcase item: persisted item reaction picker and selected/count state; expandable comments; root comment and one-level reply; comment reaction picker/counts; author avatar/profile navigation; reply mention chip showing original author's display name; stored username mention token; rendered mention profile navigation; loading, empty and error states.
+- Backend dependencies: dedicated `page_showcase_reactions`, `page_showcase_comments`, `page_showcase_comment_reactions` tables; visibility-aware RLS; same-item/one-level reply integrity trigger; notification trigger for replies and @mentions. Review migration `20261222170000_page_showcase_social_interactions.sql`; do not treat it as production-applied.
+- Inbox action uses existing `create_direct_conversation(target_profile)` RPC and existing `/inbox?conversation=...` route. No new conversation schema or chat route.
+- Responsive/keyboard/Android Back/manual device states remain pending until device QA is recorded.

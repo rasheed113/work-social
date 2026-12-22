@@ -36,8 +36,10 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [comment, setComment] = useState('');
   const [replyToId, setReplyToId] = useState<string | null>(null);
+  const [replyAnchorId, setReplyAnchorId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [replyMention, setReplyMention] = useState<string | null>(null);
+  const [replyMentionLabel, setReplyMentionLabel] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [expandedThreads, setExpandedThreads] = useState<Record<string, boolean>>({});
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -150,7 +152,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     setSaving(false);
     if (submitError) { setError(submitError); return; }
     if (insertedComment) setComments((current) => [...current, insertedComment]);
-    if (parentId) { setReplyText(''); setReplyMention(null); setReplyToId(null); }
+    if (parentId) { setReplyText(''); setReplyMention(null); setReplyMentionLabel(null); setReplyToId(null); setReplyAnchorId(null); }
     else setComment('');
     setExpanded(true);
   };
@@ -181,7 +183,10 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     const author = profileOf(row);
     const rootId = row.parent_comment_id ?? row.id;
     setReplyToId(rootId);
-    setReplyMention(author?.id !== profileId && author?.username ? author.username : null);
+    setReplyAnchorId(row.id);
+    const isOtherAuthor = author?.id !== profileId;
+    setReplyMention(isOtherAuthor && author?.username ? author.username : null);
+    setReplyMentionLabel(isOtherAuthor && author ? (author.display_name?.trim() || 'Member') : null);
     setReplyText('');
     setExpanded(true);
   };
@@ -204,9 +209,9 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
   };
 
   const button: React.CSSProperties = { minHeight: 34, padding: '5px 10px', border: '1px solid #E4E9F7', borderRadius: 999, background: 'linear-gradient(135deg,#FFFFFF,#F1F5FF)', color: '#4C5680', fontSize: 11, fontWeight: 800, cursor: 'pointer' };
-  const composer = (value: string, onChange: (value: string) => void, onSend: () => void, placeholder: string, mention?: string | null, removeMention?: () => void) => <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8, padding: 6, border: '1px solid #E1E8F8', borderRadius: 14, background: '#FFFFFF', boxShadow: '0 3px 12px rgba(58,83,145,.05)' }}>
-    {mention && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 8px', borderRadius: 999, background: '#EFF6FF', color: '#2563EB', fontSize: 11, fontWeight: 850 }}>@{mention}<button type="button" aria-label="Remove reply mention" onClick={removeMention} style={{ border: 0, padding: 0, background: 'transparent', color: '#1D4ED8', fontSize: 15, cursor: 'pointer' }}>×</button></span>}
-    <textarea value={value} onChange={(event) => onChange(event.target.value)} onFocus={(event) => event.currentTarget.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); onSend(); } }} placeholder={placeholder} aria-label={placeholder} rows={1} style={{ flex: '1 1 130px', minWidth: 0, minHeight: 38, maxHeight: 104, resize: 'vertical', border: 0, outline: 'none', padding: '8px 7px', color: '#26334D', background: 'transparent', font: 'inherit', fontSize: 12, lineHeight: 1.4, scrollMarginBottom: '140px' }} />
+  const composer = (value: string, onChange: (value: string) => void, onSend: () => void, placeholder: string, mention?: string | null, removeMention?: () => void, mentionLabel?: string | null) => <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8, padding: 6, border: '1px solid #E1E8F8', borderRadius: 14, background: '#FFFFFF', boxShadow: '0 3px 12px rgba(58,83,145,.05)' }}>
+    {mention && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 8px', borderRadius: 999, background: '#EFF6FF', color: '#2563EB', fontSize: 11, fontWeight: 850 }}>@{mentionLabel || mention}<button type="button" aria-label="Remove reply mention" onClick={removeMention} style={{ border: 0, padding: 0, background: 'transparent', color: '#1D4ED8', fontSize: 15, cursor: 'pointer' }}>×</button></span>}
+    <textarea value={value} onChange={(event) => onChange(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); onSend(); } }} placeholder={placeholder} aria-label={placeholder} rows={1} style={{ flex: '1 1 130px', minWidth: 0, minHeight: 38, maxHeight: 104, resize: 'vertical', border: 0, outline: 'none', padding: '8px 7px', color: '#26334D', background: 'transparent', font: 'inherit', fontSize: 12, lineHeight: 1.4, scrollMarginBottom: '140px' }} />
     <button type="button" disabled={!value.trim() || saving} onClick={onSend} style={{ ...button, minWidth: 58, border: 0, color: '#FFFFFF', background: 'linear-gradient(135deg,#6957D9,#3988F5)', boxShadow: '0 4px 10px rgba(75,105,210,.2)', opacity: !value.trim() || saving ? .55 : 1 }}>{saving ? '…' : 'Send'}</button>
   </div>;
 
@@ -253,7 +258,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
           </div>}
           <button type="button" onClick={() => startReply(row)} style={{ ...button, minHeight: 26, padding: '2px 9px', color: '#6254B2', background: 'linear-gradient(135deg,#F4F0FF,#EEF5FF)', borderColor: '#E5DDFB' }}>↩ Reply</button>
         </div>
-        {depth === 0 && replyToId === row.id && <div>{composer(replyText, setReplyText, () => void submitComment(row.id), 'Write a reply…', replyMention, () => setReplyMention(null))}<button type="button" onClick={() => { setReplyToId(null); setReplyText(''); setReplyMention(null); }} style={{ ...button, minHeight: 25, marginTop: 4, padding: '2px 9px' }}>Cancel reply</button></div>}
+        {replyAnchorId === row.id && replyToId && <div data-reply-composer-for={row.id}>{composer(replyText, setReplyText, () => void submitComment(replyToId), 'Write a reply…', replyMention, () => { setReplyMention(null); setReplyMentionLabel(null); }, replyMentionLabel)}<button type="button" onClick={() => { setReplyToId(null); setReplyAnchorId(null); setReplyText(''); setReplyMention(null); setReplyMentionLabel(null); }} style={{ ...button, minHeight: 25, marginTop: 4, padding: '2px 9px' }}>Cancel reply</button></div>}
         {depth === 0 && (() => {
           const children = childrenOf(row.id);
           const visible = expandedThreads[row.id] ? children : children.slice(0, 2);
