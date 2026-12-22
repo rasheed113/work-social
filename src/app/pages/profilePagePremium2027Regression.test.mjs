@@ -76,8 +76,12 @@ assert.match(panel, /get_block_status/, 'Block visibility checks must remain con
 assert.match(panel, /block_user/, 'Block action must retain its RPC');
 assert.match(panel, /unblock_user/, 'Unblock action must retain its RPC');
 assert.match(page, /<ProfilePanel profileId=\{profileId\} viewerId=\{viewerId\} \/>/, 'Profile page must keep its shared owner/public profile panel');
-assert.match(page, /signOut\(\)/, 'Owner sign-out and switch-account actions must use the real Supabase sign-out flow');
-assert.match(page, /className="account-switch-button" onClick=\{\(\) => void signOut\(\)\}>⇄ Switch account<\/button>/, 'Switch account must securely end the current session and return to the existing login flow');
+assert.match(page, /className="account-signout-button" onClick=\{\(\) => void signOut\(\)\}>↪ Sign out<\/button>/, 'Sign out must remain the only Profile action that ends the active session');
+assert.match(page, /className="account-switch-button" onClick=\{\(\) => window\.dispatchEvent\(new Event\('work-social:open-account-switcher'\)\)\}>⇄ Switch account<\/button>/, 'Profile Switch account must open the existing global account switcher without signing out');
+const globalMenu = readFileSync(new URL('../components/GlobalModuleMenu.tsx', import.meta.url), 'utf8');
+assert.match(globalMenu, /work-social:open-account-switcher/, 'The global menu must expose its existing account switcher to the Profile action');
+assert.match(globalMenu, /getRegisteredAccounts\(\)/, 'The existing account switcher must list registered signed-in accounts');
+assert.match(globalMenu, /supabase\.auth\.setSession\(/, 'Selecting an account must use the existing secure Supabase session handoff');
 assert.match(page, /className="account-action-row"/, 'Sign out and Switch account must appear together in one compact action row');
 const signOutIndex = page.indexOf('className="account-signout-button"');
 const termsIndex = page.indexOf('className="account-terms-button"');
