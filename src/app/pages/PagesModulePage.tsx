@@ -231,10 +231,60 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       .ws-pages-empty{border-color:#E4E3EF!important;background:linear-gradient(135deg,#FFFFFF,#F8F6FF)!important;color:#718096!important}
       @media(max-width:420px){.ws-pages{padding:10px 10px 28px!important}.ws-pages-head{padding:11px 12px!important}.ws-pages-title{font-size:22px!important}.ws-pages-form{padding:13px!important}.ws-pages-card{min-height:68px!important}.ws-pages-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}}
       @media(prefers-reduced-motion:reduce){.ws-pages *{transition:none!important;scroll-behavior:auto!important}}
+
+      /* Directory refinement: colorful hero, compact list rows, search surface and coordinated actions. */
+      .ws-pages-head{position:relative!important;isolation:isolate!important;overflow:hidden!important;min-height:116px!important;gap:13px!important;padding:17px 16px!important;border:1px solid #E7DFFC!important;border-radius:22px!important;background:linear-gradient(118deg,#FFF 0%,#F5F0FF 48%,#EDF5FF 100%)!important;box-shadow:0 10px 26px rgba(103,83,174,.09),inset 0 1px 0 #fff!important}
+      .ws-pages-head:after{content:"";position:absolute;z-index:-1;right:-30px;top:-54px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(174,157,255,.33),rgba(179,216,255,.18) 58%,transparent 72%);pointer-events:none}
+      .ws-pages-back{position:relative;z-index:1;width:46px!important;height:46px!important;flex-basis:46px!important;border:1px solid #E1D8FA!important;border-radius:15px!important;background:linear-gradient(145deg,#FFF,#F0EAFF)!important;color:#6553C8!important;box-shadow:0 4px 11px rgba(103,83,174,.09)!important}
+      .ws-pages-hero-copy{position:relative;z-index:1;min-width:0}
+      .ws-pages-eyebrow{display:inline-flex;align-items:center;gap:5px;margin-bottom:5px;color:#7565BE;font-size:9px;font-weight:900;letter-spacing:.13em}
+      .ws-pages-title{color:#282442!important;font-size:27px!important;line-height:1.08!important}
+      .ws-pages-sub{max-width:290px!important;color:#6F6A87!important;font-size:12px!important;line-height:1.45!important}
+      .ws-pages-create{position:relative;overflow:hidden;min-height:51px!important;border:1px solid rgba(255,255,255,.65)!important;border-radius:15px!important;background:linear-gradient(105deg,#6E63DF 0%,#527FE8 54%,#4D9FE4 100%)!important;color:#fff!important;font-size:14px!important;font-weight:850!important;letter-spacing:.005em!important;box-shadow:0 8px 18px rgba(91,105,211,.22),inset 0 1px 0 rgba(255,255,255,.28)!important}
+      .ws-pages-create svg{filter:drop-shadow(0 1px 1px rgba(28,31,88,.15))}
+      .ws-pages-create:hover,.ws-pages-save:hover{filter:brightness(1.035) saturate(1.04)!important}
+      .ws-pages-search-wrap{margin-top:17px!important;padding:13px!important;border:1px solid #E7E1F7!important;border-radius:19px!important;background:linear-gradient(125deg,#FFF 0%,#F8F5FF 58%,#F0F7FF 100%)!important;box-shadow:0 6px 18px rgba(93,80,164,.065),inset 0 1px 0 #fff!important}
+      .ws-pages-search-wrap .ws-pages-label{display:block!important;margin:0 0 8px!important;color:#51477F!important;font-size:12px!important;font-weight:850!important}
+      .ws-pages-search-icon{left:13px!important;top:auto!important;bottom:14px!important;transform:none!important;color:#7969CE!important}
+      .ws-pages-search{min-height:48px!important;padding-left:42px!important;border-color:#E1DAF5!important;border-radius:14px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 3px 10px rgba(86,75,145,.045)!important;font-size:13px!important}
+      .ws-pages-search:focus{border-color:#A99AEF!important;box-shadow:0 0 0 3px rgba(169,154,239,.16)!important}
+      .ws-pages-section{display:flex!important;align-items:center!important;gap:8px!important;margin:21px 0 10px!important;color:#302B4C!important;font-size:16px!important;font-weight:900!important;letter-spacing:-.025em!important}
+      .ws-pages-section:before{content:"";width:4px;height:18px;flex:0 0 4px;border-radius:9px;background:linear-gradient(180deg,#8A78E8,#68A8EA);box-shadow:0 2px 6px rgba(113,101,211,.2)}
+      .ws-pages-card{position:relative!important;min-height:76px!important;gap:12px!important;padding:10px 12px!important;border:1px solid #E8E5F2!important;border-radius:17px!important;background:linear-gradient(110deg,#FFF 0%,#FEFDFF 72%,#F8FAFF 100%)!important;box-shadow:0 4px 13px rgba(65,63,112,.045),inset 0 1px 0 #fff!important}
+      .ws-pages-card:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:0 5px 5px 0;background:linear-gradient(180deg,#A995F1,#8BC1F1);opacity:.8}
+      .ws-pages-card:hover{transform:translateY(-1px)!important;border-color:#D8D0F2!important;background:linear-gradient(110deg,#FFF 0%,#FBF9FF 72%,#F1F7FF 100%)!important;box-shadow:0 8px 18px rgba(83,73,145,.085)!important}
+      .ws-pages-card:active{transform:scale(.994)!important}
+      .ws-pages-avatar{width:50px!important;height:50px!important;flex-basis:50px!important;border:1px solid #E4DDFB!important;background:linear-gradient(145deg,#F0EAFE,#E7F2FF)!important;color:#6253C5!important;font-size:20px!important;box-shadow:0 3px 9px rgba(101,83,197,.08)!important}
+      .ws-pages-card:nth-child(2n) .ws-pages-avatar{border-color:#D8EDE8!important;background:linear-gradient(145deg,#E7F8F2,#E8F2FF)!important;color:#318A78!important}
+      .ws-pages-card-name{color:#292642!important;font-size:14px!important;font-weight:850!important;letter-spacing:-.015em!important}
+      .ws-pages-card-meta{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;margin-top:5px!important;color:#788197!important;font-size:11px!important}
+      .ws-pages-category-pill{display:inline-flex!important;align-items:center!important;min-height:21px!important;padding:3px 8px!important;border:1px solid #E6DFFC!important;border-radius:999px!important;background:#F3EFFF!important;color:#6C58C3!important;font-size:10px!important;font-weight:800!important;line-height:1.2!important}
+      .ws-pages-location{color:#778198!important;font-size:10px!important;font-weight:650!important}
+      .ws-pages-card>span[aria-hidden=true]{display:grid!important;place-items:center!important;width:29px!important;height:29px!important;flex:0 0 29px!important;border:1px solid #E8E2F7!important;border-radius:10px!important;background:linear-gradient(145deg,#FFF,#F4F0FF)!important;color:#7665C8!important;font-size:21px!important}
+      .ws-pages-empty{padding:17px 14px!important;border:1px dashed #DCD5F0!important;border-radius:16px!important;background:linear-gradient(125deg,#FFF,#F8F5FF 65%,#F3F8FF)!important;color:#77718E!important;font-size:12px!important;line-height:1.55!important}
+      .ws-pages-notice{border-color:#CDEEDD!important;background:linear-gradient(110deg,#EDFAF3,#F1FBF8)!important;color:#18764A!important}
+      .ws-pages-save{min-height:48px!important;border-radius:14px!important;background:linear-gradient(105deg,#6E63DF,#527FE8 65%,#4D9FE4)!important}
+      .ws-pages-cancel{min-height:46px!important;border:1px solid #E4DFF0!important;border-radius:13px!important;background:linear-gradient(110deg,#FFF,#FAF9FF)!important;color:#655D80!important}
+      .ws-pages-category-trigger{border-color:#E2DCF3!important;background:#FFF!important}
+      .ws-pages-category-trigger[aria-expanded=true]{border-color:#A99AEF!important;box-shadow:0 0 0 3px rgba(169,154,239,.15)!important}
+      .ws-pages-category-option[aria-selected=true]{background:linear-gradient(100deg,#F2EDFF,#EFF6FF)!important;color:#6253C5!important}
+      .ws-pages-retry{min-height:43px!important;padding:0 15px!important;border:1px solid rgba(255,255,255,.6)!important;border-radius:13px!important;background:linear-gradient(105deg,#6E63DF,#527FE8)!important;color:#FFF!important;font-size:13px!important;font-weight:800!important;box-shadow:0 5px 12px rgba(91,105,211,.16)!important}
+      @media(max-width:420px){
+        .ws-pages-head{min-height:105px!important;padding:13px 12px!important;border-radius:19px!important}
+        .ws-pages-title{font-size:25px!important}
+        .ws-pages-sub{font-size:11px!important}
+        .ws-pages-eyebrow{font-size:8px!important}
+        .ws-pages-create{min-height:48px!important;font-size:13px!important}
+        .ws-pages-search-wrap{padding:11px!important;border-radius:17px!important}
+        .ws-pages-card{min-height:70px!important;padding:9px 10px!important}
+        .ws-pages-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}
+        .ws-pages-card-name{font-size:13px!important}
+      }
+      @media(prefers-reduced-motion:reduce){.ws-pages-card,.ws-pages-create,.ws-pages-back{transition:none!important}}
 `}</style>
     <header className="ws-pages-head">
       <button className="ws-pages-back" type="button" aria-label="Back to Social Home" onClick={() => onNavigate('/')}><ChevronLeftIcon /></button>
-      <div><h1 className="ws-pages-title">Pages</h1><p className="ws-pages-sub">Showcase your work and business to everyone</p></div>
+      <div className="ws-pages-hero-copy"><span className="ws-pages-eyebrow">WORK SOCIAL · COMMUNITY</span><h1 className="ws-pages-title">Pages</h1><p className="ws-pages-sub">Showcase your work and business to everyone</p></div>
     </header>
     <button className="ws-pages-create" type="button" onClick={() => { setShowCreate(value => !value); setCategoryOpen(false); setError(''); }}>
       {showCreate ? 'Close Form' : <><PlusIcon />Create a Page</>}
@@ -287,15 +337,15 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
     </div>
     {loading ? <p role="status" style={{padding:14,textAlign:'center',fontSize:14}}>Loading Pages…</p> : loadError ? <div role="alert" style={{marginTop:12,padding:12,border:'1px solid #FECACA',borderRadius:10,background:'#FEF2F2',color:'#991B1B'}}>
       <p className="ws-pages-error">Could not load Pages. Please try again.</p>
-      <button type="button" onClick={()=>void loadPages()} style={{display:'block',marginTop:9,minHeight:42,padding:'12px 14px',border:0,borderRadius:9,background:'#2563EB',color:'#fff',fontSize:16,fontWeight:600}}>Try Again</button>
+      <button className="ws-pages-retry" type="button" onClick={()=>void loadPages()} style={{display:'block',marginTop:9}}>Try Again</button>
     </div> : <>
       <section id="ws-my-pages" ref={myPagesRef}>
         <h2 className="ws-pages-section">My Pages ({ownPages.length})</h2>
-        {ownPages.length ? <div style={{display:'grid',gap:8}}>{ownPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? " · " + page.location : ""}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">You have not created a Page yet. Select “Create a Page” above to get started.</p>}
+        {ownPages.length ? <div style={{display:'grid',gap:8}}>{ownPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta"><span className="ws-pages-category-pill">{page.category}</span>{page.location && <span className="ws-pages-location">⌖ {page.location}</span>}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">You have not created a Page yet. Select “Create a Page” above to get started.</p>}
       </section>
       <section>
         <h2 className="ws-pages-section">Explore Pages ({discoverPages.length})</h2>
-        {discoverPages.length ? <div style={{display:'grid',gap:8}}>{discoverPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta">{page.category}{page.location ? " · " + page.location : ""}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">No other public Pages found yet.</p>}
+        {discoverPages.length ? <div style={{display:'grid',gap:8}}>{discoverPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta"><span className="ws-pages-category-pill">{page.category}</span>{page.location && <span className="ws-pages-location">⌖ {page.location}</span>}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">No other public Pages found yet.</p>}
       </section>
     </>}
   </main>;
