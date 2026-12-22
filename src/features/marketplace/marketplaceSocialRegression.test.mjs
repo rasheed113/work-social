@@ -25,7 +25,7 @@ assert.match(api, /profiles!marketplace_listings_profile_id_fkey\(/, 'listing pr
 assert.match(social, /profiles!marketplace_listing_comments_profile_id_fkey\(/, 'comment profile embeds must name the exact foreign-key relationship');
 
 assert.match(social, /parent_comment_id/, 'Marketplace comments must load and submit threaded replies');
-assert.match(social, /See \\d+ more replies/, 'reply threads must collapse after the first two replies');
+assert.match(social, /See \d+ more replies/, 'reply threads must collapse after the first two replies');
 assert.match(social, /replyMention/, 'reply composer must support the automatic author mention');
 assert.ok(social.includes("navigate('/profile/' + encodeURIComponent(mentioned.id))"), 'resolved comment mentions must link to member profiles');
 assert.match(threadsMigration, /marketplace_listing_comments_parent_comment_id_fkey/, 'reply parent relationship must be enforced by the database');
