@@ -761,3 +761,14 @@ Append a dated entry for each substantial task:
 - Verification: source writes are committed on the existing PR branch. The new regression test, `npm test`, `npm run build`, exact-head CI and responsive/browser/device checks have NOT yet been run. Manual review remains required for directory/create dropdown, profile tabs, followers/share menus, uploads/viewer, post/showcase forms and confirmations, settings role dropdown, 360px/390px and keyboard-open states.
 - No merge or production deployment authorized or performed. Cloudflare may create an automatic PR preview; that is not a production deployment.
 - Next action: inspect the complete diff, run the focused Pages regression test plus full test/build and exact-head CI, then complete visual interaction QA before asking for merge approval.
+
+
+### Pages directory — hero, search and list soft-color pass — 2026-12-22
+- Continued existing Draft PR #298 on `fix/marketplace-reply-composer-anchor`; no new branch or PR.
+- Updated `src/app/pages/PagesModulePage.tsx`: soft lavender/blue community hero with decorative gradient accent and eyebrow; coordinated gradient Create/Retry actions; premium search surface and focus state; compact Page rows with category pills, city metadata, refined avatar surfaces and arrow affordance; responsive 360px treatment.
+- Preserved the existing Pages query, `visiblePages` search filtering, owner/discovery split, navigation, create-page Supabase insert, loading/error/success states and form/category behavior. No API, schema, RLS, storage, auth or business logic change intended.
+- Added regression assertions in `src/app/pages/pagesPremium2027Regression.test.mjs` for the directory hero, search surface, category metadata, retry styling and decorative accent.
+- Commit(s): `42f362b8` (directory UI), `acdec0af` (regression assertions).
+- Verification: automated test, full `npm test`, `npm run build`, exact-head CI and 360px/390px Android visual QA have not yet been run for this update. Do not report visually verified or CI passed.
+- PR #298 remains Draft/Open. No merge, production migration or production deployment performed.
+- Next action: run the focused Pages regression, full test/build, inspect exact-head CI and manually verify directory at 360px/390px including search typing, Page row navigation and Create Page form.
