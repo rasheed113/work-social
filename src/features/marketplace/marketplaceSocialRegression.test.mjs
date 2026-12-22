@@ -26,7 +26,7 @@ assert.match(social, /profiles!marketplace_listing_comments_profile_id_fkey\(/, 
 assert.match(social, /parent_comment_id/, 'Marketplace comments must load and submit threaded replies');
 assert.match(social, /See \\d+ more replies/, 'reply threads must collapse after the first two replies');
 assert.match(social, /replyMention/, 'reply composer must support the automatic author mention');
-assert.match(social, /navigate\\('\/profile\\//, 'resolved comment mentions must link to member profiles');
+assert.ok(social.includes("navigate('/profile/' + encodeURIComponent(mentioned.id))"), 'resolved comment mentions must link to member profiles');
 assert.match(threadsMigration, /marketplace_listing_comments_parent_comment_id_fkey/, 'reply parent relationship must be enforced by the database');
 assert.match(threadsMigration, /support replies to top-level comments only/, 'database must prevent comment nesting beyond two levels');
 assert.match(threadsMigration, /notify_marketplace_listing_comment/, 'Marketplace comments must create notifications');
