@@ -133,3 +133,8 @@ assert.match(homeContacts, /className="ws-home-update-video"/, 'Home avatar view
 assert.doesNotMatch(homeContacts, /<video[^>]*controls/, 'Home avatar viewer must not expose dated native video controls');
 assert.match(homeContacts, /toggleStatusFullscreen/, 'Home custom video player must fullscreen the complete viewer');
 assert.match(homeContacts, /setVideoMuted\(value=>!value\)/, 'Home custom video player must provide a working mute toggle');
+
+assert.match(homeContacts, /Date\.now\(\) - startedAt\) \/ 5000/, 'Photo and text updates must auto-advance after five seconds');
+assert.match(homeContacts, /onEnded=\{\(\)=>\{setVideoPlaying\(false\);void navigateUpdate\(1\);\}\}/, 'Video updates must auto-advance only after playback ends');
+assert.match(homeContacts, /videoCurrentTime\/videoDuration/, 'Video progress segment must follow actual playback duration');
+assert.match(homeContacts, /else if \(direction === 1\) closeViewer\(\)/, 'Viewer must close after the final update in the queue');
