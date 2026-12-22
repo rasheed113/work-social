@@ -23,7 +23,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
   const load = useCallback(async () => {
     const [reactionResult, commentResult] = await Promise.all([
       supabase.from('marketplace_listing_reactions').select('profile_id,reaction').eq('listing_id', listingId),
-      supabase.from('marketplace_listing_comments').select('id,profile_id,content,created_at,profiles(display_name,username,avatar_url)').eq('listing_id', listingId).order('created_at', { ascending: true }).limit(100),
+      supabase.from('marketplace_listing_comments').select('id,profile_id,content,created_at,profiles!marketplace_listing_comments_profile_id_fkey(display_name,username,avatar_url)').eq('listing_id', listingId).order('created_at', { ascending: true }).limit(100),
     ]);
     if (reactionResult.error || commentResult.error) {
       setError((reactionResult.error ?? commentResult.error)?.message ?? 'Interactions could not be loaded.');
@@ -55,7 +55,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     const content = comment.trim();
     if (!content || saving) return;
     setSaving(true); setError('');
-    const result = await supabase.from('marketplace_listing_comments').insert({ listing_id: listingId, profile_id: profileId, content }).select('id,profile_id,content,created_at,profiles(display_name,username,avatar_url)').single();
+    const result = await supabase.from('marketplace_listing_comments').insert({ listing_id: listingId, profile_id: profileId, content }).select('id,profile_id,content,created_at,profiles!marketplace_listing_comments_profile_id_fkey(display_name,username,avatar_url)').single();
     setSaving(false);
     if (result.error) { setError(result.error.message); return; }
     if (result.data) setComments((current) => [...current, result.data as unknown as CommentRow]);
