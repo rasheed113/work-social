@@ -620,3 +620,10 @@ Append a dated entry for each substantial task:
 - Added regression assertions for reply persistence, 2-level enforcement, mention links and notification trigger.
 - Production database migration has NOT been applied. This is a new schema change required for replies; existing production Marketplace comments remain intact and have no parent column until this migration is explicitly applied.
 - Verification: GitHub source writes are recorded on the existing PR branch. Build, regression tests, CI, disposable-database RLS tests and browser/Android interaction QA have not yet run. No merge and no deployment.
+
+
+### Marketplace comment reply follow-up — notification routing and DB safety — 2026-12-22
+- Hardened the new Marketplace comment notification trigger after checking production notification foreign keys: Marketplace listing/comment UUIDs are stored in notification metadata, not in the existing `post_id` / `comment_id` columns (those reference Home posts and post comments). This avoids invalid cross-table FK writes.
+- Updated Notifications routing so Marketplace comment, reply and mention notifications open the exact `/marketplace?listing=<id>` card. Root listing comments use Marketplace-specific notification wording.
+- Existing Home notification behavior remains unchanged.
+- Production migration remains pending explicit approval; no database DDL was applied in this follow-up. No merge or deployment.
