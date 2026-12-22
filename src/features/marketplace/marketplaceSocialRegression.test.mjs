@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const page = readFileSync(new URL('./pages/MarketplacePage.tsx', import.meta.url), 'utf8');
+const notifications = readFileSync(new URL('../../../app/pages/NotificationsPage.tsx', import.meta.url), 'utf8');
 const social = readFileSync(new URL('./components/MarketplaceListingSocial.tsx', import.meta.url), 'utf8');
 const api = readFileSync(new URL('./api/marketplace.ts', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../../../supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql', import.meta.url), 'utf8');
@@ -31,5 +32,6 @@ assert.match(threadsMigration, /marketplace_listing_comments_parent_comment_id_f
 assert.match(threadsMigration, /support replies to top-level comments only/, 'database must prevent comment nesting beyond two levels');
 assert.match(threadsMigration, /notify_marketplace_listing_comment/, 'Marketplace comments must create notifications');
 assert.match(threadsMigration, /mention_comment/, 'Marketplace mentions must use the existing mention notification type');
+assert.ok(notifications.includes("navigate('/marketplace?listing='+encodeURIComponent(item.metadata.listing_id))"), 'Marketplace comment/mention notifications must open the correct listing');
 
 console.log('Marketplace social interaction regression checks passed.');
