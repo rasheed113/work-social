@@ -544,3 +544,14 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-update-progress span i{display:block;width:0;height:100%;border-radius:inherit;background:#fff;transition:width .05s linear}
 .ws-home-update-progress span.done i{width:100%!important}
 .ws-home-update-progress span.active{background:rgba(255,255,255,.3)}
+
+
+/* Premium status-video play affordance: replace the flat white browser-like disc. */
+.ws-home-video-center{width:76px;height:76px;padding:0;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:linear-gradient(145deg,#4389ff 0%,#315ee8 48%,#7048d8 100%);color:#fff;font-size:0;box-shadow:0 0 0 7px rgba(255,255,255,.10),0 14px 38px rgba(20,42,105,.52),inset 0 1px 0 rgba(255,255,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.ws-home-video-center::before{content:"";display:block;width:0;height:0;margin-left:5px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:18px solid #fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.ws-home-video-center::after{content:"";position:absolute;inset:-7px;border:1px solid rgba(255,255,255,.28);border-radius:inherit;pointer-events:none}
+.ws-home-video-center:active{transform:translate(-50%,-50%) scale(.94);filter:brightness(1.08);box-shadow:0 0 0 5px rgba(255,255,255,.12),0 9px 25px rgba(20,42,105,.46)}
+.ws-home-video-center:focus-visible{outline:3px solid rgba(255,255,255,.92);outline-offset:8px}
+.ws-home-video-controls button:first-child{background:linear-gradient(145deg,rgba(67,137,255,.92),rgba(87,67,203,.92));border-color:rgba(255,255,255,.4);box-shadow:0 5px 18px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+@media(max-width:480px){.ws-home-video-center{width:70px;height:70px}}
+@media(prefers-reduced-motion:reduce){.ws-home-video-center{transition:none}}
