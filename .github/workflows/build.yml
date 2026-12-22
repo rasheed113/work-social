@@ -57,6 +57,8 @@ jobs:
           mkdir -p supabase/migrations
           cp "$GITHUB_WORKSPACE/supabase/migrations/20261220023500_pages_module_database_rls.sql" \
             supabase/migrations/20261220023500_pages_module_database_rls.sql
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261220100000_page_content_visibility.sql" \
+            supabase/migrations/20261220100000_page_content_visibility.sql
           cp "$GITHUB_WORKSPACE/supabase/migrations/20261222160000_page_post_social_interactions.sql" \
             supabase/migrations/20261222160000_page_post_social_interactions.sql
           echo "Temporary Supabase project created under runner temp directory."
