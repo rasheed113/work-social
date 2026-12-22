@@ -74,7 +74,7 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
     setBusy(true);
     const result = myPostReaction === reaction
       ? await supabase.from('page_post_reactions').delete().eq('post_id', postId).eq('profile_id', viewerId)
-      : await supabase.from('page_post_reactions').upsert({ post_id: postId, page_id: pageId, profile_id: viewerId, reaction }, { onConflict: 'post_id,profile_id' });
+      : await supabase.from('page_post_reactions').upsert({ post_id: postId, profile_id: viewerId, reaction }, { onConflict: 'post_id,profile_id' });
     setBusy(false);
     if (result.error) { setError(result.error.message); return; }
     setPostPickerOpen(false);
