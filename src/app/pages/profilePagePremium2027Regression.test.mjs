@@ -76,7 +76,9 @@ assert.match(panel, /get_block_status/, 'Block visibility checks must remain con
 assert.match(panel, /block_user/, 'Block action must retain its RPC');
 assert.match(panel, /unblock_user/, 'Unblock action must retain its RPC');
 assert.match(page, /<ProfilePanel profileId=\{profileId\} viewerId=\{viewerId\} \/>/, 'Profile page must keep its shared owner/public profile panel');
-assert.match(page, /signOut\(\)/, 'Owner sign-out and switch-account actions must use the real Supabase sign-out flow');\nassert.match(page, /className=\"account-switch-button\" onClick=\{\(\) => void signOut\(\)\}>⇄ Switch account<\/button>/, 'Switch account must securely end the current session and return to the existing login flow');\nassert.match(page, /className=\"account-action-row\"/, 'Sign out and Switch account must appear together in one compact action row');
+assert.match(page, /signOut\(\)/, 'Owner sign-out and switch-account actions must use the real Supabase sign-out flow');
+assert.match(page, /className="account-switch-button" onClick=\{\(\) => void signOut\(\)\}>⇄ Switch account<\/button>/, 'Switch account must securely end the current session and return to the existing login flow');
+assert.match(page, /className="account-action-row"/, 'Sign out and Switch account must appear together in one compact action row');
 const signOutIndex = page.indexOf('className="account-signout-button"');
 const termsIndex = page.indexOf('className="account-terms-button"');
 assert.ok(signOutIndex >= 0 && termsIndex > signOutIndex, 'Terms & Conditions must appear directly below Sign out in the Account section');
