@@ -285,7 +285,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
       .ws-main-header__logo{position:relative;width:44px;height:44px;flex:0 0 44px;display:block;box-sizing:border-box;padding:4px;border:1px solid #D9E3FF;border-radius:14px;background:linear-gradient(145deg,#E8F0FF,#FCEBFA);box-shadow:0 4px 12px rgba(79,70,229,.13);object-fit:contain}\
       .ws-main-header__logo::after{content:none}\
       .ws-main-header__brand-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden}\
-      .ws-main-header__title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;line-height:1.05;font-weight:900;letter-spacing:-.04em;color:#3155C8;background:linear-gradient(95deg,#2457D6 0%,#7547C8 56%,#D34F91 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}\
+      .ws-main-header__title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;line-height:1.05;font-weight:950;letter-spacing:-.04em;color:#173B8F;-webkit-text-fill-color:#173B8F;text-shadow:0 1px 0 rgba(255,255,255,.55)}\
       .ws-main-header__tagline{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;line-height:1.25;font-weight:750;letter-spacing:.045em;text-transform:none;color:#77819A}\
       .ws-invite-control{position:relative;z-index:5;flex:0 0 auto}
       .ws-invite-trigger{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;border:1px solid #D8E4FF;border-radius:12px;background:linear-gradient(135deg,#EEF4FF,#F4F0FF);color:#4259B8;font-size:13px;font-weight:850;white-space:nowrap;cursor:pointer;box-shadow:0 2px 7px rgba(73,93,173,.08)}
