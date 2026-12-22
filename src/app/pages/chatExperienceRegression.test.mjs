@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [inbox, chat, updates, calls, pkg, reactionMigration, router] = await Promise.all([
+const [inbox, chat, updates, calls, pkg, reactionMigration, router, homeContacts, statusInteractionMigration, statusInteractionTest] = await Promise.all([
   read('./InboxPage.tsx'),
   read('./ChatExperiencePage.tsx'),
   read('./WorkSocialUpdatesPage.tsx'),
@@ -10,7 +10,11 @@ const [inbox, chat, updates, calls, pkg, reactionMigration, router] = await Prom
   read('../../../package.json'),
   read('../../../supabase/migrations/20261215124000_allow_full_emoji_message_reactions.sql'),
   read('../Router.tsx'),
+  read('../components/HomeContactsStrip.tsx'),
+  read('../../../supabase/migrations/20261222090000_work_social_status_reactions_and_inbox_replies.sql'),
+  read('../../../supabase/tests/work_social_status_interactions.test.sql'),
 ]);
+const homeCss = await read('./home-premium-2027.css');
 
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
 assert.match(inbox, /gridTemplateRows:replyId\?'auto minmax\(0,1fr\) auto auto':'auto minmax\(0,1fr\) auto'/, 'Composer grid must reserve a row for Reply only when it is visible');
@@ -65,7 +69,26 @@ assert.match(updates, /Seen list for this update/, 'Seen list must appear inside
 assert.match(updates, /seenBy\(active\.id\)/, 'Viewer must show only the active update\'s viewers');
 assert.doesNotMatch(updates, /seenOpen && ownStatuses/, 'Global combined Seen List panel must not render');
 assert.match(updates, /setDeleteConfirm\(active\)/,'Delete must ask for confirmation before removing a status');
-assert.equal((updates.match(/＋ Photo \/ Video/g) ?? []).length, 1,'Updates page must render one media action');
+assert.equal((updates.match(/className="ws-update-media-picker"/g) ?? []).length, 1,'Updates page must render one media picker action');
+assert.match(updates, /className="ws-update-media-icon">＋[\s\S]*?<strong>Photo \/ Video<\/strong>/, 'Media picker must retain its premium plus icon and Photo / Video label');
+assert.match(updates, /ws-updates-share-trigger/, 'Updates page must expose one premium Share update entry point');
+assert.match(updates, /role="dialog" aria-modal="true" aria-labelledby="ws-update-composer-title"/, 'Share update must open a dedicated accessible composer window');
+assert.match(updates, /ws-update-publish/, 'Dedicated composer must provide a premium Publish action');
+assert.match(updates, /ws-update-cancel/, 'Dedicated composer must provide a Cancel action');
+assert.match(updates, /setComposerOpen\(false\)/, 'Composer must support closing without publishing');
+assert.match(updates, /ws-update-upload-track/, 'Composer upload progress must remain visible in the dedicated window');
+assert.match(updates, /ws-updates-recent/, 'Recent updates must use the redesigned section hierarchy');
+assert.match(updates, /ws-status-row-meta/, 'Recent update cards must show compact media and timestamp metadata');
+assert.match(updates, /group\.latest\.media_type==='video'/, 'Recent update card media type must come from the actual latest status');
+assert.match(updates, /ws-status-count/, 'Recent update cards must expose the real per-person update count');
+assert.match(updates, /Soft Colorful Premium 2027 — Updates page and Recent updates cards/, 'Updates page must follow the documented Soft Colorful Premium direction');
+
+assert.match(updates, /ws-updates-page \.ws-updates-hero/, 'Updates hero must use the scoped premium pastel surface');
+assert.match(updates, /#F0F6FF 0%,#F5F2FF 58%,#FBF7FF 100%/, 'Updates hero must use the soft blue-lavender gradient');
+assert.match(updates, /\.ws-updates-page \.ws-updates-title\{color:#28365D/, 'Updates heading must use the refined soft-ink text color');
+assert.match(updates, /\.ws-updates-page \.ws-updates-sub\{max-width:270px;color:#7180A0/, 'Updates supporting copy must use readable muted blue text');
+assert.match(updates, /@media\(max-width:360px\)/, 'Updates cards must have a narrow 360px responsive layout');
+
 assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must render one publish action');
 assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?? []).length, 1,'Chat experience must mount one Updates page');
 
@@ -110,3 +133,37 @@ assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions mus
 assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\\(\\)\\}/, 'Picker mouse-down callbacks must remain reachable');
 
 assert.match(router, /route==='inbox'\?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick=\{\(\)=>navigate\('\/'\)\}>← Home<\/button>/, 'Inbox must expose a visible Home exit navigation instead of trapping users on the chat route');
+
+assert.match(homeContacts, /const viewerQueue = useMemo/, 'Home avatar viewer must build one cross-contact update queue');
+assert.match(homeContacts, /aUnseen = aStatuses\.some\(status => !viewedStatusIds\.has\(status\.id\)\) \? 0 : 1/, 'Contacts with unseen updates must sort before contacts whose updates were viewed');
+assert.match(homeContacts, /const first = updates\.find\(status => !viewedStatusIds\.has\(status\.id\)\) \?\? updates\[0\]/, 'Opening a contact must start at its first unseen update');
+assert.match(homeContacts, /setActiveSequence\(sequence\)/, 'Home viewer must retain a stable queue while seen state changes');
+assert.match(homeContacts, /rpc\('react_to_work_social_status'/, 'Status reactions must persist through the database RPC');
+assert.match(homeContacts, /rpc\('reply_to_work_social_status'/, 'Status replies must persist through the Inbox reply RPC');
+assert.match(homeContacts, /work_social_status_views/,'Home viewer must use persisted view records');
+assert.match(homeContacts, /activeViewers\.length/, 'Status owner must see the real view count');
+assert.match(statusInteractionMigration, /create table if not exists public\.work_social_status_reactions/i, 'Status reactions need durable database storage');
+assert.match(statusInteractionMigration, /create table if not exists public\.work_social_status_replies/i, 'Status replies need a durable link to Inbox messages');
+assert.match(statusInteractionMigration, /public\.create_direct_conversation\(v_owner\)/, 'Status interactions must open the existing direct Inbox conversation');
+assert.match(statusInteractionMigration, /insert into public\.messages/, 'Status reactions and replies must be delivered as real Inbox messages');
+assert.match(statusInteractionMigration, /private\.can_view_work_social_status\(v_owner\)/, 'Status interaction RPCs must enforce the existing status audience rules');
+assert.match(statusInteractionTest, /Clients must write status interactions only through validated RPCs/, 'Status interaction regression SQL must protect direct table writes');
+
+assert.match(homeContacts, /className="ws-home-update-video"/, 'Home avatar viewer must use the custom video player rather than browser-native controls');
+assert.doesNotMatch(homeContacts, /<video[^>]*controls/, 'Home avatar viewer must not expose dated native video controls');
+assert.match(homeContacts, /toggleStatusFullscreen/, 'Home custom video player must fullscreen the complete viewer');
+assert.match(homeContacts, /setVideoMuted\(value=>!value\)/, 'Home custom video player must provide a working mute toggle');
+
+assert.match(homeContacts, /Date\.now\(\) - startedAt\) \/ 5000/, 'Photo and text updates must auto-advance after five seconds');
+assert.match(homeContacts, /onEnded=\{\(\)=>\{setVideoPlaying\(false\);void navigateUpdate\(1\);\}\}/, 'Video updates must auto-advance only after playback ends');
+assert.match(homeContacts, /videoCurrentTime\/videoDuration/, 'Video progress segment must follow actual playback duration');
+assert.match(homeContacts, /else if \(direction === 1\) closeViewer\(\)/, 'Viewer must close after the final update in the queue');
+
+assert.match(homeContacts, /className="ws-home-video-controls" aria-label="Video controls"/, 'Video toolbar must be a dedicated accessible control rail');
+assert.match(homeContacts, /className="ws-home-video-play-toggle"/, 'Video toolbar must expose one premium play/pause control');
+assert.match(homeContacts, /className="ws-home-update-navigation"/, 'Previous and Next must live in a dedicated footer navigation row');
+assert.doesNotMatch(homeContacts, /className="ws-home-update-nav (?:prev|next)"/, 'Invisible side navigation overlays must not cover video controls');
+assert.match(homeCss, /\.ws-home-video-controls\{position:absolute;z-index:11;left:10px;right:10px;bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)/, 'Video toolbar must sit in its own safe-area-aware row above footer navigation');
+assert.match(homeCss, /\.ws-home-update-navigation\{display:flex;align-items:center;gap:8px/, 'Footer navigation must use a compact aligned control row');
+assert.match(homeCss, /\.ws-home-video-center::before/, 'Status video play affordance must use a custom premium play glyph');
+assert.match(homeCss, /linear-gradient\(145deg,#4389ff 0%,#315ee8 48%,#7048d8 100%\)/, 'Status video play affordance must use the premium blue-violet gradient instead of a flat white disc');

@@ -386,3 +386,169 @@ Append a dated entry for each substantial task:
 - Preserved the horizontal scroll, avatar/profile/update click behavior, online/offline ordering, status preview, presence data, and all existing handlers. No sample contacts, fake statuses, database/RLS/storage changes or new routes.
 - Responsive sizing remains compact at 360px; reduced-motion handling retained.
 - Verification: source styling committed. Current-head CI/build and browser/Android visual QA still need confirmation; no screenshot or device verification is claimed. PR #295 remains a draft and is not merged/deployed.
+
+
+### Home contacts strip — compact height and live update avatar — 2026-12-21
+- Base: latest verified `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`; branch: `feat/home-contacts-compact-status-avatar`.
+- User request: reduce the contacts card's vertical footprint without changing avatar dimensions; connect the own-avatar plus control to real 24-hour update creation; show each contact's latest active posted image as their avatar preview until that update expires.
+- `HomeContactsStrip.tsx`: preserve existing 57px desktop / 53px narrow-mobile avatar dimensions; display the latest active image status using a short-lived signed URL bounded by its status expiry; reload contacts when the nearest active status expires; make the own-avatar plus control open the existing update composer flow.
+- `Router.tsx`: expose the existing `WorkSocialUpdatesPage` at `/updates` so the plus control reaches the real photo/video/text uploader and existing `work_social_statuses` create flow (not a placeholder).
+- `home-premium-2027.css`: reduce only card/header/track vertical spacing; keep avatar sizing unchanged and keep the contacts strip horizontally scrollable.
+- No schema, migration, RLS, storage bucket, auth, finance/work calculation, status expiry policy, or new backend API changes.
+- Verification at implementation time: source-level changes only; tests/build/CI and browser/device screenshots still pending. No merge/deploy or real-device verification.
+- Next exact action: run `npm test` and `npm run build`, inspect current-head CI, then review 360px/390px contacts strip, signed-image expiry refresh, and the plus-to-update publish flow on Android.
+
+
+### Home contacts — circular avatar and compact plus-button correction — 2026-12-22
+- Follow-up to Draft PR #296 on branch `feat/home-contacts-compact-status-avatar`; base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`.
+- User screenshot showed the signed-in user's avatar/update preview rendered with distorted proportions and the plus action appearing oversized/pill-like.
+- Updated `src/app/components/HomeContactsStrip.tsx` so the plus glyph has a dedicated visual mark inside its own button.
+- Updated `src/app/pages/home-premium-2027.css` to lock avatar wrapper and image/fallback to square dimensions with a circular crop, prevent flex/intrinsic image sizing from stretching the avatar, and make the plus mark a small 19px circle inside a larger 36px hit area.
+- Preserved 57px desktop / 53px narrow-mobile avatar dimensions, avatar-only strip, horizontal scrolling, status image previews/expiry refresh, online-first ordering, and the existing `/updates` publishing action.
+- No changes to database, RLS, storage, auth, status expiry, or update publishing behavior.
+- Verification for this follow-up: source changes only at commit time; tests/build/current-head CI and 360px/390px browser plus Android visual QA remain pending. No merge or deployment.
+
+
+### 24-hour update viewer — immersive full-screen redesign — 2026-12-22
+- User requested a modern, full-screen photo/video update viewing experience after the Home avatar-to-update flow was added.
+- Continued on Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`.
+- Updated `src/app/pages/WorkSocialUpdatesPage.tsx` viewer only: full-viewport dark immersive media stage, safe-area-aware top/bottom layout, per-update progress segments, profile avatar/name/time header, compact close control, image/video contain behavior, text overlay/text-only presentation, tap-zone and swipe navigation, Previous/Next controls, Escape/Android Back close compatibility, and compact owner-only seen list/delete action.
+- Existing status query, signed media URL expiry, view recording, delete authorization/storage cleanup, 24-hour expiration, publishing and upload behavior remain unchanged.
+- No schema, migration, RLS, storage, auth, finance or business-rule changes.
+- Verification at commit time: source-level implementation only. Current-head CI, automated tests/build, 360px/390px and short-height viewport checks, Android Back and real-device media playback QA remain pending. No merge or deployment.
+
+
+### Status viewer visual refinement — edge-to-edge media layout — 2026-12-22
+- Follow-up to user screenshot feedback: the prior card-style status presentation was rejected as dated. The screenshot was from the currently deployed app; Draft PR #296 is not live until merged/deployed.
+- Refined `src/app/pages/WorkSocialUpdatesPage.tsx` on the existing PR #296 branch to remove the centered/card visual treatment entirely.
+- Viewer now uses an edge-to-edge dark canvas with a full-viewport media stage; photo uses an undistorted contain foreground over a softly blurred, full-bleed version of the same photo to avoid empty side bars; header/progress/close and expiry/owner controls are floating overlays with safe-area spacing.
+- Video remains full-stage with native controls; existing swipe/tap-zone navigation, update data, expiry, view tracking and delete authorization are retained.
+- No database, storage, RLS, auth, or business logic changes.
+- New refinement commit: `2e0c354f4645e1ca35dddccd081079f3f421748d`. CI/build and Android device QA for this exact head are pending. PR remains Draft; no merge or deploy.
+
+
+### Custom Status video player — 2026-12-22
+- User rejected the native browser video controls as dated ("Nokia RealPlayer") and the still-card presentation in the live screenshots.
+- Replaced native `<video controls>` with a custom in-viewer player in `src/app/pages/WorkSocialUpdatesPage.tsx`: custom play/pause, seek timeline, elapsed/total time, mute toggle, central play affordance, and fullscreen toggle.
+- Fullscreen is requested on the entire viewer surface (not only the media stage), so header/progress/close and lower controls remain visible together.
+- Video element remains inline-capable on mobile; no custom encoding/transcoding or media storage changes.
+- Existing signed URL expiry, status data, view tracking, deletion and navigation logic remain unchanged.
+- Commits: `52ca80511ff705760cb5165f99bdeaac43fc4850` (custom controls), `04d3def001e13d629cf278eb30f2c3827247776a` (fullscreen overlays).
+- Exact latest-head CI/build and Android playback QA pending. PR #296 remains Draft; no merge or deployment.
+
+
+### Actual Home avatar-triggered update viewer correction — 2026-12-22
+- Root cause found from source inspection: the Home avatars do NOT open `WorkSocialUpdatesPage.tsx`. `HomeContactsStrip.tsx` owns a separate inline viewer with legacy `.ws-home-update-viewer-card` white-card styles. Earlier redesign work targeted the /updates page, so it could not change the viewer opened from Home avatars. This explains why the live Home avatar viewer remained unchanged.
+- Corrected the actual path in `src/app/components/HomeContactsStrip.tsx`: avatar opens the selected person's ordered status sequence, tracks active index, signs each selected media URL, and exposes working Previous/Next navigation with progress segments. Owner-specific seen recording remains in place.
+- Replaced the actual Home viewer's card CSS in `src/app/pages/home-premium-2027.css` with a fixed edge-to-edge, zero-border/zero-radius full-screen viewer; photo media is contained over a blurred full-bleed background, with floating identity/progress/close and expiry/navigation overlays.
+- This is the actual Home avatar flow; changes to `WorkSocialUpdatesPage.tsx` alone were not sufficient.
+- Commits: `e87baee5b85b5026cfc6b967c121f810d527884c` (Home viewer sequence/navigation), `083f8be6813a29f2a514462741c5f7f751339492` (Home viewer fullscreen styling).
+- Exact latest-head build, route/device testing, and visual QA pending. PR #296 remains Draft. No merge or deployment.
+
+
+### Home update viewer invisible navigation tap-zones — 2026-12-22
+- User screenshot showed large white/grey side panels over the media. These were the transparent previous/next navigation buttons inheriting global button appearance styles.
+- Added highly specific reset rules scoped to the Home update viewer side navigation buttons: no fill, border, radius, outline, shadow, pseudo-element, or tap highlight. The side zones remain clickable for previous/next navigation but visually transparent.
+- Commit: `a2ea40236cc693c3f8784e74ffe34f6e36e1d580`.
+- Latest-head CI and mobile browser visual verification pending; PR #296 remains Draft and is not deployed.
+
+
+### Home Updates cross-contact viewer, views, reactions and Inbox replies — 2026-12-22
+- Base/main SHA verified: `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`; branch `feat/home-contacts-compact-status-avatar`; PR #296 remains Draft.
+- Actual entry point remains `src/app/components/HomeContactsStrip.tsx` (Home avatar tap). `WorkSocialUpdatesPage.tsx` is a separate route and is not the Home avatar viewer.
+- Implemented one stable cross-contact story queue: contacts with unseen active updates sort first; within unseen/viewed groups, online contacts then most-recent visible last-seen sort first. A selected contact starts at its first unseen update; Next/Previous continues through the remaining contacts without closing the viewer. Updates within one owner are ordered oldest-first after unseen-first grouping.
+- Existing `work_social_status_views` is reused: opening another user's active update upserts one unique viewer record. The owner can see the persisted viewer count and a list with viewer names/avatars/times for the active update.
+- Added `work_social_status_reactions` and `work_social_status_replies` with RLS. New authenticated RPCs validate the active status audience, create/reuse the existing direct conversation, persist the interaction, and insert a real Inbox `messages` row. Existing `trg_notify_message` trigger creates the recipient's message notification. Reactions toggle off when the same emoji is tapped again; changed/new reactions are sent to Inbox.
+- Added real reaction controls and reply composer to the Home viewer. Reply text is limited to 4,000 characters. Errors are surfaced; success is shown only after RPC completion.
+- Changed files: `src/app/components/HomeContactsStrip.tsx`, `src/app/pages/home-premium-2027.css`, `src/app/pages/chatExperienceRegression.test.mjs`, `supabase/migrations/20261222090000_work_social_status_reactions_and_inbox_replies.sql`, `supabase/tests/work_social_status_interactions.test.sql`, `docs/PROJECT_PROGRESS.md`.
+- Regression assertions added to the existing `npm test`-included chat/updates test for unseen-first queue, cross-contact navigation, view count, and real RPC/message persistence. SQL structural/security regression file added; it has not yet been run against a disposable local database.
+- Production schema inspected read-only: `work_social_statuses`, `work_social_status_views`, `messages`, `message_reactions`, `conversations` and `conversation_members` exist. Existing `create_direct_conversation(uuid)` RPC exists; existing `messages` table has an active `trg_notify_message` trigger which inserts Inbox notifications.
+- No production SQL executed; migration is committed to PR only and is not applied. No merge or deployment.
+- Build evidence: CI run `50971609097` for commit `2ebf1d3` succeeded; CI run `50971587796` for `bb7de76` succeeded. Later commits `c14df5c` and `d888f8b` still require exact-head CI. Android device visual/interaction QA remains pending.
+- Known verification gap: status interaction RPCs and RLS test require disposable Supabase integration execution before the PR can be marked ready. No production migration approval requested or assumed.
+- Next action: verify exact latest-head build and run the status interaction SQL regression against a disposable local Supabase database, then inspect the final diff.
+
+
+### Home avatar viewer final interaction/player refinement — 2026-12-22
+- Follow-up implementation remains on PR #296, base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`.
+- Added realtime refresh for the owner's active status viewer list using the existing `work_social_status_views` publication; new views now refresh the visible count/list while the owner is viewing.
+- Corrected the actual Home avatar viewer's video path too: replaced native browser `<video controls>` with custom play/pause, seek timeline, elapsed/total time, mute/unmute, center play affordance, and full-viewer fullscreen. This is in `HomeContactsStrip.tsx`; the earlier custom player work limited to `WorkSocialUpdatesPage.tsx` did not affect the Home avatar entry path.
+- Positioned the reply/reaction composer above the custom video controls and viewer footer to avoid overlap.
+- Updated `chatExperienceRegression.test.mjs` to assert the Home avatar viewer does not render native video controls and uses the custom fullscreen/mute controls.
+- Latest code/test commits: `829f38a` (Home custom player), `f2ba3cc` (player styling), `a2d22f1` (reply/video spacing), `25b7745` (CSS spacing), `d895d26` (regression assertions), `7134e1a` (realtime view count), `df9ef1e` (migration grant cleanup).
+- Exact current-head CI is pending. Earlier successful build runs do not prove the latest head. SQL regression remains unrun against disposable Supabase. Real Android device QA remains pending.
+- No production migration, merge or deployment has occurred.
+
+
+### Production status interaction migration + timed viewer progression — 2026-12-22
+- User explicitly selected Option A: apply the status interaction database migration to production without merging PR #296. This authorization was used only for the database migration; PR merge and app deployment remain unapproved/not performed.
+- Production Supabase project `ejpcgcaoqyqjionvtsdi` was confirmed ACTIVE_HEALTHY. Read-only prerequisites verified: existing `work_social_statuses`, `work_social_status_views`, `messages`, `create_direct_conversation(uuid)`, `private.can_view_work_social_status(uuid)`, message notification trigger, and Realtime publication for status views.
+- Applied migration `work_social_status_reactions_and_inbox_replies` (source file `supabase/migrations/20261222090000_work_social_status_reactions_and_inbox_replies.sql`) directly to production using Supabase migration application. Supabase returned success; migration history now includes version `20261222043313`.
+- Executed `supabase/tests/work_social_status_interactions.test.sql` against production after application; it completed with no exception. Follow-up read-only verification confirms both tables exist, authenticated role can execute both RPCs, anon cannot execute either RPC, and reactions are published to Realtime.
+- Home viewer now auto-advances image/text updates after 5 seconds using a moving segmented progress strip; video segment tracks currentTime/duration and advances only on the video `ended` event. The last item closes the viewer. Previous/Next remains manual and per-item timer resets when active status changes.
+- Changed paths for timed progression: `src/app/components/HomeContactsStrip.tsx`, `src/app/pages/home-premium-2027.css`, `src/app/pages/chatExperienceRegression.test.mjs`.
+- Timed progression commits: `b3982e0` (viewer logic), `0942c9a` (progress styling), `68de246` (regression assertions).
+- Latest build CI run `50972942168` for exact head `68de246be2228119d60defba51ee6f2e3c386971` was queued/in progress at time of this update; do not claim latest-head CI pass until completed.
+- PR #296 remains Draft. No merge or Cloudflare deployment. App UI remains pending deploy; production DB migration is applied.
+- Disposable Supabase branch was not created because Supabase required separate cost confirmation. Instead, schema prerequisites were checked read-only before production migration and the SQL structural/security regression was run after migration.
+
+
+### Status video play affordance polish — 2026-12-22
+- Replaced the flat white center play disc in the actual Home avatar status viewer with a premium blue-to-violet gradient glass button, custom white play glyph, soft outer halo, subtle border/highlight, press feedback, focus-visible treatment, and reduced-motion support.
+- Styled the compact video-toolbar play/pause control to match the same blue-violet visual language.
+- Scope limited to `src/app/pages/home-premium-2027.css`; regression assertions added to `src/app/pages/chatExperienceRegression.test.mjs`.
+- Commits: `40a6668` (visual styling), `5f9e6f9` (regression assertions).
+- PR #296 remains Draft; no merge or Cloudflare deployment. CI for the latest styling/test commits must be checked before claiming pass.
+
+
+### PR #296 — Home status video viewer controls polish (2026-12-22)
+- Replaced overlapping invisible side navigation tap-zones with explicit Previous / Next footer controls.
+- Rebuilt the video toolbar as a compact glass control rail with a single premium play/pause control, seek timeline, elapsed/duration labels, mute, and fullscreen.
+- Reserved independent vertical space for the video stage, toolbar, reactions/reply area, and bottom navigation; included mobile safe-area spacing.
+- Preserved video playback duration tracking, ended-to-next behavior, final-item close behavior, and fullscreen viewer ownership.
+- Validation pending on the new commit: regression suite and production build via GitHub Actions. No merge or Cloudflare deployment authorized.
+
+
+### Updates / My Day composer premium redesign — 2026-12-22
+- Redesigned the /updates page header and My Day summary with compact premium typography, blue-violet accent, avatar treatment and a single prominent Share update action.
+- Replaced the always-visible inline text composer with a dedicated responsive modal window. The composer includes message input, Photo / Video picker, selected-file details/removal, real upload progress, and premium Publish / Cancel / close actions.
+- Added Escape and backdrop dismissal when not uploading; prevent dismissal while publishing/uploading. A Page-share deep link opens the composer with its prepared draft.
+- Existing status insert, private bucket upload, 50 MB validation, upload progress events, expiry, view tracking, delete and signed URL behavior remain unchanged. Successful publish closes the composer and refreshes active updates.
+- Regression assertions added for the dedicated dialog, premium publish/cancel controls and upload progress. Exact-head CI/build and Android keyboard/safe-area visual QA remain pending. PR #296 remains Draft; no merge or Cloudflare deployment.
+
+
+### Updates screen — Soft Colorful Premium 2027 refinement — 2026-12-22
+- Continued on existing Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; PR base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`. No new PR.
+- Design source inspected: `AGENTS.md`, `docs/UI_DESIGN_SYSTEM.md` section **Soft Colorful Premium 2027 — approved visual target**, `docs/FULL_UI_COVERAGE.md`, and `docs/RELEASE_GATES.md`.
+- Applied the documented light Coco/cloud foundation, Social lavender + soft-blue identity, restrained gradients, compact white/pastel surfaces, fine cool-neutral borders, subtle elevation, Poppins hierarchy, readable metadata and responsive touch-sized controls.
+- Redesigned the Updates page hierarchy and Recent updates rows: real avatar/fallback, latest update media-type label (Photo / Video / Text from the actual row), latest post time, real per-person update count, compact count badge, and clear row affordance. Added a purposeful empty state and people count. No sample content or fabricated status data.
+- Added responsive rules down to 360px and reduced-motion handling. Existing status queries, 24-hour expiry, signed media, publish/upload, view tracking, delete authorization, viewer navigation and composer behavior are unchanged.
+- Changed: `src/app/pages/WorkSocialUpdatesPage.tsx`, `src/app/pages/chatExperienceRegression.test.mjs`, this progress ledger.
+- Regression assertions added for the Recent updates hierarchy, real media type/count fields, design direction marker and 360px rules. Tests/build/current-head CI and browser/Android visual/keyboard QA have not yet been run for this change.
+- PR #296 remains Draft/open. No merge, production deployment, schema/RLS/storage/auth or business-logic change.
+- Next action: run focused regression + `npm test` + `npm run build`, inspect exact-head CI, then verify 360px/390px and keyboard-open Android layouts with screenshots.
+
+
+### CI failure triage — Updates media picker regression assertion — 2026-12-22
+- Exact failing workflow: GitHub Actions run `50977013052`, job `build`, at commit `5948178515e896d584565208b2eb3dcfa3371870`.
+- `npm install` succeeded. `npm test` failed in `src/app/pages/chatExperienceRegression.test.mjs:72`: the old assertion searched for contiguous literal `＋ Photo / Video`, but premium JSX correctly separates the plus icon and label into nested spans. This was a stale test selector, not a runtime/product failure.
+- Updated the assertion to verify exactly one `.ws-update-media-picker` and its plus icon + Photo / Video label in the actual JSX structure.
+- Focused test, full test suite and build must rerun on the new commit; previous run skipped build because `npm test` failed. No merge/deploy.
+
+### Updates hero — Soft Colorful Premium typography refinement — 2026-12-22
+- Continued the existing Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`.
+- Refined the Updates hero into a compact pale blue-to-lavender surface with a soft 24h mark, refined blue-violet Share update action, and improved title/supporting-copy contrast. Tuned My Day, expiry, Recent updates and row metadata text colors to a coordinated soft-ink/muted-blue palette.
+- Added 480px and 360px responsive refinements; no content/data, status lifecycle, upload, expiry, viewer, authorization, schema or backend behavior changed.
+- Changed: `src/app/pages/WorkSocialUpdatesPage.tsx`, `src/app/pages/chatExperienceRegression.test.mjs`, this progress ledger.
+- Commits: `fc6f6d6` (hero and typography), `1f14c7d` (regression assertions).
+- Tests/build and exact-head CI have not yet been run for these latest commits. Browser screenshots and 360px/390px/Android visual QA remain pending. PR #296 remains Draft/open; no merge or Cloudflare deployment.
+
+
+### Autonomous A-to-Z full-screen engineering protocol — 2026-12-22
+- User requested a permanent instruction so Codex independently audits and completes a whole screen when asked for a full/A-to-Z redesign, instead of waiting for the user to enumerate every button or issue.
+- Added the mandatory agent operating protocol to `AGENTS.md`: source-first discovery, complete visible/hidden interaction inventory, end-to-end API/backend/permission tracing, whole-screen Soft Colorful Premium design ownership, keyboard/viewport/Android Back checks, real implementation, self-review, evidence-based reporting and explicit approval boundaries.
+- Added the matching acceptance workflow to `docs/FULL_UI_COVERAGE.md`, including state coverage, interaction tracing, visual and keyboard review, regression verification, independent decisions and the definition of completion.
+- Scope is documentation/instructions only. No application source, tests, database, RLS, production data, secrets, merge or deployment changed by this documentation update.
+- Added on existing Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; PR #296 remains open and Draft. No new PR created.
+- Verification: post-write fetch confirmed the protocol sections exist in both `AGENTS.md` and `docs/FULL_UI_COVERAGE.md`, and this handoff entry exists. Final documentation commit: `f42c99fdae0011d129d09ec4487e512b55a23818`. No application tests/build are claimed for this docs-only change.
+- Next action: use this protocol for the next full-screen task; keep merge/deploy and production changes behind explicit approval.

@@ -239,3 +239,26 @@ For every discovered screen and child state, record:
 - Existing interactions and backend/business behavior preserved.
 
 **Status rule:** The mockup establishes the visual target only. It does not mean any application screen has been implemented or verified. Each module remains Not inventoried / Inventoried / In progress / Blocked / Verified according to actual source inspection and runtime evidence. Do not promote a status based on this documentation update alone.
+
+
+## Autonomous A-to-Z screen ownership — acceptance protocol
+
+A request such as "fully modify this screen", "complete redesign", or "A to Z" means the implementation agent owns the complete screen audit and delivery within the requested scope. The user is not expected to enumerate every element.
+
+### Required agent-owned workflow
+1. Verify branch, latest main, PR, project instructions, design system, progress ledger, release gates, route and actual source entry points.
+2. Build a source-derived inventory of the entire screen: shared shell, header/hero, every section/card/row/tab, nested route, hidden/conditional state, menu, dropdown, popover, dialog, picker, form, upload flow, confirmation and navigation destination.
+3. Trace each action to its actual state handler, service/API, backend table/RPC/storage, authorization/RLS, success result and failure path. Identify controls that are decorative, disconnected or misleading.
+4. Review all applicable states: initial, selected, expanded, loading, empty, validation, disabled, success, error, offline, permission/role denied and destructive confirmation.
+5. Review the whole screen against the current approved Soft Colorful Premium 2027 design system: hierarchy, typography, spacing, compactness, module colors, contrast, surfaces, restrained gradients, icons, touch targets, responsive behavior and reduced-motion fallback.
+6. Exercise keyboard-open form behavior, first/middle/last field focus, manual scroll range, action reachability, overlays/dropdowns, safe areas, short viewport and Android Back. Preserve no sticky action bars and no aggressive auto-scroll.
+7. Implement real connected behavior; preserve existing business rules, auth, RLS, schema, storage, finance calculations and unrelated modules unless explicitly authorized otherwise.
+8. Add regression tests, run applicable focused/full tests, type checks and build when feasible, inspect the full diff, then repeat the inventory as a self-review and fix discovered omissions.
+9. Attach or record evidence for each applicable flow. A source inventory is not runtime verification; a screenshot is not proof of persistence or authorization.
+10. Report exact scope, routes, components/files, interactions covered, test/build/CI evidence, manual device evidence, known gaps and next action.
+
+### Decision and approval rules
+- Make reasonable implementation and design decisions independently from repository evidence and approved product rules. Do not ask the user to name every small UI element or defect.
+- Ask only when a genuine product/business requirement is missing or requirements conflict, or when security-sensitive/irreversible choices cannot be safely inferred.
+- "A to Z" does not grant permission to merge, deploy, apply production migrations, alter production data/secrets, remove unrelated functionality or expand into unrelated modules. Those still require explicit approval.
+- Never report "fully complete" while applicable child flows, states, tests or device checks remain pending. Label each item accurately as inventoried, implemented, automated-test verified, CI verified, manually device verified, blocked or not tested.
