@@ -641,3 +641,12 @@ Append a dated entry for each substantial task:
 - Extended `marketplaceSocialRegression.test.mjs` to assert all six reaction values, Home and Marketplace comment/reply reaction wiring, isolated Marketplace storage and migration safety for existing Home reaction data.
 - Production migration `20261222150000_comment_reactions_dislike_laugh_marketplace.sql` has NOT been applied. No production schema/data changes, merge or deployment were performed for this feature.
 - Verification status: source changes are committed to the existing PR branch. Build, regression tests, CI, disposable-database RLS tests and browser/Android interaction QA remain pending; do not call this feature verified until those checks complete.
+
+
+### Comment reaction and Marketplace comments UI refinement — 2026-12-22
+- User requested compact/limited reaction summaries with a More affordance, horizontal reaction selection instead of a floating card, and a clearly visible View comments action on Marketplace listings.
+- Home and Marketplace comment/reply reaction summaries now show at most three reaction types initially, a More/Less control when additional types exist, and a capped total count (99+).
+- Both comment reaction pickers now render as inline horizontal strips with horizontal overflow on narrow screens; removed the floating white reaction-picker card treatment.
+- Marketplace social footer action label changed from “Comments” to “View comments” and retains the comment count with a 99+ cap.
+- Regression assertions added for summary limits, More control, horizontal picker layout and Marketplace View comments label.
+- No database migration, production data change, merge or deployment was performed for these UI refinements. Runtime build/tests and browser/Android QA remain pending.
