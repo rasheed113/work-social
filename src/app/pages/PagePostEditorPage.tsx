@@ -155,7 +155,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
     } finally { setBusy(false); setUploadingPhoto(0); }
   };
 
-  return <main className="ws-page-post-editor" style={{"--ws-keyboard-inset": `${keyboardInset}px`} as CSSProperties & { '--ws-keyboard-inset': string }}>
+  return <main className="ws-page-post-editor" role="dialog" aria-modal="true" aria-labelledby="ws-post-editor-title" style={{"--ws-keyboard-inset": `${keyboardInset}px`} as CSSProperties & { '--ws-keyboard-inset': string }}>
     <style>{`
       .ws-page-post-editor{position:fixed;inset:0;z-index:1300;min-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px calc(112px + env(safe-area-inset-bottom));box-sizing:border-box;background:rgba(24,39,58,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#111827;display:flex;align-items:flex-start;justify-content:center}
       .ws-page-post-editor__shell{width:min(100%,640px);margin:auto; padding-top:2px}
@@ -184,7 +184,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
       @media(max-width:420px){.ws-page-post-editor{padding:12px 10px 24px}.ws-page-post-editor__surface{padding:14px}.ws-page-post-editor__heading h1{font-size:20px}}
     `}</style>
     <div className="ws-page-post-editor__shell">
-      <header className="ws-page-post-editor__top"><button type="button" className="ws-page-post-editor__back" onClick={requestClose} aria-label="Back to Page">‹</button><div className="ws-page-post-editor__heading"><h1>{existing ? 'Edit Post' : 'Create a Post'}</h1><p>{existing ? 'Update your Page post' : 'Share an update with your followers'}</p></div></header>
+      <header className="ws-page-post-editor__top"><button type="button" className="ws-page-post-editor__back" onClick={requestClose} aria-label="Back to Page">‹</button><div className="ws-page-post-editor__heading"><h1 id="ws-post-editor-title">{existing ? 'Edit Post' : 'Create a Post'}</h1><p>{existing ? 'Update your Page post' : 'Share an update with your followers'}</p></div></header>
       {loading ? <div className="ws-page-post-editor__surface" role="status">Loading Page editor…</div> : error && !page ? <div className="ws-page-post-editor__error" role="alert">{error}</div> : page && <form className="ws-page-post-editor__surface" onSubmit={submit}>
         <div className="ws-page-post-editor__identity">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : <span className="ws-page-post-editor__avatar">{page.name.slice(0,1).toUpperCase()}</span>}<span><strong>{page.name}</strong><small>{existing ? 'Editing as Page' : 'Posting as Page'}</small></span></div>
         <textarea aria-label="Post text" placeholder="Share an update about your work or business…" value={content} onChange={event=>setContent(event.target.value)} maxLength={3000} autoFocus />
