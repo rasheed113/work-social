@@ -58,7 +58,9 @@ export function MovableAiLauncher() {
       let idleTimer: number | null = null;
       const wake = () => { launcher.classList.add('ws-ai-awake'); if (idleTimer !== null) window.clearTimeout(idleTimer); idleTimer = window.setTimeout(() => { launcher.classList.remove('ws-ai-awake'); idleTimer = null; }, IDLE_DELAY_MS); };
       const saved = readSavedPosition();
-      if (saved) { launcher.style.left = `${saved.left}px`; launcher.style.top = `${saved.top}px`; launcher.style.right = 'auto'; launcher.style.bottom = 'auto'; }
+      const initialRect = launcher.getBoundingClientRect();
+      const initialPosition = clampPosition(saved?.left ?? initialRect.left, saved?.top ?? initialRect.top);
+      launcher.style.left = `${initialPosition.left}px`; launcher.style.top = `${initialPosition.top}px`; launcher.style.right = 'auto'; launcher.style.bottom = 'auto';
 
       let dragging = false; let moved = false; let pointerId: number | null = null; let startX = 0; let startY = 0; let startLeft = 0; let startTop = 0;
       const onPointerDown = (event: PointerEvent) => { if (event.button !== 0 && event.pointerType !== 'touch') return; wake(); const rect = launcher.getBoundingClientRect(); pointerId = event.pointerId; startX = event.clientX; startY = event.clientY; startLeft = rect.left; startTop = rect.top; dragging = true; moved = false; launcher.setPointerCapture?.(event.pointerId); };
