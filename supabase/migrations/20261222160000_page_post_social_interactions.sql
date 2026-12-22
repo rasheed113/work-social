@@ -94,6 +94,7 @@ create policy page_post_reactions_visible_select on public.page_post_reactions
     where pp.id = page_post_reactions.post_id
       and pp.status in ('approved', 'published')
       and p.is_active
+      and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
   ));
 
 drop policy if exists page_post_reactions_self_insert on public.page_post_reactions;
@@ -107,6 +108,7 @@ create policy page_post_reactions_self_insert on public.page_post_reactions
       where pp.id = page_post_reactions.post_id
         and pp.status in ('approved', 'published')
         and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
   );
 
@@ -121,6 +123,7 @@ create policy page_post_reactions_self_update on public.page_post_reactions
       where pp.id = page_post_reactions.post_id
         and pp.status in ('approved', 'published')
         and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
   )
   with check (
@@ -131,6 +134,7 @@ create policy page_post_reactions_self_update on public.page_post_reactions
       where pp.id = page_post_reactions.post_id
         and pp.status in ('approved', 'published')
         and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
   );
 
@@ -150,8 +154,8 @@ create policy page_post_comments_visible_select on public.page_post_comments
         and pp.page_id = page_post_comments.page_id
         and pp.status in ('approved', 'published')
         and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
-    or private.page_has_role(page_id, array['owner', 'admin', 'editor']::text[])
   );
 
 drop policy if exists page_post_comments_authenticated_insert on public.page_post_comments;
@@ -166,6 +170,7 @@ create policy page_post_comments_authenticated_insert on public.page_post_commen
         and pp.page_id = page_post_comments.page_id
         and pp.status in ('approved', 'published')
         and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
     and (
       parent_comment_id is null
@@ -182,20 +187,53 @@ drop policy if exists page_post_comments_author_or_page_team_update on public.pa
 create policy page_post_comments_author_or_page_team_update on public.page_post_comments
   for update to authenticated
   using (
-    profile_id = (select auth.uid())
-    or private.page_has_role(page_id, array['owner', 'admin', 'editor']::text[])
+    (
+      profile_id = (select auth.uid())
+      or private.page_has_role(page_id, array['owner', 'admin', 'editor']::text[])
+    )
+    and exists (
+      select 1 from public.page_posts pp
+      join public.pages p on p.id = pp.page_id
+      where pp.id = page_post_comments.post_id
+        and pp.page_id = page_post_comments.page_id
+        and pp.status in ('approved', 'published')
+        and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
+    )
   )
   with check (
-    profile_id = (select auth.uid())
-    or private.page_has_role(page_id, array['owner', 'admin', 'editor']::text[])
+    (
+      profile_id = (select auth.uid())
+      or private.page_has_role(page_id, array['owner', 'admin', 'editor']::text[])
+    )
+    and exists (
+      select 1 from public.page_posts pp
+      join public.pages p on p.id = pp.page_id
+      where pp.id = page_post_comments.post_id
+        and pp.page_id = page_post_comments.page_id
+        and pp.status in ('approved', 'published')
+        and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
+    )
   );
 
 drop policy if exists page_post_comments_author_or_page_team_delete on public.page_post_comments;
 create policy page_post_comments_author_or_page_team_delete on public.page_post_comments
   for delete to authenticated
   using (
-    profile_id = (select auth.uid())
-    or private.page_has_role(page_id, array['owner', 'admin', 'editor']::text[])
+    (
+      profile_id = (select auth.uid())
+      or private.page_has_role(page_id, array['owner', 'admin', 'editor']::text[])
+    )
+    and exists (
+      select 1 from public.page_posts pp
+      join public.pages p on p.id = pp.page_id
+      where pp.id = page_post_comments.post_id
+        and pp.page_id = page_post_comments.page_id
+        and pp.status in ('approved', 'published')
+        and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
+    )
   );
 
 drop policy if exists page_post_comment_reactions_visible_select on public.page_post_comment_reactions;
@@ -208,6 +246,7 @@ create policy page_post_comment_reactions_visible_select on public.page_post_com
     where c.id = page_post_comment_reactions.comment_id
       and pp.status in ('approved', 'published')
       and p.is_active
+      and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
   ));
 
 drop policy if exists page_post_comment_reactions_self_insert on public.page_post_comment_reactions;
@@ -222,6 +261,7 @@ create policy page_post_comment_reactions_self_insert on public.page_post_commen
       where c.id = page_post_comment_reactions.comment_id
         and pp.status in ('approved', 'published')
         and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
   );
 
@@ -237,6 +277,7 @@ create policy page_post_comment_reactions_self_update on public.page_post_commen
       where c.id = page_post_comment_reactions.comment_id
         and pp.status in ('approved', 'published')
         and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
   )
   with check (
@@ -248,6 +289,7 @@ create policy page_post_comment_reactions_self_update on public.page_post_commen
       where c.id = page_post_comment_reactions.comment_id
         and pp.status in ('approved', 'published')
         and p.is_active
+        and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
   );
 
