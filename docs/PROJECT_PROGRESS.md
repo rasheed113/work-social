@@ -825,3 +825,12 @@ Append a dated entry for each substantial task:
 - Added source regression assertions for both dialogs, keyboard viewport tracking, scrollable bodies and fixed action footers.
 - Verification for this incremental update: focused regression, full `npm test`, `npm run build`, exact-head CI and real Android keyboard-open visual QA pending. The previously verified PR #300 head passed its full build workflow before these new changes; that result does not cover this update.
 - No merge, production migration or Cloudflare deployment authorized or performed.
+
+
+### PR #300 follow-up — Create Page Android keyboard regression correction — 2026-12-22
+- User reported the Create New Page Cancel / Create Page actions were still hidden by the Android keyboard after the earlier change.
+- Root cause found in source: the `@media(max-width:520px)` and `@media(max-height:560px)` CSS rules overrode the JavaScript-updated `--ws-pages-viewport-height` with raw `100dvh`. The dialog also had only a max-height constraint, not an explicit visible-viewport height.
+- Corrected the dialog to use an explicit height derived from `--ws-pages-viewport-height`, position it below the visual viewport top offset, and make the form fill the dialog. Updated both mobile and short-height media rules to preserve the visual viewport variable rather than overriding it with `100dvh`.
+- Added regression assertions to prevent raw `100dvh` height overrides from returning.
+- Verification for this corrective commit: focused regression, full `npm test`, `npm run build`, exact-head CI and Android device keyboard-open visual QA pending.
+- No schema, RLS, migration, auth, permissions, or production data changes. No merge or deployment.
