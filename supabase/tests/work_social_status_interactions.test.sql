@@ -51,5 +51,12 @@ begin
     where pubname='supabase_realtime' and schemaname='public'
       and tablename='work_social_status_reactions'
   ) then raise exception 'Status reactions are not published to Realtime'; end if;
+
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid='public.messages'::regclass
+      and tgname='trg_notify_message' and not tgisinternal
+  ) then raise exception 'Inbox message notification trigger missing'; end if;
+
 end;
 $test$;
