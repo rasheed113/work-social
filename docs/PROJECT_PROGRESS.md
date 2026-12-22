@@ -739,3 +739,12 @@ Append a dated entry for each substantial task:
 - Database/RLS/schema/auth/business logic: unchanged. No migration or production DB operation in this task.
 - Merge/deploy: not performed; draft PR only.
 - Next action: inspect PR CI and complete real-device interaction checks before requesting merge approval.
+
+
+## 2026-12-22 — Marketplace reply mention display label
+- Updated the existing `fix/marketplace-reply-composer-anchor` PR branch.
+- Reply mention storage still uses the author's username as the actual mention token for existing mention matching/notifications.
+- The visible reply mention chip now uses the author's `profiles.display_name`; if that profile field is empty it shows the neutral label `Member`, never the username/email fallback.
+- Removing/canceling/submitting a reply clears both mention token and display label state.
+- Added regression assertions for profile-name display and the no-username/email fallback.
+- No schema, RLS, auth, merge, or deployment changes.
