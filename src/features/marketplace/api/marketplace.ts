@@ -43,7 +43,7 @@ export interface ListingInput {
 
 export async function listMarketplaceListings(options: { profileId: string; mine?: boolean; category?: MarketplaceCategory | 'all'; search?: string }) {
   let query = supabase.from('marketplace_listings')
-    .select('id,profile_id,kind,category,title,description,location,price_amount,price_period,currency,condition,contact_phone,status,sale_source,created_at,availability_confirmed_at,availability_prompted_at,profiles(display_name,username,avatar_url)')
+    .select('id,profile_id,kind,category,title,description,location,price_amount,price_period,currency,condition,contact_phone,status,sale_source,created_at,availability_confirmed_at,availability_prompted_at,profiles!marketplace_listings_profile_id_fkey(display_name,username,avatar_url)')
     .order('created_at', { ascending: false });
   if (options.mine) query = query.eq('profile_id', options.profileId);
   else query = query.in('status', ['available', 'availability_unconfirmed']);
@@ -51,7 +51,14 @@ export async function listMarketplaceListings(options: { profileId: string; mine
   if (options.search?.trim()) query = query.ilike('search_text', `%${options.search.trim().replace(/[%_]/g, '\\$&')}%`);
   const { data, error } = await query.limit(100);
   if (error || !data) return { data: null, error };
-  const ids = data.map((item) => item.id);
+  let visibleRows = data;
+  if (!options.mine && data.length) {
+    const { data: hiddenRows, error: hiddenError } = await supabase.from('hidden_marketplace_listings').select('listing_id').eq('profile_id', options.profileId);
+    if (hiddenError) return { data: null, error: hiddenError };
+    const hiddenIds = new Set((hiddenRows ?? []).map((row) => row.listing_id));
+    visibleRows = data.filter((item) => !hiddenIds.has(item.id));
+  }
+  const ids = visibleRows.map((item) => item.id);
   const { data: media, error: mediaError } = ids.length
     ? await supabase.from('marketplace_listing_media').select('id,listing_id,storage_path').in('listing_id', ids).order('created_at')
     : { data: [], error: null };
@@ -64,7 +71,7 @@ export async function listMarketplaceListings(options: { profileId: string; mine
     mediaByListing.set(item.listing_id, current);
   }
   return {
-    data: data.map((item) => ({
+    data: visibleRows.map((item) => ({
       ...item,
       profiles: Array.isArray(item.profiles) ? item.profiles[0] ?? null : item.profiles ?? null,
       media: mediaByListing.get(item.id) ?? [],

@@ -7,9 +7,17 @@ import { supabase } from '../../../lib/supabase/client';
 import { navigate } from '../../../app/navigationHistory';
 import { useOnlinePresence } from '../../presence/useOnlinePresence';
 import { OnlineStatusLabel } from '../../presence/OnlineStatusLabel';
+import { ReactionPickerModal } from './ReactionPickerModal';
 
 interface PostFeedProps { refreshKey: number; profileId: string; feedProfileId?: string; scope?: PostFeedScope; }
 type ReactionName = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
+type CommentReactionName = 'like' | 'dislike' | 'angry' | 'love' | 'sad' | 'laugh';
+const commentReactionOptions: { value: CommentReactionName; emoji: string; label: string }[] = [
+  { value: 'like', emoji: '👍', label: 'Like' }, { value: 'dislike', emoji: '👎', label: 'Dislike' },
+  { value: 'angry', emoji: '😡', label: 'Angry' }, { value: 'love', emoji: '❤️', label: 'Love' },
+  { value: 'sad', emoji: '😢', label: 'Sad' }, { value: 'laugh', emoji: '😂', label: 'Laugh' },
+];
+const commentReactionEmoji = Object.fromEntries(commentReactionOptions.map((item) => [item.value, item.emoji])) as Record<CommentReactionName, string>;
 const privacyLabels: Record<PostPrivacy, string> = { public: '🌎 Public', friends: '👥 Friends', private: '🔒 Only me' };
 const reactionOptions: { value: ReactionName; emoji: string; label: string }[] = [
   { value: 'like', emoji: '👍', label: 'Like' }, { value: 'love', emoji: '❤️', label: 'Love' }, { value: 'haha', emoji: '😂', label: 'Haha' },
@@ -81,11 +89,10 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentText, setEditingCommentText] = useState('');
   const [commentReactionCounts, setCommentReactionCounts] = useState<Record<string, Record<string, number>>>({});
-  const [myCommentReactions, setMyCommentReactions] = useState<Record<string, ReactionName | null>>({});
+  const [myCommentReactions, setMyCommentReactions] = useState<Record<string, CommentReactionName | null>>({});
   const [openCommentReactionId, setOpenCommentReactionId] = useState<string | null>(null);
+  const [showMoreCommentReactions, setShowMoreCommentReactions] = useState<Record<string, boolean>>({});
   const [lightboxMedia, setLightboxMedia] = useState<LightboxMedia | null>(null);
-  const reactionRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const commentReactionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const loadInteractions = async (items: any[]) => {
     if (!items.length) return;
@@ -112,11 +119,11 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     const { data: commentReactionRows, error: commentReactionError } = await supabase.from('comment_reactions').select('comment_id, profile_id, reaction').in('comment_id', commentIds);
     if (commentReactionError) return setError(commentReactionError.message);
     const commentCounts: Record<string, Record<string, number>> = {};
-    const commentMine: Record<string, ReactionName | null> = {};
+    const commentMine: Record<string, CommentReactionName | null> = {};
     (commentReactionRows ?? []).forEach((row: any) => {
       commentCounts[row.comment_id] ??= {};
       commentCounts[row.comment_id][row.reaction] = (commentCounts[row.comment_id][row.reaction] ?? 0) + 1;
-      if (row.profile_id === profileId) commentMine[row.comment_id] = row.reaction as ReactionName;
+      if (row.profile_id === profileId) commentMine[row.comment_id] = row.reaction as CommentReactionName;
     });
     setCommentReactionCounts(commentCounts); setMyCommentReactions(commentMine);
   };
@@ -160,15 +167,6 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     const timeoutId = window.setTimeout(() => setSuccessPopup(null), 4000);
     return () => window.clearTimeout(timeoutId);
   }, [successPopup]);
-  useEffect(() => {
-    const close = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node;
-      if (!Object.values(reactionRefs.current).some((node) => node?.contains(target))) setOpenReactionId(null);
-      if (!Object.values(commentReactionRefs.current).some((node) => node?.contains(target))) setOpenCommentReactionId(null);
-    };
-    document.addEventListener('mousedown', close); document.addEventListener('touchstart', close);
-    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('touchstart', close); };
-  }, []);
   useEffect(() => {
     if (!lightboxMedia) return;
     const previousOverflow = document.body.style.overflow;
@@ -282,7 +280,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     setOpenCommentMenuId(null);
   };
 
-  const reactToComment = async (commentId: string, reaction: ReactionName) => {
+  const reactToComment = async (commentId: string, reaction: CommentReactionName) => {
     const current = myCommentReactions[commentId];
     const result = current === reaction
       ? await supabase.from('comment_reactions').delete().eq('comment_id', commentId).eq('profile_id', profileId)
@@ -331,9 +329,13 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
           </div></div>
           {isEditing ? <div style={{ display: 'flex', gap: 6, marginTop: 4, minWidth: 0 }}><input value={editingCommentText} onChange={(event) => setEditingCommentText(event.target.value)} onFocus={(event) => event.currentTarget.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })} autoFocus style={{ flex: 1, minWidth: 0, border: '1px solid #E5E7EB', borderRadius: 10, padding: '6px 8px', fontSize: 12, outline: 'none', boxSizing: 'border-box', scrollMarginBottom: '120px' }} /><button type="button" onClick={() => void saveCommentEdit(comment.id)} style={{ ...softButton, padding: '5px 9px', fontSize: 11 }}>Save</button><button type="button" onClick={() => { setEditingCommentId(null); setEditingCommentText(''); }} style={{ ...softButton, padding: '5px 9px', fontSize: 11 }}>Cancel</button></div> : <div style={{ marginTop: 2, overflowWrap: 'anywhere', lineHeight: 1.35, fontSize: 12 }}>{comment.content.split(/(@[A-Za-z0-9_]+)/g).map((part, index) => { const username = part.startsWith('@') ? part.slice(1).toLowerCase() : ''; const match = username ? allComments.find((row) => commentProfile(row)?.username?.toLowerCase() === username) : null; const mentioned = match ? commentProfile(match) : null; return mentioned?.id ? <button key={index} type="button" onClick={() => navigate('/profile/' + encodeURIComponent(mentioned.id))} style={{ display: 'inline', padding: 0, border: 0, background: 'transparent', color: '#2563EB', font: 'inherit', fontWeight: 700, cursor: 'pointer' }}>{'@' + (mentioned.display_name ?? mentioned.username ?? username)}</button> : username ? <strong key={index} style={{ color: '#2563EB' }}>{part}</strong> : <span key={index}>{part}</span>; })}</div>}
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 4 }}>
-            <div ref={(node) => { commentReactionRefs.current[comment.id] = node; }} style={{ position: 'relative' }}>
-              <button type="button" aria-haspopup="true" aria-expanded={openCommentReactionId === comment.id} onClick={() => setOpenCommentReactionId(openCommentReactionId === comment.id ? null : comment.id)} style={{ ...softButton, padding: '3px 7px', fontSize: 10 }}>{myReaction ? `${reactionEmoji[myReaction]} ${counts[myReaction] ?? 0}` : `❤️${totalReactions ? ` ${totalReactions}` : ''}`}</button>
-              {openCommentReactionId === comment.id && <div role="group" aria-label="Comment reactions" style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 5px)', zIndex: 7, display: 'flex', gap: 4, padding: 6, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 11, boxShadow: '0 4px 12px rgba(17,24,39,.08)' }}>{reactionOptions.map((item) => <button key={item.value} type="button" aria-label={item.label} title={item.label} onClick={() => void reactToComment(comment.id, item.value)} style={{ border: 0, background: 'transparent', borderRadius: 7, padding: 2, fontSize: 17, cursor: 'pointer' }}>{item.emoji}</button>)}</div>}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minWidth: 0 }}>
+              <button type="button" aria-expanded={openCommentReactionId === comment.id} onClick={() => setOpenCommentReactionId(openCommentReactionId === comment.id ? null : comment.id)} style={{ border: 0, padding: '3px 5px', borderRadius: 7, background: 'transparent', color: myReaction ? '#5145A5' : '#687493', font: 'inherit', fontSize: 10, fontWeight: 750, cursor: 'pointer' }}>{myReaction ? commentReactionEmoji[myReaction] : '♡'} React</button>
+              {totalReactions > 0 && <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, color: '#687493' }}>
+                {(showMoreCommentReactions[comment.id] ? commentReactionOptions.filter((item) => counts[item.value]) : commentReactionOptions.filter((item) => counts[item.value]).slice(0, 3)).map((item) => <span key={item.value} title={item.label} style={{ whiteSpace: 'nowrap' }}>{item.emoji} {counts[item.value]}</span>)}
+                {commentReactionOptions.filter((item) => counts[item.value]).length > 3 && <button type="button" onClick={() => setShowMoreCommentReactions((current) => ({ ...current, [comment.id]: !current[comment.id] }))} style={{ border: 0, padding: '2px 4px', background: 'transparent', color: '#2563EB', font: 'inherit', fontSize: 10, fontWeight: 750, cursor: 'pointer' }}>{showMoreCommentReactions[comment.id] ? 'Less' : 'More'}</button>}
+                <span style={{ color: '#8A91A4' }}>{totalReactions > 99 ? '99+' : totalReactions}</span>
+              </div>}
             </div>
             <button type="button" onClick={() => { setReplyToCommentId(rootId); const target = commentProfile(comment); setReplyMention(target?.id !== profileId && target?.username ? target.username : null); setReplyText(''); }} style={{ display:'inline-flex',alignItems:'center',gap:5,minHeight:27,padding:'0 10px',border:'1px solid #E5DDFB',borderRadius:999,background:'linear-gradient(135deg,#F4F0FF,#EEF5FF)',color:'#6753B5',fontSize:10,fontWeight:850,letterSpacing:'.01em',boxShadow:'0 2px 6px rgba(103,83,181,.07)',cursor:'pointer' }}>↩ Reply</button>
           </div>
@@ -646,7 +648,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
         {attachments.length > 0 && <div className="ws-home-post-media" style={{ display: 'grid', gap: 8, marginTop: 11, minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}>{allImages ? (imageAttachments.length === 1 ? singleImage : imageCollage) : attachments.map((attachment: any) => attachment.kind === 'image' ? <button key={attachment.id} type="button" onClick={() => openMedia('image', attachment.public_url, attachment.file_name ?? 'Post image')} aria-label={`Open ${attachment.file_name ?? 'post image'}`} style={{ display: 'block', width: '100%', maxWidth: '100%', padding: 0, margin: 0, border: 0, background: 'transparent', cursor: 'zoom-in', overflow: 'hidden', borderRadius: 13 }}><img src={attachment.public_url} alt={attachment.file_name ?? 'Post image'} style={{ display: 'block', width: '100%', maxWidth: '100%', maxHeight: 520, objectFit: 'contain', borderRadius: 13, boxShadow: '0 2px 8px rgba(17,24,39,.06)' }} /></button> : attachment.kind === 'video' ? <button key={attachment.id} type="button" onClick={() => openMedia('video', attachment.public_url, attachment.file_name ?? 'Post video')} aria-label={`Open ${attachment.file_name ?? 'Post video'}`} style={{ display: 'block', width: '100%', maxWidth: '100%', padding: 0, margin: 0, border: 0, background: 'transparent', cursor: 'zoom-in', overflow: 'hidden', borderRadius: 13 }}><video src={attachment.public_url} controls preload="metadata" onClick={(event) => event.stopPropagation()} style={{ display: 'block', width: '100%', maxWidth: '100%', maxHeight: 520, borderRadius: 13 }} /> </button> : <a key={attachment.id} href={attachment.public_url} target="_blank" rel="noreferrer">📎 {attachment.file_name ?? 'Attached file'}</a>)}</div>}
         {(post.location_name || post.latitude !== null) && <div style={{ marginTop: 9, display: 'inline-flex', padding: '6px 9px', borderRadius: 999, background: '#F8F9FA', border: '1px solid #E5E7EB', fontSize: 11 }}>📍 {post.location_name ?? `${Number(post.latitude).toFixed(5)}, ${Number(post.longitude).toFixed(5)}`}</div>}
         <footer className="ws-home-post-engagement" style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #E5E7EB' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, minWidth: 0 }}><div ref={(node) => { reactionRefs.current[post.id] = node; }} style={{ position: 'relative', minWidth: 0 }}><button type="button" aria-haspopup="true" aria-expanded={openReactionId === post.id} onClick={() => setOpenReactionId(openReactionId === post.id ? null : post.id)} style={{ ...softButton, padding: '7px 12px', fontSize: 12 }}>{myReaction ? `${reactionEmoji[myReaction]} ${counts[myReaction] ?? 0}` : `❤️ Like${totalReactions ? ` (${totalReactions})` : ''}`}</button>{openReactionId === post.id && <div role="group" aria-label="Reactions" style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 7px)', zIndex: 5, display: 'flex', gap: 5, padding: 8, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 14, boxShadow: '0 4px 12px rgba(17,24,39,.08)' }}>{reactionOptions.map((item) => <button key={item.value} type="button" aria-label={item.label} title={item.label} onClick={() => void react(post.id, item.value)} style={{ border: 0, background: 'transparent', borderRadius: 9, padding: 3, fontSize: 21, cursor: 'pointer' }}>{item.emoji}</button>)}</div>}</div><button type="button" onClick={async () => { const url = `${window.location.origin}/?post=${encodeURIComponent(post.id)}`; if (navigator.share) await navigator.share({ title: 'Work Social post', text: post.content ?? '', url }); else await navigator.clipboard.writeText(url); }} style={{ ...softButton, padding: '7px 12px', fontSize: 12 }}>↗️ Share</button></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, minWidth: 0 }}><div style={{ position: 'relative', minWidth: 0 }}><button type="button" aria-haspopup="true" aria-expanded={openReactionId === post.id} onClick={() => setOpenReactionId(openReactionId === post.id ? null : post.id)} style={{ ...softButton, padding: '7px 12px', fontSize: 12 }}>{myReaction ? `${reactionEmoji[myReaction]} ${counts[myReaction] ?? 0}` : `❤️ Like${totalReactions ? ` (${totalReactions})` : ''}`}</button></div><button type="button" onClick={async () => { const url = `${window.location.origin}/?post=${encodeURIComponent(post.id)}`; if (navigator.share) await navigator.share({ title: 'Work Social post', text: post.content ?? '', url }); else await navigator.clipboard.writeText(url); }} style={{ ...softButton, padding: '7px 12px', fontSize: 12 }}>↗️ Share</button></div>
           {openCommentsId !== post.id && latestComment && <div style={{ marginTop: 10, padding: 9, borderRadius: 13, background: '#F8F9FA', border: '1px solid #E5E7EB', minWidth: 0 }}><div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>{latestProfile?.avatar_url ? <img src={latestProfile.avatar_url} alt="" width={28} height={28} style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} /> : <div aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#F8F9FA', flexShrink: 0 }}>👤</div>}<strong style={{ fontSize: 12 }}>{latestProfile?.display_name ?? 'User'}</strong><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, opacity: .72 }}>{latestComment.content}</span></div><button type="button" onClick={() => setOpenCommentsId(post.id)} style={{ ...softButton, display: 'block', marginTop: 7, padding: '5px 10px', fontSize: 11 }}>View all {postComments.length} comment{postComments.length === 1 ? '' : 's'} →</button></div>}
           {openCommentsId === post.id && <section className="ws-home-comments-panel" aria-label="Post comments" style={{ marginTop: 12, padding: 13, borderRadius: 19, background: 'linear-gradient(145deg,#FFFFFF 0%,#F8F6FF 58%,#F1F7FF 100%)', border: '1px solid #E6E0F6', minWidth: 0, overflow: 'hidden', boxShadow: 'inset 0 1px 0 #FFFFFF,0 8px 20px rgba(91,75,150,.055)' }}>
             <header className="ws-home-comments-header" style={{ display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:'0 0 8px',borderBottom:'1px solid #EEEAF6' }}>
@@ -721,5 +723,11 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
         {lightboxMedia.type === 'image' ? <img src={lightboxMedia.url} alt={lightboxMedia.alt ?? 'Full screen view'} style={{ display: 'block', maxWidth: '95vw', maxHeight: '90vh', width: 'auto', height: 'auto', objectFit: 'contain', borderRadius: 10 }} /> : <video src={lightboxMedia.url} controls autoPlay playsInline preload="metadata" style={{ display: 'block', maxWidth: '95vw', maxHeight: '90vh', width: 'auto', height: 'auto', borderRadius: 10 }} />}
       </div>
     </div>}
+    <ReactionPickerModal open={Boolean(openReactionId)} title="React to post" options={reactionOptions}
+      selected={openReactionId ? myReactions[openReactionId] ?? null : null}
+      onClose={() => setOpenReactionId(null)} onSelect={(value) => { const target = openReactionId; if (target) void react(target, value as ReactionName); }} />
+    <ReactionPickerModal open={Boolean(openCommentReactionId)} title="React to comment" options={commentReactionOptions}
+      selected={openCommentReactionId ? myCommentReactions[openCommentReactionId] ?? null : null}
+      onClose={() => setOpenCommentReactionId(null)} onSelect={(value) => { const target = openCommentReactionId; if (target) void reactToComment(target, value as CommentReactionName); }} />
   </section>;
 }

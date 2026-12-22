@@ -552,3 +552,174 @@ Append a dated entry for each substantial task:
 - Added on existing Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; PR #296 remains open and Draft. No new PR created.
 - Verification: post-write fetch confirmed the protocol sections exist in both `AGENTS.md` and `docs/FULL_UI_COVERAGE.md`, and this handoff entry exists. Final documentation commit: `f42c99fdae0011d129d09ec4487e512b55a23818`. No application tests/build are claimed for this docs-only change.
 - Next action: use this protocol for the next full-screen task; keep merge/deploy and production changes behind explicit approval.
+
+### Marketplace — Soft Colorful Premium 2027 implementation — 2026-12-22
+- User requested the Marketplace screen be updated to the approved 2027 direction, using Social Home as the visual source of truth and repository documentation as the engineering contract.
+- Baseline: latest verified `main` SHA `86f3a0b7c5e54dc5022abd09da644ef3ca6cd6ff`; branch `feat/marketplace-home-premium-a-to-z` created from that exact SHA.
+- Read `AGENTS.md`, `docs/UI_DESIGN_SYSTEM.md` (Soft Colorful Premium 2027 approved visual target), `docs/FULL_UI_COVERAGE.md`, `docs/PROJECT_PROGRESS.md`, and `docs/RELEASE_GATES.md`. Compared the actual Home page source and `home-premium-2027.css` against Marketplace source.
+- Source-derived Marketplace inventory: discovery header and Post an Ad; Explore / My Listings / My Applications tabs; search and category chips; loading/error/notice/empty/populated states; listing cards and profile navigation; photo gallery, thumbnails, previous/next and full-screen viewer with Escape/Android Back handling; create/edit composer; listing type/category/price-period dropdowns; title/description/location/price/condition/contact fields; photo picker, previews and removal of newly selected files; inquiry/application dialog; manage listing dialog; status transitions; sale-source selection; destructive listing deletion.
+- Implemented in `src/features/marketplace/pages/MarketplacePage.tsx`: aligned the page canvas, gradient hero, CTA, tabs, search/category surfaces, listing cards, gallery, dropdowns, composer, response/manage dialogs and feedback states with Home's lavender-to-blue Soft Colorful Premium language; added compact responsive refinements, focus-visible and reduced-motion styling.
+- Replaced the browser-native sale-source `select` with the existing custom light Marketplace dropdown. Replaced native `window.confirm` deletion with an accessible in-app destructive confirmation dialog. Existing API calls, listing status semantics, authentication, RLS, schema, storage contracts and finance/business logic were not changed.
+- Commit: `f59bfa97da575744e81170f6587901315e867dfe`.
+- Source verification after commit: confirmed new styling and custom confirmation exist; confirmed `window.confirm` and native `<select>` are absent from MarketplacePage. This is source inspection only, not a build/test result.
+- Known existing functional gaps intentionally not simulated or silently expanded in this visual task: edit flow keeps existing uploaded photos and only allows removal of newly selected photos; seller-side received application/inquiry management is not exposed in the current page; no separate listing-detail route was found in the inspected component. These require separate end-to-end API/RLS/storage review before implementation.
+- Verification status: `npm test`, `npm run build`, exact-head CI, screenshots, browser/device checks and Android keyboard/Back checks have **not** been run in this environment. Do not mark Marketplace Verified. No production migration, merge or Cloudflare deployment performed.
+- Next action: inspect exact-head GitHub Actions, run focused/full tests and build in a real build environment, then complete 360px/390px/short-viewport and Android keyboard/device visual QA before review/merge approval.
+
+- Follow-up scope added per user request: expanded the 2027 visual system across every listing/post card and nested Marketplace posting surface, not just the discovery header. Listing cards now have consistent elevated surfaces, seller identity treatment, category/status chips, image/gallery framing, compact metadata and action rows. Full-screen photo viewer controls, Create/Edit Listing composer fields, dropdowns, optional/required field states, photo-picker/upload affordance, previews, response/manage/delete dialogs and short-viewport layout received matching styling.
+- Composer now explicitly uses a flex column with independently scrollable form body and a non-sticky, always-visible action footer; mobile safe-area and short-height refinements preserve Cancel/Publish/Save access while scrolling. No business logic or upload behavior was changed.
+- Follow-up implementation commit: `1c6f4ca070fce5aa7d7eb6f5e5f61c1004114273`. Visual/source inspection only; runtime screenshots, tests and build remain pending.
+
+
+### Same-tab refresh and scroll reset — 2026-12-22
+- User requested that re-tapping the active Global Footer tab on Home, Activity/Notifications or Marketplace should refresh that current page and return it to the top.
+- Updated `src/app/navigationHistory.ts`: selecting the already-active route for `/`, `/notifications` or `/marketplace` (including Marketplace subpaths) now performs a real browser reload instead of silently returning.
+- Updated `src/app/Router.tsx`: a one-time session marker plus manual browser scroll restoration resets the viewport to the top after that reload. Normal navigation to a different route and other footer tabs are unchanged.
+- No data/API, auth, RLS, database, listing, notification or feed business logic changed.
+- Verification: GitHub source writes and post-write source fetch are required; build/tests and browser/Android runtime checks are not yet run. No merge or deployment.
+
+
+### Global footer bottom-edge alignment — 2026-12-22
+- User reported a small visible gap below the Global Footer and requested it sit flush with the bottom edge of the screen.
+- Adjusted only the fixed Global Footer anchor in `src/app/Router.tsx` from `bottom: 0px` to `bottom: -2px` to cover the thin viewport/border seam. Existing safe-area bottom padding remains in place so footer controls retain device inset clearance.
+- No footer navigation routes, dimensions, item layout, or page behavior changed.
+- Source write/fetch verification required; no runtime device screenshot or Android QA claimed. No merge or deployment.
+
+
+### Marketplace listing social interactions + direct seller chat — 2026-12-22
+- Continued the existing Draft PR #297 branch `feat/marketplace-home-premium-a-to-z`; no new PR or branch.
+- Source audit compared `src/features/marketplace/pages/MarketplacePage.tsx` with `src/features/posts/components/PostFeed.tsx`, `src/app/pages/InboxPage.tsx`, the existing Marketplace API/schema and current RLS contracts.
+- Added `src/features/marketplace/components/MarketplaceListingSocial.tsx`: real six-option reactions (one per profile/listing), reaction counts/current-user state, real comment loading and insertion, compact Home-inspired pastel comment surface, avatar/name, keyboard Enter-to-send and loading/error handling.
+- Added migration `supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql`: listing reactions, listing comments and per-user hidden listings, indexes, RLS policies and authenticated grants. Comments/reactions are readable only for active listings or by the listing owner; inserts require the authenticated profile and an active listing owned by someone else; comment deletion permits author or listing owner.
+- Marketplace cards now include the real interaction component; direct Chat invokes the existing `create_direct_conversation(target_profile)` RPC and navigates to `/inbox?conversation=<id>`. Existing Apply/Contact inquiry flow is preserved.
+- Added a premium 3-dot listing menu: owner gets Manage listing; other viewers get Message seller and Hide this listing; all viewers get Copy listing link. Hidden listings are filtered from the browse API using the new per-user hide table. Shared links include the listing ID and scroll to that card when the Marketplace page loads.
+- Added `src/features/marketplace/marketplaceSocialRegression.test.mjs` and included it in `npm test` via `package.json`.
+- Commits: `ebb4db5` (social component), `407be96` (migration), `a11ae4d` (Marketplace UI/chat/menu integration), `cb5bec3` (hidden listing filter), `4920df2` (regression assertions), `9ec71c2` (test script).
+- Verification status at this entry: source fetch confirms files and integration points exist. The regression test, full test suite, TypeScript build, CI and disposable-database RLS execution have not yet been run. Migration is committed to the PR only; it has NOT been applied to production. Android keyboard, Back, 360px/390px and actual Inbox chat QA remain pending.
+- No merge, production migration, Cloudflare deployment or production data changes.
+- Known limitations to review before marking complete: listing reports are not included in the 3-dot menu. Home-style comment replies, edit/delete, mentions and six-reaction comment/reply interactions are now implemented on this branch; runtime validation remains pending.
+- Next action: run exact-head CI/build/tests, execute the migration and RLS tests against a disposable Supabase database, then complete browser and Android device interaction QA before review.
+
+
+### Marketplace listing social interactions — production DB migration applied only — 2026-12-22
+- Boss explicitly approved applying the Marketplace social-interactions migration to the production Supabase database, while explicitly prohibiting PR merge and application deployment.
+- Production project: `work-social` (`ejpcgcaoqyqjionvtsdi`), region `ap-northeast-2`, PostgreSQL 17.6.1.165, status ACTIVE_HEALTHY.
+- Applied migration: `marketplace_listing_social_interactions`; production migration history version `20261222060834`.
+- Applied the branch migration `supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql`, including the owner-comment RLS adjustment committed as `d563dca82f5c7ecd83f1fc7fbe214ffc31bb0f37`.
+- Post-apply verification: all three tables exist (`marketplace_listing_reactions`, `marketplace_listing_comments`, `hidden_marketplace_listings`); RLS is enabled on all three; authenticated table grants exist for the required CRUD operations; all expected table-specific policies are present; current row counts are 0/0/0 (no existing rows changed).
+- Supabase security issues query completed. It reports existing project-wide warnings including leaked-password protection disabled and SECURITY DEFINER functions callable by authenticated users; these are pre-existing and outside this Marketplace migration's scope. No migration-specific finding was returned in the listed findings.
+- Scope boundary honored: PR #297 remains open and Draft; it was NOT merged. No Cloudflare/Workers build or deployment was started. No unrelated database objects or application data were changed.
+- Note: production schema is now ahead of `main` until the migration is eventually merged; do not merge/deploy automatically. Runtime UI validation still requires the app code to be deployed separately.
+
+
+### Marketplace comments: Home-style replies, mentions and thread safety — 2026-12-22
+- User reported Marketplace comment replies were not working and requested premium comments/replies matching Home, including mentions.
+- Reworked `src/features/marketplace/components/MarketplaceListingSocial.tsx` to load top-level comments and replies, submit replies against their root comment, auto-prefix the replied-to member's `@username` (excluding self), render resolved mentions as blue clickable profile links, and allow removing the mention chip before sending.
+- Added compact threaded comment presentation with avatars/profile links, timestamps, per-comment Edit/Delete menu, keyboard-safe composer (Enter sends; Shift+Enter inserts a newline), and first-two-replies collapse with “See more replies”. Reply-to-reply remains in the same second-level thread.
+- Added migration `supabase/migrations/20261222140000_marketplace_comment_threads_mentions.sql`: self-referencing parent FK, reply index, same-listing/root-only parent validation, RLS insert policy for valid roots, and notification trigger reusing existing `comment_reply` and `mention_comment` notification types.
+- Added regression assertions for reply persistence, 2-level enforcement, mention links and notification trigger.
+- Production database migration has NOT been applied. This is a new schema change required for replies; existing production Marketplace comments remain intact and have no parent column until this migration is explicitly applied.
+- Verification: GitHub source writes are recorded on the existing PR branch. Build, regression tests, CI, disposable-database RLS tests and browser/Android interaction QA have not yet run. No merge and no deployment.
+
+
+### Marketplace comment reply follow-up — notification routing and DB safety — 2026-12-22
+- Hardened the new Marketplace comment notification trigger after checking production notification foreign keys: Marketplace listing/comment UUIDs are stored in notification metadata, not in the existing `post_id` / `comment_id` columns (those reference Home posts and post comments). This avoids invalid cross-table FK writes.
+- Updated Notifications routing so Marketplace comment, reply and mention notifications open the exact `/marketplace?listing=<id>` card. Root listing comments use Marketplace-specific notification wording.
+- Existing Home notification behavior remains unchanged.
+- Production migration remains pending explicit approval; no database DDL was applied in this follow-up. No merge or deployment.
+
+
+### Home + Marketplace comment and reply reactions — 2026-12-22
+- User identified the missing comment-level reactions and requested the same capability on Home and Marketplace comments and replies within the existing PR #297.
+- Home already had comment/reply reaction persistence and a picker, but its options differed from the requested product set. Added a dedicated comment reaction set: Like, Dislike, Angry, Love, Sad and Laugh. Existing Home post-level reactions remain unchanged.
+- Updated Home comment reaction typing/UI to use the dedicated six-option set for both root comments and replies.
+- Added migration `supabase/migrations/20261222150000_comment_reactions_dislike_laugh_marketplace.sql`:
+  - Migrates existing Home comment `haha` values to `laugh` and `wow` values to `like` before tightening the allowed reaction constraint.
+  - Creates isolated `marketplace_listing_comment_reactions` storage with one reaction per profile/comment, comment cascade deletion, six-value check constraint, authenticated grants and RLS policies.
+  - RLS limits reads/writes to comments on visible listings and restricts insert/update/delete to the reacting profile.
+- Updated `MarketplaceListingSocial.tsx` to load and persist reactions independently for every Marketplace comment and reply, show the selected reaction and total count, and provide the six-option picker.
+- Extended `marketplaceSocialRegression.test.mjs` to assert all six reaction values, Home and Marketplace comment/reply reaction wiring, isolated Marketplace storage and migration safety for existing Home reaction data.
+- Production migration `20261222150000_comment_reactions_dislike_laugh_marketplace.sql` has NOT been applied. No production schema/data changes, merge or deployment were performed for this feature.
+- Verification status: source changes are committed to the existing PR branch. Build, regression tests, CI, disposable-database RLS tests and browser/Android interaction QA remain pending; do not call this feature verified until those checks complete.
+
+
+### Comment reaction and Marketplace comments UI refinement — 2026-12-22
+- User requested compact/limited reaction summaries with a More affordance, horizontal reaction selection instead of a floating card, and a clearly visible View comments action on Marketplace listings.
+- Home and Marketplace comment/reply reaction summaries now show at most three reaction types initially, a More/Less control when additional types exist, and a capped total count (99+).
+- Both comment reaction pickers now render as inline horizontal strips with horizontal overflow on narrow screens; removed the floating white reaction-picker card treatment.
+- Marketplace social footer action label changed from “Comments” to “View comments” and retains the comment count with a 99+ cap.
+- Regression assertions added for summary limits, More control, horizontal picker layout and Marketplace View comments label.
+- No database migration, production data change, merge or deployment was performed for these UI refinements. Runtime build/tests and browser/Android QA remain pending.
+
+
+### Cross-module post and comment reaction picker — 2026-12-22
+- Continued the existing Draft PR #297 branch `feat/marketplace-home-premium-a-to-z`; no new branch or PR.
+- Added shared `src/features/posts/components/ReactionPickerModal.tsx`: accessible dedicated dialog, backdrop dismissal, Escape handling, body-scroll lock, selected-reaction state, responsive reaction grid, and a More reactions control that expands from the first four supported reactions to the complete existing module-specific list.
+- Home: replaced the inline post and comment/reply reaction strips/popovers in `PostFeed.tsx` with the shared modal. Existing Home post/comment reaction persistence, counts and selected reaction state are retained.
+- Marketplace: replaced listing-post and comment/reply inline reaction pickers in `MarketplaceListingSocial.tsx` with the same shared modal. Existing Marketplace reaction/comment tables and persistence are retained.
+- Pages: added `src/app/pages/PagePostSocial.tsx` and mounted it in each Page post card through `PageProfilePage.tsx`. Page posts now have persisted post reactions, comments, one-level replies, and per-comment/reply reactions using dedicated Page tables; both reaction types use the shared modal.
+- Added migration `supabase/migrations/20261222160000_page_post_social_interactions.sql` for isolated Page post reactions, comments/replies and comment reactions, with indexes, authenticated grants, RLS policies and a trigger enforcing same-post, one-level reply structure. Migration is committed to PR #297 only and has NOT been applied to production.
+- Updated `marketplaceSocialRegression.test.mjs` to cover shared modal usage, More expansion, Pages UI wiring, Pages persistence tables and RLS/reply constraints.
+- Source writes and subsequent GitHub fetches confirm the new files and module integration points are present. GitHub Actions build workflow was queued/running on intermediate commits at the time of this entry; final exact-head result is still pending. No local build, full test suite, disposable-Supabase migration/RLS execution, or browser/Android visual QA is claimed.
+- No production migration, merge, Cloudflare deployment or production data changes. PR #297 remains the review target; wait for final CI and manual review before requesting Boss approval.
+
+
+### Pages social-interaction CI coverage — 2026-12-22
+- Added `supabase/tests/page_post_social_interactions.test.sql` for catalog/RLS checks and disposable-user behavior: follower can react/comment/reply on a published Page post, cannot react to a pending post, and cannot create replies deeper than one level.
+- Extended `.github/workflows/build.yml` so the existing disposable Supabase Pages security job runs for PR #297 as well as its original PR #283 scope. The job copies the original Pages foundation migration plus the new Page social migration into a temporary local Supabase project, applies them, and executes the Pages schema/security tests plus the new social-interaction test. No production credentials or database are used.
+- Updated the Page reaction column grants to support Supabase upsert conflict updates while retaining row-level ownership and visible-post checks.
+- Exact-head CI for commit `fd212a7` reported the full npm test suite and TypeScript/Vite build successful before the SQL-test/workflow additions. The newer disposable-Supabase workflow and final exact-head build are running/pending; do not treat the earlier run as final verification.
+- Production migration remains unapplied; PR #297 remains Draft/open. No merge or deployment.
+
+
+### Pages privacy enforcement and published-post interaction gating — 2026-12-22
+- Tightened the new Page social RLS policies to call the existing `private.page_content_visible(page_id, visibility, author_id)` helper. Page post reactions, comments, replies and comment reactions now follow the Page's Public / Followers / Only Me visibility rules rather than relying only on published status.
+- Page comment update/delete policies also require that the underlying Page post remains visible to the acting user; Page team membership does not bypass the strict Only Me rule.
+- The disposable Supabase CI setup now includes the existing `20261220100000_page_content_visibility.sql` migration before the new Page social migration so its security helper is present during RLS tests.
+- PageProfile mounts the social interaction component only for published/approved posts; pending moderation rows shown to Page team members do not expose nonfunctional reaction/comment controls.
+
+
+### Latest exact-head verification snapshot — 2026-12-22
+- Latest PR #297 head at this snapshot: `033f12544fa0e8b05c57c9c6b9cd58f6b14ee49a`.
+- GitHub Actions build job on that exact head completed successfully: `npm test`, `npm run build`, `node --check public/sw.js`, all configured Deno checks and Deno tests passed.
+- The separate disposable Supabase Pages social schema/RLS job is still running on that exact head. Its result remains pending and must be checked before calling the database security verification complete.
+- Manual browser/responsive and Android QA remains for Boss review. No production migration, merge or deployment has occurred.
+
+
+### Page comments RLS recursion fix — 2026-12-22
+- CI exposed infinite recursion in the `page_post_comments` INSERT policy: the policy queried `page_post_comments` itself to validate the reply parent.
+- Removed that self-query from the policy. Parent belongs-to-post and one-level reply-depth validation remains enforced by the existing `private.prepare_page_post_comment()` SECURITY DEFINER trigger with `row_security=off`.
+- This is a policy design fix, not a test bypass. Await a fresh exact-head disposable Supabase run before marking Pages RLS verified.
+
+
+### Reaction picker compact premium refinement — 2026-12-22
+- User reported the shared reaction popup was oversized and requested a compact, premium 2027 treatment.
+- Refined the shared `src/features/posts/components/ReactionPickerModal.tsx` used by Home, Pages and Marketplace: reduced dialog width to 318px, tightened outer padding and header, removed the secondary subtitle, reduced reaction tiles to 61px, emoji scale to 23px, and More control to 31px.
+- Kept the dedicated modal interaction, selected-state styling, full reaction expansion, Escape/backdrop dismissal and body-scroll locking. No reaction values, persistence, API, RLS or database behavior changed.
+- Implementation commit: `3e305e5cd272a2cd1da0f20f4de2de2f957ad819`.
+- Build/tests and responsive browser/device visual QA for this latest commit are pending. PR #297 remains Draft/open; no merge, production migration or deployment.
+
+
+### Cross-app mobile viewport and width correction — 2026-12-22
+- User reported Marketplace content clipping at the right edge, the Create Post screen exceeding the phone width, and Home also appearing wider/larger than the mobile viewport. Treated this as a shared responsive-layout issue, not only a Marketplace card issue.
+- Updated the globally loaded `src/app/styles.css` with a mobile viewport contract for `html/body/#root`, the app shell, router shell and route content: constrained flex/grid children with `min-width:0`, `max-width:100%`, and clipped accidental page-level horizontal overflow. Intentional horizontal scrollers (Home contacts, Marketplace category chips and media thumbnails) remain independently scrollable.
+- Updated `src/features/marketplace/pages/MarketplacePage.tsx`: constrained the page and nested cards/dialogs to their parent width; mobile header stacks its title and Post an Ad action; tabs use three equal minmax columns; search and listing grid cannot establish an oversized inline width; safe-area gutters are respected.
+- Updated `src/features/posts/components/CreatePostForm.tsx`: full-screen composer now follows its parent content width rather than a desktop max-width on mobile; text/media tools and publish actions wrap within the viewport; form controls and author row are shrink-safe.
+- Updated `src/app/pages/home-premium-2027.css`: Home canvas/feed are width-constrained; the Home hero header wraps on narrow screens so the heading and Pages shortcut cannot push the right edge; 360px gutters are tightened. Existing horizontal contacts rail is preserved.
+- Commits: `61b10b1` (global viewport contract), `49c4925` (Home), `5e205df` (Marketplace), `8423501` (Create Post mobile sizing).
+- Verification is pending on the latest exact PR head. No browser screenshot/device measurements are claimed yet; specifically validate 320/360/375/390px widths, landscape and keyboard-open composer states. No merge, production migration or deployment.
+
+- Follow-up source verification caught that the initial Create Post style insertion had not changed the file; the actual mobile composer rules were then inserted and fetched back successfully in commit `8423501d65e16487fc52930d8d4bbd5af4d82ef2`. This correction supersedes the earlier no-op attempts.
+
+
+### Cross-app mobile viewport and footer navigation correction — 2026-12-22 (PR #297)
+- Reworked the app viewport contract in `src/app/styles.css`: document/root width is capped at the viewport, horizontal overflow is clipped at the document edge, and the app/router shell no longer uses blanket overflow clipping that can cut fixed descendants.
+- Updated `src/app/App.tsx` so the app and router shell preserve visible overflow for fixed-position UI; the route content remains the intentional vertical scroll region.
+- Updated `src/app/Router.tsx`: global Home / Marketplace / Friends / Activity / Profile navigation is fixed flush to the viewport bottom with full-width sizing, safe-area bottom padding, horizontal safe gutters, and a higher navigation layer. Main route content now reserves at least 84px plus the bottom safe area; Home keeps its larger feed clearance.
+- Updated `src/app/pages/home-premium-2027.css` to remove the competing Home-only bottom offset and duplicate safe-area padding. Home and non-Home navigation now share the same bottom-edge contract.
+- Updated `src/features/marketplace/pages/MarketplacePage.tsx`: Marketplace root/header/tabs/search/cards are shrink-safe; tabs use three `minmax(0,1fr)` tracks; category pills remain a dedicated horizontal scroller; listing identity/actions can shrink/wrap without pushing the options button outside the card; dialogs stay within viewport width.
+- Updated `src/features/ai/components/MovableAiLauncher.tsx`: initial, saved, dragged and resized launcher positions are clamped against the visual viewport with a 10px edge gap; visual viewport resize also reclamps the launcher.
+- Commits: `431c83ab` (global CSS), `9d2e5fda` (App shell), `ff98421f` (Router footer), `18846bd1` (Home nav), `70449096` (Marketplace), `3eec56e7` + `361ae2da` (AI launcher).
+- Narrow-screen follow-up: corrected the Home-only `max-width:380px` footer override so it no longer reintroduces side offsets or removes bottom safe-area padding; commit `1b7e32d0`.
+- Verification at this handoff: source writes committed directly to existing Draft PR #297; GitHub Actions build run `51002371438` was queued at the latest check. No local build/test or browser screenshot verification is claimed. 360px/390px visual QA across Marketplace, feed and reply views remains pending because no connected browser/device screenshot runner is available in this session.
+- No PR merge, production Supabase migration, or Cloudflare deployment was performed. Keep PR #297 Draft until CI and real viewport/device review pass.

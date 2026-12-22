@@ -70,9 +70,9 @@
 
 /* Home-only navigation skin: keep the existing five routes and click handlers intact. */
 body:has(main.ws-home-page) .ws-global-bottom-nav {
-  left: 8px !important; right: 8px !important; bottom: max(7px, env(safe-area-inset-bottom)) !important;
-  gap: 5px !important; padding: 7px !important; padding-bottom: max(7px, env(safe-area-inset-bottom)) !important;
-  border: 1px solid rgba(196,181,253,.72) !important; border-radius: 21px !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100% !important; max-width: 100vw !important;
+  gap: 5px !important; padding: 7px max(8px, env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right)) !important; border-radius: 18px 18px 0 0 !important; z-index: 11000 !important;
+  border: 1px solid rgba(196,181,253,.72) !important;
   background: linear-gradient(112deg,rgba(255,255,255,.97),rgba(246,242,255,.97) 52%,rgba(239,247,255,.97)) !important;
   box-shadow: 0 12px 30px rgba(75,58,145,.16),0 3px 9px rgba(15,23,42,.045),inset 0 1px 0 #fff !important;
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -107,7 +107,7 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
   font-size:9px !important; line-height:1 !important;
 }
 @media(max-width:380px) {
-  body:has(main.ws-home-page) .ws-global-bottom-nav { left:6px !important; right:6px !important; gap:3px !important; padding:5px !important; border-radius:18px !important; }
+  body:has(main.ws-home-page) .ws-global-bottom-nav { left:0 !important; right:0 !important; bottom:0 !important; gap:3px !important; padding:5px max(8px,env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right)) !important; border-radius:18px 18px 0 0 !important; }
   body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item { min-height:48px !important; height:48px !important; border-radius:13px !important; }
   body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item > span:first-child { width:25px !important; height:25px !important; }
 }
@@ -569,3 +569,40 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-update-viewer-card:fullscreen .ws-home-video-controls{bottom:calc(76px + env(safe-area-inset-bottom))}
 .ws-home-status-owner-tools{bottom:calc(78px + env(safe-area-inset-bottom))}
 @media(max-width:380px){.ws-home-video-controls{left:6px;right:6px;gap:4px;padding:6px}.ws-home-video-controls button{width:30px;height:30px;flex-basis:30px}.ws-home-video-controls .ws-home-video-time{font-size:8px}.ws-home-update-footer button{min-width:76px;padding:0 8px}}
+
+
+/* Small-screen layout guard: keep the Home canvas and its header inside the
+   actual page-content width, without affecting the horizontal contacts rail. */
+.ws-home-page,
+.ws-home-shell,
+.ws-home-header,
+.ws-home-feed-section,
+.ws-home-page .ws-post-feed {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ws-home-page { overflow-x: clip; }
+.ws-home-shell { width: 100%; }
+.ws-home-page .ws-post-feed article { min-width: 0; max-width: 100%; }
+@media (max-width: 560px) {
+  .ws-home-page { width: 100%; padding-inline: 0; }
+  .ws-home-shell { padding-inline: 12px; }
+  .ws-home-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px 13px;
+  }
+  .ws-home-heading { flex: 1 1 150px; min-width: 0; }
+  .ws-home-heading h1 { font-size: clamp(25px, 8vw, 30px); overflow-wrap: anywhere; }
+  .ws-home-shortcuts { flex: 0 0 auto; max-width: 100%; }
+  .ws-home-pages-shortcut { max-width: 100%; }
+  .ws-home-feed-section { width: 100%; }
+  .ws-home-page .ws-post-feed article,
+  .ws-home-page .ws-post-feed article > * { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 360px) {
+  .ws-home-shell { padding-inline: 10px; }
+  .ws-home-header { padding: 13px 11px; }
+}

@@ -210,6 +210,25 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
       .ws-create-post-publish button:last-child{background:#2563EB!important;box-shadow:0 5px 14px rgba(37,99,235,.18)}\
       @media(max-width:560px){.ws-create-post-screen{height:var(--ws-create-post-viewport-height,100dvh)!important;min-height:var(--ws-create-post-viewport-height,100dvh)!important;max-height:var(--ws-create-post-viewport-height,100dvh)!important;overflow-y:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}.ws-create-post-top{padding:14px 16px}.ws-create-post-body{padding:20px 16px calc(26px + env(safe-area-inset-bottom))}.ws-create-post-screen textarea{min-height:210px!important}.ws-create-post-publish{flex-wrap:wrap}.ws-create-post-publish button{flex:1 1 120px}}\
       @media(min-width:561px){.ws-create-post-screen{margin-top:clamp(22px,5vh,56px)!important;margin-bottom:32px!important}}\
+
+       /* Full-screen Create Post must use the device content box, not a desktop max-width. */
+       .ws-create-post-screen{width:min(100%,900px)!important;max-width:100%!important;min-width:0!important;margin-inline:auto!important;box-sizing:border-box!important}
+       .ws-create-post-screen>*{min-width:0;max-width:100%;box-sizing:border-box}
+       .ws-create-post-screen textarea,.ws-create-post-screen input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+       .ws-create-post-screen .ws-create-post-author>div{min-width:0}
+       .ws-create-post-screen .ws-create-post-tools,.ws-create-post-screen .ws-create-post-publish{min-width:0;max-width:100%;flex-wrap:wrap}
+       @media(max-width:560px){
+         .ws-create-post-screen{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;border-radius:0!important;padding-left:env(safe-area-inset-left)!important;padding-right:env(safe-area-inset-right)!important}
+         .ws-create-post-screen .ws-create-post-top{width:100%;min-width:0;gap:8px;padding:13px 12px!important}
+         .ws-create-post-screen .ws-create-post-brand{min-width:0;flex:1 1 auto}
+         .ws-create-post-screen .ws-create-post-body{width:100%;min-width:0;padding:14px 12px calc(24px + env(safe-area-inset-bottom))!important}
+         .ws-create-post-screen .ws-create-post-author{width:100%;min-width:0;padding:10px 11px!important}
+         .ws-create-post-screen textarea{min-height:160px!important;padding:13px!important;font-size:16px!important}
+         .ws-create-post-screen .ws-create-post-tools{gap:7px!important;padding:10px!important}
+         .ws-create-post-screen .ws-create-post-tools button{flex:1 1 105px;min-width:0!important;padding-inline:8px!important}
+         .ws-create-post-screen .ws-create-post-publish{gap:8px!important;padding-top:12px!important}
+         .ws-create-post-screen .ws-create-post-publish button{flex:1 1 0!important;min-width:0!important;padding-inline:10px!important}
+       }
     `}</style>}
     {fullScreen && <><div className="ws-create-post-top"><div className="ws-create-post-brand"><span className="ws-create-post-mark" aria-hidden="true">＋</span><div><p className="ws-create-post-eyebrow">WORK SOCIAL · NEW UPDATE</p><h1 className="ws-create-post-title">Create a post</h1></div></div><button type="button" className="ws-create-post-close" onClick={() => onExit?.()} disabled={saving} aria-label="Close and return Home">×</button></div><div className="ws-create-post-author"><span className="ws-create-post-author-icon" aria-hidden="true">{authorProfile?.avatar_url ? <img src={authorProfile.avatar_url} alt="" /> : (authorProfile?.display_name ?? authorProfile?.username ?? 'U').slice(0, 1).toUpperCase()}</span><div><strong style={{display:'block',fontSize:13,color:'#0F172A'}}>{authorProfile?.display_name ?? authorProfile?.username ?? 'Your profile'}</strong><span className="ws-create-post-audience">● Public feed</span></div></div></>}
     <div className={fullScreen ? 'ws-create-post-body' : undefined}>
