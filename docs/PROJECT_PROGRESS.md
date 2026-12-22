@@ -515,3 +515,15 @@ Append a dated entry for each substantial task:
 - Added Escape and backdrop dismissal when not uploading; prevent dismissal while publishing/uploading. A Page-share deep link opens the composer with its prepared draft.
 - Existing status insert, private bucket upload, 50 MB validation, upload progress events, expiry, view tracking, delete and signed URL behavior remain unchanged. Successful publish closes the composer and refreshes active updates.
 - Regression assertions added for the dedicated dialog, premium publish/cancel controls and upload progress. Exact-head CI/build and Android keyboard/safe-area visual QA remain pending. PR #296 remains Draft; no merge or Cloudflare deployment.
+
+
+### Updates screen — Soft Colorful Premium 2027 refinement — 2026-12-22
+- Continued on existing Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; PR base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`. No new PR.
+- Design source inspected: `AGENTS.md`, `docs/UI_DESIGN_SYSTEM.md` section **Soft Colorful Premium 2027 — approved visual target**, `docs/FULL_UI_COVERAGE.md`, and `docs/RELEASE_GATES.md`.
+- Applied the documented light Coco/cloud foundation, Social lavender + soft-blue identity, restrained gradients, compact white/pastel surfaces, fine cool-neutral borders, subtle elevation, Poppins hierarchy, readable metadata and responsive touch-sized controls.
+- Redesigned the Updates page hierarchy and Recent updates rows: real avatar/fallback, latest update media-type label (Photo / Video / Text from the actual row), latest post time, real per-person update count, compact count badge, and clear row affordance. Added a purposeful empty state and people count. No sample content or fabricated status data.
+- Added responsive rules down to 360px and reduced-motion handling. Existing status queries, 24-hour expiry, signed media, publish/upload, view tracking, delete authorization, viewer navigation and composer behavior are unchanged.
+- Changed: `src/app/pages/WorkSocialUpdatesPage.tsx`, `src/app/pages/chatExperienceRegression.test.mjs`, this progress ledger.
+- Regression assertions added for the Recent updates hierarchy, real media type/count fields, design direction marker and 360px rules. Tests/build/current-head CI and browser/Android visual/keyboard QA have not yet been run for this change.
+- PR #296 remains Draft/open. No merge, production deployment, schema/RLS/storage/auth or business-logic change.
+- Next action: run focused regression + `npm test` + `npm run build`, inspect exact-head CI, then verify 360px/390px and keyboard-open Android layouts with screenshots.
