@@ -70,6 +70,12 @@ assert.match(updates, /seenBy\(active\.id\)/, 'Viewer must show only the active 
 assert.doesNotMatch(updates, /seenOpen && ownStatuses/, 'Global combined Seen List panel must not render');
 assert.match(updates, /setDeleteConfirm\(active\)/,'Delete must ask for confirmation before removing a status');
 assert.equal((updates.match(/＋ Photo \/ Video/g) ?? []).length, 1,'Updates page must render one media action');
+assert.match(updates, /ws-updates-share-trigger/, 'Updates page must expose one premium Share update entry point');
+assert.match(updates, /role="dialog" aria-modal="true" aria-labelledby="ws-update-composer-title"/, 'Share update must open a dedicated accessible composer window');
+assert.match(updates, /ws-update-publish/, 'Dedicated composer must provide a premium Publish action');
+assert.match(updates, /ws-update-cancel/, 'Dedicated composer must provide a Cancel action');
+assert.match(updates, /setComposerOpen\(false\)/, 'Composer must support closing without publishing');
+assert.match(updates, /ws-update-upload-track/, 'Composer upload progress must remain visible in the dedicated window');
 assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must render one publish action');
 assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?? []).length, 1,'Chat experience must mount one Updates page');
 
