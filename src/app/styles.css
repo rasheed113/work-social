@@ -462,3 +462,11 @@ body { overflow-x: clip; }
     max-width: 100%;
   }
 }
+
+@media (max-width: 767px) {
+  .work-social-page-content :where(main, section, article, form, fieldset, header, footer) {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
