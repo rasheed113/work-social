@@ -27,6 +27,10 @@ assert.match(directory, /\.ws-pages-create-dialog:not\(\[open\]\)\{display:none\
 assert.match(directory, /visualViewport/, 'Create Page modal must track Android keyboard viewport changes');
 assert.match(directory, /--ws-pages-viewport-height/, 'Create Page modal height must follow the visible viewport');
 assert.match(directory, /--ws-pages-viewport-top/, 'Create Page modal must follow visual viewport offset');
+assert.match(directory, /height:min\(760px,calc\(var\(--ws-pages-viewport-height,100dvh\) - 16px\)\)/, 'Create Page dialog must have an explicit height based on the visible keyboard viewport');
+assert.match(directory, /@media\(max-width:520px\)[\\s\\S]*?height:calc\(var\(--ws-pages-viewport-height,100dvh\) - 16px\)/, 'Mobile dialog height must continue following visualViewport instead of overriding it with 100dvh');
+assert.match(directory, /@media\(max-height:560px\)[\\s\\S]*?height:calc\(var\(--ws-pages-viewport-height,100dvh\) - 10px\)/, 'Short viewport dialog height must continue following visualViewport');
+assert.doesNotMatch(directory, /(?:max-)?height:calc\(100dvh/, 'Responsive rules must not override keyboard-aware modal sizing with raw 100dvh');
 assert.match(directory, /flex:1 1 auto/, 'Create Page modal body must shrink and scroll when the keyboard opens');
 assert.match(directory, /flex:0 0 auto/, 'Create Page action footer must remain visible above the keyboard');
 assert.match(directory, /enterKeyHint="next"/, 'Text fields must guide mobile keyboard navigation');
