@@ -513,7 +513,7 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-status-viewers strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .ws-home-status-viewers small{font-size:10px;color:rgba(255,255,255,.7)}
 .ws-home-status-viewers p{margin:8px 0;color:#fff;font-size:12px}
-.ws-home-status-interactions{position:absolute;z-index:9;left:12px;right:12px;bottom:calc(54px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+.ws-home-status-interactions{position:absolute;z-index:9;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;pointer-events:auto}
 .ws-home-status-reactions{display:flex;align-items:center;gap:8px}
 .ws-home-status-reactions button{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(12,16,24,.48);backdrop-filter:blur(12px);color:#fff;font-size:22px}
 .ws-home-status-interactions form{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(12,16,24,.62);backdrop-filter:blur(14px)}
@@ -521,4 +521,4 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-status-interactions input::placeholder{color:rgba(255,255,255,.65)}
 .ws-home-status-interactions form button{min-width:58px;height:36px;border:0;border-radius:999px;background:#2563EB;color:#fff;font-size:12px;font-weight:800}
 .ws-home-status-interactions small{align-self:flex-start;padding:5px 9px;border-radius:999px;background:rgba(12,16,24,.65);color:#fff;font-size:11px}
-@media(max-width:480px){.ws-home-status-interactions{left:10px;right:10px;bottom:calc(50px + env(safe-area-inset-bottom))}.ws-home-status-owner-tools{left:10px}}
+@media(max-width:480px){.ws-home-status-interactions{left:10px;right:10px;bottom:calc(100px + env(safe-area-inset-bottom))}.ws-home-status-owner-tools{left:10px}}
