@@ -151,10 +151,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
       }
       rememberCurrentHistoryEntry();
       persistLastVisitedRoute();
-      flushSync(()=>{
-        setLocationVersion(`${window.location.pathname}${window.location.search}${window.location.hash}`);
-        setRoute(routeFromPath(window.location.pathname));
-      });
+      flushSync(()=>{setLocationVersion(`${window.location.pathname}${window.location.search}${window.location.hash}`);setRoute(routeFromPath(window.location.pathname))});
     };
     const syncNavigation=()=>{
       rememberCurrentHistoryEntry();
