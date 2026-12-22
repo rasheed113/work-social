@@ -140,10 +140,10 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
 
   return <div ref={rootRef} className="ws-global-menu-wrap">
     <style>{`.ws-global-menu-wrap{position:relative;z-index:1002;flex:0 0 auto}
-.ws-menu-trigger{width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #dbe3ef;border-radius:10px;color:#1e40af;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.08);cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
-.ws-menu-trigger:hover{background:#eff6ff;border-color:#93c5fd;box-shadow:0 3px 10px rgba(37,99,235,.12)}
+.ws-menu-trigger{width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid #D8CCFA;border-radius:14px;color:#6D28D9;background:linear-gradient(145deg,#F5F0FF,#EAF2FF);box-shadow:0 4px 12px rgba(109,40,217,.12);cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.ws-menu-trigger:hover{background:linear-gradient(145deg,#EBDDFF,#DDEBFF);border-color:#BFA7F2;box-shadow:0 6px 16px rgba(109,40,217,.17);transform:translateY(-1px)}
 .ws-menu-trigger:focus-visible,.ws-icon:focus-visible,.ws-module:focus-visible,.ws-account:focus-visible,.ws-close:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
-.ws-menu-trigger svg{width:19px;height:19px}
+.ws-menu-trigger svg{width:20px;height:20px;stroke-width:2.2}
 .ws-workspace-panel,.ws-account-panel{position:absolute;border:1px solid #e5e7eb;border-radius:14px;background:#fff;color:#111827;box-shadow:0 16px 40px rgba(15,23,42,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .ws-workspace-panel{top:48px;right:0;width:min(300px,calc(100vw - 16px));padding:10px}
 .ws-account-panel{position:fixed;top:78px;right:18px;width:min(340px,calc(100vw - 24px));padding:12px;z-index:1100}
