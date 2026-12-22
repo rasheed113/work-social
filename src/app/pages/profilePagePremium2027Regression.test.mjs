@@ -25,6 +25,11 @@ assert.match(panel, /eq\('follower_id',profileId\)/, 'Following count must targe
 assert.match(panel, /target="_blank" rel="noopener noreferrer"/, 'External profile websites must open safely');
 assert.match(panel, /@media\(max-width:360px\)/, 'Profile layout must have a narrow-phone treatment');
 assert.match(panel, /--ws-visual-viewport-height,100dvh/, 'Profile editor must size itself to the visible viewport when the keyboard opens');
+assert.match(panel, /window\.visualViewport/, 'Profile editor must read the browser visual viewport');
+assert.match(panel, /viewport\?\.addEventListener\('resize',update\)/, 'Profile editor must recalculate height when the keyboard resizes the viewport');
+assert.match(panel, /viewport\?\.addEventListener\('scroll',update\)/, 'Profile editor must follow visual viewport offset changes');
+assert.match(panel, /removeEventListener\('resize',update\)/, 'Profile editor must clean up viewport listeners');
+assert.match(panel, /removeProperty\(property\)/, 'Profile editor must restore its global viewport CSS variable on unmount');
 assert.match(panel, /position:sticky;bottom:0;z-index:25/, 'Profile edit actions must remain visible while the form scrolls');
 assert.match(panel, /safe-area-inset-bottom/, 'Profile edit actions must respect the device safe area');
 assert.match(panel, /prefers-reduced-motion:reduce/, 'Profile motion must respect reduced-motion preferences');
