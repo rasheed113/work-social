@@ -35,6 +35,7 @@ assert.match(panel, /viewport\?\.addEventListener\('scroll',update\)/, 'Profile 
 assert.match(panel, /removeEventListener\('resize',update\)/, 'Profile editor must clean up viewport listeners');
 assert.match(panel, /removeProperty\(property\)/, 'Profile editor must restore its global viewport CSS variable on unmount');
 assert.match(panel, /position:sticky;bottom:0;z-index:25/, 'Profile edit actions must remain visible while the form scrolls');
+assert.match(panel, /max-height:calc\(var\(--ws-visual-viewport-height,100dvh\) - 88px - env\(safe-area-inset-bottom,0px\)\)/, 'Profile settings scroll area must reserve space above the bottom navigation');
 assert.match(panel, /safe-area-inset-bottom/, 'Profile edit actions must respect the device safe area');
 assert.match(panel, /prefers-reduced-motion:reduce/, 'Profile motion must respect reduced-motion preferences');
 
@@ -47,7 +48,10 @@ assert.match(panel, /Profile Settings/, 'Profile editing must have its own accor
 assert.match(panel, /Privacy Settings/, 'Privacy controls must have their own accordion section');
 assert.match(panel, /aria-controls="profile-settings-content"/, 'Profile settings accordion must expose its controlled panel');
 assert.match(panel, /aria-controls="privacy-settings-content"/, 'Privacy settings accordion must expose its controlled panel');
-assert.match(panel, /editing&&!privacySettingsOpen/, 'Profile settings should be the default expanded section when the editor opens');
+assert.match(panel, /const \[settingsPanelOpen,setSettingsPanelOpen\]=useState\(false\)/, 'Owner settings panel must start with both accordion sections collapsed');
+assert.match(panel, /setSettingsPanelOpen\(true\);setEditing\(false\);setPrivacySettingsOpen\(false\)/, 'Opening Profile & Privacy Settings must show both sections collapsed');
+assert.match(panel, /if\(editing\)\{setEditing\(false\);\}else\{setPrivacySettingsOpen\(false\);setEditing\(true\);\}/, 'Profile accordion must be independently collapsible');
+assert.match(panel, /if\(privacySettingsOpen\)\{setPrivacySettingsOpen\(false\);\}else\{setEditing\(false\);void openPrivacySettings\(\);\}/, 'Privacy accordion must be independently collapsible');
 assert.match(panel, /privacySettingsOpen&&<div className="settings-section-content[^"]*"/, 'Privacy settings content must expand independently from profile fields');
 
 assert.match(panel, /tag_privacy/, 'Tag privacy must remain available');
