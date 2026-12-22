@@ -39,6 +39,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const swipeStartX = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const viewerStageRef = useRef<HTMLDivElement>(null);
+  const viewerCardRef = useRef<HTMLDivElement>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [videoMuted, setVideoMuted] = useState(false);
   const [videoTime, setVideoTime] = useState(0);
@@ -47,7 +48,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
 
   useEffect(() => {
     setVideoPlaying(false); setVideoTime(0); setVideoDuration(0); setVideoMuted(false);
-    const syncFullscreen = () => setViewerFullscreen(document.fullscreenElement === viewerStageRef.current);
+    const syncFullscreen = () => setViewerFullscreen(document.fullscreenElement === viewerCardRef.current);
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
   }, [active?.id]);
@@ -59,11 +60,11 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     else video.pause();
   };
   const toggleViewerFullscreen = async () => {
-    const stage = viewerStageRef.current;
-    if (!stage) return;
+    const viewer = viewerCardRef.current;
+    if (!viewer) return;
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else if (stage.requestFullscreen) await stage.requestFullscreen();
+      else if (viewer.requestFullscreen) await viewer.requestFullscreen();
     } catch { setError('Fullscreen mode is not supported by this browser.'); }
   };
   const formatMediaTime = (seconds: number) => {
@@ -282,8 +283,9 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .ws-status-video-clock{flex:0 0 auto;color:#fff;font-size:11px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
       .ws-status-video-seek{min-width:0;flex:1;height:4px;margin:0;accent-color:#fff;cursor:pointer}
       .ws-status-video-controls button:focus-visible,.ws-status-video-seek:focus-visible{outline:2px solid #fff;outline-offset:3px}
-      .ws-status-viewer-stage:fullscreen{background:#05070c}
-      .ws-status-viewer-stage:fullscreen .ws-status-viewer-media,.ws-status-viewer-stage:fullscreen .ws-status-video{width:100vw;height:100vh;object-fit:contain}
+      .ws-status-viewer-card:fullscreen{position:fixed;inset:0;width:100vw;height:100vh;background:#05070c}
+      .ws-status-viewer-card:fullscreen .ws-status-viewer-stage{position:absolute;inset:0;width:100vw;height:100vh}
+      .ws-status-viewer-card:fullscreen .ws-status-viewer-media,.ws-status-viewer-card:fullscreen .ws-status-video{width:100vw;height:100vh;object-fit:contain}
       @media(max-width:480px){.ws-status-video-controls{gap:8px;padding-left:13px;padding-right:13px}.ws-status-video-clock{font-size:10px}.ws-status-video-center{width:68px;height:68px}}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
       @media(prefers-reduced-motion:reduce){.ws-status-viewer *{scroll-behavior:auto!important;transition:none!important}}
@@ -314,7 +316,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       </div>}
     </section>
     {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="Full-screen 24-hour update" onTouchStart={event=>{swipeStartX.current=event.changedTouches[0]?.clientX??null}} onTouchEnd={event=>{const start=swipeStartX.current;swipeStartX.current=null;if(start===null)return;const delta=event.changedTouches[0]?.clientX-start;if(Math.abs(delta)>55)void navigateStatus(delta<0?1:-1)}}>
-      <div className="ws-status-viewer-card">
+      <div className="ws-status-viewer-card" ref={viewerCardRef}>
         <div className="ws-status-progress" aria-label={`Update ${statusSequence.findIndex(row=>row.id===active.id)+1} of ${statusSequence.length}`}>
           {statusSequence.map((row,index)=><span className="ws-status-progress-track" key={row.id}><span style={{width:index===statusSequence.findIndex(item=>item.id===active.id)?'100%':index<statusSequence.findIndex(item=>item.id===active.id)?'100%':'0%',background:index<=statusSequence.findIndex(item=>item.id===active.id)?'#A78BFA':'rgba(255,255,255,.18)'}}/></span>)}
         </div>
