@@ -425,3 +425,13 @@ Append a dated entry for each substantial task:
 - Video remains full-stage with native controls; existing swipe/tap-zone navigation, update data, expiry, view tracking and delete authorization are retained.
 - No database, storage, RLS, auth, or business logic changes.
 - New refinement commit: `2e0c354f4645e1ca35dddccd081079f3f421748d`. CI/build and Android device QA for this exact head are pending. PR remains Draft; no merge or deploy.
+
+
+### Custom Status video player — 2026-12-22
+- User rejected the native browser video controls as dated ("Nokia RealPlayer") and the still-card presentation in the live screenshots.
+- Replaced native `<video controls>` with a custom in-viewer player in `src/app/pages/WorkSocialUpdatesPage.tsx`: custom play/pause, seek timeline, elapsed/total time, mute toggle, central play affordance, and fullscreen toggle.
+- Fullscreen is requested on the entire viewer surface (not only the media stage), so header/progress/close and lower controls remain visible together.
+- Video element remains inline-capable on mobile; no custom encoding/transcoding or media storage changes.
+- Existing signed URL expiry, status data, view tracking, deletion and navigation logic remain unchanged.
+- Commits: `52ca80511ff705760cb5165f99bdeaac43fc4850` (custom controls), `04d3def001e13d629cf278eb30f2c3827247776a` (fullscreen overlays).
+- Exact latest-head CI/build and Android playback QA pending. PR #296 remains Draft; no merge or deployment.
