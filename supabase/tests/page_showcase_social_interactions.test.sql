@@ -1,4 +1,15 @@
 \set ON_ERROR_STOP on
+-- The Pages-only disposable CI database does not load the app-wide notification
+-- migration. Supply a transaction-scoped no-op target if that RPC is absent.
+do $notification_stub$
+begin
+ if to_regprocedure('public.create_notification(uuid,uuid,text,uuid,uuid,jsonb)') is null then
+  execute $sql$create function public.create_notification(uuid,uuid,text,uuid,uuid,jsonb)
+    returns void language plpgsql as 'begin return; end;'$sql$;
+ end if;
+end
+$notification_stub$;
+
 begin;
 do $$
 declare t text;
@@ -31,7 +42,20 @@ insert into public.page_showcase_comments(showcase_id,page_id,profile_id,content
 insert into public.page_showcase_comments(showcase_id,page_id,profile_id,parent_comment_id,content) select showcase_id,page_id,'50000000-0000-4000-8000-000000000002',id,'@showcaseowner Thank you' from public.page_showcase_comments where content='Root comment';
 insert into public.page_showcase_comment_reactions(comment_id,profile_id,reaction) select id,'50000000-0000-4000-8000-000000000002','laugh' from public.page_showcase_comments where content='Root comment';
 do $$ declare a int;b int;c int;begin select count(*) into a from public.page_showcase_reactions;select count(*) into b from public.page_showcase_comments;select count(*) into c from public.page_showcase_comment_reactions;if a<>1 or b<>2 or c<>1 then raise exception 'Showcase social persistence failed: %, %, %',a,b,c;end if;raise notice 'PASS: Showcase reactions, comments, replies and comment reactions persist';end $$;
-do $$begin begin insert into public.page_showcase_comments(showcase_id,page_id,profile_id,content) values(current_setting('test.private_showcase_id')::uuid,'60000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000002','No access');raise exception 'FAIL: follower commented on private Showcase';exception when insufficient_privilege then raise notice 'PASS: private Showcase write denied';end;end $$;
+do $
+declare reply_id uuid; item_id uuid;
+begin
+ select id,showcase_id into reply_id,item_id from public.page_showcase_comments where content='@showcaseowner Thank you';
+ begin
+  insert into public.page_showcase_comments(showcase_id,page_id,profile_id,parent_comment_id,content)
+  values(item_id,'60000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000002',reply_id,'Nested reply must fail');
+  raise exception 'FAIL: nested Showcase reply inserted';
+ exception when raise_exception then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: nested Showcase reply rejected by trigger';
+ end;
+end $;
+do $begin begin insert into public.page_showcase_comments(showcase_id,page_id,profile_id,content) values(current_setting('test.private_showcase_id')::uuid,'60000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000002','No access');raise exception 'FAIL: follower commented on private Showcase';exception when insufficient_privilege then raise notice 'PASS: private Showcase write denied';end;end $;
 reset role;
 rollback;
 \echo '=== RESULT: Page Showcase social schema/RLS test passed ==='
