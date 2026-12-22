@@ -14,6 +14,11 @@ for (const [name, source] of [['directory', directory], ['profile', profile], ['
   assert.match(source, /prefers-reduced-motion:reduce/, name + ' must respect reduced motion');
 }
 assert.match(directory, /\.ws-pages-card/, 'Pages directory cards must receive the visual treatment');
+assert.match(directory, /ws-pages-eyebrow/, 'Pages directory hero must have its community eyebrow');
+assert.match(directory, /\.ws-pages-search-wrap/, 'Pages directory search must have its premium search surface');
+assert.match(directory, /ws-pages-category-pill/, 'Page rows must distinguish category metadata');
+assert.match(directory, /ws-pages-retry/, 'Retry action must use the coordinated soft-color button style');
+assert.match(directory, /\.ws-pages-head:after/, 'Pages directory hero must retain its soft decorative gradient accent');
 assert.match(directory, /\.ws-pages-category-menu/, 'Create Page category dropdown must be styled');
 assert.match(profile, /\.ws-profile-tabs/, 'Page profile tabs must receive the visual treatment');
 assert.match(profile, /\.ws-followers-dialog/, 'Followers dialog must receive the visual treatment');
