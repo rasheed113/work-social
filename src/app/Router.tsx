@@ -28,7 +28,7 @@ import { WorkerSettingsPage } from '../features/worker/pages/WorkerSettingsPage'
 import { WorkerNavigation } from '../features/worker/components/WorkerNavigation';
 import { ContractorAccountPage } from '../features/contractor/pages/ContractorAccountPage';
 import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseManagerPage';
-import { consumeOverlayBack, goBack, navigate } from './navigationHistory';
+import { consumeKeyboardBack, consumeOverlayBack, goBack, navigate, rememberCurrentHistoryEntry, watchKeyboardVisibility } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
@@ -131,7 +131,50 @@ export function Router({ profileId, accountMode }: RouterProps) {
   const seenNotificationIdsRef = useRef(new Set<string>());
   const loadUnread = async () => { const { count, error } = await supabase.from('notifications').select('id',{count:'exact',head:true}).eq('receiver_id',profileId).eq('is_read',false); if(!error)setNotificationUnread(count??0); };
   const loadChatUnread = async () => { const { data: mine, error: memberError } = await supabase.from('conversation_members').select('conversation_id,last_read_at').eq('profile_id',profileId); if(memberError)return; const ids=(mine??[]).map((member:{conversation_id:string})=>member.conversation_id); if(!ids.length){setChatUnread(0);return;} const { data: incoming, error }=await supabase.from('messages').select('conversation_id,sender_id,created_at').in('conversation_id',ids).neq('sender_id',profileId); if(error)return; const readMap=new Map((mine??[]).map((member:{conversation_id:string;last_read_at:string|null})=>[member.conversation_id,member.last_read_at?new Date(member.last_read_at).getTime():0])); setChatUnread((incoming??[]).filter((message:{conversation_id:string;created_at:string})=>new Date(message.created_at).getTime()>(readMap.get(message.conversation_id)??0)).length); };
-  useEffect(()=>{window.history.scrollRestoration='manual';try{if(window.sessionStorage.getItem('work-social:reset-scroll-after-refresh')==='1'){window.sessionStorage.removeItem('work-social:reset-scroll-after-refresh');window.scrollTo(0,0);window.requestAnimationFrame(()=>window.scrollTo(0,0));}}catch{/* Scroll reset is best-effort when session storage is unavailable. */}persistLastVisitedRoute();const sync=()=>{if(consumeOverlayBack())return;persistLastVisitedRoute();flushSync(()=>{setLocationVersion(`${window.location.pathname}${window.location.search}${window.location.hash}`);setRoute(routeFromPath(window.location.pathname))})};const syncNavigation=()=>{persistLastVisitedRoute();flushSync(()=>{setLocationVersion(`${window.location.pathname}${window.location.search}${window.location.hash}`);setRoute(routeFromPath(window.location.pathname))})};const persistOnExit=()=>persistLastVisitedRoute();window.addEventListener('popstate',sync);window.addEventListener('work-social:navigation',syncNavigation);window.addEventListener('pagehide',persistOnExit);return()=>{window.removeEventListener('popstate',sync);window.removeEventListener('work-social:navigation',syncNavigation);window.removeEventListener('pagehide',persistOnExit)}},[]);
+  useEffect(()=>{
+    window.history.scrollRestoration='manual';
+    try {
+      if(window.sessionStorage.getItem('work-social:reset-scroll-after-refresh')==='1'){
+        window.sessionStorage.removeItem('work-social:reset-scroll-after-refresh');
+        window.scrollTo(0,0);
+        window.requestAnimationFrame(()=>window.scrollTo(0,0));
+      }
+    } catch { /* Scroll reset is best-effort when session storage is unavailable. */ }
+    rememberCurrentHistoryEntry();
+    persistLastVisitedRoute();
+    const stopWatchingKeyboard=watchKeyboardVisibility();
+    const sync=()=>{
+      if(consumeKeyboardBack())return;
+      if(consumeOverlayBack()){
+        rememberCurrentHistoryEntry();
+        return;
+      }
+      rememberCurrentHistoryEntry();
+      persistLastVisitedRoute();
+      flushSync(()=>{
+        setLocationVersion(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+        setRoute(routeFromPath(window.location.pathname));
+      });
+    };
+    const syncNavigation=()=>{
+      rememberCurrentHistoryEntry();
+      persistLastVisitedRoute();
+      flushSync(()=>{
+        setLocationVersion(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+        setRoute(routeFromPath(window.location.pathname));
+      });
+    };
+    const persistOnExit=()=>persistLastVisitedRoute();
+    window.addEventListener('popstate',sync);
+    window.addEventListener('work-social:navigation',syncNavigation);
+    window.addEventListener('pagehide',persistOnExit);
+    return()=>{
+      stopWatchingKeyboard();
+      window.removeEventListener('popstate',sync);
+      window.removeEventListener('work-social:navigation',syncNavigation);
+      window.removeEventListener('pagehide',persistOnExit);
+    };
+  },[]);
   useEffect(()=>{let active=true;const onUserInteraction=()=>{if(!active||typeof Notification==='undefined'||Notification.permission!=='default'||localStorage.getItem('work-social:notification-permission-requested')==='1')return;localStorage.setItem('work-social:notification-permission-requested','1');void requestNotificationPermission();};window.addEventListener('pointerdown',onUserInteraction,{once:true});window.addEventListener('keydown',onUserInteraction,{once:true});return()=>{active=false;window.removeEventListener('pointerdown',onUserInteraction);window.removeEventListener('keydown',onUserInteraction)}},[]);
   useEffect(()=>{void loadUnread();void loadChatUnread();const channel=supabase.channel(`global-badges:${profileId}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`receiver_id=eq.${profileId}`},payload=>{const row=payload.new as {id?:string;type?:string;receiver_id?:string};if(row.receiver_id!==profileId||!row.id||seenNotificationIdsRef.current.has(row.id))return;seenNotificationIdsRef.current.add(row.id);playNotificationSound();showBrowserNotification('Work Social',notificationCopy[row.type??'']??'You have a new notification.',`notification:${row.id}`);void loadUnread();}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'notifications',filter:`receiver_id=eq.${profileId}`},()=>void loadUnread()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},()=>void loadChatUnread()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversation_members'},()=>void loadChatUnread()).subscribe();return()=>{void supabase.removeChannel(channel)}},[profileId]);
   useEffect(()=>{if(route==='notifications')void loadUnread();if(route==='inbox')void loadChatUnread()},[route]);
