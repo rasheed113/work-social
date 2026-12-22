@@ -42,6 +42,14 @@ assert.match(panel, /prefers-reduced-motion:reduce/, 'Profile motion must respec
 assert.match(panel, /getProfile\(profileId\)/, 'Profile must load from the existing profile API');
 assert.match(panel, /updateProfile\(profileId,normalized\)/, 'Profile edits must use the existing validated update API');
 assert.match(panel, /supabase\.from\('user_settings'\)/, 'Privacy settings must retain their real persistence path');
+assert.match(panel, /className="profile-settings-accordion"/, 'Owner settings must use the compact two-section accordion');
+assert.match(panel, /Profile Settings/, 'Profile editing must have its own accordion section');
+assert.match(panel, /Privacy Settings/, 'Privacy controls must have their own accordion section');
+assert.match(panel, /aria-controls="profile-settings-content"/, 'Profile settings accordion must expose its controlled panel');
+assert.match(panel, /aria-controls="privacy-settings-content"/, 'Privacy settings accordion must expose its controlled panel');
+assert.match(panel, /editing&&!privacySettingsOpen/, 'Profile settings should be the default expanded section when the editor opens');
+assert.match(panel, /privacySettingsOpen&&<div className="settings-section-content"/, 'Privacy settings content must expand independently from profile fields');
+
 assert.match(panel, /tag_privacy/, 'Tag privacy must remain available');
 assert.match(panel, /show_online_status/, 'Online status privacy must remain available');
 assert.match(panel, /supabase\.from\('follows'\)/, 'Follow and unfollow must retain their real persistence path');
