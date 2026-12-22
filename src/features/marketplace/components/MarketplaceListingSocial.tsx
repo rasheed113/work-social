@@ -49,33 +49,41 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const [reactionResult, commentResult, listingResult] = await Promise.all([
+    // Keep listing reactions independent from the threaded-comments schema. A missing
+    // parent_comment_id column must never hide a successfully saved listing reaction.
+    const [reactionResult, threadedComments, listingResult] = await Promise.all([
       supabase.from('marketplace_listing_reactions').select('profile_id,reaction').eq('listing_id', listingId),
       supabase.from('marketplace_listing_comments').select(commentSelect).eq('listing_id', listingId).order('created_at', { ascending: true }).limit(200),
       supabase.from('marketplace_listings').select('profile_id').eq('id', listingId).maybeSingle(),
     ]);
-    if (reactionResult.error || commentResult.error || listingResult.error) {
-      setError((reactionResult.error ?? commentResult.error ?? listingResult.error)?.message ?? 'Interactions could not be loaded.');
-    } else {
-      setListingOwnerId(listingResult.data?.profile_id ?? null);
-      setReactions((reactionResult.data ?? []) as ReactionRow[]);
-      setComments((commentResult.data ?? []) as unknown as CommentRow[]);
-      const commentIds = (commentResult.data ?? []).map((row: { id: string }) => row.id);
+
+    const errors: string[] = [];
+    if (reactionResult.error) errors.push(reactionResult.error.message);
+    else setReactions((reactionResult.data ?? []) as ReactionRow[]);
+    if (listingResult.error) errors.push(listingResult.error.message);
+    else setListingOwnerId(listingResult.data?.profile_id ?? null);
+
+    let commentRows = threadedComments.data as unknown as CommentRow[] | null;
+    if (threadedComments.error) {
+      // Older production schemas may not yet have the threaded-reply migration.
+      // Continue supporting top-level comments and keep listing reactions visible.
+      const legacy = await supabase.from('marketplace_listing_comments')
+        .select('id,listing_id,profile_id,content,created_at,updated_at,profiles!marketplace_listing_comments_profile_id_fkey(id,display_name,username,avatar_url)')
+        .eq('listing_id', listingId).order('created_at', { ascending: true }).limit(200);
+      if (legacy.error) errors.push(legacy.error.message);
+      else commentRows = (legacy.data ?? []).map((row: any) => ({ ...row, parent_comment_id: null })) as CommentRow[];
+    }
+    if (commentRows) {
+      setComments(commentRows);
+      const commentIds = commentRows.map((row) => row.id);
       if (commentIds.length) {
         const commentReactionResult = await supabase.from('marketplace_listing_comment_reactions')
           .select('comment_id,profile_id,reaction').in('comment_id', commentIds);
-        if (commentReactionResult.error) {
-          setError(commentReactionResult.error.message);
-          setCommentReactions([]);
-        } else {
-          setCommentReactions((commentReactionResult.data ?? []) as CommentReactionRow[]);
-          setError('');
-        }
-      } else {
-        setCommentReactions([]);
-        setError('');
-      }
+        if (commentReactionResult.error) errors.push(commentReactionResult.error.message);
+        else setCommentReactions((commentReactionResult.data ?? []) as CommentReactionRow[]);
+      } else setCommentReactions([]);
     }
+    setError(errors[0] ?? '');
     setLoading(false);
   }, [listingId]);
 
@@ -115,9 +123,21 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     const content = (parentId && replyMention ? `@${replyMention} ${raw}` : raw).trim();
     if (!content || saving) return;
     setSaving(true); setError('');
-    const result = await supabase.from('marketplace_listing_comments')
+    let result = await supabase.from('marketplace_listing_comments')
       .insert({ listing_id: listingId, profile_id: profileId, parent_comment_id: parentId, content })
       .select(commentSelect).single();
+
+    // Backward compatibility for production databases where the threaded-comments
+    // migration has not been applied yet: allow a top-level comment without that column.
+    const missingParentColumn = /parent_comment_id.*(schema cache|column)|column.*parent_comment_id/i.test(result.error?.message ?? '');
+    if (result.error && parentId === null && missingParentColumn) {
+      const legacy = await supabase.from('marketplace_listing_comments')
+        .insert({ listing_id: listingId, profile_id: profileId, content })
+        .select('id,listing_id,profile_id,content,created_at,updated_at,profiles!marketplace_listing_comments_profile_id_fkey(id,display_name,username,avatar_url)')
+        .single();
+      result = legacy as typeof result;
+      if (legacy.data) result = { ...legacy, data: { ...legacy.data, parent_comment_id: null } } as typeof result;
+    }
     setSaving(false);
     if (result.error) { setError(result.error.message); return; }
     if (result.data) setComments((current) => [...current, result.data as unknown as CommentRow]);
