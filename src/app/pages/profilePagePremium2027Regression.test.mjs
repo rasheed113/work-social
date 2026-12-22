@@ -76,7 +76,7 @@ assert.match(panel, /get_block_status/, 'Block visibility checks must remain con
 assert.match(panel, /block_user/, 'Block action must retain its RPC');
 assert.match(panel, /unblock_user/, 'Unblock action must retain its RPC');
 assert.match(page, /<ProfilePanel profileId=\{profileId\} viewerId=\{viewerId\} \/>/, 'Profile page must keep its shared owner/public profile panel');
-assert.match(page, /signOut\(\)/, 'Owner sign-out must remain available');
+assert.match(page, /signOut\(\)/, 'Owner sign-out and switch-account actions must use the real Supabase sign-out flow');\nassert.match(page, /className=\"account-switch-button\" onClick=\{\(\) => void signOut\(\)\}>⇄ Switch account<\/button>/, 'Switch account must securely end the current session and return to the existing login flow');\nassert.match(page, /className=\"account-action-row\"/, 'Sign out and Switch account must appear together in one compact action row');
 const signOutIndex = page.indexOf('className="account-signout-button"');
 const termsIndex = page.indexOf('className="account-terms-button"');
 assert.ok(signOutIndex >= 0 && termsIndex > signOutIndex, 'Terms & Conditions must appear directly below Sign out in the Account section');
@@ -89,7 +89,7 @@ assert.match(terms, /Terms &amp; Conditions/, 'The legal page must have a visibl
 assert.match(terms, /Your account/, 'The legal page must explain account responsibilities');
 assert.match(terms, /Your content and interactions/, 'The legal page must explain user content responsibilities');
 assert.match(terms, /Work, team and financial records/, 'The legal page must explain the scope of work and financial record tools');
-assert.match(terms, /goBack\('\/profile'\)/, 'The legal page must provide a working return-to-profile action');
+assert.match(terms, /onClick=\{\(\) => window\.history\.back\(\)\}/, 'The legal page Back action must consume exactly one history step without overlay fallback');
 
 // Android Back must be layered: keyboard, local menus, profile accordions, then route.
 assert.match(router, /consumeKeyboardBack\(\)\)return;[\s\S]*?consumeOverlayBack\(\)/, 'The keyboard must consume Back before any overlay or route navigation');
