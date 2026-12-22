@@ -491,3 +491,11 @@ Append a dated entry for each substantial task:
 - Latest build CI run `50972942168` for exact head `68de246be2228119d60defba51ee6f2e3c386971` was queued/in progress at time of this update; do not claim latest-head CI pass until completed.
 - PR #296 remains Draft. No merge or Cloudflare deployment. App UI remains pending deploy; production DB migration is applied.
 - Disposable Supabase branch was not created because Supabase required separate cost confirmation. Instead, schema prerequisites were checked read-only before production migration and the SQL structural/security regression was run after migration.
+
+
+### Status video play affordance polish — 2026-12-22
+- Replaced the flat white center play disc in the actual Home avatar status viewer with a premium blue-to-violet gradient glass button, custom white play glyph, soft outer halo, subtle border/highlight, press feedback, focus-visible treatment, and reduced-motion support.
+- Styled the compact video-toolbar play/pause control to match the same blue-violet visual language.
+- Scope limited to `src/app/pages/home-premium-2027.css`; regression assertions added to `src/app/pages/chatExperienceRegression.test.mjs`.
+- Commits: `40a6668` (visual styling), `5f9e6f9` (regression assertions).
+- PR #296 remains Draft; no merge or Cloudflare deployment. CI for the latest styling/test commits must be checked before claiming pass.
