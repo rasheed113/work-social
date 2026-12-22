@@ -17,6 +17,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { StableInboxCallControls } from './components/StableInboxCallControls';
 import { ChatExperiencePage } from './pages/ChatExperiencePage';
 import { BlockedUsersPage } from './pages/BlockedUsersPage';
+import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
 import { GlobalModuleMenu } from './components/GlobalModuleMenu';
 import { playNotificationSound, requestNotificationPermission, showBrowserNotification } from './services/notificationAudio';
 import { WorkerIdentityPage } from '../features/worker/pages/WorkerIdentityPage';
@@ -31,9 +32,10 @@ import { consumeOverlayBack, goBack, navigate } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
-type Route = 'home' | 'createPost' | 'updates' | 'pages' | 'pageSettings' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager';
+type Route = 'home' | 'createPost' | 'updates' | 'pages' | 'pageSettings' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager' | 'terms';
 
 function routeFromPath(pathname: string): Route {
+  if (pathname === '/terms-and-conditions') return 'terms';
   if (pathname === '/create-post') return 'createPost';
   if (pathname === '/updates') return 'updates';
   if (/^\/pages\/[^/]+\/settings\/?$/.test(pathname)) return 'pageSettings';
@@ -94,6 +96,7 @@ function restoreLastVisitedRoute(): void {
       || target.pathname === '/inbox'
       || target.pathname === '/chat'
       || target.pathname === '/blocked-users'
+      || target.pathname === '/terms-and-conditions'
       || target.pathname === '/work'
       || target.pathname.startsWith('/work/')
       || target.pathname === '/expense-manager'
@@ -216,6 +219,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
     publicProfile:publicId?<ProfilePage profileId={publicId} viewerId={profileId}/>:<ProfilePage profileId={profileId}/>,
     work:workPage,
     expenseManager:<ExpenseManagerPage pathname={pathname} onNavigate={navigate}/>,
+    terms:<TermsAndConditionsPage/>,
   };
   const navItems=[{route:'home' as Route,path:'/',icon:'⌂',label:'Home'},{route:'marketplace' as Route,path:'/marketplace',icon:'▦',label:'Marketplace'},{route:'friends' as Route,path:'/friends',icon:'♧',label:'Friends'},{route:'notifications' as Route,path:'/notifications',icon:'♢',label:'Activity',count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'◉',label:'Profile'}];
 
