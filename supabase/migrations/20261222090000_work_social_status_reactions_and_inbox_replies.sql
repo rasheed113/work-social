@@ -55,8 +55,10 @@ using (
 
 grant select on public.work_social_status_reactions to authenticated;
 grant select on public.work_social_status_replies to authenticated;
-revoke insert, update, delete on public.work_social_status_reactions from anon, authenticated;
-revoke insert, update, delete on public.work_social_status_replies from anon, authenticated;
+revoke all on public.work_social_status_reactions from public, anon, authenticated;
+revoke all on public.work_social_status_replies from public, anon, authenticated;
+grant select on public.work_social_status_reactions to authenticated;
+grant select on public.work_social_status_replies to authenticated;
 
 create or replace function public.react_to_work_social_status(
   p_status_id uuid,
