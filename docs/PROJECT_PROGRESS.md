@@ -478,3 +478,16 @@ Append a dated entry for each substantial task:
 - Latest code/test commits: `829f38a` (Home custom player), `f2ba3cc` (player styling), `a2d22f1` (reply/video spacing), `25b7745` (CSS spacing), `d895d26` (regression assertions), `7134e1a` (realtime view count), `df9ef1e` (migration grant cleanup).
 - Exact current-head CI is pending. Earlier successful build runs do not prove the latest head. SQL regression remains unrun against disposable Supabase. Real Android device QA remains pending.
 - No production migration, merge or deployment has occurred.
+
+
+### Production status interaction migration + timed viewer progression — 2026-12-22
+- User explicitly selected Option A: apply the status interaction database migration to production without merging PR #296. This authorization was used only for the database migration; PR merge and app deployment remain unapproved/not performed.
+- Production Supabase project `ejpcgcaoqyqjionvtsdi` was confirmed ACTIVE_HEALTHY. Read-only prerequisites verified: existing `work_social_statuses`, `work_social_status_views`, `messages`, `create_direct_conversation(uuid)`, `private.can_view_work_social_status(uuid)`, message notification trigger, and Realtime publication for status views.
+- Applied migration `work_social_status_reactions_and_inbox_replies` (source file `supabase/migrations/20261222090000_work_social_status_reactions_and_inbox_replies.sql`) directly to production using Supabase migration application. Supabase returned success; migration history now includes version `20261222043313`.
+- Executed `supabase/tests/work_social_status_interactions.test.sql` against production after application; it completed with no exception. Follow-up read-only verification confirms both tables exist, authenticated role can execute both RPCs, anon cannot execute either RPC, and reactions are published to Realtime.
+- Home viewer now auto-advances image/text updates after 5 seconds using a moving segmented progress strip; video segment tracks currentTime/duration and advances only on the video `ended` event. The last item closes the viewer. Previous/Next remains manual and per-item timer resets when active status changes.
+- Changed paths for timed progression: `src/app/components/HomeContactsStrip.tsx`, `src/app/pages/home-premium-2027.css`, `src/app/pages/chatExperienceRegression.test.mjs`.
+- Timed progression commits: `b3982e0` (viewer logic), `0942c9a` (progress styling), `68de246` (regression assertions).
+- Latest build CI run `50972942168` for exact head `68de246be2228119d60defba51ee6f2e3c386971` was queued/in progress at time of this update; do not claim latest-head CI pass until completed.
+- PR #296 remains Draft. No merge or Cloudflare deployment. App UI remains pending deploy; production DB migration is applied.
+- Disposable Supabase branch was not created because Supabase required separate cost confirmation. Instead, schema prerequisites were checked read-only before production migration and the SQL structural/security regression was run after migration.
