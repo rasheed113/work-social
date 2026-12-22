@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const panel = readFileSync(new URL('./ProfilePanel.tsx', import.meta.url), 'utf8');
+const panel = readFileSync(new URL('../../features/profile/components/ProfilePanel.tsx', import.meta.url), 'utf8');
 const page = readFileSync(new URL('./ProfilePage.tsx', import.meta.url), 'utf8');
 const avatar = readFileSync(new URL('../../features/profile/components/AvatarUploader.tsx', import.meta.url), 'utf8');
 const profileApi = readFileSync(new URL('../../features/profile/api/updateProfile.ts', import.meta.url), 'utf8');
