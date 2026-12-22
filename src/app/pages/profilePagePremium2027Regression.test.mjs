@@ -125,7 +125,7 @@ const chatControlCss = [...router.matchAll(/\.ws-main-header__chat\{([^}]*)\}/g)
 assert.ok(chatControlCss.includes('min-height:44px') && chatControlCss.includes('display:inline-flex') && chatControlCss.includes('border-radius:15px') && chatControlCss.includes('color:#5420A8') && chatControlCss.includes('background:linear-gradient(145deg,#FFFFFF 0%,#F2EBFF 55%,#EAF2FF 100%)'), 'Chat control must use the premium 44px soft-purple treatment');
 assert.match(router, /ws-header-action-icon/, 'Invite and Chat must use consistent scalable vector icons');
 assert.match(router, /<path d="M12 16V3m-5 5 5-5 5 5"\/>/, 'Invite must use a clear share/upload icon instead of a text arrow glyph');
-assert.match(router, /<path d="M20 11\\.5a7\\.5 7\\.5 0 0 1-7\\.5 7\\.5H6l-3 2v-6\\.5A7\\.5 7\\.5 0 1 1 20 11\\.5Z"\/>/, 'Chat must use a clean message icon instead of an emoji');
+assert.ok(router.includes('<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/>'), 'Chat must use a clean message icon instead of an emoji');
 assert.match(router, /ws-header-action-label/, 'Header navigation labels must remain explicit and readable');
 assert.match(router, /min-height:44px/, 'Header navigation must retain accessible mobile tap targets');
 
