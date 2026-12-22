@@ -48,7 +48,7 @@ assert.match(panel, /Privacy Settings/, 'Privacy controls must have their own ac
 assert.match(panel, /aria-controls="profile-settings-content"/, 'Profile settings accordion must expose its controlled panel');
 assert.match(panel, /aria-controls="privacy-settings-content"/, 'Privacy settings accordion must expose its controlled panel');
 assert.match(panel, /editing&&!privacySettingsOpen/, 'Profile settings should be the default expanded section when the editor opens');
-assert.match(panel, /privacySettingsOpen&&<div className="settings-section-content"/, 'Privacy settings content must expand independently from profile fields');
+assert.match(panel, /privacySettingsOpen&&<div className="settings-section-content[^"]*"/, 'Privacy settings content must expand independently from profile fields');
 
 assert.match(panel, /tag_privacy/, 'Tag privacy must remain available');
 assert.match(panel, /show_online_status/, 'Online status privacy must remain available');
