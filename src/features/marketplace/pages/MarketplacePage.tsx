@@ -438,6 +438,34 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       @media(max-height:620px){.ws-marketplace-dialog--composer{max-height:calc(100dvh - 8px)!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-header{padding-top:10px!important;padding-bottom:9px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-body{padding-top:9px!important;padding-bottom:12px!important}.ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{padding-top:8px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}}
       @media(prefers-reduced-motion:reduce){.ws-marketplace-card{transition:none!important}.ws-marketplace-card:hover{transform:none!important}}
 
+
+      /* Mobile viewport hardening: no header, grid, composer or nested field may
+         establish an inline size wider than the device. */
+      .ws-marketplace{width:100%!important;max-width:1240px!important;min-width:0!important;margin-inline:auto!important;overflow-x:clip!important}
+      .ws-marketplace>*{min-width:0!important;max-width:100%!important}
+      .ws-marketplace-header>div{min-width:0!important;flex:1 1 auto!important}
+      .ws-marketplace-card,.ws-marketplace-grid,.ws-marketplace-search-panel,.ws-marketplace-form-grid{min-width:0!important;max-width:100%!important}
+      .ws-marketplace-dialog{box-sizing:border-box!important;min-width:0!important}
+      .ws-marketplace-dialog--composer{width:min(680px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important}
+      @media(max-width:560px){
+        .ws-marketplace{width:100%!important;max-width:100%!important;padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}
+        .ws-marketplace-header{width:100%!important;max-width:100%!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:11px!important}
+        .ws-marketplace-header>div{width:100%!important;max-width:100%!important;min-width:0!important}
+        .ws-marketplace-header h1,.ws-marketplace-header p{max-width:100%!important;overflow-wrap:anywhere!important}
+        .ws-marketplace-header>button{width:100%!important;max-width:100%!important}
+        .ws-marketplace-tabs{width:100%!important;max-width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+        .ws-marketplace-tabs button{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+        .ws-marketplace-search-panel,.ws-marketplace-search-panel input{width:100%!important;max-width:100%!important;min-width:0!important}
+        .ws-marketplace-grid{width:100%!important;grid-template-columns:minmax(0,1fr)!important}
+        .ws-marketplace-card{width:100%!important;max-width:100%!important}
+        .ws-marketplace-card :where(button,input,textarea,select){max-width:100%!important;min-width:0}
+        .ws-marketplace-dialog--composer{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important}
+      }
+      @media(max-width:360px){
+        .ws-marketplace{padding-left:9px!important;padding-right:9px!important}
+        .ws-marketplace-header{padding:13px 11px!important}
+        .ws-marketplace-tabs button{padding-inline:3px!important;font-size:9px!important}
+      }
     `}</style>
     <header className="ws-marketplace-header" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '17px 18px', marginBottom: 13 }}>
       <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>Marketplace</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>Jobs, machinery, products, rentals and business opportunities.</p></div>
