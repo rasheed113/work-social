@@ -53,6 +53,19 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
   const [location, setLocation] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const myPagesRef = useRef<HTMLElement>(null);
+  const createDialogRef = useRef<HTMLDialogElement>(null);
+  const pageNameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const dialog = createDialogRef.current;
+    if (!dialog) return;
+    if (showCreate && !dialog.open) {
+      dialog.showModal();
+      window.requestAnimationFrame(() => pageNameInputRef.current?.focus());
+    } else if (!showCreate && dialog.open) {
+      dialog.close();
+    }
+  }, [showCreate]);
 
   const loadPages = async () => {
     setLoading(true);
@@ -286,50 +299,43 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       <button className="ws-pages-back" type="button" aria-label="Back to Social Home" onClick={() => onNavigate('/')}><ChevronLeftIcon /></button>
       <div className="ws-pages-hero-copy"><span className="ws-pages-eyebrow">WORK SOCIAL · COMMUNITY</span><h1 className="ws-pages-title">Pages</h1><p className="ws-pages-sub">Showcase your work and business to everyone</p></div>
     </header>
-    <button className="ws-pages-create" type="button" onClick={() => { setShowCreate(value => !value); setCategoryOpen(false); setError(''); }}>
+    <button className="ws-pages-create" type="button" onClick={() => { setShowCreate(true); setCategoryOpen(false); setError(''); }}>
       {showCreate ? 'Close Form' : <><PlusIcon />Create a Page</>}
     </button>
     {success && <p className="ws-pages-notice" role="status">{success}</p>}
-    {showCreate && <form className="ws-pages-form" onSubmit={createPage}>
-      <h2 className="ws-pages-form-title">Create New Page</h2>
-      <div><label className="ws-pages-label" htmlFor="ws-page-name">Page Name *</label><input className="ws-pages-input" id="ws-page-name" value={name} onChange={event=>setName(event.target.value)} placeholder="e.g. Ali Garments" maxLength={80} required /></div>
-      <div className="ws-pages-category">
-        <span className="ws-pages-label" id="ws-page-category-label">Page Category</span>
-        <button
-          className="ws-pages-input ws-pages-category-trigger"
-          type="button"
-          id="ws-page-category"
-          aria-labelledby="ws-page-category-label ws-page-category-value"
-          aria-haspopup="listbox"
-          aria-expanded={categoryOpen}
-          aria-controls="ws-page-category-options"
-          onClick={() => setCategoryOpen(open => !open)}
-          onKeyDown={event => { if (event.key === 'Escape') setCategoryOpen(false); }}
-        >
-          <span className="ws-pages-category-value" id="ws-page-category-value">{category}</span>
-          <span className="ws-pages-category-chevron"><ChevronDownIcon /></span>
-        </button>
-        {categoryOpen && <div className="ws-pages-category-menu" id="ws-page-category-options" role="listbox" aria-labelledby="ws-page-category-label">
-          {categories.map(item => <button
-            key={item}
-            type="button"
-            role="option"
-            aria-selected={category === item}
-            className="ws-pages-category-option"
-            onClick={() => { setCategory(item); setCategoryOpen(false); }}
-          >
-            <span>{item}</span>
-            {category === item && <span className="ws-pages-category-option-mark" aria-hidden="true">✓</span>}
-          </button>)}
-        </div>}
-      </div>
-      <div><label className="ws-pages-label" htmlFor="ws-page-bio">About</label><textarea className="ws-pages-input" id="ws-page-bio" value={bio} onChange={event=>setBio(event.target.value)} placeholder="What work do you do? e.g. Stitching, Construction" rows={2} maxLength={500} style={{height:'auto',resize:'vertical'}} /></div>
-      <div><label className="ws-pages-label" htmlFor="ws-page-location">City / Area</label><input className="ws-pages-input" id="ws-page-location" value={location} onChange={event=>setLocation(event.target.value)} placeholder="e.g. Karachi" maxLength={120} /></div>
-      <div><label className="ws-pages-label" htmlFor="ws-page-whatsapp">WhatsApp Number</label><input className="ws-pages-input" id="ws-page-whatsapp" value={whatsapp} onChange={event=>setWhatsapp(event.target.value)} placeholder="03XXXXXXXXX" inputMode="tel" maxLength={30} /></div>
-      {error && <p className="ws-pages-error" role="alert">{error}</p>}
-      <button className="ws-pages-save" type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create Page'}</button>
-      <button className="ws-pages-cancel" type="button" onClick={()=>{setShowCreate(false);setError('');}}>Cancel</button>
-    </form>}
+    <dialog
+      ref={createDialogRef}
+      className="ws-pages-create-dialog"
+      aria-labelledby="ws-page-create-title"
+      onCancel={event => { event.preventDefault(); setShowCreate(false); setCategoryOpen(false); setError(''); }}
+      onClick={event => { if (event.target === event.currentTarget) { setShowCreate(false); setCategoryOpen(false); setError(''); } }}
+    >
+      <form className="ws-pages-create-form" onSubmit={createPage}>
+        <header className="ws-pages-modal-head">
+          <span className="ws-pages-modal-icon" aria-hidden="true"><FlagIcon /></span>
+          <div className="ws-pages-modal-copy"><span className="ws-pages-modal-eyebrow">WORK SOCIAL · YOUR BUSINESS</span><h2 className="ws-pages-form-title" id="ws-page-create-title">Create New Page</h2><p className="ws-pages-modal-subtitle">Set up your Page and let people discover your work.</p></div>
+          <button className="ws-pages-modal-close" type="button" aria-label="Close Create New Page" onClick={() => { setShowCreate(false); setCategoryOpen(false); setError(''); }}>×</button>
+        </header>
+        <div className="ws-pages-modal-body">
+          <div><label className="ws-pages-label" htmlFor="ws-page-name">Page Name *</label><input ref={pageNameInputRef} className="ws-pages-input" id="ws-page-name" value={name} onChange={event=>setName(event.target.value)} placeholder="e.g. Ali Garments" autoComplete="organization" enterKeyHint="next" maxLength={80} required /></div>
+          <div className="ws-pages-category">
+            <span className="ws-pages-label" id="ws-page-category-label">Page Category</span>
+            <button className="ws-pages-input ws-pages-category-trigger" type="button" id="ws-page-category" aria-labelledby="ws-page-category-label ws-page-category-value" aria-haspopup="listbox" aria-expanded={categoryOpen} aria-controls="ws-page-category-options" onClick={() => setCategoryOpen(open => !open)} onKeyDown={event => { if (event.key === 'Escape') setCategoryOpen(false); }}>
+              <span className="ws-pages-category-value" id="ws-page-category-value">{category}</span><span className="ws-pages-category-chevron"><ChevronDownIcon /></span>
+            </button>
+            {categoryOpen && <div className="ws-pages-category-menu" id="ws-page-category-options" role="listbox" aria-labelledby="ws-page-category-label">{categories.map(item => <button key={item} type="button" role="option" aria-selected={category === item} className="ws-pages-category-option" onClick={() => { setCategory(item); setCategoryOpen(false); }}><span>{item}</span>{category === item && <span className="ws-pages-category-option-mark" aria-hidden="true">✓</span>}</button>)}</div>}
+          </div>
+          <div><label className="ws-pages-label" htmlFor="ws-page-bio">About</label><textarea className="ws-pages-input" id="ws-page-bio" value={bio} onChange={event=>setBio(event.target.value)} placeholder="What work do you do? e.g. Stitching, Construction" rows={3} maxLength={500} enterKeyHint="next" /></div>
+          <div><label className="ws-pages-label" htmlFor="ws-page-location">City / Area</label><input className="ws-pages-input" id="ws-page-location" value={location} onChange={event=>setLocation(event.target.value)} placeholder="e.g. Karachi" autoComplete="address-level2" enterKeyHint="next" maxLength={120} /></div>
+          <div><label className="ws-pages-label" htmlFor="ws-page-whatsapp">WhatsApp Number</label><input className="ws-pages-input" id="ws-page-whatsapp" value={whatsapp} onChange={event=>setWhatsapp(event.target.value)} placeholder="03XXXXXXXXX" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="done" maxLength={30} /></div>
+          {error && <p className="ws-pages-modal-error" role="alert">{error}</p>}
+        </div>
+        <footer className="ws-pages-modal-footer">
+          <button className="ws-pages-cancel" type="button" onClick={()=>{setShowCreate(false);setCategoryOpen(false);setError('');}}>Cancel</button>
+          <button className="ws-pages-save" type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create Page'}</button>
+        </footer>
+      </form>
+    </dialog>
     <div className="ws-pages-search-wrap">
       <label className="ws-pages-label" htmlFor="ws-pages-search">Search Pages</label>
       <span className="ws-pages-search-icon"><SearchIcon /></span>
