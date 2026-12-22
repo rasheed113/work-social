@@ -377,6 +377,50 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       @media(max-width:380px){.ws-marketplace-header{gap:7px!important;padding:14px 11px 12px!important}.ws-marketplace-header p{max-width:160px!important}.ws-marketplace-header>button{font-size:10px!important;padding-inline:8px!important}.ws-marketplace-tabs button{font-size:9.5px!important}}
       @media(prefers-reduced-motion:reduce){.ws-marketplace-card,.ws-marketplace-card button,.ws-marketplace button{transition:none!important;animation:none!important}}
 
+      /* Marketplace create/edit composer — complete Soft Colorful Premium treatment. */
+      .ws-marketplace-field-counter{align-self:flex-end;color:#9690AA!important;font-size:9px!important;font-weight:700!important}
+      .ws-marketplace-composer-intro{display:flex;align-items:center;gap:11px;margin:0 0 15px;padding:12px;border:1px solid #E3DDF9;border-radius:17px;background:linear-gradient(112deg,#F4F0FF 0%,#EEF5FF 58%,#EDFCFA 100%)}
+      .ws-marketplace-composer-mark{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#725CE7,#5796E8);color:#fff;font-size:21px;box-shadow:0 6px 13px rgba(105,83,194,.2)}
+      .ws-marketplace-composer-intro strong{display:block;color:#30275D;font-size:13px;font-weight:900;letter-spacing:-.02em}
+      .ws-marketplace-composer-intro small{display:block;margin-top:3px;color:#77718F;font-size:10px;line-height:1.45}
+      .ws-marketplace-composer-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 15px}
+      .ws-marketplace-composer-steps span{display:inline-flex;align-items:center;gap:5px;min-height:27px;padding:0 9px;border:1px solid #E7E1F8;border-radius:999px;background:#fff;color:#6B638C;font-size:9px;font-weight:850}
+      .ws-marketplace-composer-steps b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#EEEAFE;color:#5946B5;font-size:9px}
+      .ws-marketplace-form-section{margin-top:14px;padding:13px;border:1px solid #EAE5F8;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(249,247,255,.92) 65%,rgba(243,249,255,.92));box-shadow:0 4px 12px rgba(91,75,145,.035)}
+      .ws-marketplace-form-section-title{display:flex;align-items:center;gap:8px;margin:0 0 11px;color:#352B69;font-size:12px;font-weight:900;letter-spacing:-.01em}
+      .ws-marketplace-form-section-title span{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:linear-gradient(135deg,#EEEAFE,#E8F4FF);color:#6653C1;font-size:14px}
+      .ws-marketplace-form-section-title small{margin-left:auto;color:#9992B0;font-size:9px;font-weight:700;letter-spacing:0}
+      .ws-marketplace-dialog--composer label{gap:6px!important;color:#403765!important;font-size:11px!important;font-weight:850!important}
+      .ws-marketplace-dialog--composer label>span{color:#8A83A5!important;font-size:10px!important}
+      .ws-marketplace-dialog--composer input:not([type=file]),.ws-marketplace-dialog--composer textarea{transition:border-color .16s ease,box-shadow .16s ease,background .16s ease!important}
+      .ws-marketplace-dialog--composer input:not([type=file]):focus,.ws-marketplace-dialog--composer textarea:focus{border-color:#9B8BEA!important;box-shadow:0 0 0 3px rgba(128,104,233,.12),0 4px 12px rgba(91,75,190,.06)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dropdown>button{color:#51477A!important;font-size:12px!important;font-weight:750!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dropdown-menu{border:1px solid #DED7F6!important;background:linear-gradient(145deg,#fff,#F6F3FF)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dropdown-menu button{min-height:43px!important;font-size:12px!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{position:relative!important;align-items:flex-start!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header p{max-width:520px!important;color:#716B8A!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header>button{flex:0 0 40px!important;width:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border:1px solid #E4DDF7!important;border-radius:13px!important;background:linear-gradient(135deg,#fff,#F3F0FF)!important;color:#6556A9!important;font-size:15px!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{align-items:center!important;flex-wrap:wrap!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer button:last-child{border:1px solid #6654C7!important;background:linear-gradient(125deg,#725CE7,#806BE8 50%,#5796E8)!important;color:#fff!important;box-shadow:0 7px 16px rgba(105,83,194,.22),inset 0 1px 0 rgba(255,255,255,.22)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer button:first-child{border:1px solid #E2DDF0!important;background:linear-gradient(135deg,#fff,#F7F5FC)!important;color:#665F7D!important}
+      .ws-marketplace-dialog--composer [style*="border: 1.5px dashed"]{justify-content:flex-start!important;min-height:104px!important;border:1.5px dashed #AA9AE9!important;background:linear-gradient(112deg,#F5F0FF,#EEF6FF 60%,#EDFCF8)!important}
+      .ws-marketplace-dialog--composer [style*="border: 1.5px dashed"]>span:first-child{background:linear-gradient(140deg,#725CE7,#5796E8)!important;color:#fff!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-optional-empty{background:linear-gradient(110deg,#fff,#FAF8FF)!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-required-empty{border-color:#E88B9C!important;background:#FFF7F9!important}
+      .ws-marketplace-dialog--composer [role="alert"]{border:1px solid #F3C6CE!important;background:linear-gradient(110deg,#FFF3F5,#FFF9F1)!important;color:#A63B53!important}
+      @media(max-width:560px){
+        .ws-marketplace-composer-intro{padding:10px;border-radius:14px}
+        .ws-marketplace-composer-mark{width:38px;height:38px;flex-basis:38px}
+        .ws-marketplace-form-section{margin-top:11px;padding:11px;border-radius:14px}
+        .ws-marketplace-form-section-title{margin-bottom:9px}
+        .ws-marketplace-composer-steps{gap:5px}
+        .ws-marketplace-composer-steps span{padding:0 7px;font-size:8px}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{gap:7px!important}
+        .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer button{min-height:45px!important;font-size:11px!important}
+      }
+      @media(prefers-reduced-motion:reduce){.ws-marketplace-dialog--composer input,.ws-marketplace-dialog--composer textarea{transition:none!important}}
+
+
 
       /* Listing/post cards and every nested Marketplace surface share one 2027 card system. */
       .ws-marketplace-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))!important;align-items:stretch!important;gap:15px!important}
@@ -568,24 +612,30 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
         </article>;
       })}</section> : <div style={{ ...card, padding: 32, textAlign: 'center' }}><div style={{ fontSize: 30, color: '#2563EB' }}>✦</div><h2 style={{ margin: '8px 0 5px', fontSize: 17 }}>No listings found</h2><p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 12 }}>Be the first to share an opportunity with the Work Social community.</p><button type="button" style={primary} onClick={() => { setEditingListing(null); setShowComposer(true); }}>＋ Create the first listing</button></div>}
     {showComposer && <div className="ws-marketplace-modal" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowComposer(false); }}><section className="ws-marketplace-dialog ws-marketplace-dialog--composer" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-create-title">
-      <header className="ws-marketplace-dialog-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><div><h2 id="ws-marketplace-create-title" style={{ margin: 0, fontSize: 19 }}>{editingListing ? 'Edit listing' : 'Create a listing'}</h2><p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: 11 }}>{editingListing ? 'Update your listing details. Existing photos will be kept; new photos will be added.' : 'Share a job, item, rental, service or business opportunity.'}</p></div><button type="button" style={secondary} onClick={() => setShowComposer(false)} aria-label="Close">✕</button></header>
+      <header className="ws-marketplace-dialog-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><div><div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 6, padding: '4px 8px', border: '1px solid #E4DDF7', borderRadius: 999, background: 'linear-gradient(110deg,#F0EBFF,#EAF4FF)', color: '#6250B5', fontSize: 9, fontWeight: 900, letterSpacing: '.08em' }}>✦ WORK SOCIAL MARKETPLACE</div><h2 id="ws-marketplace-create-title" style={{ margin: 0, fontSize: 21 }}>{editingListing ? 'Edit your listing' : 'Create a post'}</h2><p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: 11 }}>{editingListing ? 'Update your details. Existing photos stay attached; new photos are added.' : 'Share a job, product, rental, service or business opportunity with the community.'}</p></div><button type="button" style={secondary} onClick={() => setShowComposer(false)} aria-label="Close">✕</button></header>
       <div className="ws-marketplace-dialog-body">
+      <div className="ws-marketplace-composer-intro"><span className="ws-marketplace-composer-mark" aria-hidden="true">✦</span><div><strong>{editingListing ? 'Keep your listing up to date' : 'Bring your opportunity to the community'}</strong><small>{editingListing ? 'Review each section and save your latest changes.' : 'Add clear details, a fair price and real photos to help people connect with you.'}</small></div></div>
+      <div className="ws-marketplace-composer-steps"><span><b>1</b> Details</span><span><b>2</b> Price & location</span><span><b>3</b> Photos</span></div>
       <div className="ws-marketplace-form-grid">
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Listing type<MarketplaceDropdown label="Listing type" value={kind} onChange={(value) => setKind(value as MarketplaceKind)} options={Object.entries(kindLabels).map(([value, label]) => ({ value, label }))}/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Category<MarketplaceDropdown label="Category" value={newCategory} onChange={(value) => setNewCategory(value as MarketplaceCategory)} options={categories.filter((item) => item.id !== 'all').map((item) => ({ value: item.id, label: item.label }))}/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title <span style={{ color: '#B91C1C' }}>* required</span><input ref={titleInputRef} className={submitAttempted && title.trim().length < 4 ? 'ws-marketplace-required-empty' : ''} style={control} maxLength={140} value={title} onChange={(event) => { setTitle(event.target.value); if (event.target.value.trim().length >= 4) setError(''); }} placeholder="e.g. Industrial overlock machine for sale"/></label>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><textarea className={!description ? 'ws-marketplace-optional-empty' : ''} style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/></label>
-      <div className="ws-marketplace-form-grid" style={{ marginTop: 10 }}>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title <span style={{ color: '#B91C1C' }}>* required</span><input ref={titleInputRef} className={submitAttempted && title.trim().length < 4 ? 'ws-marketplace-required-empty' : ''} style={control} maxLength={140} value={title} onChange={(event) => { setTitle(event.target.value); if (event.target.value.trim().length >= 4) setError(''); }} placeholder="e.g. Industrial overlock machine for sale"/><span className="ws-marketplace-field-counter">{title.length}/140 characters</span></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><textarea className={!description ? 'ws-marketplace-optional-empty' : ''} style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/><span className="ws-marketplace-field-counter">{description.length}/5,000 characters</span></label>
+      <div className="ws-marketplace-form-section"><h3 className="ws-marketplace-form-section-title"><span>⌖</span> Pricing & location <small>Optional details</small></h3><div className="ws-marketplace-form-grid">
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!location ? 'ws-marketplace-optional-empty' : ''} style={control} maxLength={200} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City / area"/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!price ? 'ws-marketplace-optional-empty' : ''} style={control} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="Leave blank for negotiable"/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price period <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><MarketplaceDropdown label="Price period" value={pricePeriod} onChange={setPricePeriod} options={[{ value: '', label: 'Not specified' }, { value: 'one_time', label: 'One-time' }, { value: 'hour', label: 'Per hour' }, { value: 'day', label: 'Per day' }, { value: 'week', label: 'Per week' }, { value: 'month', label: 'Per month' }]}/></label>
         <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input className={!condition ? 'ws-marketplace-optional-empty' : ''} style={control} value={condition} onChange={(event) => setCondition(event.target.value)} placeholder="New / used / refurbished"/></label>
+      </div></div>
+      <div className="ws-marketplace-form-section"><h3 className="ws-marketplace-form-section-title"><span>☎</span> Contact details <small>Optional</small></h3>
+      <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
-      <div style={{ display: 'grid', gap: 9, marginTop: 14 }}>
+      <div className="ws-marketplace-form-section" style={{ marginTop: 14 }}>
+      <h3 className="ws-marketplace-form-section-title"><span>▧</span> Photos & gallery <small>Up to 10 images</small></h3>
+      <div style={{ display: 'grid', gap: 9 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ color: '#1F2937', fontSize: 12, fontWeight: 850 }}>Photos <span style={{ color: '#98A2B3', fontWeight: 600 }}>· optional</span></span>
+          <span style={{ color: '#1F2937', fontSize: 12, fontWeight: 850 }}>Add listing photos <span style={{ color: '#98A2B3', fontWeight: 600 }}>· optional</span></span>
           <span style={{ color: '#667085', fontSize: 10, fontWeight: 750 }}>{(editingListing?.media.length ?? 0) + images.length} / 10</span>
         </div>
         <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Choose Marketplace photos" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} onChange={(event) => { const selected = Array.from(event.target.files ?? []); const remaining = 10 - (editingListing?.media.length ?? 0) - images.length; if (selected.length > remaining) setError('You can attach up to 10 photos total. ' + remaining + ' more photo(s) can be added.'); else { setError(''); setImages((current) => [...current, ...selected]); } event.target.value = ''; }} />
@@ -595,6 +645,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
         </button>
         {images.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>{images.map((file, index) => <MarketplaceSelectedPhoto key={file.name + file.lastModified + index} file={file} index={index} onRemove={() => setImages((current) => current.filter((_, fileIndex) => fileIndex !== index))} />)}</div>}
         {editingListing && <p style={{ margin: 0, color: '#667085', fontSize: 10 }}>{editingListing.media.length} existing photo(s) will be kept.</p>}
+      </div>
       </div>
       {error && <p role="alert" style={{ margin: '12px 0 0', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 750 }}>{error}</p>}
       </div>
