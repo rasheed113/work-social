@@ -748,3 +748,16 @@ Append a dated entry for each substantial task:
 - Removing/canceling/submitting a reply clears both mention token and display label state.
 - Added regression assertions for profile-name display and the no-username/email fallback.
 - No schema, RLS, auth, merge, or deployment changes.
+
+
+### Pages — Soft Colorful Premium 2027 visual pass — 2026-12-22
+- Continued the existing Draft PR #298 branch `fix/marketplace-reply-composer-anchor`; no new PR or branch.
+- Baseline `main` SHA: `c630234d0436aac36fe6cca026d9f53c0682891f`. PR #298 remains based on this exact main commit; branch head before this Pages pass was `b5a099bacd8b0a483f55806ed7b6070ab865cc9e`.
+- Read `AGENTS.md`, `docs/UI_DESIGN_SYSTEM.md`, `docs/FULL_UI_COVERAGE.md`, `docs/RELEASE_GATES.md`, and reconciled current `docs/PROJECT_PROGRESS.md`. No dedicated Pages blueprint file exists at the expected docs paths checked.
+- Source-derived Pages inventory: `/pages` directory and Create Page form/category dropdown/search/My Pages/discovery; `/pages/:slug` profile with cover/profile photo upload and viewer, Follow/Unfollow, follower list dialog/pagination, Share menu, Posts/Showcase/Reviews/About tabs, post composer/photo previews/privacy menu/edit/delete confirmation, showcase add/edit/upload/privacy/remove confirmation, Page post reactions/comments/replies; `/pages/:slug/settings` profile fields/custom category dropdown, post settings, role management/custom role dropdown, privacy explanation, save feedback and Danger Zone.
+- Applied Pages' approved lavender + soft-blue module identity with restrained mint success and red destructive states across directory/create, Page profile/nested surfaces, Page settings, and Page post social interactions. Preserved light cloud canvas, readable contrast, custom light dropdowns, compact mobile geometry and reduced-motion fallbacks.
+- No route, API, Supabase query, storage path, permission, auth, RLS, schema, migration, or business behavior was intentionally changed. No Pages migration was applied.
+- Added `src/app/pages/pagesPremium2027Regression.test.mjs` and wired it into `npm test`; it checks design markers and guards the existing real Supabase/storage/role/social flow references.
+- Verification: source writes are committed on the existing PR branch. The new regression test, `npm test`, `npm run build`, exact-head CI and responsive/browser/device checks have NOT yet been run. Manual review remains required for directory/create dropdown, profile tabs, followers/share menus, uploads/viewer, post/showcase forms and confirmations, settings role dropdown, 360px/390px and keyboard-open states.
+- No merge or production deployment authorized or performed. Cloudflare may create an automatic PR preview; that is not a production deployment.
+- Next action: inspect the complete diff, run the focused Pages regression test plus full test/build and exact-head CI, then complete visual interaction QA before asking for merge approval.
