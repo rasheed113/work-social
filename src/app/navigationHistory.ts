@@ -56,10 +56,14 @@ export function watchKeyboardVisibility() {
   };
   window.visualViewport?.addEventListener('resize', update);
   window.addEventListener('resize', update);
+  document.addEventListener('focusin', update, true);
+  document.addEventListener('focusout', update, true);
   update();
   return () => {
     window.visualViewport?.removeEventListener('resize', update);
     window.removeEventListener('resize', update);
+    document.removeEventListener('focusin', update, true);
+    document.removeEventListener('focusout', update, true);
     if (keyboardHideTimer !== undefined) window.clearTimeout(keyboardHideTimer);
     keyboardHideTimer = undefined;
     keyboardVisibleRecently = false;
