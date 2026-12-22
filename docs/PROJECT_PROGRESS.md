@@ -772,3 +772,13 @@ Append a dated entry for each substantial task:
 - Verification: automated test, full `npm test`, `npm run build`, exact-head CI and 360px/390px Android visual QA have not yet been run for this update. Do not report visually verified or CI passed.
 - PR #298 remains Draft/Open. No merge, production migration or production deployment performed.
 - Next action: run the focused Pages regression, full test/build, inspect exact-head CI and manually verify directory at 360px/390px including search typing, Page row navigation and Create Page form.
+
+
+### Marketplace Create a Post composer — Soft Colorful Premium A–Z pass — 2026-12-22
+- Continued the existing Draft PR #298 branch `fix/marketplace-reply-composer-anchor`; no new PR or branch.
+- Restyled the actual Marketplace Create/Edit composer in `src/features/marketplace/pages/MarketplacePage.tsx`: branded header and close action, colorful intro panel, compact step indicators, grouped Listing details / Pricing & location / Contact details / Photos sections, refreshed field typography/focus states, custom light dropdown styling, live title/description character counters, photo-picker surface, existing-photo count, inline validation/error surface, and distinct gradient Publish/Save vs Cancel actions.
+- Responsive styling is scoped to the composer, with compact mobile spacing and reduced-motion support. Existing 10-photo cap, file input/camera-gallery entry, preview/removal, edit-existing-photo retention, title validation, create/update API calls, saving/error/success states and navigation remain connected. No Supabase query, storage path, schema, RLS, auth, permission or business logic change intended.
+- Added `src/features/marketplace/marketplaceComposerVisualRegression.test.mjs` and wired it into `npm test`; assertions cover visual structure and guard the real create/update/dropdown/photo-picker/close paths.
+- Commit: composer UI `afe53b55`; regression test/package wiring and this progress entry follow in the next commit(s).
+- Verification status: focused regression, full `npm test`, `npm run build`, exact-head CI, and 360px/390px plus short-height/keyboard-open Android visual checks are pending. Do not claim verified until evidence exists.
+- PR #298 remains Draft/Open. No merge, production migration, production deployment or production data operation performed.
