@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { navigate } from '../navigationHistory';
 import { useOnlinePresence } from '../../features/presence/useOnlinePresence';
@@ -27,6 +27,14 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
   const [replyText, setReplyText] = useState('');
   const [interactionBusy, setInteractionBusy] = useState(false);
   const [interactionNotice, setInteractionNotice] = useState('');
+  const viewerCardRef = useRef<HTMLDivElement>(null);
+  const statusVideoRef = useRef<HTMLVideoElement>(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(true);
+  const [videoCurrentTime, setVideoCurrentTime] = useState(0);
+  const [videoDuration, setVideoDuration] = useState(0);
+  const [viewerFullscreen, setViewerFullscreen] = useState(false);
+
 
 
   const load = useCallback(async () => {
@@ -173,6 +181,37 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
   const closeViewer = () => { setActive(null); setMediaUrl(''); setActiveSequence([]); setActiveIndex(0); setViewersOpen(false); setReplyText(''); setInteractionNotice(''); };
   const activeOwner = active ? contacts.find(person => person.id === active.profile_id) : null;
   useEffect(() => {
+    setVideoPlaying(false); setVideoMuted(true); setVideoCurrentTime(0); setVideoDuration(0);
+    const syncFullscreen = () => setViewerFullscreen(document.fullscreenElement === viewerCardRef.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, [active?.id]);
+
+  const toggleStatusVideo = async () => {
+    const video = statusVideoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      try { await video.play(); } catch { setError('Video playback could not start. Tap play again.'); }
+    } else video.pause();
+  };
+
+  const toggleStatusFullscreen = async () => {
+    const viewer = viewerCardRef.current;
+    if (!viewer) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (viewer.requestFullscreen) await viewer.requestFullscreen();
+    } catch { setError('Fullscreen is not supported by this browser.'); }
+  };
+
+  const formatStatusTime = (seconds:number) => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const value = Math.floor(seconds);
+    return `${Math.floor(value / 60)}:${String(value % 60).padStart(2,'0')}`;
+  };
+
+
+  useEffect(() => {
     if (!active || active.profile_id !== profileId) { setActiveViewers([]); return; }
     let current = true;
     const refreshViewers = async () => {
@@ -256,7 +295,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
       })}
     </div>}
     {active && <div className="ws-home-update-viewer" role="dialog" aria-modal="true" aria-label="Full-screen 24-hour update" onClick={closeViewer}>
-      <div className="ws-home-update-viewer-card" onClick={event => event.stopPropagation()}>
+      <div className="ws-home-update-viewer-card" ref={viewerCardRef} onClick={event => event.stopPropagation()}>
         <div className="ws-home-update-progress">{activeSequence.map((item,index)=><span key={item.id} className={index<=activeIndex?'done':''}/>)}</div>
         <div className="ws-home-update-viewer-top">
           <div className="ws-home-update-owner">
@@ -266,7 +305,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
           <button type="button" onClick={closeViewer} aria-label="Close update viewer">×</button>
         </div>
         <div className="ws-home-update-stage">
-          {active.media_type === 'video' && mediaUrl ? <video key={active.id} className="ws-home-update-media" src={mediaUrl} controls playsInline autoPlay/> : active.media_type === 'image' && mediaUrl ? <><img className="ws-home-update-backdrop" src={mediaUrl} alt="" aria-hidden="true"/><img className="ws-home-update-media" src={mediaUrl} alt="24-hour update"/></> : <div className="ws-home-update-text-only">{active.text_content}</div>}
+          {active.media_type === 'video' && mediaUrl ? <><video key={active.id} ref={statusVideoRef} className="ws-home-update-video" src={mediaUrl} playsInline autoPlay muted={videoMuted} onLoadedMetadata={event=>setVideoDuration(event.currentTarget.duration || 0)} onTimeUpdate={event=>setVideoCurrentTime(event.currentTarget.currentTime)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>setVideoPlaying(false)} onClick={()=>void toggleStatusVideo()}/>{!videoPlaying && <button type="button" className="ws-home-video-center" onClick={()=>void toggleStatusVideo()} aria-label="Play video">▶</button>}<div className="ws-home-video-controls"><button type="button" onClick={()=>void toggleStatusVideo()} aria-label={videoPlaying?'Pause video':'Play video'}>{videoPlaying?'Ⅱ':'▶'}</button><span>{formatStatusTime(videoCurrentTime)}</span><input type="range" min="0" max={Math.max(videoDuration,0.1)} step="0.1" value={Math.min(videoCurrentTime,videoDuration || 0)} aria-label="Seek video" onChange={event=>{const next=Number(event.target.value);if(statusVideoRef.current){statusVideoRef.current.currentTime=next;setVideoCurrentTime(next);}}}/><span>{formatStatusTime(videoDuration)}</span><button type="button" onClick={()=>setVideoMuted(value=>!value)} aria-label={videoMuted?'Unmute video':'Mute video'}>{videoMuted?'◖':'◖))'}</button><button type="button" onClick={()=>void toggleStatusFullscreen()} aria-label={viewerFullscreen?'Exit fullscreen':'Enter fullscreen'}>{viewerFullscreen?'⤢':'⛶'}</button></div></> : active.media_type === 'image' && mediaUrl ? <><img className="ws-home-update-backdrop" src={mediaUrl} alt="" aria-hidden="true"/><img className="ws-home-update-media" src={mediaUrl} alt="24-hour update"/></> : <div className="ws-home-update-text-only">{active.text_content}</div>}
           {active.text_content && active.media_type !== 'text' && <p className="ws-home-update-copy">{active.text_content}</p>}
           <button type="button" className="ws-home-update-nav prev" aria-label="Previous update" disabled={activeIndex===0} onClick={()=>void navigateUpdate(-1)}/>
           <button type="button" className="ws-home-update-nav next" aria-label="Next update" disabled={activeIndex>=activeSequence.length-1} onClick={()=>void navigateUpdate(1)}/>
