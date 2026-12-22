@@ -467,3 +467,14 @@ Append a dated entry for each substantial task:
 - Build evidence: CI run `50971609097` for commit `2ebf1d3` succeeded; CI run `50971587796` for `bb7de76` succeeded. Later commits `c14df5c` and `d888f8b` still require exact-head CI. Android device visual/interaction QA remains pending.
 - Known verification gap: status interaction RPCs and RLS test require disposable Supabase integration execution before the PR can be marked ready. No production migration approval requested or assumed.
 - Next action: verify exact latest-head build and run the status interaction SQL regression against a disposable local Supabase database, then inspect the final diff.
+
+
+### Home avatar viewer final interaction/player refinement — 2026-12-22
+- Follow-up implementation remains on PR #296, base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`.
+- Added realtime refresh for the owner's active status viewer list using the existing `work_social_status_views` publication; new views now refresh the visible count/list while the owner is viewing.
+- Corrected the actual Home avatar viewer's video path too: replaced native browser `<video controls>` with custom play/pause, seek timeline, elapsed/total time, mute/unmute, center play affordance, and full-viewer fullscreen. This is in `HomeContactsStrip.tsx`; the earlier custom player work limited to `WorkSocialUpdatesPage.tsx` did not affect the Home avatar entry path.
+- Positioned the reply/reaction composer above the custom video controls and viewer footer to avoid overlap.
+- Updated `chatExperienceRegression.test.mjs` to assert the Home avatar viewer does not render native video controls and uses the custom fullscreen/mute controls.
+- Latest code/test commits: `829f38a` (Home custom player), `f2ba3cc` (player styling), `a2d22f1` (reply/video spacing), `25b7745` (CSS spacing), `d895d26` (regression assertions), `7134e1a` (realtime view count), `df9ef1e` (migration grant cleanup).
+- Exact current-head CI is pending. Earlier successful build runs do not prove the latest head. SQL regression remains unrun against disposable Supabase. Real Android device QA remains pending.
+- No production migration, merge or deployment has occurred.
