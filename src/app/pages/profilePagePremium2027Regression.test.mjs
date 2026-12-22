@@ -36,7 +36,8 @@ assert.match(panel, /removeEventListener\('resize',update\)/, 'Profile editor mu
 assert.ok(panel.includes('.profile-settings-accordion{display:grid;gap:10px;min-width:0;height:auto!important;min-height:0;max-height:none!important;overflow:visible!important;overflow-y:visible!important'), 'The complete settings accordion must remain in natural page flow instead of becoming a nested fixed-height scroller');
 assert.ok(panel.includes('.premium-profile-page .foundation-card.profile-settings-accordion{height:auto!important;max-height:none!important;overflow:visible!important;overflow-y:visible!important}'), 'The profile page foundation-card overflow rule must not clip the settings accordion');
 assert.ok(!panel.includes('return <section className="foundation-card edit-profile-card premium-profile-panel profile-settings-accordion"'), 'The settings root must not inherit the editor-card viewport scroller');
-assert.ok(panel.includes('position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px))'), 'Profile and privacy save actions must stay above the persistent global footer');
+assert.ok(panel.includes('.profile-settings-accordion .edit-profile-actions{position:static;'), 'Profile and privacy save actions must stay in their natural form position and scroll with the page');
+assert.ok(!panel.includes('.profile-settings-accordion .edit-profile-actions{position:sticky;'), 'Profile and privacy save actions must not float above their natural position');
 assert.match(panel, /removeProperty\(property\)/, 'Profile editor must restore its global viewport CSS variable on unmount');
 assert.match(panel, /position:sticky;bottom:0;z-index:25/, 'Profile edit actions must remain visible while the form scrolls');
 assert.match(panel, /safe-area-inset-bottom/, 'Profile edit actions must respect the device safe area');
