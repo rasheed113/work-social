@@ -213,34 +213,35 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .ws-status-time{font-size:12px;color:#6B7280;display:block;margin-top:4px}
       .ws-status-seen{font-size:12px;color:#1D4ED8;font-weight:700;margin-left:auto;white-space:nowrap}
       .ws-status-error{padding:10px 12px;border-radius:12px;background:#FEF2F2;color:#991B1B;font-size:13px;margin:10px 0}
-      .ws-status-viewer{position:fixed;inset:0;z-index:12000;background:#080B14;display:block;overflow:hidden;color:#fff;touch-action:pan-y}
-      .ws-status-viewer-card{position:absolute;inset:0;display:flex;flex-direction:column;gap:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;border-radius:0;background:radial-gradient(ellipse at 50% 35%,#20263A 0%,#0B0F19 58%,#05070C 100%);color:#fff;padding:calc(9px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom))}
-      .ws-status-progress{display:flex;gap:4px;padding:0 12px 12px;flex:0 0 auto}
-      .ws-status-progress-track{height:3px;flex:1;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.27)}
+      .ws-status-viewer{position:fixed;inset:0;z-index:12000;overflow:hidden;background:#070910;color:#fff;touch-action:pan-y}
+      .ws-status-viewer-card{position:absolute;inset:0;display:block;width:100%;height:100%;height:100dvh;overflow:hidden;border:0;border-radius:0;padding:0;background:#070910;color:#fff}
+      .ws-status-progress{position:absolute;z-index:5;top:calc(8px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:4px;padding:0 12px}
+      .ws-status-progress-track{height:3px;flex:1;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.3)}
       .ws-status-progress-track>span{display:block;height:100%;border-radius:99px}
-      .ws-status-viewer-head{display:flex;align-items:center;gap:10px;padding:0 14px 12px;flex:0 0 auto;min-width:0}
-      .ws-status-viewer-avatar{width:39px;height:39px;flex:0 0 39px;object-fit:cover;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:#29334A}
+      .ws-status-viewer-head{position:absolute;z-index:5;top:calc(20px + env(safe-area-inset-top));left:0;right:0;display:flex;align-items:center;gap:10px;padding:8px 14px 14px;min-width:0;background:linear-gradient(180deg,rgba(0,0,0,.52),transparent)}
+      .ws-status-viewer-avatar{width:38px;height:38px;flex:0 0 38px;object-fit:cover;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:#29334A}
       .ws-status-viewer-identity{min-width:0;flex:1}
-      .ws-status-viewer-name{display:block;font-size:14px;font-weight:800;line-height:1.25;color:#fff}
-      .ws-status-viewer-time{display:block;margin-top:3px;font-size:11px;color:rgba(255,255,255,.68)}
-      .ws-status-viewer-close{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:23px;line-height:1}
-      .ws-status-viewer-stage{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;padding:0 0 8px}
-      .ws-status-viewer-media{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:0;background:transparent;flex:1 1 auto;min-height:0}
-      .ws-status-viewer-text{position:absolute;left:18px;right:18px;bottom:16px;max-height:42%;overflow:auto;margin:0;padding:14px 16px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(13,18,31,.78);backdrop-filter:blur(14px);color:#fff;font-size:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-      .ws-status-viewer-nav{position:absolute;top:0;bottom:0;z-index:2;width:19%;border:0;background:transparent;color:transparent}
+      .ws-status-viewer-name{display:block;font-size:14px;font-weight:800;line-height:1.25;color:#fff;text-shadow:0 1px 5px #000}
+      .ws-status-viewer-time{display:block;margin-top:3px;font-size:11px;color:rgba(255,255,255,.78);text-shadow:0 1px 4px #000}
+      .ws-status-viewer-close{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(10,12,20,.42);backdrop-filter:blur(12px);color:#fff;font-size:24px;line-height:1}
+      .ws-status-viewer-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;width:100%;height:100%;overflow:hidden;padding:0;background:#080B14}
+      .ws-status-viewer-backdrop{position:absolute;inset:-28px;width:calc(100% + 56px);height:calc(100% + 56px);object-fit:cover;filter:blur(28px) brightness(.48) saturate(.8);transform:scale(1.04)}
+      .ws-status-viewer-media{position:relative;z-index:1;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border:0;border-radius:0;background:transparent;flex:1 1 auto;min-height:0}
+      .ws-status-viewer-text{position:absolute;z-index:3;left:16px;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));max-height:38%;overflow:auto;margin:0;padding:13px 15px;border:1px solid rgba(255,255,255,.16);border-radius:17px;background:rgba(8,11,20,.58);backdrop-filter:blur(16px);color:#fff;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+      .ws-status-viewer-nav{position:absolute;top:0;bottom:0;z-index:2;width:24%;border:0;background:transparent;color:transparent}
       .ws-status-viewer-nav.prev{left:0}.ws-status-viewer-nav.next{right:0}
       .ws-status-viewer-nav:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:-4px}
-      .ws-status-viewer-foot{flex:0 0 auto;padding:8px 14px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,11,20,0),rgba(8,11,20,.92) 18%)}
-      .ws-status-viewer-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:rgba(255,255,255,.66);font-size:11px}
+      .ws-status-viewer-foot{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:26px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.76),rgba(0,0,0,.34) 65%,transparent)}
+      .ws-status-viewer-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:rgba(255,255,255,.76);font-size:11px}
       .ws-status-viewer-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
-      .ws-status-viewer-action{min-height:42px;padding:0 14px;border:1px solid rgba(255,255,255,.17);border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:750}
-      .ws-status-viewer-action:disabled{opacity:.32}
-      .ws-status-viewer-action.delete{border-color:rgba(251,113,133,.35);background:rgba(190,35,70,.16);color:#FDA4AF}
-      .ws-status-viewer-seen{max-height:90px;overflow:auto;margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.07);color:#fff}
-      .ws-status-viewer-seen strong{font-size:12px}
-      .ws-status-viewer-seen-row{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:12px}
-      .ws-status-viewer-card small{color:rgba(255,255,255,.68)!important}
-      @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}.ws-status-viewer-head{padding-left:13px;padding-right:13px}.ws-status-viewer-foot{padding-left:13px;padding-right:13px}}
+      .ws-status-viewer-action{min-height:38px;padding:0 14px;border:1px solid rgba(255,255,255,.23);border-radius:999px;background:rgba(255,255,255,.13);backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:750}
+      .ws-status-viewer-action:disabled{opacity:.28}
+      .ws-status-viewer-action.delete{border-color:rgba(251,113,133,.4);background:rgba(190,35,70,.25);color:#FDA4AF}
+      .ws-status-viewer-seen{max-height:76px;overflow:auto;margin-top:8px;padding:7px 10px;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(10,12,20,.55);backdrop-filter:blur(12px);color:#fff}
+      .ws-status-viewer-seen strong{font-size:11px}
+      .ws-status-viewer-seen-row{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:11px}
+      .ws-status-viewer-card small{color:rgba(255,255,255,.75)!important}
+      @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
       @media(prefers-reduced-motion:reduce){.ws-status-viewer *{scroll-behavior:auto!important;transition:none!important}}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
     `}</style>
@@ -279,7 +280,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
           <button className="ws-status-viewer-close" type="button" onClick={()=>setActive(null)} aria-label="Close update viewer">×</button>
         </header>
         <div className="ws-status-viewer-stage">
-          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline autoPlay/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
+          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline autoPlay/> : <><img className="ws-status-viewer-backdrop" src={urls[active.media_path]} alt="" aria-hidden="true"/><img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/></>)}
           {!active.media_path && active.text_content && <div className="ws-status-viewer-text" style={{position:'static',maxHeight:'80%',margin:'auto',fontSize:22,textAlign:'center',background:'transparent',border:0,backdropFilter:'none'}}>{renderUpdateText(active.text_content)}</div>}
           {active.media_path && active.text_content && <p className="ws-status-viewer-text">{renderUpdateText(active.text_content)}</p>}
           <button className="ws-status-viewer-nav prev" type="button" aria-label="Previous update" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}/>
