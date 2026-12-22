@@ -698,3 +698,13 @@ Append a dated entry for each substantial task:
 - Kept the dedicated modal interaction, selected-state styling, full reaction expansion, Escape/backdrop dismissal and body-scroll locking. No reaction values, persistence, API, RLS or database behavior changed.
 - Implementation commit: `3e305e5cd272a2cd1da0f20f4de2de2f957ad819`.
 - Build/tests and responsive browser/device visual QA for this latest commit are pending. PR #297 remains Draft/open; no merge, production migration or deployment.
+
+
+### Cross-app mobile viewport and width correction — 2026-12-22
+- User reported Marketplace content clipping at the right edge, the Create Post screen exceeding the phone width, and Home also appearing wider/larger than the mobile viewport. Treated this as a shared responsive-layout issue, not only a Marketplace card issue.
+- Updated the globally loaded `src/app/styles.css` with a mobile viewport contract for `html/body/#root`, the app shell, router shell and route content: constrained flex/grid children with `min-width:0`, `max-width:100%`, and clipped accidental page-level horizontal overflow. Intentional horizontal scrollers (Home contacts, Marketplace category chips and media thumbnails) remain independently scrollable.
+- Updated `src/features/marketplace/pages/MarketplacePage.tsx`: constrained the page and nested cards/dialogs to their parent width; mobile header stacks its title and Post an Ad action; tabs use three equal minmax columns; search and listing grid cannot establish an oversized inline width; safe-area gutters are respected.
+- Updated `src/features/posts/components/CreatePostForm.tsx`: full-screen composer now follows its parent content width rather than a desktop max-width on mobile; text/media tools and publish actions wrap within the viewport; form controls and author row are shrink-safe.
+- Updated `src/app/pages/home-premium-2027.css`: Home canvas/feed are width-constrained; the Home hero header wraps on narrow screens so the heading and Pages shortcut cannot push the right edge; 360px gutters are tightened. Existing horizontal contacts rail is preserved.
+- Commits: `61b10b1` (global viewport contract), `49c4925` (Home), `5e205df` (Marketplace), `d7c1e98` and `69a612a` (Create Post mobile sizing).
+- Verification is pending on the latest exact PR head. No browser screenshot/device measurements are claimed yet; specifically validate 320/360/375/390px widths, landscape and keyboard-open composer states. No merge, production migration or deployment.
