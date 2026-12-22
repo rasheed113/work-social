@@ -407,3 +407,12 @@ Append a dated entry for each substantial task:
 - Preserved 57px desktop / 53px narrow-mobile avatar dimensions, avatar-only strip, horizontal scrolling, status image previews/expiry refresh, online-first ordering, and the existing `/updates` publishing action.
 - No changes to database, RLS, storage, auth, status expiry, or update publishing behavior.
 - Verification for this follow-up: source changes only at commit time; tests/build/current-head CI and 360px/390px browser plus Android visual QA remain pending. No merge or deployment.
+
+
+### 24-hour update viewer — immersive full-screen redesign — 2026-12-22
+- User requested a modern, full-screen photo/video update viewing experience after the Home avatar-to-update flow was added.
+- Continued on Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`.
+- Updated `src/app/pages/WorkSocialUpdatesPage.tsx` viewer only: full-viewport dark immersive media stage, safe-area-aware top/bottom layout, per-update progress segments, profile avatar/name/time header, compact close control, image/video contain behavior, text overlay/text-only presentation, tap-zone and swipe navigation, Previous/Next controls, Escape/Android Back close compatibility, and compact owner-only seen list/delete action.
+- Existing status query, signed media URL expiry, view recording, delete authorization/storage cleanup, 24-hour expiration, publishing and upload behavior remain unchanged.
+- No schema, migration, RLS, storage, auth, finance or business-rule changes.
+- Verification at commit time: source-level implementation only. Current-head CI, automated tests/build, 360px/390px and short-height viewport checks, Android Back and real-device media playback QA remain pending. No merge or deployment.
