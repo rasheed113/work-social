@@ -517,8 +517,22 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 .ws-home-status-reactions{display:flex;align-items:center;gap:8px}
 .ws-home-status-reactions button{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(12,16,24,.48);backdrop-filter:blur(12px);color:#fff;font-size:22px}
 .ws-home-status-interactions form{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(12,16,24,.62);backdrop-filter:blur(14px)}
-.ws-home-status-interactions input{flex:1;min-width:0;height:38px;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font:500 13px inherit!important}
+.ws-home-status-interactions input{flex:1;min-width:0;height:38px;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font-family:inherit!important;font-size:13px!important;font-weight:500!important}
 .ws-home-status-interactions input::placeholder{color:rgba(255,255,255,.65)}
 .ws-home-status-interactions form button{min-width:58px;height:36px;border:0;border-radius:999px;background:#2563EB;color:#fff;font-size:12px;font-weight:800}
 .ws-home-status-interactions small{align-self:flex-start;padding:5px 9px;border-radius:999px;background:rgba(12,16,24,.65);color:#fff;font-size:11px}
 @media(max-width:480px){.ws-home-status-interactions{left:10px;right:10px;bottom:calc(100px + env(safe-area-inset-bottom))}.ws-home-status-owner-tools{left:10px}}
+
+
+/* Home avatar viewer custom inline video controls */
+.ws-home-update-video{position:relative;z-index:1;display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;background:#05070B!important}
+.ws-home-video-center{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:70px;height:70px;padding-left:4px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.92);color:#111827;font-size:27px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.ws-home-video-controls{position:absolute;z-index:8;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:36px 12px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.45) 65%,transparent)}
+.ws-home-video-controls button{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:15px;font-weight:800}
+.ws-home-video-controls span{flex:0 0 auto;color:#fff;font-size:10px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.ws-home-video-controls input{flex:1;min-width:0;height:4px;margin:0;accent-color:#fff}
+.ws-home-video-controls button:focus-visible,.ws-home-video-controls input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ws-home-update-viewer-card:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;background:#05070B!important}
+.ws-home-update-viewer-card:fullscreen .ws-home-update-stage{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important}
+.ws-home-update-viewer-card:fullscreen .ws-home-update-video,.ws-home-update-viewer-card:fullscreen .ws-home-update-media{width:100vw!important;height:100vh!important;height:100dvh!important;object-fit:contain!important}
+@media(max-width:480px){.ws-home-video-controls{gap:6px;padding-left:9px;padding-right:9px}.ws-home-video-controls button{width:32px;height:32px;flex-basis:32px}.ws-home-video-controls span{font-size:9px}}
