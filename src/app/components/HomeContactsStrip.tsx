@@ -199,20 +199,30 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
   const sendStatusReaction = async (emoji: string) => {
     if (!active || active.profile_id === profileId || interactionBusy) return;
     setInteractionBusy(true); setInteractionNotice(''); setError('');
-    const { error: reactionError } = await supabase.rpc('react_to_work_social_status', { p_status_id: active.id, p_reaction: emoji });
-    if (reactionError) setError(reactionError.message);
-    else setInteractionNotice('Reaction sent to Inbox.');
-    setInteractionBusy(false);
+    try {
+      const { data, error: reactionError } = await supabase.rpc('react_to_work_social_status', { p_status_id: active.id, p_reaction: emoji });
+      if (reactionError) setError(reactionError.message);
+      else setInteractionNotice(data ? 'Reaction sent to Inbox.' : 'Reaction removed.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Reaction could not be sent.');
+    } finally {
+      setInteractionBusy(false);
+    }
   };
 
   const sendStatusReply = async () => {
     const content = replyText.trim();
     if (!active || active.profile_id === profileId || !content || interactionBusy) return;
     setInteractionBusy(true); setInteractionNotice(''); setError('');
-    const { error: replyError } = await supabase.rpc('reply_to_work_social_status', { p_status_id: active.id, p_content: content });
-    if (replyError) setError(replyError.message);
-    else { setReplyText(''); setInteractionNotice('Reply sent to Inbox chat.'); }
-    setInteractionBusy(false);
+    try {
+      const { error: replyError } = await supabase.rpc('reply_to_work_social_status', { p_status_id: active.id, p_content: content });
+      if (replyError) setError(replyError.message);
+      else { setReplyText(''); setInteractionNotice('Reply sent to Inbox chat.'); }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Reply could not be sent.');
+    } finally {
+      setInteractionBusy(false);
+    }
   };
 
 
@@ -267,7 +277,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
         </div> : <div className="ws-home-status-interactions">
           <div className="ws-home-status-reactions">{['❤️','😂','👍','🔥','😮'].map(emoji=><button type="button" key={emoji} disabled={interactionBusy} onClick={()=>void sendStatusReaction(emoji)} aria-label={'React '+emoji}>{emoji}</button>)}</div>
           <form onSubmit={event=>{event.preventDefault();void sendStatusReply()}}><input value={replyText} onChange={event=>setReplyText(event.target.value)} maxLength={4000} placeholder="Reply to this update…" aria-label="Reply to update"/><button type="submit" disabled={interactionBusy||!replyText.trim()}>Send</button></form>
-          {interactionNotice && <small role="status">{interactionNotice}</small>}
+          {interactionNotice && <small role="status">{interactionNotice}</small>}{error && active && <small role="alert">{error}</small>}
         </div>}
 
       </div>
