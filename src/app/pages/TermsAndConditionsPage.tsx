@@ -1,5 +1,3 @@
-import { goBack } from '../navigationHistory';
-
 const sections = [
   {
     title: '1. About these Terms',
@@ -94,7 +92,7 @@ export function TermsAndConditionsPage() {
       @media(max-width:380px){.ws-terms-page__section{padding:13px}.ws-terms-page__section p{font-size:12.5px}}
       @media(prefers-reduced-motion:reduce){.ws-terms-page *{scroll-behavior:auto!important;transition:none!important}}
     `}</style>
-    <button type="button" className="ws-terms-page__back" onClick={() => goBack('/profile')}><span aria-hidden="true">←</span> Back to Profile</button>
+    <button type="button" className="ws-terms-page__back" onClick={() => window.history.back()}><span aria-hidden="true">←</span> Back to Profile</button>
     <header className="ws-terms-page__hero">
       <p className="ws-terms-page__eyebrow">Work Social · Legal</p>
       <h1>Terms &amp; Conditions</h1>
