@@ -435,3 +435,12 @@ Append a dated entry for each substantial task:
 - Existing signed URL expiry, status data, view tracking, deletion and navigation logic remain unchanged.
 - Commits: `52ca80511ff705760cb5165f99bdeaac43fc4850` (custom controls), `04d3def001e13d629cf278eb30f2c3827247776a` (fullscreen overlays).
 - Exact latest-head CI/build and Android playback QA pending. PR #296 remains Draft; no merge or deployment.
+
+
+### Actual Home avatar-triggered update viewer correction — 2026-12-22
+- Root cause found from source inspection: the Home avatars do NOT open `WorkSocialUpdatesPage.tsx`. `HomeContactsStrip.tsx` owns a separate inline viewer with legacy `.ws-home-update-viewer-card` white-card styles. Earlier redesign work targeted the /updates page, so it could not change the viewer opened from Home avatars. This explains why the live Home avatar viewer remained unchanged.
+- Corrected the actual path in `src/app/components/HomeContactsStrip.tsx`: avatar opens the selected person's ordered status sequence, tracks active index, signs each selected media URL, and exposes working Previous/Next navigation with progress segments. Owner-specific seen recording remains in place.
+- Replaced the actual Home viewer's card CSS in `src/app/pages/home-premium-2027.css` with a fixed edge-to-edge, zero-border/zero-radius full-screen viewer; photo media is contained over a blurred full-bleed background, with floating identity/progress/close and expiry/navigation overlays.
+- This is the actual Home avatar flow; changes to `WorkSocialUpdatesPage.tsx` alone were not sufficient.
+- Commits: `e87baee5b85b5026cfc6b967c121f810d527884c` (Home viewer sequence/navigation), `083f8be6813a29f2a514462741c5f7f751339492` (Home viewer fullscreen styling).
+- Exact latest-head build, route/device testing, and visual QA pending. PR #296 remains Draft. No merge or deployment.
