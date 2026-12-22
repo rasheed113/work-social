@@ -32,15 +32,18 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
   const [postPickerOpen, setPostPickerOpen] = useState(false);
   const [commentPickerId, setCommentPickerId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
+    setLoading(true);
     const [postReactionResult, commentResult] = await Promise.all([
       supabase.from('page_post_reactions').select('profile_id,reaction').eq('post_id', postId),
       supabase.from('page_post_comments').select('id,post_id,page_id,profile_id,parent_comment_id,content,created_at').eq('post_id', postId).order('created_at', { ascending: true }).limit(200),
     ]);
     if (postReactionResult.error || commentResult.error) {
       setError((postReactionResult.error ?? commentResult.error)?.message ?? 'Page interactions could not be loaded.');
+      setLoading(false);
       return;
     }
     const rows = (commentResult.data ?? []) as CommentRow[];
@@ -54,11 +57,13 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
     ]);
     if (commentReactionResult.error || profileResult.error) {
       setError((commentReactionResult.error ?? profileResult.error)?.message ?? 'Page comment details could not be loaded.');
+      setLoading(false);
       return;
     }
     setCommentReactions((commentReactionResult.data ?? []) as Array<{ comment_id: string; profile_id: string; reaction: CommentReaction }>);
     setProfiles(Object.fromEntries(((profileResult.data ?? []) as Profile[]).map(profile => [profile.id, profile])));
     setError('');
+    setLoading(false);
   }, [postId]);
 
   useEffect(() => { void load(); }, [load]);
@@ -150,7 +155,7 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
     </div>
     {expanded && <section style={{ marginTop: 9, padding: 10, border: '1px solid #E7E2F2', borderRadius: 14, background: 'linear-gradient(145deg,#FFFFFF,#F8F6FF 58%,#F1F7FF)' }}>
       <div style={{ maxHeight: 340, overflowY: 'auto', overscrollBehavior: 'contain' }}>
-        {roots.length ? roots.map(row => renderComment(row)) : <p style={{ margin: 0, padding: 12, textAlign: 'center', color: '#827A9D', fontSize: 11 }}>Start the conversation.</p>}
+        {loading ? <p style={{ margin: 0, padding: 12, textAlign: 'center', color: '#827A9D', fontSize: 11 }}>Loading comments…</p> : roots.length ? roots.map(row => renderComment(row)) : <p style={{ margin: 0, padding: 12, textAlign: 'center', color: '#827A9D', fontSize: 11 }}>Start the conversation.</p>}
       </div>
       <div style={{ display: 'flex', gap: 7, marginTop: 8 }}>
         <input value={commentText} onChange={event => setCommentText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void submitComment(null); } }} placeholder="Write a comment…" style={{ flex: 1, minWidth: 0, minHeight: 38, padding: '8px 10px', border: '1px solid #DCE3F2', borderRadius: 11, fontSize: 12 }} />
