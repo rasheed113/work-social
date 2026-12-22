@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const page = readFileSync(new URL('./pages/MarketplacePage.tsx', import.meta.url), 'utf8');
-const notifications = readFileSync(new URL('../../../app/pages/NotificationsPage.tsx', import.meta.url), 'utf8');
+const notifications = readFileSync(new URL('../../app/pages/NotificationsPage.tsx', import.meta.url), 'utf8');
 const social = readFileSync(new URL('./components/MarketplaceListingSocial.tsx', import.meta.url), 'utf8');
 const api = readFileSync(new URL('./api/marketplace.ts', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../../../supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql', import.meta.url), 'utf8');
