@@ -205,7 +205,7 @@ const profilePremiumStyles = `
   }
 
   .premium-profile-panel.edit-profile-card {
-    max-height:calc(var(--ws-visual-viewport-height,100dvh) - 24px);
+    max-height:calc(var(--ws-visual-viewport-height,100dvh) - 88px - env(safe-area-inset-bottom,0px));
     overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
     padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));
     scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));
@@ -241,7 +241,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  const [activeTab,setActiveTab]=useState<'posts'|'about'>('posts');
  const handleProfileTabKeyDown=(event:ReactKeyboardEvent<HTMLButtonElement>)=>{const tabs=['posts','about'] as const;const current=activeTab==='posts'?0:1;let next=current;if(event.key==='ArrowRight')next=(current+1)%tabs.length;else if(event.key==='ArrowLeft')next=(current+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;event.preventDefault();const nextTab=tabs[next];setActiveTab(nextTab);document.getElementById(nextTab==='posts'?'profile-posts-tab':'profile-about-tab')?.focus();};
  const [form,setForm]=useState<ProfileUpdateInput>({display_name:'',bio:'',date_of_birth:'',gender:'',location:'',website:''});
- const [editing,setEditing]=useState(false); const [genderMenuOpen,setGenderMenuOpen]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState<string|null>(null); const [saved,setSaved]=useState(false);
+ const [settingsPanelOpen,setSettingsPanelOpen]=useState(false); const [editing,setEditing]=useState(false); const [genderMenuOpen,setGenderMenuOpen]=useState(false); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState<string|null>(null); const [saved,setSaved]=useState(false);
  const [privacySettingsOpen,setPrivacySettingsOpen]=useState(false); const [tagPrivacy,setTagPrivacy]=useState<'everyone'|'friends'|'followers'|'off'>('everyone'); const [tagPrivacyMenuOpen,setTagPrivacyMenuOpen]=useState(false); const [showOnlineStatus,setShowOnlineStatus]=useState(true); const [privacyLoading,setPrivacyLoading]=useState(false); const [privacySaving,setPrivacySaving]=useState(false); const [privacyError,setPrivacyError]=useState<string|null>(null); const [privacySaved,setPrivacySaved]=useState(false);
  const [following,setFollowing]=useState(false); const [friend,setFriend]=useState(false); const [blockConfirmOpen,setBlockConfirmOpen]=useState(false); const [friendPending,setFriendPending]=useState(false); const [busyAction,setBusyAction]=useState(false); const [blockedByMe,setBlockedByMe]=useState(false); const [blockedMe,setBlockedMe]=useState(false);
 
@@ -300,7 +300,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
      supabase.from('friend_requests').select('id').eq('sender_id',viewerId).eq('receiver_id',profileId).eq('status','pending').maybeSingle()
    ]);if(!active)return;const e=fe??fre??re;if(e){setError(e.message);return;}setFollowing(Boolean(follows));setFriend(Boolean(friends));setFriendPending(Boolean(req));})();return()=>{active=false};},[isOwner,viewerId,profileId,blockedByMe,blockedMe]);
 
- const openEditor=()=>{if(!profile||!isOwner)return;setPrivacySettingsOpen(false);setForm({display_name:profile.display_name??'',bio:profile.bio??'',date_of_birth:profile.date_of_birth??'',gender:profile.gender??'',location:profile.location??'',website:profile.website??''});setError(null);setSaved(false);setEditing(true);};
+ const openEditor=()=>{if(!profile||!isOwner)return;setSettingsPanelOpen(true);setEditing(false);setPrivacySettingsOpen(false);setForm({display_name:profile.display_name??'',bio:profile.bio??'',date_of_birth:profile.date_of_birth??'',gender:profile.gender??'',location:profile.location??'',website:profile.website??''});setError(null);setSaved(false);setEditing(true);};
  const openPrivacySettings=async()=>{setPrivacySettingsOpen(true);setPrivacyLoading(true);setPrivacyError(null);setPrivacySaved(false);const {data,error:e}=await supabase.from('user_settings').select('tag_privacy,show_online_status').eq('profile_id',profileId).maybeSingle();if(e)setPrivacyError(e.message);else{setTagPrivacy((data?.tag_privacy??'everyone') as 'everyone'|'friends'|'followers'|'off');setShowOnlineStatus(data?.show_online_status??true);}setPrivacyLoading(false);};
  const savePrivacySettings=async()=>{if(privacySaving)return;setPrivacySaving(true);setPrivacyError(null);setPrivacySaved(false);const {error:e}=await supabase.from('user_settings').upsert({profile_id:profileId,tag_privacy:tagPrivacy,show_online_status:showOnlineStatus},{onConflict:'profile_id'});if(e)setPrivacyError(e.message);else setPrivacySaved(true);setPrivacySaving(false);};
  const handleSave=async()=>{if(!profile||!isOwner)return;const normalized={display_name:form.display_name.trim(),bio:form.bio.trim(),date_of_birth:form.date_of_birth,gender:form.gender,location:form.location.trim(),website:form.website.trim()};if(!normalized.display_name){setError('Display name is required.');return;}setSaving(true);setError(null);const {data,error:e}=await updateProfile(profileId,normalized);if(e||!data){setError(e?.message??'Profile could not be saved.');setSaving(false);return;}setProfile(data as Profile);setEditing(false);setSaved(true);setSaving(false);};
@@ -315,7 +315,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  if(blockedMe)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><h2>Profile unavailable</h2><p>This profile is not available.</p></section></section>;
  if(error&&!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p role="alert">{error}</p></section></section>;
  if(!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p>Profile not found.</p></section></section>;
-  if((editing||privacySettingsOpen)&&isOwner)return <section className="foundation-card edit-profile-card premium-profile-panel profile-settings-accordion">
+  if(settingsPanelOpen&&isOwner)return <section className="foundation-card edit-profile-card premium-profile-panel profile-settings-accordion">
     <style>{`${profilePremiumStyles}
       .profile-settings-accordion .edit-profile-card{min-width:0;box-sizing:border-box;padding:14px;border:1px solid rgba(148,183,220,.32);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91));box-shadow:0 8px 22px rgba(37,99,235,.06),inset 0 1px 0 #fff}
       .profile-settings-accordion .edit-profile-heading{margin:0 0 12px;font-size:20px;font-weight:900;color:#111827}
@@ -357,10 +357,10 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       .profile-settings-accordion .edit-save{background:linear-gradient(135deg,#2563EB,#159ED4);color:#fff}
       .profile-settings-accordion .edit-cancel{background:#EFF6FF;border-color:#DBEAFE;color:#1D4ED8}`}</style>
     <section className="settings-section">
-      <button type="button" className="settings-section-trigger" aria-expanded={editing&&!privacySettingsOpen} aria-controls="profile-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);setEditing(true);}else{setEditing(value=>!value);}}}>
+      <button type="button" className="settings-section-trigger" aria-expanded={editing&&!privacySettingsOpen} aria-controls="profile-settings-content" onClick={()=>{if(editing){setEditing(false);}else{setPrivacySettingsOpen(false);setEditing(true);}}}>
         <span><span className="settings-section-icon" aria-hidden="true">✎</span>Profile Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
       </button>
-      {editing&&!privacySettingsOpen&&<div className="settings-section-content edit-profile-card" id="profile-settings-content">
+      {editing&&<div className="settings-section-content edit-profile-card" id="profile-settings-content">
    <h2 className="edit-profile-heading">Edit your profile</h2>
    <div className="edit-profile-avatar"><AvatarUploader userId={profileId} avatarUrl={profile.avatar_url} onUploaded={(url)=>setProfile(p=>p?{...p,avatar_url:url}:p)}/></div>
    <div className="edit-profile-fields">
@@ -383,7 +383,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  </div>}
     </section>
     <section className="settings-section">
-      <button type="button" className="settings-section-trigger" aria-expanded={privacySettingsOpen} aria-controls="privacy-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);setEditing(true);}else{setEditing(false);void openPrivacySettings();}}}>
+      <button type="button" className="settings-section-trigger" aria-expanded={privacySettingsOpen} aria-controls="privacy-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);}else{setEditing(false);void openPrivacySettings();}}}>
         <span><span className="settings-section-icon" aria-hidden="true">♧</span>Privacy Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
       </button>
       {privacySettingsOpen&&<div className="settings-section-content edit-profile-card" id="privacy-settings-content">
