@@ -439,6 +439,34 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       @media(prefers-reduced-motion:reduce){.ws-marketplace-card{transition:none!important}.ws-marketplace-card:hover{transform:none!important}}
 
 
+      /* Mobile viewport contract: constrain every Marketplace row while keeping
+         category chips and media thumbnails as intentional horizontal scrollers. */
+      .ws-marketplace{width:100%!important;max-width:100vw!important;min-width:0!important;box-sizing:border-box!important;overflow-x:clip!important}
+      .ws-marketplace :where(*, *::before, *::after){box-sizing:border-box}
+      .ws-marketplace>*{min-width:0!important;max-width:100%!important}
+      .ws-marketplace-header{width:100%!important;max-width:100%!important;min-width:0!important}
+      .ws-marketplace-header>div{min-width:0!important;max-width:100%!important;flex:1 1 0!important}
+      .ws-marketplace-header>button{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important}
+      .ws-marketplace-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;max-width:100%!important;min-width:0!important}
+      .ws-marketplace-tabs>button{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;padding-inline:clamp(2px,1.8vw,9px)!important}
+      .ws-marketplace-search-panel{width:100%!important;max-width:100%!important;min-width:0!important}
+      .ws-marketplace-search-panel :where(input,button){min-width:0!important;max-width:100%!important}
+      .ws-marketplace-cats{display:flex!important;flex-wrap:nowrap!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important}
+      .ws-marketplace-cat{flex:0 0 auto!important;max-width:none!important;white-space:nowrap!important}
+      .ws-marketplace-grid{width:100%!important;max-width:100%!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important}
+      .ws-marketplace-card{width:100%!important;max-width:100%!important;min-width:0!important}
+      .ws-marketplace-card>div:first-child{display:flex!important;align-items:center!important;width:100%!important;max-width:100%!important;min-width:0!important;gap:8px!important}
+      .ws-marketplace-card>div:first-child>button:first-child{flex:1 1 0!important;width:auto!important;max-width:calc(100% - 44px)!important;min-width:0!important}
+      .ws-marketplace-card>div:first-child>button[aria-label="Listing options"]{flex:0 0 36px!important;width:36px!important;max-width:36px!important}
+      .ws-marketplace-card>div:last-child{width:100%!important;max-width:100%!important;min-width:0!important}
+      .ws-marketplace-card>div:last-child>div:last-child{display:flex!important;flex-wrap:wrap!important;align-items:center!important;min-width:0!important;max-width:100%!important;gap:7px!important}
+      .ws-marketplace-card>div:last-child>div:last-child>span{flex:1 1 100px!important;min-width:0!important;max-width:100%!important}
+      .ws-marketplace-card>div:last-child>div:last-child>div{flex:0 1 auto!important;min-width:0!important;max-width:100%!important}
+      .ws-marketplace-card :where(button,input,textarea,select){min-width:0!important;max-width:100%!important}
+      .ws-marketplace-dialog{min-width:0!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important}
+      @media(max-width:560px){.ws-marketplace{padding-left:max(9px,env(safe-area-inset-left))!important;padding-right:max(9px,env(safe-area-inset-right))!important}.ws-marketplace-header{gap:9px!important}.ws-marketplace-tabs>button{font-size:clamp(8px,2.55vw,10px)!important;line-height:1.15!important}.ws-marketplace-card>div:first-child{padding-inline:10px!important}.ws-marketplace-card>div:last-child{padding-inline:10px!important}}
+      @media(max-width:360px){.ws-marketplace{padding-left:8px!important;padding-right:8px!important}.ws-marketplace-tabs{gap:3px!important;padding:4px!important}.ws-marketplace-tabs>button{padding-inline:2px!important;font-size:8px!important}}
+
       /* Mobile viewport hardening: no header, grid, composer or nested field may
          establish an inline size wider than the device. */
       .ws-marketplace{width:100%!important;max-width:1240px!important;min-width:0!important;margin-inline:auto!important;overflow-x:clip!important}
