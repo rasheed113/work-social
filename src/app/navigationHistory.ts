@@ -16,8 +16,9 @@ export function navigate(path: string) {
   const target = new URL(path, window.location.origin);
   const next = `${target.pathname}${target.search}${target.hash}`;
   const currentPath = window.location.pathname;
-  const isRefreshableCurrentPage = target.pathname === currentPath
-    && (currentPath === '/' || currentPath === '/notifications' || currentPath === '/marketplace' || currentPath.startsWith('/marketplace/'));
+  const isRefreshableCurrentPage = (target.pathname === '/' && currentPath === '/')
+    || (target.pathname === '/notifications' && currentPath === '/notifications')
+    || (target.pathname === '/marketplace' && (currentPath === '/marketplace' || currentPath.startsWith('/marketplace/')));
   if (isRefreshableCurrentPage) {
     // Re-selecting the active Home, Activity or Marketplace tab is an explicit refresh action.
     // Preserve a one-time marker so the freshly mounted app always starts at the top.
