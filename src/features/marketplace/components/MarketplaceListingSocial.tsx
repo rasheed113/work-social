@@ -123,24 +123,33 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     const content = (parentId && replyMention ? `@${replyMention} ${raw}` : raw).trim();
     if (!content || saving) return;
     setSaving(true); setError('');
-    let result = await supabase.from('marketplace_listing_comments')
+    const threadedResult = await supabase.from('marketplace_listing_comments')
       .insert({ listing_id: listingId, profile_id: profileId, parent_comment_id: parentId, content })
       .select(commentSelect).single();
 
     // Backward compatibility for production databases where the threaded-comments
     // migration has not been applied yet: allow a top-level comment without that column.
-    const missingParentColumn = /parent_comment_id.*(schema cache|column)|column.*parent_comment_id/i.test(result.error?.message ?? '');
-    if (result.error && parentId === null && missingParentColumn) {
+    const missingParentColumn = /parent_comment_id.*(schema cache|column)|column.*parent_comment_id/i.test(threadedResult.error?.message ?? '');
+    let insertedComment: CommentRow | null = threadedResult.data as unknown as CommentRow | null;
+    let submitError = threadedResult.error?.message ?? null;
+    if (threadedResult.error && parentId === null && missingParentColumn) {
       const legacy = await supabase.from('marketplace_listing_comments')
         .insert({ listing_id: listingId, profile_id: profileId, content })
         .select('id,listing_id,profile_id,content,created_at,updated_at,profiles!marketplace_listing_comments_profile_id_fkey(id,display_name,username,avatar_url)')
         .single();
-      result = legacy as typeof result;
-      if (legacy.data) result = { ...legacy, data: { ...legacy.data, parent_comment_id: null } } as typeof result;
+      if (legacy.error) {
+        submitError = legacy.error.message;
+        insertedComment = null;
+      } else {
+        // Normalize the legacy row locally; do not cast a success response to
+        // PostgREST's failure type or mix the two query response unions.
+        insertedComment = { ...legacy.data, parent_comment_id: null } as unknown as CommentRow;
+        submitError = null;
+      }
     }
     setSaving(false);
-    if (result.error) { setError(result.error.message); return; }
-    if (result.data) setComments((current) => [...current, result.data as unknown as CommentRow]);
+    if (submitError) { setError(submitError); return; }
+    if (insertedComment) setComments((current) => [...current, insertedComment]);
     if (parentId) { setReplyText(''); setReplyMention(null); setReplyToId(null); }
     else setComment('');
     setExpanded(true);
