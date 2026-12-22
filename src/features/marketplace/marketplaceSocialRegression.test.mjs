@@ -33,6 +33,8 @@ assert.match(social, /profiles!marketplace_listing_comments_profile_id_fkey\(/, 
 assert.match(social, /parent_comment_id/, 'Marketplace comments must load and submit threaded replies');
 assert.ok(social.includes('See ${children.length - 2} more replies'), 'reply threads must collapse after the first two replies');
 assert.match(social, /replyMention/, 'reply composer must support the automatic author mention');
+assert.match(social, /replyMentionLabel/, 'reply mention chip must display the author profile name instead of their username/email');
+assert.match(social, /author\.display_name\?\.trim\(\) \|\| 'Member'/, 'reply mention display label must prefer the profile display name and never fall back to email-like username');
 assert.match(social, /setReplyAnchorId\(row\.id\)/, 'reply composer must anchor to the exact comment selected, including an existing reply');
 assert.match(social, /replyAnchorId === row\.id && replyToId/, 'reply composer must render below the selected comment instead of only the root comment');
 assert.match(social, /submitComment\(replyToId\)/, 'reply to an existing reply must persist against the top-level root comment');
