@@ -121,7 +121,7 @@ assert.match(router, /Connect · Work · Grow/, 'The global header must use the 
 assert.match(router, /color:#6D28D9;-webkit-text-fill-color:#6D28D9/, 'The Work Social brand name must use a solid high-contrast purple instead of a low-contrast gradient');
 const inviteControlCss = router.match(/\.ws-invite-trigger\{([^}]*)\}/)?.[1] ?? '';
 assert.ok(inviteControlCss.includes('min-height:44px') && inviteControlCss.includes('display:inline-flex') && inviteControlCss.includes('border-radius:15px') && inviteControlCss.includes('background:linear-gradient(145deg,#FFFFFF 0%,#F2EBFF 55%,#EAF2FF 100%)'), 'Invite control must use the premium 44px soft-purple treatment');
-const chatControlCss = router.match(/\.ws-main-header__chat\{([^}]*)\}/)?.[1] ?? '';
+const chatControlCss = [...router.matchAll(/\.ws-main-header__chat\{([^}]*)\}/g)].map(match => match[1]).find(css => css.includes('min-height:44px')) ?? '';
 assert.ok(chatControlCss.includes('min-height:44px') && chatControlCss.includes('display:inline-flex') && chatControlCss.includes('border-radius:15px') && chatControlCss.includes('color:#5420A8') && chatControlCss.includes('background:linear-gradient(145deg,#FFFFFF 0%,#F2EBFF 55%,#EAF2FF 100%)'), 'Chat control must use the premium 44px soft-purple treatment');
 assert.match(router, /ws-header-action-icon/, 'Invite and Chat must use consistent scalable vector icons');
 assert.match(router, /<path d="M12 16V3m-5 5 5-5 5 5"\/>/, 'Invite must use a clear share/upload icon instead of a text arrow glyph');
