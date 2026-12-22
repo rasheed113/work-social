@@ -221,8 +221,27 @@ const profilePremiumStyles = `
   .premium-profile-panel.edit-profile-card .modern-gender-options,
   .premium-profile-panel.edit-profile-card .tag-privacy-options { max-height: min(42vh,280px);overflow-y:auto;overscroll-behavior:contain; }
   @media(max-width:767px) {
-    .premium-profile-panel.edit-profile-card { max-height:calc(var(--ws-visual-viewport-height,100dvh) - 14px);border-radius:18px; }
-    .premium-profile-panel.edit-profile-card .edit-profile-actions { position:sticky;bottom:0; }
+    /* The app's persistent bottom navigation overlays page content. Keep the
+       settings surface itself scrollable and end it above that navigation. */
+    .premium-profile-page .premium-profile-panel.edit-profile-card {
+      height:calc(var(--ws-visual-viewport-height,100dvh) - 88px - env(safe-area-inset-bottom,0px));
+      max-height:calc(var(--ws-visual-viewport-height,100dvh) - 88px - env(safe-area-inset-bottom,0px));
+      min-height:0;
+      overflow-x:hidden !important;
+      overflow-y:auto !important;
+      overscroll-behavior-y:contain;
+      -webkit-overflow-scrolling:touch;
+      touch-action:pan-y;
+      border-radius:18px;
+      padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+      scroll-padding-top:12px;
+      scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px));
+    }
+    .premium-profile-page .premium-profile-panel.edit-profile-card .edit-profile-actions {
+      position:sticky;
+      bottom:0;
+      z-index:40;
+    }
   }
 
   @media(max-width:360px) {
