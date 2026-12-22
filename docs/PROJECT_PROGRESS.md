@@ -670,3 +670,10 @@ Append a dated entry for each substantial task:
 - Updated the Page reaction column grants to support Supabase upsert conflict updates while retaining row-level ownership and visible-post checks.
 - Exact-head CI for commit `fd212a7` reported the full npm test suite and TypeScript/Vite build successful before the SQL-test/workflow additions. The newer disposable-Supabase workflow and final exact-head build are running/pending; do not treat the earlier run as final verification.
 - Production migration remains unapplied; PR #297 remains Draft/open. No merge or deployment.
+
+
+### Pages privacy enforcement and published-post interaction gating — 2026-12-22
+- Tightened the new Page social RLS policies to call the existing `private.page_content_visible(page_id, visibility, author_id)` helper. Page post reactions, comments, replies and comment reactions now follow the Page's Public / Followers / Only Me visibility rules rather than relying only on published status.
+- Page comment update/delete policies also require that the underlying Page post remains visible to the acting user; Page team membership does not bypass the strict Only Me rule.
+- The disposable Supabase CI setup now includes the existing `20261220100000_page_content_visibility.sql` migration before the new Page social migration so its security helper is present during RLS tests.
+- PageProfile mounts the social interaction component only for published/approved posts; pending moderation rows shown to Page team members do not expose nonfunctional reaction/comment controls.
