@@ -27,7 +27,8 @@ assert.match(source, /respond_to_post_timeline_tag/, 'Timeline tag responses mus
 assert.match(source, /decline_contractor_team_work_entry_report/, 'Contractor report handling must retain the RPC');
 assert.match(source, /marketplace_listings'\)\.update/, 'Marketplace availability confirmation must retain its update');
 assert.match(source, /navigate\('\/friends'\)/, 'Friend notification navigation must remain connected');
-assert.match(source, /navigate\('\/inbox'\)/, 'Message notification navigation must remain connected');
+assert.match(source, /\/inbox\?conversation=\$\{encodeURIComponent\(id\)\}/, 'Message notification must open its matching conversation when an ID is available');
+assert.match(source, /:\s*'\/inbox'\)/, 'Message notification must retain the inbox fallback when no conversation ID is available');
 assert.match(source, /navigate\('\/marketplace'\)/, 'Marketplace notification navigation must remain connected');
 
 console.log('Notifications Soft Colorful Premium regression checks passed.');
