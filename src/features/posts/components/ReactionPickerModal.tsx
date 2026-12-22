@@ -47,7 +47,7 @@ export function ReactionPickerModal({
   return createPortal(
     <div
       role="presentation"
-      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
       style={{
         position: 'fixed', inset: 0, zIndex: 1200, display: 'grid', placeItems: 'center',
         padding: 18, background: 'rgba(24,32,56,.42)', backdropFilter: 'blur(7px)',
