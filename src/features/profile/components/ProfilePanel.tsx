@@ -327,62 +327,25 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       .profile-settings-accordion .settings-section-trigger[aria-expanded=true] .settings-chevron{transform:rotate(90deg)}
       .profile-settings-accordion .settings-section-content{padding:0 12px 13px;min-width:0}
       @media(max-width:480px){.profile-settings-accordion{gap:8px}.profile-settings-accordion .settings-section-trigger{min-height:51px;padding:10px 12px;font-size:14px}.profile-settings-accordion .settings-section-content{padding:0 9px 10px}}
-    `}</style>
+    
+      .profile-settings-accordion .privacy-setting{padding:13px 0;border-top:1px solid #E5E7EB}
+      .profile-settings-accordion .privacy-setting label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750;color:#111827}
+      .profile-settings-accordion .privacy-setting p{margin:5px 0 0;color:#6B7280;font-size:12px;line-height:1.5}
+      .profile-settings-accordion .tag-privacy-control{position:relative;margin-top:8px}
+      .profile-settings-accordion .tag-privacy-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 13px;border:1px solid #D1D5DB;border-radius:12px;background:#fff;color:#111827;font:inherit;font-size:13px;font-weight:750;text-align:left;cursor:pointer}
+      .profile-settings-accordion .tag-privacy-options{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;display:grid;gap:3px;padding:6px;border:1px solid #E5E7EB;border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(17,24,39,.14)}
+      .profile-settings-accordion .tag-privacy-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:9px;background:#fff;color:#374151;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+      .profile-settings-accordion .tag-privacy-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8;font-weight:800}
+      .profile-settings-accordion .tag-privacy-option-check{color:#2563EB;font-weight:900}
+      .profile-settings-accordion .edit-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+      .profile-settings-accordion .edit-profile-actions button{min-height:42px;border:1px solid transparent;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+      .profile-settings-accordion .edit-save{background:linear-gradient(135deg,#2563EB,#159ED4);color:#fff}
+      .profile-settings-accordion .edit-cancel{background:#EFF6FF;border-color:#DBEAFE;color:#1D4ED8}`}</style>
     <section className="settings-section">
       <button type="button" className="settings-section-trigger" aria-expanded={editing&&!privacySettingsOpen} aria-controls="profile-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);setEditing(true);}else{setEditing(value=>!value);}}}>
         <span><span className="settings-section-icon" aria-hidden="true">✎</span>Profile Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
       </button>
-      {editing&&!privacySettingsOpen&&<div className="settings-section-content" id="profile-settings-content"><style>{`{`${profilePremiumStyles}
-     .edit-profile-card { min-width: 0; box-sizing: border-box; padding: 18px; border: 1px solid rgba(148,183,220,.32); border-radius: 20px; background: linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91)); box-shadow: 0 12px 30px rgba(37,99,235,.075),inset 0 1px 0 #fff; backdrop-filter:blur(13px); }
-     .edit-profile-card .edit-profile-heading { margin:0 0 14px; font-size:21px; font-weight:900; letter-spacing:-.025em; color:#111827; }
-     .edit-profile-card .edit-profile-avatar { padding:13px; margin-bottom:13px; border:1px solid rgba(148,183,220,.30); border-radius:15px; background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(239,248,255,.78)); box-shadow:inset 0 1px 0 #fff; }
-     .edit-profile-card .edit-profile-fields { display:grid; gap:10px; }
-     .edit-profile-card .modern-date-picker,.edit-profile-card .modern-gender-picker { position:relative; min-width:0; }
-     .edit-profile-card .modern-date-trigger,.edit-profile-card .modern-gender-trigger { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; box-sizing:border-box; padding:9px 12px; border:1px solid #E5E7EB; border-radius:10px; background:#FFFFFF; color:#111827; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
-     .edit-profile-card .modern-date-trigger:focus-visible,.edit-profile-card .modern-gender-trigger:focus-visible { outline:3px solid rgba(37,99,235,.16); border-color:#2563EB; }
-     .edit-profile-card .modern-date-icon { display:grid; place-items:center; width:27px; height:27px; flex:0 0 27px; border-radius:8px; background:#EFF6FF; color:#2563EB; font-size:17px; }
-     .edit-profile-card .modern-date-value,.edit-profile-card .modern-gender-value { flex:1; color:#111827; font-weight:650; }
-     .edit-profile-card .modern-date-placeholder { flex:1; color:#9CA3AF; font-weight:500; }
-     .edit-profile-card .modern-date-chevron,.edit-profile-card .modern-gender-chevron { margin-left:auto; color:#6B7280; font-size:16px; }
-     .edit-profile-card .modern-calendar-popover { position:relative; width:100%; box-sizing:border-box; margin-top:7px; padding:13px; border:1px solid #E5E7EB; border-radius:16px; background:#FFFFFF; box-shadow:0 8px 22px rgba(17,24,39,.09); }
-     .edit-profile-card .modern-gender-options { position:absolute; top:calc(100% + 7px); left:0; right:0; z-index:50; padding:6px; border:1px solid #E5E7EB; border-radius:14px; background:#FFFFFF; box-shadow:0 12px 30px rgba(17,24,39,.14); }
-     .edit-profile-card .modern-calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:13px; }
-     .edit-profile-card .modern-calendar-heading>div:first-child { display:grid; gap:2px; }
-     .edit-profile-card .modern-calendar-eyebrow { color:#6B7280; font-size:9px; font-weight:850; letter-spacing:.12em; }
-     .edit-profile-card .modern-calendar-heading strong { color:#111827; font-size:15px; font-weight:850; }
-     .edit-profile-card .modern-calendar-nav { display:flex; gap:5px; }
-     .edit-profile-card .modern-calendar-nav button { display:grid; place-items:center; width:31px; height:31px; border:1px solid #E5E7EB; border-radius:9px; background:#F8F9FA; color:#374151; font-size:21px; line-height:1; cursor:pointer; }
-     .edit-profile-card .modern-calendar-weekdays,.edit-profile-card .modern-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
-     .edit-profile-card .modern-calendar-weekdays { margin-bottom:5px; }
-     .edit-profile-card .modern-calendar-weekdays span { padding:5px 0; color:#9CA3AF; font-size:10px; font-weight:800; text-align:center; }
-     .edit-profile-card .modern-calendar-day { min-width:0; aspect-ratio:1; border:0; border-radius:9px; background:#FFFFFF; color:#374151; font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
-     .edit-profile-card .modern-calendar-day:hover { background:#EFF6FF; color:#1D4ED8; }
-     .edit-profile-card .modern-calendar-day.outside { color:#C4C9D1; }
-     .edit-profile-card .modern-calendar-day.today { box-shadow:inset 0 0 0 1px #93C5FD; color:#1D4ED8; }
-     .edit-profile-card .modern-calendar-day.selected { background:#2563EB; color:#FFFFFF; font-weight:850; box-shadow:0 3px 8px rgba(37,99,235,.22); }
-     .edit-profile-card .modern-calendar-footer { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:9px; border-top:1px solid #F3F4F6; }
-     .edit-profile-card .modern-calendar-footer button { min-height:32px; padding:6px 12px; border:0; border-radius:9px; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
-     .edit-profile-card .modern-calendar-clear { background:#F3F4F6; color:#6B7280; }
-     .edit-profile-card .modern-calendar-done { background:#EFF6FF; color:#1D4ED8; }
-     .edit-profile-card .modern-gender-options { display:grid; gap:3px; padding:6px; }
-     .edit-profile-card .modern-gender-option { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:8px 10px; border:0; border-radius:9px; background:#FFFFFF; color:#374151; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
-     .edit-profile-card .modern-gender-option:hover { background:#F8F9FA; }
-     .edit-profile-card .modern-gender-option[aria-selected=true] { background:#EFF6FF; color:#1D4ED8; font-weight:850; }
-     .edit-profile-card .modern-gender-check { color:#2563EB; font-weight:900; }
-     .edit-profile-card .edit-profile-field { display:grid; gap:5px; min-width:0; }
-     .edit-profile-card .edit-profile-field>span { font-size:12px; font-weight:800; color:#4B5563; }
-     .edit-profile-card input,.edit-profile-card textarea,.edit-profile-card select { width:100%; min-width:0; box-sizing:border-box; border:1px solid rgba(148,183,220,.40); border-radius:9px; background:rgba(255,255,255,.88); color:#111827; padding:9px 11px; font:inherit; outline:none; box-shadow:inset 0 1px 2px rgba(15,23,42,.025),0 3px 10px rgba(37,99,235,.035); }
-     .edit-profile-card textarea { min-height:62px; resize:vertical; }
-     .edit-profile-card input:focus,.edit-profile-card textarea:focus,.edit-profile-card select:focus { border-color:#2563EB; box-shadow:0 0 0 3px rgba(37,99,235,.14); }
-     .edit-profile-card .edit-profile-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:13px; }
-     .edit-profile-card .edit-profile-actions button { border:1px solid transparent; border-radius:999px; padding:8px 14px; font-weight:800; cursor:pointer; box-shadow:none; }
-     .edit-profile-card .edit-save { background:#2563EB; color:#FFFFFF; }
-     .edit-profile-card .edit-save:hover:not(:disabled) { background:#1D4ED8; }
-     .edit-profile-card .edit-cancel { background:#EFF6FF; border-color:#DBEAFE; color:#1D4ED8; }
-     .edit-profile-card button:disabled { opacity:.55; cursor:default; }
-     .edit-profile-card .edit-status { margin:9px 0 0; font-size:13px; }
-     @media(max-width:767px){.edit-profile-card{padding:15px}.edit-profile-card .edit-profile-heading{font-size:20px}}
-   `}`}</style>
+      {editing&&!privacySettingsOpen&&<div className="settings-section-content" id="profile-settings-content">
    <h2 className="edit-profile-heading">Edit your profile</h2>
    <button type="button" onClick={()=>void openPrivacySettings()} disabled={privacySaving} style={{width:'100%',minHeight:44,marginBottom:13,padding:'9px 13px',border:'1px solid #BFDBFE',borderRadius:10,background:'#EFF6FF',color:'#1D4ED8',fontWeight:850,textAlign:'left',cursor:'pointer'}}>Privacy Settings <span style={{float:'right'}}>›</span></button>
    <div className="edit-profile-avatar"><AvatarUploader userId={profileId} avatarUrl={profile.avatar_url} onUploaded={(url)=>setProfile(p=>p?{...p,avatar_url:url}:p)}/></div>
@@ -409,7 +372,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       <button type="button" className="settings-section-trigger" aria-expanded={privacySettingsOpen} aria-controls="privacy-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);setEditing(true);}else{setEditing(false);void openPrivacySettings();}}}>
         <span><span className="settings-section-icon" aria-hidden="true">♧</span>Privacy Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
       </button>
-      {privacySettingsOpen&&<div className="settings-section-content" id="privacy-settings-content"><style>{`{`${profilePremiumStyles}\n.edit-profile-card{min-width:0;box-sizing:border-box;padding:18px;border:1px solid rgba(148,183,220,.32);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91));box-shadow:0 12px 30px rgba(37,99,235,.075),inset 0 1px 0 #fff;backdrop-filter:blur(13px)}.edit-profile-card h2{margin:0 0 14px;font-size:21px;font-weight:900;color:#111827}.privacy-setting{padding:13px 0;border-top:1px solid #E5E7EB}.privacy-setting label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750;color:#111827}.privacy-setting p{margin:5px 0 0;color:#6B7280;font-size:12px;line-height:1.5}.tag-privacy-control{position:relative;margin-top:8px}.tag-privacy-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 13px;border:1px solid #D1D5DB;border-radius:12px;background:#FFFFFF;color:#111827;font:inherit;font-size:13px;font-weight:750;text-align:left;box-shadow:0 1px 3px rgba(17,24,39,.04);cursor:pointer}.tag-privacy-trigger:focus-visible{outline:3px solid rgba(37,99,235,.18);border-color:#2563EB}.tag-privacy-chevron{color:#6B7280;font-size:15px;transition:transform .18s ease}.tag-privacy-trigger[aria-expanded=true] .tag-privacy-chevron{transform:rotate(180deg)}.tag-privacy-options{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;display:grid;gap:3px;padding:6px;border:1px solid #E5E7EB;border-radius:14px;background:#FFFFFF;box-shadow:0 12px 30px rgba(17,24,39,.14)}.tag-privacy-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:9px;background:#FFFFFF;color:#374151;font:inherit;font-size:13px;text-align:left;cursor:pointer}.tag-privacy-option:hover{background:#F8F9FA}.tag-privacy-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8;font-weight:800}.tag-privacy-option-check{color:#2563EB;font-weight:900}.edit-profile-card .edit-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.edit-profile-card .edit-profile-actions button{border:1px solid transparent;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}.edit-profile-card .edit-save{background:#2563EB;color:#FFFFFF}.edit-profile-card .edit-save:disabled{opacity:.55;cursor:default}`}`}</style>
+      {privacySettingsOpen&&<div className="settings-section-content" id="privacy-settings-content">
    <button type="button" className="edit-cancel" onClick={()=>{setPrivacySettingsOpen(false);setEditing(true);}} style={{minHeight:38,marginBottom:12,border:'1px solid #E5E7EB',borderRadius:999,padding:'7px 13px',background:'#F8F9FA',color:'#1D4ED8',fontWeight:800}}>← Back to Edit Profile</button>
    <h2>Privacy Settings</h2>
    {privacyLoading?<p>Loading privacy settings…</p>:<>
