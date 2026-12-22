@@ -145,6 +145,7 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
       <button type="button" onClick={() => setPostPickerOpen(true)} disabled={busy} style={{ ...postButton, color: myPostReaction ? '#5145A5' : '#53617D', background: myPostReaction ? 'linear-gradient(135deg,#EEF2FF,#FCE7F3)' : postButton.background }}>
         {myPostReaction ? postOptions.find(item => item.value === myPostReaction)?.emoji + ' ' + postOptions.find(item => item.value === myPostReaction)?.label : '♡ React'}{postTotal ? ' · ' + (postTotal > 99 ? '99+' : postTotal) : ''}
       </button>
+      {postTotal > 0 && <span style={{ color: '#687493', fontSize: 10, minWidth: 0 }}>{postOptions.filter(item => postCounts[item.value]).map(item => item.emoji + ' ' + postCounts[item.value]).join('  ')}</span>}
       <button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} style={postButton}>💬 Comments{comments.length ? ' · ' + (comments.length > 99 ? '99+' : comments.length) : ''}</button>
     </div>
     {expanded && <section style={{ marginTop: 9, padding: 10, border: '1px solid #E7E2F2', borderRadius: 14, background: 'linear-gradient(145deg,#FFFFFF,#F8F6FF 58%,#F1F7FF)' }}>
