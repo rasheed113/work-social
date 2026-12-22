@@ -41,6 +41,10 @@ assert.match(panel, /supabase\.from\('user_settings'\)/, 'Privacy settings must 
 assert.match(panel, /tag_privacy/, 'Tag privacy must remain available');
 assert.match(panel, /show_online_status/, 'Online status privacy must remain available');
 assert.match(panel, /supabase\.from\('follows'\)/, 'Follow and unfollow must retain their real persistence path');
+assert.match(panel, /setSocialCounts\(current=>current\?\{\.\.\.current,followers:Math\.max\(0,current\.followers\+\(following\?-1:1\)\)\}:current\)/, 'Follower totals must update immediately after a successful follow toggle');
+assert.doesNotMatch(panel, /window\.confirm/, 'Profile actions must not use a blocking native confirmation dialog');
+assert.match(panel, /role="alertdialog" aria-modal="true" aria-labelledby="profile-block-title"/, 'Blocking another profile must use the accessible in-app confirmation dialog');
+assert.match(panel, /profile-confirm-actions/, 'Block confirmation must provide explicit in-app Cancel and Block actions');
 assert.match(panel, /supabase\.from\('friends'\)/, 'Friendship state must remain connected');
 assert.match(panel, /supabase\.from\('friend_requests'\)/, 'Friend requests must remain connected');
 assert.match(panel, /create_direct_conversation/, 'Profile chat must retain its real conversation RPC');
