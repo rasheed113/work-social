@@ -550,5 +550,5 @@ Append a dated entry for each substantial task:
 - Added the matching acceptance workflow to `docs/FULL_UI_COVERAGE.md`, including state coverage, interaction tracing, visual and keyboard review, regression verification, independent decisions and the definition of completion.
 - Scope is documentation/instructions only. No application source, tests, database, RLS, production data, secrets, merge or deployment changed by this documentation update.
 - Added on existing Draft PR #296 branch `feat/home-contacts-compact-status-avatar`; PR #296 remains open and Draft. No new PR created.
-- Verification: documentation content fetched from the exact PR branch before editing; post-write commit/file state must be checked. No application tests/build are claimed for this docs-only change.
-- Next action: verify the exact PR head and confirm both protocol sections and this handoff entry are present.
+- Verification: post-write fetch confirmed the protocol sections exist in both `AGENTS.md` and `docs/FULL_UI_COVERAGE.md`, and this handoff entry exists. Final documentation commit: `f42c99fdae0011d129d09ec4487e512b55a23818`. No application tests/build are claimed for this docs-only change.
+- Next action: use this protocol for the next full-screen task; keep merge/deploy and production changes behind explicit approval.
