@@ -39,6 +39,11 @@ assert.ok(notifications.includes("navigate('/marketplace?listing='+encodeURIComp
 assert.match(social, /marketplace_listing_comment_reactions/, 'Marketplace comments and replies must load and persist their own reactions');
 assert.match(social, /commentOptions\.map/, 'Marketplace comments and replies must expose the six comment reactions');
 assert.match(social, /reactToComment\(row\.id, item\.value\)/, 'each Marketplace comment and reply must react independently');
+assert.match(social, /visibleReactionTypes = showMoreCommentReactions/, 'Marketplace comment reaction summaries must be limited with a More control');
+assert.match(social, /overflowX: 'auto'/, 'Marketplace reaction picker must be a horizontal strip');
+assert.match(social, /View comments/, 'Marketplace listing social footer must expose a View comments action');
+assert.match(home, /showMoreCommentReactions/, 'Home comment reaction summaries must be limited with a More control');
+assert.match(home, /overflowX: 'auto'/, 'Home comment reaction picker must be a horizontal strip');
 assert.match(home, /commentReactionOptions/, 'Home comments and replies must use the dedicated six-reaction set');
 for (const reaction of ['like', 'dislike', 'angry', 'love', 'sad', 'laugh']) {
   assert.match(home, new RegExp(`value: '${reaction}'`), `Home comment reactions must include ${reaction}`);
