@@ -854,3 +854,13 @@ Append a dated entry for each substantial task:
 - Verification: source checks and JSON parse were inspected through GitHub file reads; the new regression test, full `npm test`, `npm run build`, exact-head CI and 360px/390px plus real Android keyboard-open visual QA are pending. Do not claim CI/build/device verification until evidence exists.
 - PR #300 remains Open and unmerged. No merge, Cloudflare deployment, production migration or production data operation authorized or performed.
 - Next action: inspect the exact PR diff, run the new and full test/build workflows on the final head, then complete mobile/device visual QA including keyboard-open search and action reachability.
+
+
+### Friends people-list refinement — 2026-12-22
+- Follow-up to visual review feedback: the first Friends redesign still left the People area too tall and visually white/neutral. Updated the same PR #300 branch, no new PR.
+- Reduced People section spacing, card padding, row gaps and avatar size; changed the People section and each person row to soft lavender/blue/mint tinted surfaces rather than plain white cards.
+- Refreshed Follow / Add Friend / Pending / Friends and Accept / Reject actions with stronger distinct gradients, compact 40px controls, pressed feedback and tighter spacing.
+- Kept standard mobile cards in a compact horizontal identity + action layout through 360px; only extra-narrow screens (340px and below) stack the actions. Text remains truncatable rather than forcing horizontal overflow.
+- Updated Friends regression assertions for tinted card surfaces, refreshed button gradients, compact mobile rows and touch-friendly controls. Existing Supabase request/friend/follow/presence/navigation paths remain unchanged.
+- Follow-up commits: `d08b55a5` (compact people cards and mobile layout), `5c1d360a` (regression coverage).
+- Exact-head CI and runtime Android visual QA are pending; no merge or deployment.
