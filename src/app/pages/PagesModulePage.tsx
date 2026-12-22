@@ -324,6 +324,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       @media(prefers-reduced-motion:reduce){.ws-pages-card,.ws-pages-create,.ws-pages-back{transition:none!important}}
       /* Dedicated Create Page modal: soft-colorful, keyboard-aware and mobile-safe. */
       .ws-pages-create-dialog{position:fixed;inset-block-start:var(--ws-pages-viewport-top,0px);inset-inline:0;width:min(560px,calc(100vw - 24px));max-width:560px;max-height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);margin:0 auto;padding:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #E6DFF7;border-radius:24px;background:linear-gradient(145deg,#FFFFFF 0%,#FBF9FF 62%,#F4F8FF 100%);color:#24243D;box-shadow:0 24px 70px rgba(38,34,82,.25)}
+      .ws-pages-create-dialog:not([open]){display:none}
       .ws-pages-create-dialog::backdrop{background:rgba(31,31,57,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
       .ws-pages-create-form{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;width:100%;max-height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);overflow:hidden;background:transparent}
       .ws-pages-modal-head{position:relative;display:flex;align-items:center;gap:13px;padding:19px 20px 15px;border-bottom:1px solid #EEEAF7;background:linear-gradient(115deg,#F5F0FF 0%,#F0F5FF 56%,#EEFAF8 100%)}
