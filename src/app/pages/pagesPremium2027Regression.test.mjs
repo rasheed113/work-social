@@ -6,6 +6,7 @@ const directory = read('./PagesModulePage.tsx');
 const profile = read('./PageProfilePage.tsx');
 const settings = read('./PageSettingsPage.tsx');
 const social = read('./PagePostSocial.tsx');
+const showcaseSocial = read('./PageShowcaseSocial.tsx');
 
 // Design guardrails for the Pages 2027 visual pass.
 for (const [name, source] of [['directory', directory], ['profile', profile], ['settings', settings]]) {
@@ -42,6 +43,8 @@ assert.match(profile, /\.ws-followers-dialog/, 'Followers dialog must receive th
 assert.match(profile, /\.ws-remove-dialog/, 'Destructive confirmation must retain its dedicated treatment');
 assert.match(settings, /\.ws-light-select-menu/, 'Settings custom dropdown must remain a light custom menu');
 assert.match(social, /ws-page-post-social/, 'Page post reaction and comment surface must receive the visual treatment');
+assert.match(social, /useOverlayBack\(expanded/, 'Android Back must close the Page post comments panel before navigating away');
+assert.match(showcaseSocial, /useOverlayBack\(expanded/, 'Android Back must close the Showcase comments panel before navigating away');
 assert.match(profile, /ws-page-composer-dialog/, 'Page post and Showcase composers must use dedicated modal dialogs');
 assert.match(profile, /postDialogRef/, 'Page post modal must have a managed dialog ref');
 assert.match(profile, /showcaseDialogRef/, 'Showcase modal must have a managed dialog ref');
