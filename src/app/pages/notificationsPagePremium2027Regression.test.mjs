@@ -31,3 +31,8 @@ assert.match(source, /navigate\('\/inbox'\)/, 'Message notification navigation m
 assert.match(source, /navigate\('\/marketplace'\)/, 'Marketplace notification navigation must remain connected');
 
 console.log('Notifications Soft Colorful Premium regression checks passed.');
+
+assert.match(source, /ws-notification-type-icon/, 'Avatar activity icons must use the premium badge treatment');
+assert.match(source, /ws-notification-type-comment_reply/, 'Comment reply icon must have its own premium color treatment');
+assert.match(source, /ws-notification-type-post_tag_request/, 'Post tag icon must have a premium color treatment');
+assert.match(source, /ws-notification-type-team_invitation/, 'Team invitation icon must have a premium color treatment');
