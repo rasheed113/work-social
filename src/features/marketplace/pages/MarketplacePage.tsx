@@ -197,8 +197,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       setError(cause instanceof TypeError && cause.message === 'Failed to fetch'
         ? 'Network request failed. Check your internet connection and Supabase access, then try again. Your listing has not been confirmed as published.'
         : cause instanceof Error ? cause.message : 'Listing could not be published. Please try again.');
-      setSaving(false);
-      return;
+      setSaving(false);      return;
     }
     setSaving(false);
     if (result.error) {
@@ -397,8 +396,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       .ws-marketplace-photo-viewer button{border:1px solid rgba(255,255,255,.18)!important;border-radius:14px!important;background:rgba(255,255,255,.12)!important;color:#fff!important}
       .ws-marketplace-dialog{display:flex!important;flex-direction:column!important;min-width:0!important;max-height:min(92dvh,900px)!important;overflow:hidden!important}
       .ws-marketplace-dialog--composer{width:min(100% - 24px,680px)!important}
-      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{flex:0 0 auto!important;gap:12px!important;padding:17px 19px 14px!important}
-      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header h2{font-size:21px!important;line-height:1.15!important}
+      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{flex:0 0 auto!important;gap:12px!important;padding:17px 19px 14px!important}      .ws-marketplace-dialog--composer .ws-marketplace-dialog-header h2{font-size:21px!important;line-height:1.15!important}
       .ws-marketplace-dialog--composer .ws-marketplace-dialog-header p{font-size:11px!important;line-height:1.5!important}
       .ws-marketplace-dialog--composer .ws-marketplace-dialog-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:15px 19px 20px!important;scrollbar-width:thin;scrollbar-color:#C7BDF1 transparent}
       .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{flex:0 0 auto!important;display:flex!important;justify-content:flex-end!important;gap:9px!important;padding:12px 19px calc(13px + env(safe-area-inset-bottom))!important;border-top:1px solid #E8E2FA!important}
@@ -494,6 +492,22 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
         .ws-marketplace-header{padding:13px 11px!important}
         .ws-marketplace-tabs button{padding-inline:3px!important;font-size:9px!important}
       }
+
+      /* Marketplace search visual refresh — presentation only; existing search/category state is unchanged. */
+      .ws-marketplace-search-panel{position:relative!important;display:grid!important;gap:10px!important;padding:15px!important;border:1px solid rgba(177,163,235,.52)!important;border-radius:22px!important;background:linear-gradient(125deg,rgba(255,255,255,.98),rgba(244,240,255,.97) 54%,rgba(235,247,255,.97))!important;box-shadow:0 13px 28px rgba(91,75,145,.10),inset 0 1px 0 #fff!important}
+      .ws-marketplace-search-heading{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
+      .ws-marketplace-search-heading-icon{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:36px!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:12px!important;background:linear-gradient(140deg,#7660E8,#5B9CEB)!important;color:#fff!important;font-size:25px!important;line-height:1!important;box-shadow:0 5px 12px rgba(105,83,194,.20)!important}
+      .ws-marketplace-search-heading>span:last-child{display:grid!important;gap:2px!important;min-width:0!important}
+      .ws-marketplace-search-heading strong{color:#30275D!important;font-size:13px!important;font-weight:900!important;letter-spacing:-.02em!important}
+      .ws-marketplace-search-heading small{color:#77718F!important;font-size:10px!important;font-weight:600!important;line-height:1.35!important}
+      .ws-marketplace-search-field{position:relative!important;display:flex!important;align-items:center!important;min-width:0!important}
+      .ws-marketplace-search-field input{width:100%!important;min-width:0!important;min-height:49px!important;padding:0 14px 0 43px!important;border:1px solid #DCD5F5!important;border-radius:15px!important;background:linear-gradient(180deg,#fff,#FCFBFF)!important;color:#29234F!important;font-size:12px!important;font-weight:650!important;box-shadow:0 5px 14px rgba(91,75,145,.065),inset 0 1px 0 #fff!important;transition:border-color .16s ease,box-shadow .16s ease!important}
+      .ws-marketplace-search-field input::placeholder{color:#9A94B2!important;font-weight:500!important}
+      .ws-marketplace-search-field input:focus{border-color:#9B8BEA!important;outline:3px solid rgba(128,104,233,.13)!important;box-shadow:0 7px 18px rgba(105,83,194,.10)!important}
+      .ws-marketplace-search-icon{position:absolute!important;left:14px!important;z-index:1!important;color:#7664CE!important;font-size:23px!important;line-height:1!important;pointer-events:none!important}
+      .ws-marketplace-search-panel .ws-marketplace-cats{margin-top:0!important;padding:1px 0 2px!important}
+      @media(max-width:560px){.ws-marketplace-search-panel{gap:9px!important;padding:12px!important;border-radius:19px!important}.ws-marketplace-search-heading-icon{width:33px!important;height:33px!important;flex-basis:33px!important}.ws-marketplace-search-heading strong{font-size:12px!important}.ws-marketplace-search-heading small{font-size:9px!important}.ws-marketplace-search-field input{min-height:47px!important;font-size:11px!important;padding-left:40px!important}.ws-marketplace-search-icon{left:12px!important}}
+      @media(prefers-reduced-motion:reduce){.ws-marketplace-search-field input{transition:none!important}}
     `}</style>
     <header className="ws-marketplace-header" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '17px 18px', marginBottom: 13 }}>
       <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>Marketplace</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>Jobs, machinery, products, rentals and business opportunities.</p></div>
@@ -504,8 +518,12 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     </div>
     {view === 'browse' && <>
       <div className="ws-marketplace-search-panel">
-        <input aria-label="Search marketplace" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search jobs, machines, space, products or services…" style={control}/>
-        <div className="ws-marketplace-cats" style={{ marginTop: 10 }}>
+        <div className="ws-marketplace-search-heading"><span className="ws-marketplace-search-heading-icon" aria-hidden="true">⌕</span><span><strong>Find what you need</strong><small>Search across jobs, products and services</small></span></div>
+        <div className="ws-marketplace-search-field">
+          <span className="ws-marketplace-search-icon" aria-hidden="true">⌕</span>
+          <input aria-label="Search marketplace" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search jobs, machines, space, products or services…" style={control}/>
+        </div>
+        <div className="ws-marketplace-cats" style={{ marginTop: 12 }}>
           {counts.map((item) => <button key={item.id} type="button" className="ws-marketplace-cat" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.icon} {item.label}</button>)}
         </div>
       </div>
