@@ -610,3 +610,13 @@ Append a dated entry for each substantial task:
 - Supabase security issues query completed. It reports existing project-wide warnings including leaked-password protection disabled and SECURITY DEFINER functions callable by authenticated users; these are pre-existing and outside this Marketplace migration's scope. No migration-specific finding was returned in the listed findings.
 - Scope boundary honored: PR #297 remains open and Draft; it was NOT merged. No Cloudflare/Workers build or deployment was started. No unrelated database objects or application data were changed.
 - Note: production schema is now ahead of `main` until the migration is eventually merged; do not merge/deploy automatically. Runtime UI validation still requires the app code to be deployed separately.
+
+
+### Marketplace comments: Home-style replies, mentions and thread safety — 2026-12-22
+- User reported Marketplace comment replies were not working and requested premium comments/replies matching Home, including mentions.
+- Reworked `src/features/marketplace/components/MarketplaceListingSocial.tsx` to load top-level comments and replies, submit replies against their root comment, auto-prefix the replied-to member's `@username` (excluding self), render resolved mentions as blue clickable profile links, and allow removing the mention chip before sending.
+- Added compact threaded comment presentation with avatars/profile links, timestamps, per-comment Edit/Delete menu, keyboard-safe composer (Enter sends; Shift+Enter inserts a newline), and first-two-replies collapse with “See more replies”. Reply-to-reply remains in the same second-level thread.
+- Added migration `supabase/migrations/20261222140000_marketplace_comment_threads_mentions.sql`: self-referencing parent FK, reply index, same-listing/root-only parent validation, RLS insert policy for valid roots, and notification trigger reusing existing `comment_reply` and `mention_comment` notification types.
+- Added regression assertions for reply persistence, 2-level enforcement, mention links and notification trigger.
+- Production database migration has NOT been applied. This is a new schema change required for replies; existing production Marketplace comments remain intact and have no parent column until this migration is explicitly applied.
+- Verification: GitHub source writes are recorded on the existing PR branch. Build, regression tests, CI, disposable-database RLS tests and browser/Android interaction QA have not yet run. No merge and no deployment.
