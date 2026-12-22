@@ -910,3 +910,11 @@ Append a dated entry for each substantial task:
 - The Profile action does not call `signOut()`; only the separate Sign out action ends the active session.
 - Account listing and secure `supabase.auth.setSession()` handoff remain owned by the existing global menu. No duplicate account/session implementation added.
 - Regression coverage verifies the Profile action dispatches the switcher event and the global menu retains the registered-account list and session handoff.
+
+
+
+### Global Header and Footer visual refresh
+- Updated the global header to use the existing Work Social app icon asset, refreshed gradient brand wordmark, clearer Connect · Work · Grow tagline, and coordinated soft-color Invite/Chat controls.
+- Replaced legacy Unicode footer glyphs with accessible inline SVG navigation icons and a compact soft-color footer with a clear active state and preserved unread badges.
+- Preserved existing routes, unread counts, WorkerNavigation routing, hidden-footer route rules, and Android safe-area spacing. No auth, DB, RLS, or finance behavior changed.
+- Added source-derived regression assertions for the refreshed header/footer and retained mobile-safe layout contracts.
