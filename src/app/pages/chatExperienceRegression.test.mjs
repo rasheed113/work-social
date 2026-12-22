@@ -76,6 +76,13 @@ assert.match(updates, /ws-update-publish/, 'Dedicated composer must provide a pr
 assert.match(updates, /ws-update-cancel/, 'Dedicated composer must provide a Cancel action');
 assert.match(updates, /setComposerOpen\(false\)/, 'Composer must support closing without publishing');
 assert.match(updates, /ws-update-upload-track/, 'Composer upload progress must remain visible in the dedicated window');
+assert.match(updates, /ws-updates-recent/, 'Recent updates must use the redesigned section hierarchy');
+assert.match(updates, /ws-status-row-meta/, 'Recent update cards must show compact media and timestamp metadata');
+assert.match(updates, /group\.latest\.media_type==='video'/, 'Recent update card media type must come from the actual latest status');
+assert.match(updates, /ws-status-count/, 'Recent update cards must expose the real per-person update count');
+assert.match(updates, /Soft Colorful Premium 2027 — Updates page and Recent updates cards/, 'Updates page must follow the documented Soft Colorful Premium direction');
+assert.match(updates, /@media\(max-width:360px\)/, 'Updates cards must have a narrow 360px responsive layout');
+
 assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must render one publish action');
 assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?? []).length, 1,'Chat experience must mount one Updates page');
 
