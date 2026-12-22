@@ -451,3 +451,19 @@ Append a dated entry for each substantial task:
 - Added highly specific reset rules scoped to the Home update viewer side navigation buttons: no fill, border, radius, outline, shadow, pseudo-element, or tap highlight. The side zones remain clickable for previous/next navigation but visually transparent.
 - Commit: `a2ea40236cc693c3f8784e74ffe34f6e36e1d580`.
 - Latest-head CI and mobile browser visual verification pending; PR #296 remains Draft and is not deployed.
+
+
+### Home Updates cross-contact viewer, views, reactions and Inbox replies — 2026-12-22
+- Base/main SHA verified: `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`; branch `feat/home-contacts-compact-status-avatar`; PR #296 remains Draft.
+- Actual entry point remains `src/app/components/HomeContactsStrip.tsx` (Home avatar tap). `WorkSocialUpdatesPage.tsx` is a separate route and is not the Home avatar viewer.
+- Implemented one stable cross-contact story queue: contacts with unseen active updates sort first; within unseen/viewed groups, online contacts then most-recent visible last-seen sort first. A selected contact starts at its first unseen update; Next/Previous continues through the remaining contacts without closing the viewer. Updates within one owner are ordered oldest-first after unseen-first grouping.
+- Existing `work_social_status_views` is reused: opening another user's active update upserts one unique viewer record. The owner can see the persisted viewer count and a list with viewer names/avatars/times for the active update.
+- Added `work_social_status_reactions` and `work_social_status_replies` with RLS. New authenticated RPCs validate the active status audience, create/reuse the existing direct conversation, persist the interaction, and insert a real Inbox `messages` row. Existing `trg_notify_message` trigger creates the recipient's message notification. Reactions toggle off when the same emoji is tapped again; changed/new reactions are sent to Inbox.
+- Added real reaction controls and reply composer to the Home viewer. Reply text is limited to 4,000 characters. Errors are surfaced; success is shown only after RPC completion.
+- Changed files: `src/app/components/HomeContactsStrip.tsx`, `src/app/pages/home-premium-2027.css`, `src/app/pages/chatExperienceRegression.test.mjs`, `supabase/migrations/20261222090000_work_social_status_reactions_and_inbox_replies.sql`, `supabase/tests/work_social_status_interactions.test.sql`, `docs/PROJECT_PROGRESS.md`.
+- Regression assertions added to the existing `npm test`-included chat/updates test for unseen-first queue, cross-contact navigation, view count, and real RPC/message persistence. SQL structural/security regression file added; it has not yet been run against a disposable local database.
+- Production schema inspected read-only: `work_social_statuses`, `work_social_status_views`, `messages`, `message_reactions`, `conversations` and `conversation_members` exist. Existing `create_direct_conversation(uuid)` RPC exists; existing `messages` table has an active `trg_notify_message` trigger which inserts Inbox notifications.
+- No production SQL executed; migration is committed to PR only and is not applied. No merge or deployment.
+- Build evidence: CI run `50971609097` for commit `2ebf1d3` succeeded; CI run `50971587796` for `bb7de76` succeeded. Later commits `c14df5c` and `d888f8b` still require exact-head CI. Android device visual/interaction QA remains pending.
+- Known verification gap: status interaction RPCs and RLS test require disposable Supabase integration execution before the PR can be marked ready. No production migration approval requested or assumed.
+- Next action: verify exact latest-head build and run the status interaction SQL regression against a disposable local Supabase database, then inspect the final diff.
