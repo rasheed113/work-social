@@ -23,6 +23,7 @@ assert.match(directory, /\.ws-pages-category-menu/, 'Create Page category dropdo
 assert.match(directory, /<dialog[\s\S]*className="ws-pages-create-dialog"/, 'Create New Page must use its own accessible modal dialog');
 assert.match(directory, /showModal\(\)/, 'Create Page must open as a real modal, not an inline form');
 assert.match(directory, /pageNameInputRef\.current\?\.focus\(\)/, 'Opening the modal must focus the first field for keyboard entry');
+assert.match(directory, /\.ws-pages-create-dialog:not\(\[open\]\)\{display:none\}/, 'Create Page modal must remain hidden until opened');
 assert.match(directory, /visualViewport/, 'Create Page modal must track Android keyboard viewport changes');
 assert.match(directory, /--ws-pages-viewport-height/, 'Create Page modal height must follow the visible viewport');
 assert.match(directory, /--ws-pages-viewport-top/, 'Create Page modal must follow visual viewport offset');
