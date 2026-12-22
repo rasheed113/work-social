@@ -416,3 +416,12 @@ Append a dated entry for each substantial task:
 - Existing status query, signed media URL expiry, view recording, delete authorization/storage cleanup, 24-hour expiration, publishing and upload behavior remain unchanged.
 - No schema, migration, RLS, storage, auth, finance or business-rule changes.
 - Verification at commit time: source-level implementation only. Current-head CI, automated tests/build, 360px/390px and short-height viewport checks, Android Back and real-device media playback QA remain pending. No merge or deployment.
+
+
+### Status viewer visual refinement — edge-to-edge media layout — 2026-12-22
+- Follow-up to user screenshot feedback: the prior card-style status presentation was rejected as dated. The screenshot was from the currently deployed app; Draft PR #296 is not live until merged/deployed.
+- Refined `src/app/pages/WorkSocialUpdatesPage.tsx` on the existing PR #296 branch to remove the centered/card visual treatment entirely.
+- Viewer now uses an edge-to-edge dark canvas with a full-viewport media stage; photo uses an undistorted contain foreground over a softly blurred, full-bleed version of the same photo to avoid empty side bars; header/progress/close and expiry/owner controls are floating overlays with safe-area spacing.
+- Video remains full-stage with native controls; existing swipe/tap-zone navigation, update data, expiry, view tracking and delete authorization are retained.
+- No database, storage, RLS, auth, or business logic changes.
+- New refinement commit: `2e0c354f4645e1ca35dddccd081079f3f421748d`. CI/build and Android device QA for this exact head are pending. PR remains Draft; no merge or deploy.
