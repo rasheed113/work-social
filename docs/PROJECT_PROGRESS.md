@@ -597,7 +597,7 @@ Append a dated entry for each substantial task:
 - Commits: `ebb4db5` (social component), `407be96` (migration), `a11ae4d` (Marketplace UI/chat/menu integration), `cb5bec3` (hidden listing filter), `4920df2` (regression assertions), `9ec71c2` (test script).
 - Verification status at this entry: source fetch confirms files and integration points exist. The regression test, full test suite, TypeScript build, CI and disposable-database RLS execution have not yet been run. Migration is committed to the PR only; it has NOT been applied to production. Android keyboard, Back, 360px/390px and actual Inbox chat QA remain pending.
 - No merge, production migration, Cloudflare deployment or production data changes.
-- Known limitations to review before marking complete: comment replies/edit/delete and comment-level reactions are not yet included in this Marketplace interaction component; listing reports are not included in the 3-dot menu. The existing Home Feed implementation supports richer comment-thread actions, so this remains a deliberate gap against full parity.
+- Known limitations to review before marking complete: listing reports are not included in the 3-dot menu. Home-style comment replies, edit/delete, mentions and six-reaction comment/reply interactions are now implemented on this branch; runtime validation remains pending.
 - Next action: run exact-head CI/build/tests, execute the migration and RLS tests against a disposable Supabase database, then complete browser and Android device interaction QA before review.
 
 
@@ -627,3 +627,17 @@ Append a dated entry for each substantial task:
 - Updated Notifications routing so Marketplace comment, reply and mention notifications open the exact `/marketplace?listing=<id>` card. Root listing comments use Marketplace-specific notification wording.
 - Existing Home notification behavior remains unchanged.
 - Production migration remains pending explicit approval; no database DDL was applied in this follow-up. No merge or deployment.
+
+
+### Home + Marketplace comment and reply reactions — 2026-12-22
+- User identified the missing comment-level reactions and requested the same capability on Home and Marketplace comments and replies within the existing PR #297.
+- Home already had comment/reply reaction persistence and a picker, but its options differed from the requested product set. Added a dedicated comment reaction set: Like, Dislike, Angry, Love, Sad and Laugh. Existing Home post-level reactions remain unchanged.
+- Updated Home comment reaction typing/UI to use the dedicated six-option set for both root comments and replies.
+- Added migration `supabase/migrations/20261222150000_comment_reactions_dislike_laugh_marketplace.sql`:
+  - Migrates existing Home comment `haha` values to `laugh` and `wow` values to `like` before tightening the allowed reaction constraint.
+  - Creates isolated `marketplace_listing_comment_reactions` storage with one reaction per profile/comment, comment cascade deletion, six-value check constraint, authenticated grants and RLS policies.
+  - RLS limits reads/writes to comments on visible listings and restricts insert/update/delete to the reacting profile.
+- Updated `MarketplaceListingSocial.tsx` to load and persist reactions independently for every Marketplace comment and reply, show the selected reaction and total count, and provide the six-option picker.
+- Extended `marketplaceSocialRegression.test.mjs` to assert all six reaction values, Home and Marketplace comment/reply reaction wiring, isolated Marketplace storage and migration safety for existing Home reaction data.
+- Production migration `20261222150000_comment_reactions_dislike_laugh_marketplace.sql` has NOT been applied. No production schema/data changes, merge or deployment were performed for this feature.
+- Verification status: source changes are committed to the existing PR branch. Build, regression tests, CI, disposable-database RLS tests and browser/Android interaction QA remain pending; do not call this feature verified until those checks complete.
