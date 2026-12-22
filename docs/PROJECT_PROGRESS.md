@@ -723,3 +723,19 @@ Append a dated entry for each substantial task:
 - Narrow-screen follow-up: corrected the Home-only `max-width:380px` footer override so it no longer reintroduces side offsets or removes bottom safe-area padding; commit `1b7e32d0`.
 - Verification at this handoff: source writes committed directly to existing Draft PR #297; GitHub Actions build run `51002371438` was queued at the latest check. No local build/test or browser screenshot verification is claimed. 360px/390px visual QA across Marketplace, feed and reply views remains pending because no connected browser/device screenshot runner is available in this session.
 - No PR merge, production Supabase migration, or Cloudflare deployment was performed. Keep PR #297 Draft until CI and real viewport/device review pass.
+
+
+## Marketplace reply composer anchor fix — 2026-12-22
+
+- Base: `main` at `c630234d0436aac36fe6cca026d9f53c0682891f`.
+- Branch: `fix/marketplace-reply-composer-anchor`.
+- Scope: Marketplace listing comment/reply composer placement only.
+- Root cause: reply persistence intentionally targets the top-level comment (the database prohibits nested replies), but the UI also used that root ID as the render anchor. Tapping Reply on a child reply therefore mounted the composer beneath the root comment rather than beneath the selected child.
+- Implementation: split the visual composer anchor (`replyAnchorId`, exact selected comment ID) from the persisted parent (`replyToId`, top-level root ID). Composer now renders under the selected comment at either depth; submission still uses the root parent ID. Cancel clears both IDs. Removed smooth `scrollIntoView` from composer focus to avoid aggressive automatic scrolling.
+- Regression coverage: extended `src/features/marketplace/marketplaceSocialRegression.test.mjs` to assert exact selected-comment anchoring, root-parent persistence, and cancel cleanup.
+- Changed files: `src/features/marketplace/components/MarketplaceListingSocial.tsx`, `src/features/marketplace/marketplaceSocialRegression.test.mjs`, this progress ledger.
+- Tests/build: not run in this environment; CI result pending after PR creation.
+- Manual verification still required: Android app at 360px/390px; reply to a top-level comment and to a reply; confirm composer appears immediately below the selected row, mention is correct, send persists under the root thread, keyboard does not jump the page, and cancel closes the composer.
+- Database/RLS/schema/auth/business logic: unchanged. No migration or production DB operation in this task.
+- Merge/deploy: not performed; draft PR only.
+- Next action: inspect PR CI and complete real-device interaction checks before requesting merge approval.
