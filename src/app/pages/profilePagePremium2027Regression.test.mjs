@@ -98,6 +98,7 @@ assert.match(router, /consumeKeyboardBack\(\)\)return;[\s\S]*?consumeOverlayBack
 assert.match(router, /watchKeyboardVisibility\(\)/, 'The global router must track Android software-keyboard visibility');
 assert.match(navigationHistory, /window\.history\.pushState\(lastCommittedState, '', lastCommittedLocation\)/, 'A keyboard Back press must restore the current route/overlay history entry');
 assert.match(navigationHistory, /document\.activeElement\.blur\(\)/, 'A keyboard Back press must blur the focused editable field');
+assert.match(navigationHistory, /if \(!historyEntry\.active\)[\s\S]*?window\.history\.go\(-count\);\s*return true;/, 'A stale overlay history entry must be skipped without consuming the next real route Back');
 assert.match(navigationHistory, /keyboardHideTimer[\s\S]*?350/, 'Keyboard dismissal must tolerate Android viewport-resize ordering');
 assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner/, 'Profile Settings must have its own Back-history layer');
 assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner && \(editing \|\| privacySettingsOpen\)/, 'Open Profile/Privacy accordions must close before leaving the settings panel');
