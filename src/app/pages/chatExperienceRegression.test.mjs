@@ -138,3 +138,6 @@ assert.match(homeContacts, /Date\.now\(\) - startedAt\) \/ 5000/, 'Photo and tex
 assert.match(homeContacts, /onEnded=\{\(\)=>\{setVideoPlaying\(false\);void navigateUpdate\(1\);\}\}/, 'Video updates must auto-advance only after playback ends');
 assert.match(homeContacts, /videoCurrentTime\/videoDuration/, 'Video progress segment must follow actual playback duration');
 assert.match(homeContacts, /else if \(direction === 1\) closeViewer\(\)/, 'Viewer must close after the final update in the queue');
+
+assert.match(homeCss, /\.ws-home-video-center::before/, 'Status video play affordance must use a custom premium play glyph');
+assert.match(homeCss, /linear-gradient\(145deg,#4389ff 0%,#315ee8 48%,#7048d8 100%\)/, 'Status video play affordance must use the premium blue-violet gradient instead of a flat white disc');
