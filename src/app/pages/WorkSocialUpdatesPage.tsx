@@ -31,11 +31,12 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const [active, setActive] = useState<StatusRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [deleteConfirm, setDeleteConfirm] = useState<StatusRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { const params=new URLSearchParams(window.location.search);const raw=params.get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(url.pathname)){setDraft('A Page update from Work Social:\n'+url.toString());params.delete('shareUpdate');const query=params.toString();window.history.replaceState(window.history.state,'',window.location.pathname+(query?'?'+query:'')+window.location.hash);}}catch{} }, []);
+  useEffect(() => { const params=new URLSearchParams(window.location.search);const raw=params.get('shareUpdate');if(!raw)return;try{const url=new URL(raw);if(url.origin===window.location.origin&&/^\/pages\/[^/]+\/?$/.test(url.pathname)){setDraft('A Page update from Work Social:\n'+url.toString());setComposerOpen(true);params.delete('shareUpdate');const query=params.toString();window.history.replaceState(window.history.state,'',window.location.pathname+(query?'?'+query:'')+window.location.hash);}}catch{} }, []);
   const swipeStartX = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const viewerStageRef = useRef<HTMLDivElement>(null);
@@ -164,7 +165,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         if (path) await supabase.storage.from(BUCKET).remove([path]);
         throw insertError;
       }
-      setDraft(''); setFile(null); if (fileRef.current) fileRef.current.value = '';
+      setDraft(''); setFile(null); setComposerOpen(false); if (fileRef.current) fileRef.current.value = '';
       // Publishing is complete once the row is committed; refresh the feed without
       // keeping the publish button stuck behind profile/viewer hydration.
       setSaving(false);
@@ -212,6 +213,13 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [active, statusSequence]);
 
+  useEffect(() => {
+    if (!composerOpen || active || saving) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); setComposerOpen(false); } };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [composerOpen, active, saving]);
+
   const deleteStatus = async (row: StatusRow) => {
     if (row.profile_id !== profileId) return;
     setError(null);
@@ -231,6 +239,57 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   return <main className="ws-updates-page">
     <style>{`
       .ws-updates-page{width:100%;max-width:760px;margin:0 auto;padding:16px 14px 28px;color:#111827;font-family:inherit}
+      .ws-updates-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 18px}
+      .ws-updates-heading{display:flex;align-items:center;gap:12px;min-width:0}
+      .ws-updates-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(140deg,#2563EB,#7255E8 68%,#A855F7);box-shadow:0 8px 20px rgba(72,91,220,.22);color:#fff;font-size:14px;font-weight:950}
+      .ws-updates-title{font-size:25px;font-weight:900;letter-spacing:-.04em;margin:0 0 3px;color:#111827}
+      .ws-updates-sub{font-size:12px;line-height:1.45;color:#64748B;margin:0}
+      .ws-updates-share-trigger{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 16px;border:1px solid rgba(255,255,255,.45);border-radius:15px;background:linear-gradient(125deg,#2563EB,#5B55E8 62%,#8652D9);box-shadow:0 8px 18px rgba(56,92,211,.25),inset 0 1px 0 rgba(255,255,255,.3);color:#fff;font-size:13px;font-weight:850;white-space:nowrap;cursor:pointer}
+      .ws-updates-share-trigger:active{transform:translateY(1px) scale(.98)}
+      .ws-my-day-summary{display:flex;align-items:center;gap:12px;padding:14px 15px;border:1px solid #E4E9F5;border-radius:20px;background:linear-gradient(115deg,#fff,#F4F7FF 58%,#F8F3FF);box-shadow:0 8px 22px rgba(38,57,112,.055)}
+      .ws-my-day-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;overflow:hidden;border:2px solid #fff;border-radius:50%;background:linear-gradient(140deg,#DBEAFE,#EDE9FE);box-shadow:0 0 0 2px #A5B4FC;color:#3156C9;font-weight:900}
+      .ws-my-day-avatar img{width:100%;height:100%;object-fit:cover}
+      .ws-my-day-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+      .ws-my-day-copy strong{font-size:15px;font-weight:900;color:#172033}
+      .ws-my-day-copy span{font-size:11px;color:#64748B;font-weight:600}
+      .ws-my-day-expiry{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #DCE5FF;border-radius:999px;background:#EEF3FF;color:#435FC4;font-size:10px;font-weight:850}
+      .ws-update-composer-backdrop{position:fixed;inset:0;z-index:16000;display:grid;place-items:center;padding:18px;box-sizing:border-box;background:rgba(12,18,36,.58);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overscroll-behavior:contain}
+      .ws-update-composer{width:min(480px,100%);max-height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.75);border-radius:26px;background:linear-gradient(145deg,#fff,#F7F9FF 58%,#F8F4FF);box-shadow:0 28px 90px rgba(10,20,55,.32),inset 0 1px 0 #fff;color:#172033;animation:ws-update-composer-in .2s ease-out}
+      @keyframes ws-update-composer-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+      .ws-update-composer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 22px 16px;border-bottom:1px solid #E9ECF5;background:linear-gradient(115deg,rgba(232,241,255,.8),rgba(246,239,255,.75))}
+      .ws-update-composer-kicker{display:block;margin-bottom:7px;color:#5269C8;font-size:9px;font-weight:950;letter-spacing:.14em}
+      .ws-update-composer-head h2{margin:0;color:#172033;font-size:22px;line-height:1.15;font-weight:950;letter-spacing:-.045em}
+      .ws-update-composer-head p{margin:6px 0 0;color:#64748B;font-size:12px;line-height:1.45}
+      .ws-update-composer-close{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:1px solid #E0E6F2;border-radius:12px;background:rgba(255,255,255,.8);color:#475569;font-size:23px;line-height:1}
+      .ws-update-composer-body{min-height:0;overflow:auto;padding:18px 22px 8px;overscroll-behavior:contain}
+      .ws-update-field-label{display:block;margin:0 0 8px;color:#334155;font-size:12px;font-weight:850}
+      .ws-update-composer-input{display:block;min-height:112px;max-height:30dvh;resize:vertical;border:1px solid #DCE3F0;border-radius:16px;background:rgba(255,255,255,.9);box-shadow:inset 0 1px 2px rgba(15,23,42,.035);font-size:14px;line-height:1.55;outline:none}
+      .ws-update-composer-input:focus{border-color:#7797F5;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+      .ws-update-media-picker{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;margin-top:13px;padding:10px 13px;border:1px solid #E0E7F5;border-radius:16px;background:linear-gradient(110deg,#F1F6FF,#F8F3FF);color:#26375F;text-align:left}
+      .ws-update-media-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(140deg,#397DF3,#7956DF);box-shadow:0 5px 12px rgba(64,91,211,.2);color:#fff;font-size:24px}
+      .ws-update-media-picker>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+      .ws-update-media-picker strong{font-size:12px;font-weight:900}
+      .ws-update-media-picker small{color:#718096;font-size:10px;font-weight:600}
+      .ws-update-media-arrow{color:#6575B7;font-size:24px}
+      .ws-update-selected-file{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;border:1px solid #DDE6F5;border-radius:14px;background:#fff}
+      .ws-update-file-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#EDE9FE;color:#6552C9}
+      .ws-update-selected-file>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+      .ws-update-selected-file strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155;font-size:11px}
+      .ws-update-selected-file small{color:#94A3B8;font-size:10px}
+      .ws-update-selected-file button{border:0;background:transparent;color:#D14365;font-size:11px;font-weight:850}
+      .ws-update-upload{margin-top:14px;padding:10px 12px;border:1px solid #DCE7FF;border-radius:13px;background:#F3F7FF}
+      .ws-update-upload>div:first-child{display:flex;justify-content:space-between;margin-bottom:7px;color:#52617C;font-size:11px}
+      .ws-update-upload strong{color:#315EC9}
+      .ws-update-upload-track{height:6px;overflow:hidden;border-radius:99px;background:#DCE7FF}
+      .ws-update-upload-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#347CF4,#7955DD);transition:width .12s linear}
+      .ws-update-composer-actions{display:flex;justify-content:flex-end;gap:9px;padding:14px 22px max(16px,env(safe-area-inset-bottom));border-top:1px solid #E8ECF5;background:rgba(255,255,255,.72)}
+      .ws-update-cancel,.ws-update-publish{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 19px;border-radius:14px;font-size:12px;font-weight:900}
+      .ws-update-cancel{border:1px solid #D8E0EF;background:#fff;color:#526078}
+      .ws-update-publish{border:1px solid rgba(255,255,255,.55);background:linear-gradient(125deg,#2563EB,#5B55E8 62%,#8751D9);box-shadow:0 7px 16px rgba(64,86,206,.25),inset 0 1px 0 rgba(255,255,255,.25);color:#fff}
+      .ws-update-publish:disabled{opacity:.48;box-shadow:none}
+      @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-hero{gap:8px}.ws-updates-mark{width:42px;height:42px;flex-basis:42px;border-radius:14px}.ws-updates-title{font-size:22px}.ws-updates-sub{max-width:210px;font-size:10px}.ws-updates-share-trigger{min-height:42px;padding:0 12px;border-radius:13px;font-size:11px}.ws-update-composer-backdrop{align-items:end;padding:10px 10px max(10px,env(safe-area-inset-bottom))}.ws-update-composer{max-height:calc(var(--ws-visual-viewport-height,100dvh) - 20px);border-radius:24px}.ws-update-composer-head{padding:18px 17px 13px}.ws-update-composer-head h2{font-size:20px}.ws-update-composer-body{padding:15px 17px 8px}.ws-update-composer-actions{padding:12px 17px max(14px,env(safe-area-inset-bottom))}.ws-update-cancel,.ws-update-publish{flex:1;padding:0 10px}}
+      @media(prefers-reduced-motion:reduce){.ws-update-composer{animation:none}}
+
       .ws-updates-title{font-size:25px;font-weight:800;letter-spacing:-.03em;margin:4px 0 3px}
       .ws-updates-sub{font-size:14px;color:#6B7280;margin:0 0 16px}
       .ws-status-card{padding:15px;border:1px solid #E5E7EB;border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(17,24,39,.05);margin-bottom:14px}
@@ -291,20 +350,30 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       @media(prefers-reduced-motion:reduce){.ws-status-viewer *{scroll-behavior:auto!important;transition:none!important}}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
     `}</style>
-    <h1 className="ws-updates-title">Updates</h1><p className="ws-updates-sub">My Day stays visible for 24 hours, then expires automatically.</p>
-    <section className="ws-status-card" aria-label="Create My Day update">
-      <div className="ws-status-create">
-        <div className="ws-status-ring"><img className="ws-status-avatar" src={profiles[profileId]?.avatar_url || ''} alt="" /></div>
-        <div><strong style={{display:'block',fontSize:16,marginBottom:8}}>My Day</strong><textarea className="ws-status-input" value={draft} onChange={event => setDraft(event.target.value)} placeholder="What's happening today?" maxLength={700}/></div>
-      </div>
-      {file && <div style={{marginTop:9,fontSize:13,color:'#4B5563'}}>{file.name} <button type="button" onClick={()=>setFile(null)} aria-label="Remove selected media">Remove</button></div>}
-      <div className="ws-status-actions">
-        <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={event=>setFile(event.target.files?.[0]??null)}/>
-        <button className="ws-status-btn" type="button" onClick={()=>fileRef.current?.click()}>＋ Photo / Video</button>
-        <button className="ws-status-btn ws-status-publish" type="button" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}>{saving?(file?`Uploading ${uploadProgress}%`:'Publishing…'):'Share update'}</button>
-      </div>
-      {saving && file && <div role="status" aria-live="polite" style={{marginTop:10}}><div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'#6B7280',marginBottom:5}}><span>Uploading media</span><strong>{uploadProgress}%</strong></div><div style={{height:7,overflow:'hidden',borderRadius:999,background:'#DBEAFE'}}><div style={{height:'100%',width:`${uploadProgress}%`,borderRadius:999,background:'#2563EB',transition:'width .12s linear'}}/></div></div>}
+    <header className="ws-updates-hero">
+      <div className="ws-updates-heading"><span className="ws-updates-mark" aria-hidden="true">24</span><div><h1 className="ws-updates-title">Updates</h1><p className="ws-updates-sub">My Day stays visible for 24 hours, then expires automatically.</p></div></div>
+      <button type="button" className="ws-updates-share-trigger" onClick={()=>setComposerOpen(true)}><span aria-hidden="true">＋</span> Share update</button>
+    </header>
+    <section className="ws-status-card ws-my-day-summary" aria-label="My Day summary">
+      <div className="ws-my-day-avatar">{profiles[profileId]?.avatar_url ? <img src={profiles[profileId].avatar_url} alt=""/> : <span>{(profiles[profileId]?.display_name || 'M').slice(0,1).toUpperCase()}</span>}</div>
+      <div className="ws-my-day-copy"><strong>My Day</strong><span>{ownStatuses.length ? ownStatuses.length+' active update'+(ownStatuses.length===1?'':'s') : 'What’s happening today?'}</span></div>
+      <span className="ws-my-day-expiry"><span aria-hidden="true">◷</span> 24h</span>
     </section>
+    {composerOpen && <div className="ws-update-composer-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!saving)setComposerOpen(false);}}>
+      <section className="ws-update-composer" role="dialog" aria-modal="true" aria-labelledby="ws-update-composer-title">
+        <header className="ws-update-composer-head"><div><span className="ws-update-composer-kicker">YOUR MOMENT · 24 HOURS</span><h2 id="ws-update-composer-title">Create an update</h2><p>Share a photo, video or a thought with your people.</p></div><button type="button" className="ws-update-composer-close" onClick={()=>!saving&&setComposerOpen(false)} disabled={saving} aria-label="Close composer">×</button></header>
+        <div className="ws-update-composer-body">
+          <label className="ws-update-field-label" htmlFor="ws-update-message">What’s happening today?</label>
+          <textarea id="ws-update-message" className="ws-status-input ws-update-composer-input" value={draft} onChange={event=>setDraft(event.target.value)} placeholder="Write something worth sharing…" maxLength={700}/>
+          <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={event=>setFile(event.target.files?.[0]??null)}/>
+          <button type="button" className="ws-update-media-picker" onClick={()=>fileRef.current?.click()} disabled={saving}><span className="ws-update-media-icon">＋</span><span><strong>Photo / Video</strong><small>Add a moment from your gallery</small></span><span className="ws-update-media-arrow">›</span></button>
+          {file && <div className="ws-update-selected-file"><span className="ws-update-file-icon">{file.type.startsWith('video/')?'▶':'▧'}</span><span><strong>{file.name}</strong><small>{(file.size/1024/1024).toFixed(1)} MB</small></span><button type="button" onClick={()=>{setFile(null);if(fileRef.current)fileRef.current.value='';}} disabled={saving}>Remove</button></div>}
+          {saving && file && <div className="ws-update-upload" role="status" aria-live="polite"><div><span>Uploading your media</span><strong>{uploadProgress}%</strong></div><div className="ws-update-upload-track"><i style={{width:uploadProgress+'%'}}/></div></div>}
+          {error && <div className="ws-status-error" role="alert">{error}</div>}
+        </div>
+        <footer className="ws-update-composer-actions"><button type="button" className="ws-update-cancel" onClick={()=>setComposerOpen(false)} disabled={saving}>Cancel</button><button type="button" className="ws-update-publish" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}><span aria-hidden="true">↗</span> {saving?(file?'Uploading '+uploadProgress+'%':'Publishing…'):'Publish update'}</button></footer>
+      </section>
+    </div>}
     {error && <div className="ws-status-error" role="alert">{error}</div>}
     <section aria-label="Recent updates"><h2 style={{fontSize:17,fontWeight:800,margin:'18px 2px 10px'}}>Recent updates</h2>
       {loading ? <p>Loading updates…</p> : !statusGroups.length ? <div className="ws-status-card" style={{textAlign:'center',color:'#6B7280'}}>No active updates yet. Share the first My Day.</div> : <div className="ws-status-list" aria-label="Updates by people">
