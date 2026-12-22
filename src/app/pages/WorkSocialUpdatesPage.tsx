@@ -456,7 +456,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       {loading ? <div className="ws-updates-state is-loading" role="status">Loading recent updates…</div> : !statusGroups.length ? <div className="ws-updates-state ws-updates-empty"><span className="ws-updates-empty-mark" aria-hidden="true">✦</span><strong>No recent updates</strong><p>When you or your contacts share a moment, it will appear here.</p></div> : <div className="ws-status-list" aria-label="Updates by people">
         {statusGroups.map(group => <button key={group.ownerId} type="button" className={`ws-status-row${group.ownerId===profileId?' is-my-day':''}`} onClick={()=>void openStatus(group.latest)} aria-label={`Open ${group.ownerId===profileId?'My Day':displayName(group.ownerId)}, ${group.updates.length} updates`}>
           <span className="ws-status-ring">
-            {profiles[group.ownerId]?.avatar_url ? <img src={profiles[group.ownerId].avatar_url} alt=""/> : <span className="ws-status-avatar-fallback">{(displayName(group.ownerId).slice(0,1)||'W').toUpperCase()}</span>}
+            {profiles[group.ownerId]?.avatar_url ? <img src={profiles[group.ownerId].avatar_url || undefined} alt=""/> : <span className="ws-status-avatar-fallback">{(displayName(group.ownerId).slice(0,1)||'W').toUpperCase()}</span>}
           </span>
           <span className="ws-status-row-copy">
             <span className="ws-status-name">{group.ownerId===profileId?'My Day':displayName(group.ownerId)}</span>
