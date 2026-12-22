@@ -35,7 +35,7 @@ create policy marketplace_listing_reactions_read on public.marketplace_listing_r
 using (exists (select 1 from public.marketplace_listings l where l.id = listing_id and (l.status in ('available','availability_unconfirmed') or l.profile_id = (select auth.uid()))));
 drop policy if exists marketplace_listing_reactions_insert_own on public.marketplace_listing_reactions;
 create policy marketplace_listing_reactions_insert_own on public.marketplace_listing_reactions for insert to authenticated
-with check (profile_id = (select auth.uid()) and exists (select 1 from public.marketplace_listings l where l.id = listing_id and l.profile_id <> (select auth.uid()) and l.status in ('available','availability_unconfirmed')));
+with check (profile_id = (select auth.uid()) and exists (select 1 from public.marketplace_listings l where l.id = listing_id and l.status in ('available','availability_unconfirmed')));
 drop policy if exists marketplace_listing_reactions_update_own on public.marketplace_listing_reactions;
 create policy marketplace_listing_reactions_update_own on public.marketplace_listing_reactions for update to authenticated
 using (profile_id = (select auth.uid())) with check (profile_id = (select auth.uid()));
