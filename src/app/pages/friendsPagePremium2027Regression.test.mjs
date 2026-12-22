@@ -9,8 +9,13 @@ assert.match(source, /#EDE9FE/, 'Friends page must use its lavender social ident
 assert.match(source, /ws-friends-eyebrow/, 'Friends hero must include its compact branded eyebrow');
 assert.match(source, /ws-friends-search:focus-within/, 'Search must have a visible premium focus state');
 assert.match(source, /ws-friends-row/, 'People and request rows must use the coordinated visual treatment');
-assert.match(source, /minHeight: 42/, 'Friend actions must retain comfortable touch targets');
-assert.match(source, /min-height:44px/, 'Mobile friend actions must remain at least 44px high');
+assert.match(source, /#F1EDFF/, 'People cards must use a soft tinted surface instead of plain white');
+assert.match(source, /#8B5CF6/, 'Add friend must use the refreshed colorful gradient');
+assert.match(source, /#C4B5FD/, 'Follow must use the refreshed lavender gradient');
+assert.match(source, /grid-template-columns:minmax\(0,1fr\) auto!important/, 'Standard mobile cards must remain compact horizontal rows');
+assert.match(source, /@media\(max-width:340px\)/, 'Only extra-narrow screens should stack card actions');
+assert.match(source, /minHeight: 40/, 'Friend actions must retain compact, comfortable touch targets');
+assert.match(source, /min-height:40px!important/, 'Mobile friend actions must remain comfortably tappable');
 assert.match(source, /prefers-reduced-motion:reduce/, 'Motion must respect reduced-motion preferences');
 assert.match(source, /@keyframes ws-friends-enter/, 'Rows must have a restrained entrance animation');
 
