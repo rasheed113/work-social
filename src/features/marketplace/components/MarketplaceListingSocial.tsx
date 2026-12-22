@@ -30,6 +30,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
   const [reactions, setReactions] = useState<ReactionRow[]>([]);
   const [commentReactions, setCommentReactions] = useState<CommentReactionRow[]>([]);
   const [commentPickerId, setCommentPickerId] = useState<string | null>(null);
+  const [showMoreCommentReactions, setShowMoreCommentReactions] = useState<Record<string, boolean>>({});
   const [listingOwnerId, setListingOwnerId] = useState<string | null>(null);
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [comment, setComment] = useState('');
@@ -188,6 +189,9 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     const rowReactions = commentReactions.filter((item) => item.comment_id === row.id);
     const myCommentReaction = rowReactions.find((item) => item.profile_id === profileId)?.reaction ?? null;
     const commentReactionTotal = rowReactions.length;
+    const reactionCounts = rowReactions.reduce((all, item) => ({ ...all, [item.reaction]: (all[item.reaction] ?? 0) + 1 }), {} as Record<string, number>);
+    const activeReactionTypes = commentOptions.filter((item) => reactionCounts[item.value]);
+    const visibleReactionTypes = showMoreCommentReactions[row.id] ? activeReactionTypes : activeReactionTypes.slice(0, 3);
     return <div key={row.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, minWidth: 0, marginTop: depth ? 9 : 11, marginLeft: depth ? 13 : 0, paddingLeft: depth ? 10 : 0, borderLeft: depth ? '2px solid #DCE8FF' : 0 }}>
       {avatar(row)}
       <div style={{ minWidth: 0, flex: 1, padding: '8px 10px', borderRadius: '5px 14px 14px 14px', background: depth ? 'linear-gradient(135deg,#F8FAFF,#F2F7FF)' : '#FFFFFF', border: '1px solid #E8ECF7' }}>
@@ -206,22 +210,24 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
           <textarea value={editingText} onChange={(event) => setEditingText(event.target.value)} rows={2} style={{ flex: '1 1 140px', minWidth: 0, border: '1px solid #DFE6F5', borderRadius: 10, padding: 8, font: 'inherit', fontSize: 12 }} />
           <button type="button" onClick={() => void saveEdit(row.id)} style={button}>Save</button><button type="button" onClick={() => { setEditingId(null); setEditingText(''); }} style={button}>Cancel</button>
         </div> : <div style={{ marginTop: 3, color: '#26334D', fontSize: 12, lineHeight: 1.5, overflowWrap: 'anywhere' }}>{renderContent(row.content)}</div>}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 5, flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative' }}>
-            <button type="button" aria-label="React to comment" aria-haspopup="true" aria-expanded={commentPickerId === row.id}
-              onClick={() => setCommentPickerId(commentPickerId === row.id ? null : row.id)}
-              disabled={saving}
-              style={{ ...button, minHeight: 26, padding: '2px 9px', color: myCommentReaction ? '#5145A5' : '#687493', background: myCommentReaction ? 'linear-gradient(135deg,#EEF2FF,#FCE7F3)' : button.background }}>
-              {myCommentReaction ? commentOptions.find((item) => item.value === myCommentReaction)?.emoji : '♡'} {myCommentReaction ? commentOptions.find((item) => item.value === myCommentReaction)?.label : 'React'}{commentReactionTotal ? ` · ${commentReactionTotal}` : ''}
-            </button>
-            {commentPickerId === row.id && <div role="group" aria-label="Comment reactions" style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 6px)', zIndex: 20, display: 'flex', gap: 4, padding: 7, border: '1px solid #E7E3F3', borderRadius: 13, background: '#FFFFFF', boxShadow: '0 12px 28px rgba(54,45,100,.15)' }}>
-              {commentOptions.map((item) => <button key={item.value} type="button" title={item.label} aria-label={item.label} disabled={saving}
-                onClick={() => void reactToComment(row.id, item.value)}
-                style={{ width: 34, height: 34, border: 0, borderRadius: 9, background: myCommentReaction === item.value ? '#EEF2FF' : 'transparent', fontSize: 20, cursor: 'pointer' }}>{item.emoji}</button>)}
-            </div>}
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 5, flexWrap: 'wrap' }}>
+          <button type="button" aria-label="React to comment" aria-expanded={commentPickerId === row.id}
+            onClick={() => setCommentPickerId(commentPickerId === row.id ? null : row.id)} disabled={saving}
+            style={{ border: 0, padding: '3px 5px', borderRadius: 7, background: 'transparent', color: myCommentReaction ? '#5145A5' : '#687493', font: 'inherit', fontSize: 10, fontWeight: 750, cursor: 'pointer' }}>
+            {myCommentReaction ? commentOptions.find((item) => item.value === myCommentReaction)?.emoji : '♡'} React
+          </button>
+          {commentReactionTotal > 0 && <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, fontSize: 10, color: '#687493' }}>
+            {visibleReactionTypes.map((item) => <span key={item.value} title={item.label} style={{ whiteSpace: 'nowrap' }}>{item.emoji} {reactionCounts[item.value]}</span>)}
+            {activeReactionTypes.length > 3 && <button type="button" onClick={() => setShowMoreCommentReactions((current) => ({ ...current, [row.id]: !current[row.id] }))} style={{ border: 0, padding: '2px 4px', background: 'transparent', color: '#2563EB', font: 'inherit', fontSize: 10, fontWeight: 750, cursor: 'pointer' }}>{showMoreCommentReactions[row.id] ? 'Less' : 'More'}</button>}
+            <span style={{ color: '#8A91A4' }}>{commentReactionTotal > 99 ? '99+' : commentReactionTotal}</span>
+          </div>}
           <button type="button" onClick={() => startReply(row)} style={{ ...button, minHeight: 26, padding: '2px 9px', color: '#6254B2', background: 'linear-gradient(135deg,#F4F0FF,#EEF5FF)', borderColor: '#E5DDFB' }}>↩ Reply</button>
         </div>
+        {commentPickerId === row.id && <div role="group" aria-label="Comment reactions" style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'nowrap', overflowX: 'auto', maxWidth: '100%', padding: '3px 0 5px', scrollbarWidth: 'thin' }}>
+          {commentOptions.map((item) => <button key={item.value} type="button" title={item.label} aria-label={item.label} disabled={saving}
+            onClick={() => void reactToComment(row.id, item.value)}
+            style={{ flex: '0 0 auto', width: 32, height: 32, border: myCommentReaction === item.value ? '1px solid #C7D2FE' : '1px solid transparent', borderRadius: 9, background: myCommentReaction === item.value ? '#EEF2FF' : 'transparent', fontSize: 19, cursor: 'pointer' }}>{item.emoji}</button>)}
+        </div>}
         {depth === 0 && replyToId === row.id && <div>{composer(replyText, setReplyText, () => void submitComment(row.id), 'Write a reply…', replyMention, () => setReplyMention(null))}<button type="button" onClick={() => { setReplyToId(null); setReplyText(''); setReplyMention(null); }} style={{ ...button, minHeight: 25, marginTop: 4, padding: '2px 9px' }}>Cancel reply</button></div>}
         {depth === 0 && (() => {
           const children = childrenOf(row.id);
@@ -242,7 +248,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
           {options.map((item) => <button key={item.value} type="button" title={item.label} aria-label={item.label} onClick={() => void react(item.value)} disabled={saving} style={{ width: 34, height: 34, border: 0, borderRadius: 9, background: myReaction === item.value ? '#EEF2FF' : 'transparent', fontSize: 21, cursor: 'pointer' }}>{item.emoji}</button>)}
         </div>}
       </div>
-      <button type="button" style={button} onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>💬 Comments{comments.length ? ` · ${comments.length}` : ''}</button>
+      <button type="button" style={button} onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>💬 View comments{comments.length ? ` · ${comments.length > 99 ? '99+' : comments.length}` : ''}</button>
     </div>
     {expanded && <div style={{ marginTop: 10, padding: 10, border: '1px solid #E8E2F4', borderRadius: 15, background: 'linear-gradient(145deg,#FFFFFF,#F8F6FF 58%,#F1F7FF)' }}>
       <div style={{ display: 'grid', gap: 3, maxHeight: 360, overflowY: 'auto', overscrollBehavior: 'contain', paddingRight: 2 }}>
