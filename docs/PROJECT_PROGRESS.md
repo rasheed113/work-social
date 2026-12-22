@@ -834,3 +834,11 @@ Append a dated entry for each substantial task:
 - Added regression assertions to prevent raw `100dvh` height overrides from returning.
 - Verification for this corrective commit: focused regression, full `npm test`, `npm run build`, exact-head CI and Android device keyboard-open visual QA pending.
 - No schema, RLS, migration, auth, permissions, or production data changes. No merge or deployment.
+
+
+### Pages comments Android Back handling — 2026-12-22
+- User reported that pressing the Android system Back button while reading a Page post's comments exited the entire Page profile instead of closing the comments panel.
+- Root cause: Page post and Showcase comments are expandable inline panels, but they were not registered with the app's existing overlay-history manager (useOverlayBack / consumeOverlayBack). The app therefore treated system Back as route navigation.
+- Fix: register each expanded Page post and Showcase comments panel with the shared overlay Back stack. The first Back press now collapses the active comments panel; route navigation remains the next Back action. Manual collapse cleans up its history layer through the shared manager.
+- Added source regression assertions for both Page post and Showcase comments panels. Existing comment/reply/reaction Supabase operations are unchanged.
+- Verification pending: focused Pages regression, full npm test, npm run build, exact-head CI and Android device Back-button QA. No database/RLS/schema/auth/permission changes; no merge or deployment.
