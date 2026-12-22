@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { navigate } from '../navigationHistory';
+import { navigate, useOverlayBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 import { ReactionPickerModal } from '../../features/posts/components/ReactionPickerModal';
 
@@ -20,6 +20,7 @@ export function PageShowcaseSocial({pageId,showcaseId,viewerId}:{pageId:string;s
  const [expanded,setExpanded]=useState(false),[expandedReplies,setExpandedReplies]=useState<Record<string,boolean>>({});
  const [postPicker,setPostPicker]=useState(false),[commentPicker,setCommentPicker]=useState<string|null>(null);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState('');
+ useOverlayBack(expanded,()=>{setExpanded(false);return true});
  const load=useCallback(async()=>{
   setLoading(true);
   const [rr,cr]=await Promise.all([supabase.from('page_showcase_reactions').select('profile_id,reaction').eq('showcase_id',showcaseId),supabase.from('page_showcase_comments').select('id,showcase_id,page_id,profile_id,parent_comment_id,content,created_at').eq('showcase_id',showcaseId).order('created_at',{ascending:true}).limit(200)]);

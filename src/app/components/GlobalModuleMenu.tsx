@@ -80,6 +80,11 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
 
   const closeAll = () => { setOpen(false); setAccountOpen(false); };
   const openAccountSwitcher = () => { setOpen(false); setAccountOpen(true); setAccounts(getRegisteredAccounts()); };
+  useEffect(() => {
+    const openFromProfile = () => openAccountSwitcher();
+    window.addEventListener('work-social:open-account-switcher', openFromProfile);
+    return () => window.removeEventListener('work-social:open-account-switcher', openFromProfile);
+  }, []);
 
   const selectAccount = async (account: RegisteredAccount) => {
     if (switching) return;
@@ -135,47 +140,50 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
 
   return <div ref={rootRef} className="ws-global-menu-wrap">
     <style>{`.ws-global-menu-wrap{position:relative;z-index:1002;flex:0 0 auto}
-.ws-menu-trigger{width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #dbe3ef;border-radius:10px;color:#1e40af;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.08);cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
-.ws-menu-trigger:hover{background:#eff6ff;border-color:#93c5fd;box-shadow:0 3px 10px rgba(37,99,235,.12)}
+.ws-menu-trigger{width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid #D8CCFA;border-radius:14px;color:#6D28D9;background:linear-gradient(145deg,#F5F0FF,#EAF2FF);box-shadow:0 4px 12px rgba(109,40,217,.12);cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.ws-menu-trigger:hover{background:linear-gradient(145deg,#EBDDFF,#DDEBFF);border-color:#BFA7F2;box-shadow:0 6px 16px rgba(109,40,217,.17);transform:translateY(-1px)}
 .ws-menu-trigger:focus-visible,.ws-icon:focus-visible,.ws-module:focus-visible,.ws-account:focus-visible,.ws-close:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
-.ws-menu-trigger svg{width:19px;height:19px}
-.ws-workspace-panel,.ws-account-panel{position:absolute;border:1px solid #e5e7eb;border-radius:14px;background:#fff;color:#111827;box-shadow:0 16px 40px rgba(15,23,42,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.ws-workspace-panel{top:48px;right:0;width:min(300px,calc(100vw - 16px));padding:10px}
-.ws-account-panel{position:fixed;top:78px;right:18px;width:min(340px,calc(100vw - 24px));padding:12px;z-index:1100}
-.ws-head{display:flex;align-items:center;gap:10px;padding:7px 6px 11px;color:#111827}
+.ws-menu-trigger svg{width:20px;height:20px;stroke-width:2.2}
+.ws-workspace-panel,.ws-account-panel{position:absolute;border:1px solid #E8E1F7;border-radius:20px;background:linear-gradient(155deg,#FFFFFF 0%,#FBF9FF 58%,#F5F8FF 100%);color:#172033;box-shadow:0 22px 60px rgba(46,30,91,.20),0 3px 12px rgba(15,23,42,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden}
+.ws-workspace-panel{top:52px;right:0;width:min(326px,calc(100vw - 16px));padding:11px}
+.ws-account-panel{position:fixed;top:78px;right:18px;width:min(350px,calc(100vw - 24px));padding:12px;z-index:1100}
+.ws-head{display:flex;align-items:center;gap:11px;padding:9px 8px 13px;color:#172033}
 .ws-head-copy{flex:1;min-width:0}
-.ws-title{display:block;font-size:14px;line-height:1.35;font-weight:800;color:#111827}
-.ws-sub{display:block;margin-top:3px;font-size:10px;line-height:1.4;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:#6b7280}
+.ws-brand-logo{width:42px;height:42px;display:block;flex:0 0 42px;object-fit:contain;border:1px solid #DED2FA;border-radius:14px;padding:5px;background:linear-gradient(145deg,#F1E9FF,#E6F0FF);box-shadow:0 3px 10px rgba(109,40,217,.12)}
+.ws-title{display:block;font-size:16px;line-height:1.3;font-weight:900;letter-spacing:-.025em;color:#6D28D9;text-shadow:0 1px 0 rgba(255,255,255,.9)}
+.ws-sub{display:block;margin-top:4px;font-size:9px;line-height:1.35;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8B7BAA}
 .ws-actions{display:flex;gap:7px}
-.ws-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid #dbeafe;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-size:18px;cursor:pointer;transition:background .18s ease,border-color .18s ease}
-.ws-icon:hover{background:#dbeafe;border-color:#93c5fd}
-.ws-icon.logout{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
-.ws-icon.logout:hover{background:#fee2e2;border-color:#fca5a5}
-.ws-divider{height:1px;background:#e5e7eb;margin:0 2px 7px}
-.ws-module{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#374151;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
-.ws-module:hover{background:#f8fafc;border-color:#e5e7eb;color:#111827}
-.ws-module[data-active=true]{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
-.ws-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#9ca3af}
-.ws-module[data-active=true] .ws-dot{background:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-.ws-label{flex:1;font-size:13px;line-height:1.35;font-weight:650}
-.ws-check{color:#2563eb;font-weight:900}
+.ws-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid #DDD4F4;border-radius:12px;background:linear-gradient(145deg,#F5F0FF,#EAF2FF);color:#6D28D9;font-size:18px;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.ws-icon:hover{transform:translateY(-1px);background:#EBDDFF;border-color:#BFA7F2}
+.ws-icon.logout{color:#C2415D;background:linear-gradient(145deg,#FFF1F2,#FFF7F5);border-color:#F7D3D9}
+.ws-icon.logout:hover{background:#FFE4E8;border-color:#F0B7C1}
+.ws-divider{height:1px;background:linear-gradient(90deg,transparent,#E5DDF3 12%,#E5DDF3 88%,transparent);margin:1px 4px 9px}
+.ws-section-label{padding:1px 10px 7px;color:#9B8BB4;font-size:9px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+.ws-module{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:5px 10px;border:1px solid transparent;border-radius:14px;background:transparent;color:#334155;text-align:left;cursor:pointer;transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.ws-module:hover{transform:translateX(2px);background:#F7F4FF;border-color:#E9E0FA;color:#3B2670}
+.ws-module[data-active=true]{background:linear-gradient(105deg,#F0E9FF,#EDF4FF);border-color:#D9CCF6;color:#5422A5;box-shadow:inset 3px 0 #7C3AED,0 3px 10px rgba(109,40,217,.07)}
+.ws-module-icon{width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border:1px solid #E8E1F5;border-radius:12px;background:#fff;font-size:17px;box-shadow:0 2px 6px rgba(46,30,91,.05)}
+.ws-module[data-active=true] .ws-module-icon{border-color:#D8C9F5;background:#fff}
+.ws-label{flex:1;font-size:13px;line-height:1.35;font-weight:750}
+.ws-check{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#6D28D9;color:#fff;font-size:12px;font-weight:900}
 .ws-tree{display:grid;gap:8px;max-height:min(60vh,420px);overflow:auto;padding:2px}
-.ws-account{width:100%;display:flex;align-items:center;gap:11px;padding:10px;border:1px solid #e5e7eb;border-radius:11px;background:#fff;color:#111827;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
-.ws-account:hover{border-color:#93c5fd;background:#f8fbff;box-shadow:0 2px 8px rgba(37,99,235,.08)}
+.ws-account{width:100%;display:flex;align-items:center;gap:11px;padding:10px;border:1px solid #E8E1F5;border-radius:14px;background:#fff;color:#172033;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.ws-account:hover{border-color:#CBB8F1;background:#FBF9FF;box-shadow:0 3px 10px rgba(109,40,217,.09)}
 .ws-account:disabled{opacity:.65;cursor:wait}
-.ws-avatar{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border:1px solid #dbeafe;border-radius:10px;overflow:hidden;background:#eff6ff;color:#1d4ed8;font-size:16px;font-weight:800}
+.ws-avatar{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border:1px solid #DDD4F4;border-radius:13px;overflow:hidden;background:linear-gradient(145deg,#F1E9FF,#E6F0FF);color:#6D28D9;font-size:16px;font-weight:850}
 .ws-avatar img{width:100%;height:100%;object-fit:cover}
 .ws-copy{min-width:0;flex:1}
-.ws-name{display:block;font-size:13px;line-height:1.35;font-weight:750;color:#111827;overflow-wrap:anywhere}
-.ws-email{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;font-size:11px;line-height:1.35}
-.ws-arrow{color:#2563eb;font-size:22px;line-height:1}
-.ws-pill{flex:0 0 auto;padding:4px 7px;border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
-.ws-close{width:32px;height:32px;display:grid;place-items:center;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#4b5563;font-size:19px;font-weight:700;cursor:pointer}
-.ws-close:hover{background:#f8fafc;color:#111827}
-.ws-switching{text-align:center;padding:18px 10px;color:#4b5563;font-size:12px;line-height:1.5}\n.ws-switch-error{margin:0 2px 9px;padding:10px 11px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#991b1b;font-size:11px;line-height:1.45;font-weight:650}
+.ws-name{display:block;font-size:13px;line-height:1.35;font-weight:800;color:#172033;overflow-wrap:anywhere}
+.ws-email{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7B8495;font-size:11px;line-height:1.35}
+.ws-arrow{color:#6D28D9;font-size:22px;line-height:1}
+.ws-pill{flex:0 0 auto;padding:5px 8px;border:1px solid #DCCEF8;border-radius:999px;background:#F2ECFF;color:#6D28D9;font-size:9px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+.ws-close{width:34px;height:34px;display:grid;place-items:center;border:1px solid #E8E1F5;border-radius:11px;background:#fff;color:#6B5A84;font-size:19px;font-weight:700;cursor:pointer}
+.ws-close:hover{background:#F5F0FF;color:#5422A5}
+.ws-switching{text-align:center;padding:18px 10px;color:#64748B;font-size:12px;line-height:1.5}
+.ws-switch-error{margin:0 2px 9px;padding:10px 11px;border:1px solid #F4C9D0;border-radius:12px;background:#FFF1F2;color:#9F1239;font-size:11px;line-height:1.45;font-weight:650}
 @media(max-width:600px){.ws-menu-trigger{width:38px;height:38px}.ws-workspace-panel{top:46px;right:0;width:min(300px,calc(100vw - 12px));padding:9px}.ws-account-panel{top:66px;right:6px;width:min(340px,calc(100vw - 12px));max-height:calc(100dvh - 78px);overflow:auto;padding:10px}.ws-head{padding:6px 5px 10px}.ws-account{padding:9px}.ws-avatar{width:40px;height:40px;flex-basis:40px}}`}</style>
     <button type="button" className="ws-menu-trigger" aria-label="Open Work Social menu" aria-expanded={open} onClick={() => setOpen(value => !value)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
-    {open && <div className="ws-workspace-panel" role="menu"><div className="ws-head"><div className="ws-head-copy"><span className="ws-title">Work Social</span><span className="ws-sub">Switch workspace</span></div><div className="ws-actions"><button type="button" className="ws-icon" aria-label="Switch account" title="Switch account" onClick={openAccountSwitcher}>⇄</button><button type="button" className="ws-icon logout" aria-label="Logout" title="Logout" disabled={signingOut} onClick={() => void logout()}>⎋</button></div></div><div className="ws-divider"/>{modules.map(module => <button key={module.id} type="button" className="ws-module" data-active={currentModule === module.id} onClick={() => { closeAll(); onNavigate(module.path); }}><span className="ws-dot"/><span className="ws-label">{module.label}</span>{currentModule === module.id && <span className="ws-check">✓</span>}</button>)}<div className="ws-divider"/>{!appInstalled && <button type="button" className="ws-module" onClick={() => { closeAll(); window.dispatchEvent(new Event('work-social:request-install')); }}><span className="ws-dot" style={{background:'#2563EB'}}/><span className="ws-label">Install Work Social</span><span className="ws-check">↓</span></button>}</div>}
+    {open && <div className="ws-workspace-panel" role="menu" aria-label="Work Social workspace menu"><div className="ws-head"><img className="ws-brand-logo" src="/icons/work-social.png" alt="Work Social logo" /><div className="ws-head-copy"><span className="ws-title">Work Social</span><span className="ws-sub">Your workspace</span></div><div className="ws-actions"><button type="button" className="ws-icon" aria-label="Switch account" title="Switch account" onClick={openAccountSwitcher}>⇄</button><button type="button" className="ws-icon logout" aria-label="Logout" title="Logout" disabled={signingOut} onClick={() => void logout()}>⎋</button></div></div><div className="ws-divider"/><div className="ws-section-label">Navigate</div>{modules.map(module => <button key={module.id} type="button" role="menuitem" className="ws-module" data-active={currentModule === module.id} aria-current={currentModule === module.id ? 'page' : undefined} onClick={() => { closeAll(); onNavigate(module.path); }}><span className="ws-module-icon" aria-hidden="true">{module.id === 'social' ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3 2.4-4.6 5.5-4.6 2.1 0 3.7.8 4.7 2.3"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.8c2.5-.2 4.1 1.2 4.5 3.7"/></svg> : module.id === 'work' ? '🧰' : module.id === 'expense' ? '💳' : '📔'}</span><span className="ws-label">{module.label}</span>{currentModule === module.id && <span className="ws-check" aria-label="Current workspace">✓</span>}</button>)}{!appInstalled && <><div className="ws-divider"/><button type="button" className="ws-module" onClick={() => { closeAll(); window.dispatchEvent(new Event('work-social:request-install')); }}><span className="ws-module-icon" aria-hidden="true">📲</span><span className="ws-label">Install Work Social</span><span className="ws-arrow">›</span></button></>}</div>}
     {accountOpen && <section className="ws-account-panel" aria-label="Switch Account"><div className="ws-head"><div className="ws-head-copy"><span className="ws-title">Switch Account</span><span className="ws-sub">Select a signed-in account</span></div><button type="button" className="ws-close" aria-label="Close account switcher" onClick={closeAll}>×</button></div>{switchError && <div className="ws-switch-error" role="alert">{switchError}</div>}{switching && <div className="ws-switching" role="status" aria-live="polite">{switchStage || 'Switching account…'}</div>}{accounts.length === 0 ? <div className="ws-switching">No other signed-in account is registered on this browser yet.</div> : <div className="ws-tree">{accounts.map(account => <button key={account.id} type="button" className="ws-account" onClick={() => void selectAccount(account)} disabled={switching}><span className="ws-avatar">{account.avatarUrl ? <img src={account.avatarUrl} alt="" /> : nameOf(account).charAt(0).toUpperCase()}</span><span className="ws-copy"><span className="ws-name">{nameOf(account)}</span><span className="ws-email">{account.email}</span></span>{account.id === profileId ? <span className="ws-pill">Current</span> : <span className="ws-arrow">›</span>}</button>)}</div>}</section>}
   </div>;
 }

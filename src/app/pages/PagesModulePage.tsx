@@ -59,12 +59,40 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
   useEffect(() => {
     const dialog = createDialogRef.current;
     if (!dialog) return;
-    if (showCreate && !dialog.open) {
-      dialog.showModal();
-      window.requestAnimationFrame(() => pageNameInputRef.current?.focus());
-    } else if (!showCreate && dialog.open) {
-      dialog.close();
+    if (!showCreate) {
+      if (dialog.open) dialog.close();
+      return;
     }
+
+    if (!dialog.open) dialog.showModal();
+
+    // Android resizes the visual viewport when its on-screen keyboard opens.
+    // Keep the dialog's usable height and top edge synced to that viewport so
+    // the action footer remains above the keyboard instead of behind it.
+    const viewport = window.visualViewport;
+    const syncVisibleViewport = () => {
+      const visibleHeight = viewport?.height ?? window.innerHeight;
+      const visibleTop = viewport?.offsetTop ?? 0;
+      dialog.style.setProperty('--ws-pages-viewport-height', `${Math.round(visibleHeight)}px`);
+      dialog.style.setProperty('--ws-pages-viewport-top', `${Math.round(visibleTop)}px`);
+    };
+    syncVisibleViewport();
+    window.addEventListener('resize', syncVisibleViewport);
+    viewport?.addEventListener('resize', syncVisibleViewport);
+    viewport?.addEventListener('scroll', syncVisibleViewport);
+
+    window.requestAnimationFrame(() => {
+      syncVisibleViewport();
+      pageNameInputRef.current?.focus({ preventScroll: true });
+    });
+
+    return () => {
+      window.removeEventListener('resize', syncVisibleViewport);
+      viewport?.removeEventListener('resize', syncVisibleViewport);
+      viewport?.removeEventListener('scroll', syncVisibleViewport);
+      dialog.style.removeProperty('--ws-pages-viewport-height');
+      dialog.style.removeProperty('--ws-pages-viewport-top');
+    };
   }, [showCreate]);
 
   const loadPages = async () => {
@@ -295,9 +323,10 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       }
       @media(prefers-reduced-motion:reduce){.ws-pages-card,.ws-pages-create,.ws-pages-back{transition:none!important}}
       /* Dedicated Create Page modal: soft-colorful, keyboard-aware and mobile-safe. */
-      .ws-pages-create-dialog{width:min(560px,calc(100vw - 24px));max-width:560px;max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:hidden;border:1px solid #E6DFF7;border-radius:24px;background:linear-gradient(145deg,#FFFFFF 0%,#FBF9FF 62%,#F4F8FF 100%);color:#24243D;box-shadow:0 24px 70px rgba(38,34,82,.25)}
+      .ws-pages-create-dialog{position:fixed;inset-block-start:calc(var(--ws-pages-viewport-top,0px) + 8px);inset-inline:0;width:min(560px,calc(100vw - 24px));height:min(760px,calc(var(--ws-pages-viewport-height,100dvh) - 16px));max-width:560px;max-height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);margin:0 auto;padding:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #E6DFF7;border-radius:24px;background:linear-gradient(145deg,#FFFFFF 0%,#FBF9FF 62%,#F4F8FF 100%);color:#24243D;box-shadow:0 24px 70px rgba(38,34,82,.25)}
+      .ws-pages-create-dialog:not([open]){display:none}
       .ws-pages-create-dialog::backdrop{background:rgba(31,31,57,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-      .ws-pages-create-form{display:flex;flex-direction:column;gap:0;max-height:calc(100dvh - 24px);overflow:hidden;background:transparent}
+      .ws-pages-create-form{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;width:100%;max-height:100%;overflow:hidden;background:transparent}
       .ws-pages-modal-head{position:relative;display:flex;align-items:center;gap:13px;padding:19px 20px 15px;border-bottom:1px solid #EEEAF7;background:linear-gradient(115deg,#F5F0FF 0%,#F0F5FF 56%,#EEFAF8 100%)}
       .ws-pages-modal-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid #E2D9FA;border-radius:16px;background:linear-gradient(145deg,#FFFFFF,#EDE7FF);color:#6657C9;box-shadow:0 5px 13px rgba(103,83,174,.1)}
       .ws-pages-modal-icon svg{width:23px;height:23px}
@@ -306,21 +335,21 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       .ws-pages-create-dialog .ws-pages-form-title{margin:0;color:#292642;font-size:21px;font-weight:900;letter-spacing:-.035em}
       .ws-pages-modal-subtitle{margin:4px 0 0;color:#74718B;font-size:12px;line-height:1.4}
       .ws-pages-modal-close{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid #E4DDF4;border-radius:12px;background:rgba(255,255,255,.8);color:#71698D;font-size:22px;line-height:1;cursor:pointer}
-      .ws-pages-modal-body{display:grid;gap:14px;min-height:0;padding:17px 20px 14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-block:18px 120px}
+      .ws-pages-modal-body{display:grid;flex:1 1 auto;gap:14px;min-height:0;padding:17px 20px 14px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-block:18px 120px}
       .ws-pages-modal-body>div{min-width:0}
       .ws-pages-modal-body .ws-pages-label{margin-bottom:7px;color:#514A70;font-size:12px;font-weight:800}
       .ws-pages-modal-body .ws-pages-input{min-height:49px;border:1px solid #E2E0ED;border-radius:13px;background:#FFFFFF;color:#24243D;font-size:16px;line-height:1.35;box-shadow:0 2px 7px rgba(65,63,112,.025);scroll-margin-block:18px 130px}
       .ws-pages-modal-body textarea.ws-pages-input{min-height:88px;padding-top:12px;resize:vertical}
       .ws-pages-modal-body .ws-pages-input:focus{border-color:#A99AEF;box-shadow:0 0 0 3px rgba(169,154,239,.17);outline:none}
       .ws-pages-modal-body .ws-pages-category-menu{z-index:40}
-      .ws-pages-modal-footer{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1.35fr;gap:10px;padding:13px 20px max(14px,env(safe-area-inset-bottom));border-top:1px solid #ECE8F5;background:rgba(255,255,255,.97);box-shadow:0 -7px 18px rgba(55,52,95,.045)}
+      .ws-pages-modal-footer{position:relative;flex:0 0 auto;z-index:5;display:grid;grid-template-columns:1fr 1.35fr;gap:10px;padding:13px 20px max(14px,env(safe-area-inset-bottom));border-top:1px solid #ECE8F5;background:rgba(255,255,255,.98);box-shadow:0 -7px 18px rgba(55,52,95,.045)}
       .ws-pages-modal-footer .ws-pages-cancel,.ws-pages-modal-footer .ws-pages-save{min-height:48px;margin:0;border-radius:13px;font-size:14px;font-weight:850}
       .ws-pages-modal-footer .ws-pages-cancel{border:1px solid #E3DFF0;background:linear-gradient(110deg,#FFFFFF,#F8F7FC);color:#625D79}
       .ws-pages-modal-footer .ws-pages-save{background:linear-gradient(105deg,#7565DF 0%,#527FE8 58%,#4B9DDF 100%);box-shadow:0 6px 14px rgba(91,105,211,.2)}
       .ws-pages-modal-error{padding:10px 12px;border:1px solid #F4CFD6;border-radius:12px;background:#FFF3F5;color:#B4233B;font-size:12px;line-height:1.45;font-weight:700}
       @media(max-width:520px){
-        .ws-pages-create-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:21px}
-        .ws-pages-create-form{max-height:calc(100dvh - 16px)}
+         .ws-pages-create-dialog{width:calc(100vw - 16px);height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);max-height:calc(var(--ws-pages-viewport-height,100dvh) - 16px);border-radius:21px}
+         .ws-pages-create-form{height:100%;max-height:100%}
         .ws-pages-modal-head{padding:15px 14px 13px;gap:10px}
         .ws-pages-modal-icon{width:43px;height:43px;flex-basis:43px;border-radius:14px}
         .ws-pages-create-dialog .ws-pages-form-title{font-size:19px}
@@ -330,8 +359,8 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
         .ws-pages-modal-footer{gap:8px;padding:11px 14px max(12px,env(safe-area-inset-bottom))}
       }
       @media(max-height:560px){
-        .ws-pages-create-dialog{max-height:calc(100dvh - 10px)}
-        .ws-pages-create-form{max-height:calc(100dvh - 10px)}
+         .ws-pages-create-dialog{height:calc(var(--ws-pages-viewport-height,100dvh) - 10px);max-height:calc(var(--ws-pages-viewport-height,100dvh) - 10px)}
+         .ws-pages-create-form{height:100%;max-height:100%}
         .ws-pages-modal-head{padding-top:10px;padding-bottom:9px}
         .ws-pages-modal-icon{width:38px;height:38px;flex-basis:38px}
         .ws-pages-modal-body{gap:10px;padding-top:10px;padding-bottom:9px}

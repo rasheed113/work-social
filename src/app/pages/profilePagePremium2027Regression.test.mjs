@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const panel = readFileSync(new URL('../../features/profile/components/ProfilePanel.tsx', import.meta.url), 'utf8');
+const page = readFileSync(new URL('./ProfilePage.tsx', import.meta.url), 'utf8');
+const avatar = readFileSync(new URL('../../features/profile/components/AvatarUploader.tsx', import.meta.url), 'utf8');
+const profileApi = readFileSync(new URL('../../features/profile/api/updateProfile.ts', import.meta.url), 'utf8');
+const router = readFileSync(new URL('../Router.tsx', import.meta.url), 'utf8');
+const navigationHistory = readFileSync(new URL('../navigationHistory.ts', import.meta.url), 'utf8');
+const terms = readFileSync(new URL('./TermsAndConditionsPage.tsx', import.meta.url), 'utf8');
+
+// Profile presentation contract.
+assert.match(panel, /profile-cover/, 'Profile must include its new cover treatment');
+assert.match(panel, /role="tablist" aria-label="Profile sections"/, 'Profile must expose accessible Posts and About tabs');
+assert.match(panel, /aria-selected=\{activeTab==='posts'\}/, 'Posts tab must expose its selected state');
+assert.match(panel, /aria-selected=\{activeTab==='about'\}/, 'About tab must expose its selected state');
+assert.match(panel, /ArrowRight/, 'Profile tabs must support right-arrow keyboard navigation');
+assert.match(panel, /ArrowLeft/, 'Profile tabs must support left-arrow keyboard navigation');
+assert.match(panel, /tabIndex=\{activeTab==='posts'\?0:-1\}/, 'Only the active profile tab should be in the tab sequence');
+assert.match(panel, /tabIndex=\{activeTab==='about'\?0:-1\}/, 'Only the active About tab should be in the tab sequence');
+assert.match(panel, /role="tabpanel" id="profile-posts-panel"/, 'Posts tab must own a real posts panel');
+assert.match(panel, /<PostFeed refreshKey=\{0\} profileId=\{profileId\} feedProfileId=\{profileId\} scope="profile"\/>/, 'Profile posts must continue using the real profile feed');
+assert.match(panel, /role="tabpanel" id="profile-about-panel"/, 'About tab must own a real about panel');
+assert.match(panel, /profile\.bio/, 'About must show the profile bio when provided');
+assert.match(panel, /profile\.location/, 'About must show the profile location when provided');
+assert.match(panel, /profile\.website/, 'About must show the profile website when provided');
+assert.match(panel, /formatJoinedDate\(profile\.created_at\)/, 'About must show the real account join date');
+assert.match(panel, /profile-social-counts/, 'Profile must display its compact social statistics');
+assert.match(panel, /count:'exact',head:true/, 'Follower and following totals must come from live Supabase counts');
+assert.match(panel, /eq\('following_id',profileId\)/, 'Follower count must target the viewed profile');
+assert.match(panel, /eq\('follower_id',profileId\)/, 'Following count must target the viewed profile');
+assert.match(panel, /target="_blank" rel="noopener noreferrer"/, 'External profile websites must open safely');
+assert.match(panel, /@media\(max-width:360px\)/, 'Profile layout must have a narrow-phone treatment');
+assert.match(panel, /--ws-visual-viewport-height,100dvh/, 'Profile editor must size itself to the visible viewport when the keyboard opens');
+assert.match(panel, /window\.visualViewport/, 'Profile editor must read the browser visual viewport');
+assert.match(panel, /viewport\?\.addEventListener\('resize',update\)/, 'Profile editor must recalculate height when the keyboard resizes the viewport');
+assert.match(panel, /viewport\?\.addEventListener\('scroll',update\)/, 'Profile editor must follow visual viewport offset changes');
+assert.match(panel, /removeEventListener\('resize',update\)/, 'Profile editor must clean up viewport listeners');
+assert.ok(panel.includes('.profile-settings-accordion{display:grid;gap:10px;min-width:0;height:auto!important;min-height:0;max-height:none!important;overflow:visible!important;overflow-y:visible!important'), 'The complete settings accordion must remain in natural page flow instead of becoming a nested fixed-height scroller');
+assert.ok(panel.includes('.premium-profile-page .foundation-card.profile-settings-accordion{height:auto!important;max-height:none!important;overflow:visible!important;overflow-y:visible!important}'), 'The profile page foundation-card overflow rule must not clip the settings accordion');
+assert.ok(!panel.includes('return <section className="foundation-card edit-profile-card premium-profile-panel profile-settings-accordion"'), 'The settings root must not inherit the editor-card viewport scroller');
+assert.ok(panel.includes('.profile-settings-accordion .edit-profile-actions{position:static;'), 'Profile and privacy save actions must stay in their natural form position and scroll with the page');
+assert.ok(!panel.includes('.profile-settings-accordion .edit-profile-actions{position:sticky;'), 'Profile and privacy save actions must not float above their natural position');
+assert.match(panel, /removeProperty\(property\)/, 'Profile editor must restore its global viewport CSS variable on unmount');
+assert.match(panel, /position:sticky;bottom:0;z-index:25/, 'Profile edit actions must remain visible while the form scrolls');
+assert.match(panel, /safe-area-inset-bottom/, 'Profile edit actions must respect the device safe area');
+assert.match(panel, /prefers-reduced-motion:reduce/, 'Profile motion must respect reduced-motion preferences');
+
+// Preserve profile data, privacy, social actions, and permissions.
+assert.match(panel, /getProfile\(profileId\)/, 'Profile must load from the existing profile API');
+assert.match(panel, /updateProfile\(profileId,normalized\)/, 'Profile edits must use the existing validated update API');
+assert.match(panel, /supabase\.from\('user_settings'\)/, 'Privacy settings must retain their real persistence path');
+assert.match(panel, /className="[^"]*profile-settings-accordion[^"]*"/, 'Owner settings must use the compact two-section accordion');
+assert.match(panel, /Profile Settings/, 'Profile editing must have its own accordion section');
+assert.match(panel, /Privacy Settings/, 'Privacy controls must have their own accordion section');
+assert.match(panel, /aria-controls="profile-settings-content"/, 'Profile settings accordion must expose its controlled panel');
+assert.match(panel, /aria-controls="privacy-settings-content"/, 'Privacy settings accordion must expose its controlled panel');
+assert.match(panel, /const \[settingsPanelOpen,setSettingsPanelOpen\]=useState\(false\)/, 'Owner settings panel must start with both accordion sections collapsed');
+assert.match(panel, /setSettingsPanelOpen\(true\);setEditing\(false\);setPrivacySettingsOpen\(false\)/, 'Opening Profile & Privacy Settings must show both sections collapsed');
+assert.match(panel, /if\(editing\)\{setEditing\(false\);\}else\{setPrivacySettingsOpen\(false\);setEditing\(true\);\}/, 'Profile accordion must be independently collapsible');
+assert.match(panel, /if\(privacySettingsOpen\)\{setPrivacySettingsOpen\(false\);\}else\{setEditing\(false\);void openPrivacySettings\(\);\}/, 'Privacy accordion must be independently collapsible');
+assert.match(panel, /privacySettingsOpen&&<div className="settings-section-content[^"]*"/, 'Privacy settings content must expand independently from profile fields');
+
+assert.match(panel, /tag_privacy/, 'Tag privacy must remain available');
+assert.match(panel, /show_online_status/, 'Online status privacy must remain available');
+assert.match(panel, /supabase\.from\('follows'\)/, 'Follow and unfollow must retain their real persistence path');
+assert.match(panel, /setSocialCounts\(current=>current\?\{\.\.\.current,followers:Math\.max\(0,current\.followers\+\(following\?-1:1\)\)\}:current\)/, 'Follower totals must update immediately after a successful follow toggle');
+assert.doesNotMatch(panel, /window\.confirm/, 'Profile actions must not use a blocking native confirmation dialog');
+assert.match(panel, /role="alertdialog" aria-modal="true" aria-labelledby="profile-block-title"/, 'Blocking another profile must use the accessible in-app confirmation dialog');
+assert.match(panel, /profile-confirm-actions/, 'Block confirmation must provide explicit in-app Cancel and Block actions');
+assert.match(panel, /event\.key==='Escape'/, 'Block confirmation must close on Escape when no block request is running');
+assert.match(panel, /supabase\.from\('friends'\)/, 'Friendship state must remain connected');
+assert.match(panel, /supabase\.from\('friend_requests'\)/, 'Friend requests must remain connected');
+assert.match(panel, /create_direct_conversation/, 'Profile chat must retain its real conversation RPC');
+assert.match(panel, /get_block_status/, 'Block visibility checks must remain connected');
+assert.match(panel, /block_user/, 'Block action must retain its RPC');
+assert.match(panel, /unblock_user/, 'Unblock action must retain its RPC');
+assert.match(page, /<ProfilePanel profileId=\{profileId\} viewerId=\{viewerId\} \/>/, 'Profile page must keep its shared owner/public profile panel');
+assert.match(page, /className="account-signout-button" onClick=\{\(\) => void signOut\(\)\}>↪ Sign out<\/button>/, 'Sign out must remain the only Profile action that ends the active session');
+assert.match(page, /className="account-switch-button" onClick=\{\(\) => window\.dispatchEvent\(new Event\('work-social:open-account-switcher'\)\)\}>⇄ Switch account<\/button>/, 'Profile Switch account must open the existing global account switcher without signing out');
+const globalMenu = readFileSync(new URL('../components/GlobalModuleMenu.tsx', import.meta.url), 'utf8');
+assert.match(globalMenu, /work-social:open-account-switcher/, 'The global menu must expose its existing account switcher to the Profile action');
+assert.match(globalMenu, /getRegisteredAccounts\(\)/, 'The existing account switcher must list registered signed-in accounts');
+assert.match(globalMenu, /supabase\.auth\.setSession\(/, 'Selecting an account must use the existing secure Supabase session handoff');
+assert.match(page, /className="account-action-row"/, 'Sign out and Switch account must appear together in one compact action row');
+const signOutIndex = page.indexOf('className="account-signout-button"');
+const termsIndex = page.indexOf('className="account-terms-button"');
+assert.ok(signOutIndex >= 0 && termsIndex > signOutIndex, 'Terms & Conditions must appear directly below Sign out in the Account section');
+assert.match(page, /navigate\('\/terms-and-conditions'\)/, 'The Account Terms & Conditions action must navigate to the real legal page');
+assert.match(page, /flex-direction: column/, 'Account actions must be arranged vertically so Terms appears below Sign out');
+assert.match(router, /pathname === '\/terms-and-conditions'\) return 'terms'/, 'The router must resolve the Terms & Conditions deep link');
+assert.match(router, /target\.pathname === '\/terms-and-conditions'/, 'The Terms & Conditions route must be eligible for last-visited route restoration');
+assert.match(router, /terms:<TermsAndConditionsPage\/>/, 'The router must render the actual Terms & Conditions page');
+assert.match(terms, /Terms &amp; Conditions/, 'The legal page must have a visible Terms & Conditions heading');
+assert.match(terms, /Your account/, 'The legal page must explain account responsibilities');
+assert.match(terms, /Your content and interactions/, 'The legal page must explain user content responsibilities');
+assert.match(terms, /Work, team and financial records/, 'The legal page must explain the scope of work and financial record tools');
+assert.match(terms, /onClick=\{\(\) => window\.history\.back\(\)\}/, 'The legal page Back action must consume exactly one history step without overlay fallback');
+
+// Android Back must be layered: keyboard, local menus, profile accordions, then route.
+assert.match(router, /consumeKeyboardBack\(\)\)return;[\s\S]*?consumeOverlayBack\(\)/, 'The keyboard must consume Back before any overlay or route navigation');
+assert.match(router, /watchKeyboardVisibility\(\)/, 'The global router must track Android software-keyboard visibility');
+assert.match(navigationHistory, /window\.history\.pushState\(lastCommittedState, '', lastCommittedLocation\)/, 'A keyboard Back press must restore the current route/overlay history entry');
+assert.match(navigationHistory, /document\.activeElement\.blur\(\)/, 'A keyboard Back press must blur the focused editable field');
+assert.match(navigationHistory, /if \(!historyEntry\.active\)[\s\S]*?window\.history\.go\(-count\);\s*return true;/, 'A stale overlay history entry must be skipped without consuming the next real route Back');
+assert.match(navigationHistory, /keyboardHideTimer[\s\S]*?350/, 'Keyboard dismissal must tolerate Android viewport-resize ordering');
+assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner/, 'Profile Settings must have its own Back-history layer');
+assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner && \(editing \|\| privacySettingsOpen\)/, 'Open Profile/Privacy accordions must close before leaving the settings panel');
+assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner && editing && genderMenuOpen/, 'The gender picker must close before the Profile Settings accordion');
+assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner && privacySettingsOpen && tagPrivacyMenuOpen/, 'The tag privacy picker must close before its accordion');
+assert.match(avatar, /const BUCKET = 'avatars'/, 'Avatar uploads must keep the existing storage bucket');
+assert.match(avatar, /storage\.from\(BUCKET\)/, 'Avatar uploads must use the configured storage bucket');
+assert.match(avatar, /MAX_FILE_SIZE = 10 \* 1024 \* 1024/, 'Avatar upload must retain its 10 MB limit');
+assert.match(avatar, /updateAvatar\(userId,\s*data\.publicUrl\)/, 'Avatar upload must persist the real public URL');
+assert.match(profileApi, /website must be a valid HTTP or HTTPS URL/i, 'Profile website validation must remain intact');
+
+console.log('Profile Soft Colorful Premium regression checks passed.');
+
+assert.match(router, /src="\/icons\/work-social\.png"/, 'The global header must use the real Work Social app icon instead of the old text mark');
+assert.match(router, /Connect · Work · Grow/, 'The global header must use the refreshed brand tagline');
+assert.match(router, /color:#6D28D9;-webkit-text-fill-color:#6D28D9/, 'The Work Social brand name must use a solid high-contrast purple instead of a low-contrast gradient');
+const inviteControlCss = router.match(/\.ws-invite-trigger\{([^}]*)\}/)?.[1] ?? '';
+assert.ok(inviteControlCss.includes('min-height:44px') && inviteControlCss.includes('display:inline-flex') && inviteControlCss.includes('border-radius:15px') && inviteControlCss.includes('background:linear-gradient(145deg,#FFFFFF 0%,#F2EBFF 55%,#EAF2FF 100%)'), 'Invite control must use the premium 44px soft-purple treatment');
+const chatControlCss = [...router.matchAll(/\.ws-main-header__chat\{([^}]*)\}/g)].map(match => match[1]).find(css => css.includes('min-height:44px')) ?? '';
+assert.ok(chatControlCss.includes('min-height:44px') && chatControlCss.includes('display:inline-flex') && chatControlCss.includes('border-radius:15px') && chatControlCss.includes('color:#5420A8') && chatControlCss.includes('background:linear-gradient(145deg,#FFFFFF 0%,#F2EBFF 55%,#EAF2FF 100%)'), 'Chat control must use the premium 44px soft-purple treatment');
+assert.match(router, /ws-header-action-icon/, 'Invite and Chat must use consistent scalable vector icons');
+assert.match(router, /<path d="M12 16V3m-5 5 5-5 5 5"\/>/, 'Invite must use a clear share/upload icon instead of a text arrow glyph');
+assert.ok(router.includes('<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/>'), 'Chat must use a clean message icon instead of an emoji');
+assert.match(router, /ws-header-action-label/, 'Header navigation labels must remain explicit and readable');
+assert.match(router, /min-height:44px/, 'Header navigation must retain accessible mobile tap targets');
+
+assert.match(router, /background:linear-gradient\(105deg,#EAF2FF 0%,#F2EDFF 48%,#FFF0F7 100%\)/, 'The global header must use the refreshed soft-color surface');
+assert.match(router, /ws-global-bottom-nav__icon/, 'The global footer must render modern icon containers');
+assert.match(router, /renderNavIcon\(item\.icon\)/, 'The global footer must render scalable vector navigation icons, not legacy text glyphs');
+assert.match(router, /ws-global-bottom-nav__item\[data-active=true\]/, 'The global footer must have a distinct premium active state');
+assert.match(router, /safe-area-inset-bottom/, 'The refreshed global footer must preserve Android safe-area spacing');
+// Reuse the globalMenu source loaded above for the menu-trigger assertions.
+
+assert.match(globalMenu, /border-radius:14px;color:#6D28D9;background:linear-gradient\(145deg,#F5F0FF,#EAF2FF\)/, 'The three-line global menu trigger must use the modern purple treatment');
+assert.ok(globalMenu.includes('src="/icons/work-social.png" alt="Work Social logo"'), 'The workspace menu header must display the real Work Social app logo');
+assert.match(globalMenu, /ws-title\{display:block;font-size:16px;line-height:1\.3;font-weight:900;letter-spacing:-\.025em;color:#6D28D9/, 'The workspace menu brand name must use the same high-contrast purple as the global header');
+assert.match(globalMenu, /circle cx="9" cy="8" r="3\.2"/, 'Social Media must use a people/network icon rather than a chat bubble');

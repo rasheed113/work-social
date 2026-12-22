@@ -132,7 +132,7 @@ assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions mus
 
 assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\\(\\)\\}/, 'Picker mouse-down callbacks must remain reachable');
 
-assert.match(router, /route==='inbox'\?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick=\{\(\)=>navigate\('\/'\)\}>← Home<\/button>/, 'Inbox must expose a visible Home exit navigation instead of trapping users on the chat route');
+assert.match(router, /route==='inbox'\?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick=\{\(\)=>navigate\('\/'\)\}>[\s\S]*?<span className="ws-header-action-label">Home<\/span><\/button>/, 'Inbox must expose a visible icon-and-label Home exit navigation instead of trapping users on the chat route');
 
 assert.match(homeContacts, /const viewerQueue = useMemo/, 'Home avatar viewer must build one cross-contact update queue');
 assert.match(homeContacts, /aUnseen = aStatuses\.some\(status => !viewedStatusIds\.has\(status\.id\)\) \? 0 : 1/, 'Contacts with unseen updates must sort before contacts whose updates were viewed');

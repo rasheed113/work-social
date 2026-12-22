@@ -6,6 +6,7 @@ const directory = read('./PagesModulePage.tsx');
 const profile = read('./PageProfilePage.tsx');
 const settings = read('./PageSettingsPage.tsx');
 const social = read('./PagePostSocial.tsx');
+const showcaseSocial = read('./PageShowcaseSocial.tsx');
 
 // Design guardrails for the Pages 2027 visual pass.
 for (const [name, source] of [['directory', directory], ['profile', profile], ['settings', settings]]) {
@@ -22,8 +23,17 @@ assert.match(directory, /\.ws-pages-head:after/, 'Pages directory hero must reta
 assert.match(directory, /\.ws-pages-category-menu/, 'Create Page category dropdown must be styled');
 assert.match(directory, /<dialog[\s\S]*className="ws-pages-create-dialog"/, 'Create New Page must use its own accessible modal dialog');
 assert.match(directory, /showModal\(\)/, 'Create Page must open as a real modal, not an inline form');
-assert.match(directory, /pageNameInputRef\.current\?\.focus\(\)/, 'Opening the modal must focus the first field for keyboard entry');
-assert.match(directory, /max-height:calc\(100dvh - 16px\)/, 'Create Page modal must fit short mobile viewports and keyboard layouts');
+assert.match(directory, /pageNameInputRef\.current\?\.focus\(\{ preventScroll: true \}\)/, 'Opening the modal must focus the first field without scrolling the dialog away from the visible viewport');
+assert.match(directory, /\.ws-pages-create-dialog:not\(\[open\]\)\{display:none\}/, 'Create Page modal must remain hidden until opened');
+assert.match(directory, /visualViewport/, 'Create Page modal must track Android keyboard viewport changes');
+assert.match(directory, /--ws-pages-viewport-height/, 'Create Page modal height must follow the visible viewport');
+assert.match(directory, /--ws-pages-viewport-top/, 'Create Page modal must follow visual viewport offset');
+assert.match(directory, /height:min\(760px,calc\(var\(--ws-pages-viewport-height,100dvh\) - 16px\)\)/, 'Create Page dialog must have an explicit height based on the visible keyboard viewport');
+assert.match(directory, /@media\(max-width:520px\)[\s\S]*?height:calc\(var\(--ws-pages-viewport-height,100dvh\) - 16px\)/, 'Mobile dialog height must continue following visualViewport instead of overriding it with 100dvh');
+assert.match(directory, /@media\(max-height:560px\)[\s\S]*?height:calc\(var\(--ws-pages-viewport-height,100dvh\) - 10px\)/, 'Short viewport dialog height must continue following visualViewport');
+assert.doesNotMatch(directory, /(?:max-)?height:calc\(100dvh/, 'Responsive rules must not override keyboard-aware modal sizing with raw 100dvh');
+assert.match(directory, /flex:1 1 auto/, 'Create Page modal body must shrink and scroll when the keyboard opens');
+assert.match(directory, /flex:0 0 auto/, 'Create Page action footer must remain visible above the keyboard');
 assert.match(directory, /enterKeyHint="next"/, 'Text fields must guide mobile keyboard navigation');
 assert.match(directory, /autoComplete="organization"/, 'Page name must use the organization keyboard autofill context');
 assert.match(directory, /inputMode="tel"/, 'WhatsApp field must open a telephone keypad');
@@ -33,6 +43,16 @@ assert.match(profile, /\.ws-followers-dialog/, 'Followers dialog must receive th
 assert.match(profile, /\.ws-remove-dialog/, 'Destructive confirmation must retain its dedicated treatment');
 assert.match(settings, /\.ws-light-select-menu/, 'Settings custom dropdown must remain a light custom menu');
 assert.match(social, /ws-page-post-social/, 'Page post reaction and comment surface must receive the visual treatment');
+assert.match(social, /useOverlayBack\(expanded/, 'Android Back must close the Page post comments panel before navigating away');
+assert.match(showcaseSocial, /useOverlayBack\(expanded/, 'Android Back must close the Showcase comments panel before navigating away');
+assert.match(profile, /ws-page-composer-dialog/, 'Page post and Showcase composers must use dedicated modal dialogs');
+assert.match(profile, /postDialogRef/, 'Page post modal must have a managed dialog ref');
+assert.match(profile, /showcaseDialogRef/, 'Showcase modal must have a managed dialog ref');
+assert.match(profile, /visualViewport/, 'Page content dialogs must track Android keyboard viewport changes');
+assert.match(profile, /--ws-page-dialog-viewport-height/, 'Page content dialogs must size to the visible viewport');
+assert.match(profile, /ws-page-composer-body/, 'Page content dialog fields must scroll independently');
+assert.match(profile, /ws-page-composer-footer/, 'Page content dialog actions must remain in a fixed footer');
+assert.match(profile, /ws-page-composer-publish/, 'Page content publish actions must use the premium colorful button treatment');
 
 // Guard existing real flows while keeping this a visual-only change.
 assert.match(directory, /supabase\.from\('pages'\)\.insert/, 'Page creation must keep its real Supabase insert');

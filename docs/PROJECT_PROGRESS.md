@@ -804,3 +804,117 @@ Append a dated entry for each substantial task:
 - Commits: `cc3812897c1e1a8c7c3351d115887d06e906702b` (modal), `25222712c52474279b3543768a24842b1ab41fa2` (regression checks), `f9e37babf771d0e3158e95c00add095cc5274779` (Escape behavior), `429a7f2b4bc2f1cff981d9dccce0b1c2f767443e` (modal styling), `fac08b9d29f05e1e658ece3b98e70338607b60d5` (stable trigger label).
 - Verification: automated regression, full `npm test`, `npm run build`, GitHub CI and real Android 360px/390px keyboard-open visual QA are not yet verified. Do not claim pass or visual completion.
 - No merge, production migration or Cloudflare deploy performed. Open a Draft PR from this branch for review; production remains unchanged.
+
+
+### Pages Create New Page — Android keyboard-safe action footer — 2026-12-22
+- Branch: `fix/pages-create-modal-keyboard-footer`, created from latest `main` SHA `36d09390d1fc3b98dba6907a8285f633323ea50f` (PR #299 merged).
+- Fixes the reported Create New Page modal issue where Cancel and Create Page actions could be obscured by the Android on-screen keyboard.
+- `src/app/pages/PagesModulePage.tsx`: synchronizes dialog viewport height/top with `window.visualViewport` resize and scroll events; the form becomes a constrained flex column, the fields area shrinks and scrolls, and the action footer is non-shrinking so both actions stay visible above the keyboard. Viewport listeners and CSS variables are cleaned up when the modal closes.
+- `src/app/pages/pagesPremium2027Regression.test.mjs`: adds source regression assertions for visualViewport tracking, dynamic height/top and the shrinkable body/non-shrinking footer layout.
+- No Supabase insert logic, schema, RLS, migrations, auth, permissions, page fields or business workflows changed.
+- Verification pending: focused Pages regression, full `npm test`, `npm run build`, exact-head GitHub Actions and real Android keyboard-open visual QA. Do not claim these passed until evidence is available.
+- PR review only: no merge, production migration or production deployment authorized or performed.
+
+
+### Pages Create a Post + Showcase composer dialogs — 2026-12-22
+- Continued the existing PR #300 branch `fix/pages-create-modal-keyboard-footer`; no new PR or branch.
+- Page Posts: replaced the inline Create a Post composer with a dedicated accessible native dialog. The dialog has a soft-colorful branded header, scrollable content area, premium photo action and a distinct gradient Publish / soft Cancel footer.
+- Showcase: replaced the inline Add to Showcase form with a dedicated native dialog using the same modal system, with a warm colorful action treatment and dedicated footer.
+- Both dialogs track `window.visualViewport` height/offset during keyboard resize/scroll, keep the form body independently scrollable, keep Cancel/Publish actions in a non-shrinking footer, focus the first field without forced scroll, and clean up listeners/CSS variables on close.
+- Existing Page post and Showcase Supabase inserts, image uploads, four-photo cap, 10 MB image checks, preview/remove controls, visibility choices, validation, saving/error/success feedback, and reload behavior are preserved. No schema, RLS, migration, auth, permission or production data changes.
+- Added source regression assertions for both dialogs, keyboard viewport tracking, scrollable bodies and fixed action footers.
+- Verification for this incremental update: focused regression, full `npm test`, `npm run build`, exact-head CI and real Android keyboard-open visual QA pending. The previously verified PR #300 head passed its full build workflow before these new changes; that result does not cover this update.
+- No merge, production migration or Cloudflare deployment authorized or performed.
+
+
+### PR #300 follow-up — Create Page Android keyboard regression correction — 2026-12-22
+- User reported the Create New Page Cancel / Create Page actions were still hidden by the Android keyboard after the earlier change.
+- Root cause found in source: the `@media(max-width:520px)` and `@media(max-height:560px)` CSS rules overrode the JavaScript-updated `--ws-pages-viewport-height` with raw `100dvh`. The dialog also had only a max-height constraint, not an explicit visible-viewport height.
+- Corrected the dialog to use an explicit height derived from `--ws-pages-viewport-height`, position it below the visual viewport top offset, and make the form fill the dialog. Updated both mobile and short-height media rules to preserve the visual viewport variable rather than overriding it with `100dvh`.
+- Added regression assertions to prevent raw `100dvh` height overrides from returning.
+- Verification for this corrective commit: focused regression, full `npm test`, `npm run build`, exact-head CI and Android device keyboard-open visual QA pending.
+- No schema, RLS, migration, auth, permissions, or production data changes. No merge or deployment.
+
+
+### Pages comments Android Back handling — 2026-12-22
+- User reported that pressing the Android system Back button while reading a Page post's comments exited the entire Page profile instead of closing the comments panel.
+- Root cause: Page post and Showcase comments are expandable inline panels, but they were not registered with the app's existing overlay-history manager (useOverlayBack / consumeOverlayBack). The app therefore treated system Back as route navigation.
+- Fix: register each expanded Page post and Showcase comments panel with the shared overlay Back stack. The first Back press now collapses the active comments panel; route navigation remains the next Back action. Manual collapse cleans up its history layer through the shared manager.
+- Added source regression assertions for both Page post and Showcase comments panels. Existing comment/reply/reaction Supabase operations are unchanged.
+- Verification pending: focused Pages regression, full npm test, npm run build, exact-head CI and Android device Back-button QA. No database/RLS/schema/auth/permission changes; no merge or deployment.
+
+
+### Friends page — Soft Colorful Premium 2027 redesign — 2026-12-22
+- Continued the existing PR #300 branch `fix/pages-create-modal-keyboard-footer`; no new PR or branch. Base remains latest verified `main` SHA `36d09390d1fc3b98dba6907a8285f633323ea50f`.
+- Source-derived route inventory: `/friends` is routed by `src/app/Router.tsx` to `src/app/pages/FriendsPage.tsx`. The page includes the Friends hero/search, incoming Friend Requests with Accept/Reject, People/Search Results, Follow/Unfollow, Add Friend/Cancel Pending Request, current friendship state, online presence, profile navigation, loading, error and empty states. Search focus uses `visualViewport` to constrain the results list while the Android keyboard is open.
+- Redesigned the existing page in the approved Social lavender + soft-blue identity: light cloud canvas, lavender/blue hero and search surface, refined white sections and person rows, clearer avatar treatment, distinct gradient Add/Accept actions, soft Follow/Friends/Pending/Reject states, 42px base / 44px mobile action targets, compact responsive spacing, focus-visible rings, subtle row entrance/pressed/hover motion and reduced-motion fallback.
+- Preserved existing Supabase reads/writes for `profiles`, `friend_requests`, `friends` and `follows`; existing presence hook and profile navigation remain connected. No mock data, new feature behavior, schema, RLS, migration, auth, permission or production data changes.
+- Added `src/app/pages/friendsPagePremium2027Regression.test.mjs` to assert the visual contract and guard the real friend request, friendship, follow, presence and profile-navigation paths; wired it into `npm test` in `package.json`.
+- Commits for this increment: `b1e91923` (Friends visual redesign), `e44e3563` (regression test), `11387813` (npm test wiring), `5b57487e` (mobile action-row class).
+- Verification: source checks and JSON parse were inspected through GitHub file reads; the new regression test, full `npm test`, `npm run build`, exact-head CI and 360px/390px plus real Android keyboard-open visual QA are pending. Do not claim CI/build/device verification until evidence exists.
+- PR #300 remains Open and unmerged. No merge, Cloudflare deployment, production migration or production data operation authorized or performed.
+- Next action: inspect the exact PR diff, run the new and full test/build workflows on the final head, then complete mobile/device visual QA including keyboard-open search and action reachability.
+
+
+### Friends people-list refinement — 2026-12-22
+- Follow-up to visual review feedback: the first Friends redesign still left the People area too tall and visually white/neutral. Updated the same PR #300 branch, no new PR.
+- Reduced People section spacing, card padding, row gaps and avatar size; changed the People section and each person row to soft lavender/blue/mint tinted surfaces rather than plain white cards.
+- Refreshed Follow / Add Friend / Pending / Friends and Accept / Reject actions with stronger distinct gradients, compact 40px controls, pressed feedback and tighter spacing.
+- Kept standard mobile cards in a compact horizontal identity + action layout through 360px; only extra-narrow screens (340px and below) stack the actions. Text remains truncatable rather than forcing horizontal overflow.
+- Updated Friends regression assertions for tinted card surfaces, refreshed button gradients, compact mobile rows and touch-friendly controls. Existing Supabase request/friend/follow/presence/navigation paths remain unchanged.
+- Follow-up commits: `d08b55a5` (compact people cards and mobile layout), `5c1d360a` (regression coverage).
+- Exact-head CI and runtime Android visual QA are pending; no merge or deployment.
+
+
+### Profile A-to-Z upgrade follow-up — 2026-12-22
+- Continued the existing PR #300 branch `fix/pages-create-modal-keyboard-footer`; base remains `main`. User approval is for implementation and review only; merge/deploy remains unapproved.
+- Profile follow state now updates the visible live follower count immediately after a successful Supabase follow/unfollow write, without waiting for a page reload. The underlying `follows` insert/delete paths are unchanged.
+- Replaced the profile's blocking browser `window.confirm` block prompt with a Work Social soft-colorful accessible `alertdialog` containing explicit Cancel and Block actions. The existing `block_user` RPC remains the only persistence path.
+- Posts/About tabs now support ArrowLeft/ArrowRight/Home/End keyboard navigation and roving tab focus while preserving their existing real panels and profile PostFeed.
+- Added regression assertions for immediate follower count updates, accessible block confirmation, removal of native confirm, and keyboard tab navigation.
+- Latest implementation commits: `922b60d8` (profile block confirmation and live follow count), `f1a86d2f` (regression coverage), `72e1e236` (tab keyboard navigation), `04556937` (tab regression coverage).
+- Verification status: full npm test/build and exact-head CI for the latest commit still pending. Real Android device QA for profile editor keyboard/footer and narrow-screen layout remains pending; do not claim visual completion until checked on device.
+- No schema, RLS, migration, auth, finance/business logic, or production data changes. No merge or production deployment.
+
+
+### Profile Account — Terms & Conditions page — 2026-12-22
+- Added a Terms & Conditions action directly below Sign out in the owner Profile > Account section. The account card now stacks its actions vertically; the existing Sign out action and sign-out API are unchanged.
+- Added the full-screen-style, responsive `/terms-and-conditions` route with a readable light Soft Colorful Premium layout, effective date, ten sections covering account responsibilities, acceptable use, user content, work/financial records, Pages/Marketplace, service availability, restrictions, disclaimers and questions.
+- The legal page has a Back to Profile action and participates in last-visited route restoration. The global app navigation remains available.
+- Added regression assertions for Account action order, navigation, route resolution/restoration and key legal-page content.
+- Changed files: `src/app/pages/ProfilePage.tsx`, `src/app/pages/TermsAndConditionsPage.tsx` (new), `src/app/Router.tsx`, `src/app/pages/profilePagePremium2027Regression.test.mjs`, and this progress ledger.
+- Base: latest verified `main` SHA `36d09390d1fc3b98dba6907a8285f633323ea50f`; branch: `fix/pages-create-modal-keyboard-footer`; PR #300 remains the only PR for this work.
+- No database/schema/RLS/migration, authentication, sign-out behavior, finance calculation, storage, production data, merge or deployment changes.
+- Verification: source-level regression assertions added; `npm test`, `npm run build`, exact-head CI and Android visual QA have not yet been run/verified in this environment. Legal wording is a general product-terms draft and should receive owner/legal review before being treated as final legal advice or a jurisdiction-specific agreement.
+- Next action: run the regression test, full test suite and production build on the exact latest PR head; then inspect the Account layout and Terms route at 360px/390px and on a real Android device.
+
+
+### Android Back navigation — keyboard-first and stepwise Profile Settings — 2026-12-22
+- Added a global keyboard-first Back guard in `src/app/navigationHistory.ts`: when Android's software keyboard is visible (or has just dismissed and the viewport resize is still settling), the first Back-triggered `popstate` restores the exact current route/overlay history entry and blurs the focused editable field. The next Back continues through the normal overlay/route stack.
+- Router now processes Back in this order: keyboard dismissal → active overlay → route navigation. It tracks the last committed history entry so restoring the current screen does not accidentally jump to the preceding route.
+- Profile Settings now registers separate history layers for the settings panel, its open Profile/Privacy accordion, and the Gender/Tag Privacy pickers. Expected sequence: keyboard closes first; then an open picker; then the open accordion; then the settings panel returns to the Profile page; only a later Back leaves Profile.
+- Added source regression assertions for keyboard-first ordering, history restoration, focused-field blur, Android viewport timing, and Profile/Privacy nested Back layers.
+- Changed files: `src/app/navigationHistory.ts`, `src/app/Router.tsx`, `src/features/profile/components/ProfilePanel.tsx`, `src/app/pages/profilePagePremium2027Regression.test.mjs`, and this progress ledger.
+- Same branch and PR #300; no new PR. No schema, RLS, migration, authentication, finance, or production data changes. No merge/deploy.
+- Verification: GitHub Actions run `51089320503` passed on code commit `a7b8e2c0c139f6289fae99e7b2b0ae0be5526f4d`: `npm test`, `npm run build`, service-worker syntax check, all Deno checks and Deno tests succeeded. Real Android hardware QA is still pending. Specifically validate keyboard-first Back on text inputs/textarea, picker → accordion → Profile sequence, and ensure the next Back after returning to Profile goes to the actual previous route—not a stale Notifications entry.
+
+## Profile Account follow-up — Terms Back and Switch Account
+- Terms & Conditions page Back uses one browser-history step. The underlying double-Back root cause was stale inactive overlay entries: their cleanup moved history again while allowing the intermediate popstate to synchronize the route. Cleanup now consumes only that intermediate event; the next popstate synchronizes the real underlying route (Profile).
+- Account now shows Sign out and Switch account side by side. Both call the existing Supabase `signOut()` function; the app's existing auth-state listener then returns to the existing Login screen, where another account can be used. No parallel session/account persistence or auth behavior was added.
+- Regression checks cover the Terms Back handler, stale-overlay cleanup ordering, and the real sign-out path for Switch account.
+- Awaiting CI on the latest PR head and real Android device confirmation. No merge or production deploy performed.
+
+
+### Profile Account Switcher wiring correction
+- Profile > Account > Switch account now opens the existing `GlobalModuleMenu` account-list panel through the `work-social:open-account-switcher` event.
+- The Profile action does not call `signOut()`; only the separate Sign out action ends the active session.
+- Account listing and secure `supabase.auth.setSession()` handoff remain owned by the existing global menu. No duplicate account/session implementation added.
+- Regression coverage verifies the Profile action dispatches the switcher event and the global menu retains the registered-account list and session handoff.
+
+
+
+### Global Header and Footer visual refresh
+- Updated the global header to use the existing Work Social app icon asset, refreshed gradient brand wordmark, clearer Connect · Work · Grow tagline, and coordinated soft-color Invite/Chat controls.
+- Replaced legacy Unicode footer glyphs with accessible inline SVG navigation icons and a compact soft-color footer with a clear active state and preserved unread badges.
+- Preserved existing routes, unread counts, WorkerNavigation routing, hidden-footer route rules, and Android safe-area spacing. No auth, DB, RLS, or finance behavior changed.
+- Added source-derived regression assertions for the refreshed header/footer and retained mobile-safe layout contracts.

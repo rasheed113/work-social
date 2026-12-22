@@ -133,11 +133,36 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [showPostComposer, setShowPostComposer] = useState(false);
   const [postPhotoPreviews, setPostPhotoPreviews] = useState<string[]>([]);
   const postPhotoInput = useRef<HTMLInputElement>(null);
+  const postDialogRef = useRef<HTMLDialogElement>(null);
+  const postTextareaRef = useRef<HTMLTextAreaElement>(null);
   const postPreviewUrlsRef = useRef<string[]>([]);
   const [postBusy, setPostBusy] = useState(false);
   const [postMessage, setPostMessage] = useState('');
   useEffect(() => { postPreviewUrlsRef.current = postPhotoPreviews; }, [postPhotoPreviews]);
   useEffect(() => () => postPreviewUrlsRef.current.forEach(url => URL.revokeObjectURL(url)), []);
+  useEffect(() => {
+    const dialog = postDialogRef.current;
+    if (!dialog || !showPostComposer) return;
+    if (!dialog.open) dialog.showModal();
+    const viewport = window.visualViewport;
+    const syncViewport = () => {
+      dialog.style.setProperty('--ws-page-dialog-viewport-height', `${Math.round(viewport?.height ?? window.innerHeight)}px`);
+      dialog.style.setProperty('--ws-page-dialog-viewport-top', `${Math.round(viewport?.offsetTop ?? 0)}px`);
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    viewport?.addEventListener('resize', syncViewport);
+    viewport?.addEventListener('scroll', syncViewport);
+    window.requestAnimationFrame(() => { syncViewport(); postTextareaRef.current?.focus({ preventScroll: true }); });
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      viewport?.removeEventListener('resize', syncViewport);
+      viewport?.removeEventListener('scroll', syncViewport);
+      dialog.style.removeProperty('--ws-page-dialog-viewport-height');
+      dialog.style.removeProperty('--ws-page-dialog-viewport-top');
+      if (dialog.open) dialog.close();
+    };
+  }, [showPostComposer]);
   const [showcaseTitle, setShowcaseTitle] = useState('');
   const [showcaseDescription, setShowcaseDescription] = useState('');
   const [showcasePrice, setShowcasePrice] = useState('');
@@ -145,12 +170,37 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [showcasePhotoPreview, setShowcasePhotoPreview] = useState('');
   const [showcaseFormOpen, setShowcaseFormOpen] = useState(false);
   const showcasePhotoInput = useRef<HTMLInputElement>(null);
+  const showcaseDialogRef = useRef<HTMLDialogElement>(null);
+  const showcaseTitleInputRef = useRef<HTMLInputElement>(null);
   const [showcaseBusy, setShowcaseBusy] = useState(false);
   const [showcaseMessage, setShowcaseMessage] = useState('');
   useEffect(() => {
     if (!showcasePhotoPreview) return;
     return () => URL.revokeObjectURL(showcasePhotoPreview);
   }, [showcasePhotoPreview]);
+  useEffect(() => {
+    const dialog = showcaseDialogRef.current;
+    if (!dialog || !showcaseFormOpen) return;
+    if (!dialog.open) dialog.showModal();
+    const viewport = window.visualViewport;
+    const syncViewport = () => {
+      dialog.style.setProperty('--ws-page-dialog-viewport-height', `${Math.round(viewport?.height ?? window.innerHeight)}px`);
+      dialog.style.setProperty('--ws-page-dialog-viewport-top', `${Math.round(viewport?.offsetTop ?? 0)}px`);
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    viewport?.addEventListener('resize', syncViewport);
+    viewport?.addEventListener('scroll', syncViewport);
+    window.requestAnimationFrame(() => { syncViewport(); showcaseTitleInputRef.current?.focus({ preventScroll: true }); });
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      viewport?.removeEventListener('resize', syncViewport);
+      viewport?.removeEventListener('scroll', syncViewport);
+      dialog.style.removeProperty('--ws-page-dialog-viewport-height');
+      dialog.style.removeProperty('--ws-page-dialog-viewport-top');
+      if (dialog.open) dialog.close();
+    };
+  }, [showcaseFormOpen]);
   const [reviewRating, setReviewRating] = useState('5');
   const [reviewComment, setReviewComment] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
@@ -787,6 +837,32 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       @media(max-width:380px){.ws-page-about-grid{grid-template-columns:minmax(0,1fr)}.ws-page-about-whatsapp{grid-column:auto}}
 
       @media(prefers-reduced-motion:reduce){.ws-page-profile *{transition:none!important;scroll-behavior:auto!important}}
+      /* Dedicated Page Post + Showcase composers — soft-colorful and keyboard-safe */
+      .ws-page-profile .ws-page-composer-dialog{position:fixed!important;top:calc(var(--ws-page-dialog-viewport-top,0px) + 8px)!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important;padding:0!important;width:min(620px,calc(100vw - 22px))!important;height:min(760px,calc(var(--ws-page-dialog-viewport-height,100dvh) - 16px))!important;max-width:none!important;max-height:calc(var(--ws-page-dialog-viewport-height,100dvh) - 16px)!important;overflow:hidden!important;border:1px solid #E7E0F7!important;border-radius:21px!important;background:linear-gradient(145deg,#FFFFFF,#FAF8FF)!important;color:#20243A!important;box-shadow:0 24px 70px rgba(45,42,88,.24)!important}
+      .ws-page-profile .ws-page-composer-dialog::backdrop{background:rgba(34,35,61,.42);backdrop-filter:blur(5px)}
+      .ws-page-profile .ws-page-composer-dialog form{display:flex!important;flex-direction:column!important;gap:0!important;min-height:0!important;max-height:inherit!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;overflow:hidden!important;background:transparent!important;box-shadow:none!important}
+      .ws-page-profile .ws-post-composer-head,.ws-page-profile .ws-showcase-form-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex:0 0 auto!important;padding:15px 16px 13px!important;border-bottom:1px solid #EEEAF6!important;background:linear-gradient(115deg,#FFFFFF,#F5F0FF 62%,#EEF5FF)!important}
+      .ws-page-profile .ws-page-composer-heading{display:flex;align-items:center;gap:11px;min-width:0}
+      .ws-page-profile .ws-page-composer-heading>div{min-width:0}
+      .ws-page-profile .ws-page-composer-heading h2{margin:0!important;color:#292D43!important;font-size:17px!important;font-weight:850!important;line-height:1.25!important}
+      .ws-page-profile .ws-page-composer-heading p{margin:4px 0 0;color:#7A8196;font-size:11px;line-height:1.4}
+      .ws-page-profile .ws-page-composer-icon{width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;border-radius:13px;background:linear-gradient(145deg,#EAE4FF,#E5F1FF);color:#6252C8;font-size:21px;font-weight:850}
+      .ws-page-profile .ws-page-composer-icon-showcase{background:linear-gradient(145deg,#FFF0D9,#FCE7F3);color:#C47B35}
+      .ws-page-profile .ws-page-composer-dialog .ws-post-close{width:36px;height:36px;flex:0 0 36px;border:1px solid #E8E2F3;border-radius:11px;background:#FFFFFF;color:#68617F;font-size:22px}
+      .ws-page-profile .ws-page-composer-body{display:grid;gap:13px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:15px 16px}
+      .ws-page-profile .ws-page-composer-body .ws-post-textarea{min-height:112px;resize:vertical;font-size:15px;line-height:1.5}
+      .ws-page-profile .ws-page-composer-body .ws-visibility-field{gap:7px}
+      .ws-page-profile .ws-page-composer-body label{display:grid;gap:7px;color:#4C526A;font-size:12px;font-weight:800}
+      .ws-page-profile .ws-page-composer-body input:not([type=file]),.ws-page-profile .ws-page-composer-body textarea{width:100%;min-height:46px;padding:11px 12px;border:1px solid #E1E5EF;border-radius:12px;background:#FFFFFF;color:#252A40;color-scheme:light;font:inherit;font-size:14px}
+      .ws-page-profile .ws-page-composer-body textarea{min-height:92px;resize:vertical}
+      .ws-page-profile .ws-page-composer-footer{display:flex;align-items:center;gap:9px;flex:0 0 auto;padding:11px 16px calc(11px + env(safe-area-inset-bottom));border-top:1px solid #EEEAF6;background:linear-gradient(115deg,#FFFFFF,#F7F4FF)}
+      .ws-page-profile .ws-page-composer-footer>button{flex:1 1 0;min-width:0;min-height:46px;border-radius:12px;font-size:13px;font-weight:850}
+      .ws-page-profile .ws-page-composer-footer .ws-post-cancel{border:1px solid #E4DDF4;background:linear-gradient(120deg,#F6F2FF,#F0F5FF);color:#6254B8}
+      .ws-page-profile .ws-page-composer-publish{border:0;background:linear-gradient(110deg,#477CF0 0%,#665CE4 55%,#8B5CCB 100%);color:#FFFFFF;box-shadow:0 5px 13px rgba(91,91,207,.2);cursor:pointer}
+      .ws-page-profile .ws-page-showcase-publish{background:linear-gradient(110deg,#E9A34C 0%,#D9789C 52%,#8B70D9 100%);box-shadow:0 5px 13px rgba(205,128,143,.2)}
+      .ws-page-profile .ws-page-composer-publish:disabled{opacity:.65;cursor:wait}
+      @media(max-width:420px){.ws-page-profile .ws-page-composer-dialog{width:calc(100vw - 16px)!important;border-radius:18px!important}.ws-page-profile .ws-post-composer-head,.ws-page-profile .ws-showcase-form-head{padding:12px!important}.ws-page-profile .ws-page-composer-body{gap:11px;padding:12px!important}.ws-page-profile .ws-page-composer-footer{padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important}.ws-page-profile .ws-page-composer-footer>button{min-height:44px;font-size:12px}}
+      @media(prefers-reduced-motion:reduce){.ws-page-profile .ws-page-composer-dialog *{transition:none!important}}
 `}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
     {loading ? <p className="ws-profile-muted" role="status">Loading Page…</p> : !page ? <section className="ws-profile-panel" role="alert"><h2>Page not found</h2><p className="ws-profile-muted">{loadError || 'This Page is unavailable or may have been removed.'}</p><button className="ws-profile-action" type="button" onClick={() => goBack('/pages')}>Back to Pages</button></section> : <>
@@ -848,9 +924,10 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             {!showPostComposer ? <button className="ws-create-post-trigger" type="button" onClick={() => { setPostMessage(''); setShowPostComposer(true); }}>
               <span className="ws-create-post-plus" aria-hidden="true">＋</span>
               <span className="ws-create-post-copy"><strong>Create a Post</strong><span>Share an update with your followers</span></span>
-            </button> : <form className="ws-post-composer" onSubmit={createPost}>
-              <div className="ws-post-composer-head"><h2>Create a Post</h2><button className="ws-post-close" type="button" aria-label="Close post editor" onClick={() => setShowPostComposer(false)}>×</button></div>
-              <textarea className="ws-post-textarea" aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
+            </button> : <dialog ref={postDialogRef} className="ws-page-composer-dialog ws-post-dialog" aria-labelledby="ws-page-post-dialog-title" onCancel={event => { event.preventDefault(); setShowPostComposer(false); }} onClick={event => { if (event.target === event.currentTarget) setShowPostComposer(false); }}><form className="ws-post-composer" onSubmit={createPost}>
+              <div className="ws-post-composer-head"><div className="ws-page-composer-heading"><span className="ws-page-composer-icon">✦</span><div><h2 id="ws-page-post-dialog-title">Create a Post</h2><p>Share an update with your followers.</p></div></div><button className="ws-post-close" type="button" aria-label="Close post editor" onClick={() => setShowPostComposer(false)}>×</button></div>
+              <div className="ws-page-composer-body">
+              <textarea ref={postTextareaRef} className="ws-post-textarea" aria-label="Post text" placeholder="Share an update about your work or business…" value={postText} onChange={event=>setPostText(event.target.value)} maxLength={3000}/>
               <label className="ws-visibility-field">Who can see this?
                 <VisibilityDropdown value={postVisibility} onChange={setPostVisibility} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post visibility"/>
                 <small className="ws-visibility-schema-note">Public is available now. Followers-only and Only Me require the Page privacy database update.</small>
@@ -876,8 +953,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
               </div>
               {postPhotoPreviews.length>0 && <div className="ws-post-photo-grid">{postPhotoPreviews.map((url,index)=><div className="ws-post-photo-thumb" key={url}><img src={url} alt={`Selected photo ${index+1}`}/><button className="ws-post-photo-remove" type="button" aria-label={`Remove photo ${index+1}`} onClick={()=>{URL.revokeObjectURL(url);setPostFiles(current=>current.filter((_,i)=>i!==index));setPostPhotoPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>}
               {postMessage && <p className="ws-profile-muted" role="status">{postMessage}</p>}
-              <div className="ws-post-publish-row"><button className="ws-post-cancel" type="button" onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={postBusy}>{postBusy ? 'Posting…' : 'Publish Post'}</button></div>
-            </form>}
+              <div className="ws-page-composer-footer"><button className="ws-post-cancel" type="button" onClick={()=>setShowPostComposer(false)}>Cancel</button><button className="ws-page-composer-publish" type="submit" disabled={postBusy}>{postBusy ? 'Publishing…' : 'Publish Post'}</button></div>
+              </div></form></dialog>}
           </>}
           {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.map(url=><img key={url} className="ws-profile-image" src={url} alt="Page post media"/>)}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={post.visibility ?? 'public'} onChange={value=>void updatePostPrivacy(post.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{editingPostId===post.id && <div className="ws-content-editor"><textarea aria-label="Edit post text" value={editingPostText} onChange={event=>setEditingPostText(event.target.value)} maxLength={3000}/><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void savePostEdit(post.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingPostId(null)}>Cancel</button></div></div>}{(post.status === 'published' || post.status === 'approved') && <PagePostSocial pageId={page.id} postId={post.id} viewerId={viewerId} />}</article>) : <p className="ws-profile-muted">No published posts yet.</p>}
         </>}
@@ -888,9 +965,10 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             <svg className="ws-showcase-trigger-arrow" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>}
           {showcaseMessage && !showcaseFormOpen && <p className="ws-showcase-feedback" role="status">{showcaseMessage}</p>}
-          {canManageContent && showcaseFormOpen && <form className="ws-profile-edit ws-showcase-form" onSubmit={createShowcase}>
-            <div className="ws-showcase-form-head"><div><h2>Add to Showcase</h2><p>Share a product, service or work sample.</p></div><button className="ws-post-close" type="button" aria-label="Close Showcase form" onClick={() => { setShowcaseFormOpen(false); setShowcaseMessage(''); }}>×</button></div>
-            <label>Title<input value={showcaseTitle} onChange={event=>setShowcaseTitle(event.target.value)} maxLength={100} placeholder="Enter a title" required/></label>
+          {canManageContent && showcaseFormOpen && <dialog ref={showcaseDialogRef} className="ws-page-composer-dialog ws-showcase-dialog" aria-labelledby="ws-page-showcase-dialog-title" onCancel={event => { event.preventDefault(); setShowcaseFormOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setShowcaseFormOpen(false); }}><form className="ws-profile-edit ws-showcase-form" onSubmit={createShowcase}>
+            <div className="ws-showcase-form-head"><div className="ws-page-composer-heading"><span className="ws-page-composer-icon ws-page-composer-icon-showcase">✧</span><div><h2 id="ws-page-showcase-dialog-title">Create a Showcase Post</h2><p>Highlight a product, service or sample of your work.</p></div></div><button className="ws-post-close" type="button" aria-label="Close Showcase form" onClick={() => { setShowcaseFormOpen(false); setShowcaseMessage(''); }}>×</button></div>
+            <div className="ws-page-composer-body">
+            <label>Title<input ref={showcaseTitleInputRef} value={showcaseTitle} onChange={event=>setShowcaseTitle(event.target.value)} maxLength={100} placeholder="Enter a title" required/></label>
             <label>Description<textarea value={showcaseDescription} onChange={event=>setShowcaseDescription(event.target.value)} maxLength={1000} placeholder="Describe what you are showcasing…"/></label>
             <label>Price (optional)<input value={showcasePrice} onChange={event=>setShowcasePrice(event.target.value)} inputMode="decimal" placeholder="Enter price"/></label>
             <label className="ws-visibility-field">Who can see this?
@@ -913,8 +991,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
               {showcasePhotoPreview ? <div className="ws-showcase-photo-preview"><img src={showcasePhotoPreview} alt="Selected Showcase photo"/><div><strong>{showcaseFile?.name}</strong><small>Ready to upload · Up to 10 MB</small><button type="button" onClick={() => { setShowcaseFile(null); setShowcasePhotoPreview(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Remove photo</button></div></div> : <button className="ws-showcase-choose-file" type="button" onClick={() => showcasePhotoInput.current?.click()}><span className="ws-showcase-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span><strong>Choose a photo</strong><small>JPG, PNG or other image · Max 10 MB</small></span><span className="ws-showcase-browse">Browse</span></button>}
             </div>
             {showcaseMessage && <p className="ws-profile-muted" role="status">{showcaseMessage}</p>}
-            <div className="ws-showcase-form-actions"><button className="ws-post-cancel" type="button" onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview(''); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button></div>
-          </form>}
+            <div className="ws-page-composer-footer"><button className="ws-post-cancel" type="button" onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview(''); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-page-composer-publish ws-page-showcase-publish" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add to Showcase'}</button></div>
+            </div></form></dialog>}
           {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}<PageShowcaseSocial pageId={page.id} showcaseId={item.id} viewerId={viewerId} />{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
         </>}
         {tab === 'Reviews' && <section className="ws-page-reviews">
