@@ -421,6 +421,62 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         .ws-status-row-arrow{width:12px}
       }
       @media(prefers-reduced-motion:reduce){.ws-status-row{transition:none}}
+      /* Updates hero — soft lavender/blue identity with calm, readable copy. */
+      .ws-updates-page .ws-updates-hero{
+        position:relative;isolation:isolate;align-items:center;gap:12px;
+        margin:2px 0 14px;padding:12px 12px 12px 13px;
+        border:1px solid #E4E8F7;border-radius:19px;
+        background:linear-gradient(112deg,#F0F6FF 0%,#F5F2FF 58%,#FBF7FF 100%);
+        box-shadow:0 7px 18px rgba(76,91,153,.055),inset 0 1px 0 rgba(255,255,255,.94);
+      }
+      .ws-updates-page .ws-updates-hero::after{
+        content:"";position:absolute;z-index:-1;right:-22px;top:-34px;width:112px;height:112px;
+        border-radius:50%;background:radial-gradient(circle,rgba(190,201,255,.28),rgba(190,201,255,0) 72%);
+        pointer-events:none;
+      }
+      .ws-updates-page .ws-updates-heading{gap:10px}
+      .ws-updates-page .ws-updates-mark{
+        width:40px;height:40px;flex-basis:40px;border:1px solid rgba(255,255,255,.9);
+        border-radius:14px;background:linear-gradient(145deg,#DCEBFF 0%,#E9E5FF 100%);
+        box-shadow:0 4px 11px rgba(99,116,190,.12),inset 0 1px 0 #fff;
+        color:#596BC4;font-size:12px;font-weight:900;
+      }
+      .ws-updates-page .ws-updates-title{color:#28365D;font-size:22px;letter-spacing:-.04em}
+      .ws-updates-page .ws-updates-sub{max-width:270px;color:#7180A0;font-size:10px;font-weight:600;line-height:1.5}
+      .ws-updates-page .ws-updates-share-trigger{
+        position:relative;z-index:1;min-height:40px;padding:0 12px;
+        border:1px solid rgba(255,255,255,.92);border-radius:13px;
+        background:linear-gradient(125deg,#668EF0 0%,#7779E8 58%,#9879DE 100%);
+        box-shadow:0 5px 13px rgba(91,111,207,.2),inset 0 1px 0 rgba(255,255,255,.34);
+        color:#fff;font-size:10.5px;font-weight:850;
+      }
+      .ws-updates-page .ws-my-day-copy strong{color:#34436C;font-size:14px;font-weight:850}
+      .ws-updates-page .ws-my-day-copy span{color:#7C89A5;font-size:10.5px;font-weight:600}
+      .ws-updates-page .ws-my-day-expiry{
+        border:1px solid #E1E5FA;background:linear-gradient(120deg,#F0F4FF,#F4F0FF);
+        color:#6975C4;font-weight:850;
+      }
+      .ws-updates-page .ws-updates-section-head h2{color:#34415F}
+      .ws-updates-page .ws-updates-section-head p{color:#8994AD}
+      .ws-updates-page .ws-status-name{color:#34415F}
+      .ws-updates-page .ws-status-kind{color:#6877C5}
+      .ws-updates-page .ws-status-time{color:#8792A9}
+      @media(max-width:480px){
+        .ws-updates-page .ws-updates-hero{gap:7px;padding:10px 9px 10px 10px;border-radius:16px}
+        .ws-updates-page .ws-updates-heading{gap:8px}
+        .ws-updates-page .ws-updates-mark{width:36px;height:36px;flex-basis:36px;border-radius:12px}
+        .ws-updates-page .ws-updates-title{font-size:20px}
+        .ws-updates-page .ws-updates-sub{max-width:174px;font-size:9px}
+        .ws-updates-page .ws-updates-share-trigger{min-height:38px;padding:0 9px;font-size:9.5px}
+      }
+      @media(max-width:360px){
+        .ws-updates-page .ws-updates-hero{gap:6px;padding:9px 8px}
+        .ws-updates-page .ws-updates-mark{width:33px;height:33px;flex-basis:33px}
+        .ws-updates-page .ws-updates-title{font-size:19px}
+        .ws-updates-page .ws-updates-sub{max-width:148px;font-size:8.5px}
+        .ws-updates-page .ws-updates-share-trigger{padding:0 7px;font-size:9px}
+      }
+
 
     `}</style>
     <header className="ws-updates-hero">
