@@ -684,3 +684,9 @@ Append a dated entry for each substantial task:
 - GitHub Actions build job on that exact head completed successfully: `npm test`, `npm run build`, `node --check public/sw.js`, all configured Deno checks and Deno tests passed.
 - The separate disposable Supabase Pages social schema/RLS job is still running on that exact head. Its result remains pending and must be checked before calling the database security verification complete.
 - Manual browser/responsive and Android QA remains for Boss review. No production migration, merge or deployment has occurred.
+
+
+### Page comments RLS recursion fix — 2026-12-22
+- CI exposed infinite recursion in the `page_post_comments` INSERT policy: the policy queried `page_post_comments` itself to validate the reply parent.
+- Removed that self-query from the policy. Parent belongs-to-post and one-level reply-depth validation remains enforced by the existing `private.prepare_page_post_comment()` SECURITY DEFINER trigger with `row_security=off`.
+- This is a policy design fix, not a test bypass. Await a fresh exact-head disposable Supabase run before marking Pages RLS verified.
