@@ -294,7 +294,6 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
         .ws-pages-card-name{font-size:13px!important}
       }
       @media(prefers-reduced-motion:reduce){.ws-pages-card,.ws-pages-create,.ws-pages-back{transition:none!important}}
-`}
       /* Dedicated Create Page modal: soft-colorful, keyboard-aware and mobile-safe. */
       .ws-pages-create-dialog{width:min(560px,calc(100vw - 24px));max-width:560px;max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:hidden;border:1px solid #E6DFF7;border-radius:24px;background:linear-gradient(145deg,#FFFFFF 0%,#FBF9FF 62%,#F4F8FF 100%);color:#24243D;box-shadow:0 24px 70px rgba(38,34,82,.25)}
       .ws-pages-create-dialog::backdrop{background:rgba(31,31,57,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
@@ -339,6 +338,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
         .ws-pages-modal-footer{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
       }
       @media(prefers-reduced-motion:reduce){.ws-pages-create-dialog *{scroll-behavior:auto!important;transition:none!important}}
+`}
 </style>
     <header className="ws-pages-head">
       <button className="ws-pages-back" type="button" aria-label="Back to Social Home" onClick={() => onNavigate('/')}><ChevronLeftIcon /></button>
