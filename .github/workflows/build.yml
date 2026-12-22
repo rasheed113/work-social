@@ -30,13 +30,13 @@ jobs:
       - run: deno test supabase/functions/_shared/universalEyesHistory.test.ts
 
   pages-security-regression:
-    if: github.event_name == 'pull_request' && github.event.pull_request.number == 283
+    if: github.event_name == 'pull_request' && (github.event.pull_request.number == 283 || github.event.pull_request.number == 297)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - name: Checkout PR #283
+      - name: Checkout pull request source
         uses: actions/checkout@v4
 
       - name: Prepare CI log directory
@@ -57,6 +57,8 @@ jobs:
           mkdir -p supabase/migrations
           cp "$GITHUB_WORKSPACE/supabase/migrations/20261220023500_pages_module_database_rls.sql" \
             supabase/migrations/20261220023500_pages_module_database_rls.sql
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261222160000_page_post_social_interactions.sql" \
+            supabase/migrations/20261222160000_page_post_social_interactions.sql
           echo "Temporary Supabase project created under runner temp directory."
           echo "No production URL, production key, database password, or Supabase project secret is configured."
 
@@ -94,6 +96,9 @@ jobs:
             echo
             echo "=== Four requested RLS behavior checks ==="
             psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/pages_module_security_behavior.test.sql"
+            echo
+            echo "=== Page post social interaction schema and RLS checks ==="
+            psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/page_post_social_interactions.test.sql"
           } 2>&1 | tee "$LOG"
 
       - name: Stop and destroy disposable Supabase stack
