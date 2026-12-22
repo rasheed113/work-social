@@ -138,7 +138,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
       }
       .premium-profile-page > section > footer.foundation-card p { margin: 0; }
       .premium-profile-page > section.foundation-card[aria-label="Account"] {
-        margin-top: 18px;\n        margin-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+        margin-top: 18px;\n        margin-bottom: 18px;
         padding: 14px 16px;
         display: flex;
         align-items: center;
@@ -180,7 +180,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         .premium-profile-page > section > section.foundation-card[style*="text-align:center"] { padding: 22px 14px 19px; border-radius: 19px; }
         .premium-profile-page > section > section.foundation-card[style*="text-align:center"] > h2 { font-size: 23px; }
         .premium-profile-page button { min-height: 36px; padding: 7px 11px; font-size: 12.5px; }
-        .premium-profile-page > section.foundation-card[aria-label="Account"] { padding: 12px 13px; }
+        .premium-profile-page > section.foundation-card[aria-label="Account"] { padding: 12px 13px; margin-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
       }
     `}</style>
     <h1>{isOwner ? 'Profile' : 'Public Profile'}</h1>
