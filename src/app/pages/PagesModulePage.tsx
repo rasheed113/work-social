@@ -245,7 +245,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       .ws-pages-create:hover,.ws-pages-save:hover{filter:brightness(1.035) saturate(1.04)!important}
       .ws-pages-search-wrap{margin-top:17px!important;padding:13px!important;border:1px solid #E7E1F7!important;border-radius:19px!important;background:linear-gradient(125deg,#FFF 0%,#F8F5FF 58%,#F0F7FF 100%)!important;box-shadow:0 6px 18px rgba(93,80,164,.065),inset 0 1px 0 #fff!important}
       .ws-pages-search-wrap .ws-pages-label{display:block!important;margin:0 0 8px!important;color:#51477F!important;font-size:12px!important;font-weight:850!important}
-      .ws-pages-search-icon{left:13px!important;top:auto!important;bottom:14px!important;transform:none!important;color:#7969CE!important}
+      .ws-pages-search-icon{left:13px!important;top:calc(13px + 17px + 8px + 24px)!important;bottom:auto!important;transform:translateY(-50%)!important;color:#7969CE!important}
       .ws-pages-search{min-height:48px!important;padding-left:42px!important;border-color:#E1DAF5!important;border-radius:14px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 3px 10px rgba(86,75,145,.045)!important;font-size:13px!important}
       .ws-pages-search:focus{border-color:#A99AEF!important;box-shadow:0 0 0 3px rgba(169,154,239,.16)!important}
       .ws-pages-section{display:flex!important;align-items:center!important;gap:8px!important;margin:21px 0 10px!important;color:#302B4C!important;font-size:16px!important;font-weight:900!important;letter-spacing:-.025em!important}
@@ -275,7 +275,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
         .ws-pages-sub{font-size:11px!important}
         .ws-pages-eyebrow{font-size:8px!important}
         .ws-pages-create{min-height:48px!important;font-size:13px!important}
-        .ws-pages-search-wrap{padding:11px!important;border-radius:17px!important}
+        .ws-pages-search-wrap{padding:11px!important;border-radius:17px!important}.ws-pages-search-icon{top:calc(11px + 17px + 8px + 24px)!important}
         .ws-pages-card{min-height:70px!important;padding:9px 10px!important}
         .ws-pages-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}
         .ws-pages-card-name{font-size:13px!important}
