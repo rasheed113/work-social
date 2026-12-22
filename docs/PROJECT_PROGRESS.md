@@ -599,3 +599,14 @@ Append a dated entry for each substantial task:
 - No merge, production migration, Cloudflare deployment or production data changes.
 - Known limitations to review before marking complete: comment replies/edit/delete and comment-level reactions are not yet included in this Marketplace interaction component; listing reports are not included in the 3-dot menu. The existing Home Feed implementation supports richer comment-thread actions, so this remains a deliberate gap against full parity.
 - Next action: run exact-head CI/build/tests, execute the migration and RLS tests against a disposable Supabase database, then complete browser and Android device interaction QA before review.
+
+
+### Marketplace listing social interactions — production DB migration applied only — 2026-12-22
+- Boss explicitly approved applying the Marketplace social-interactions migration to the production Supabase database, while explicitly prohibiting PR merge and application deployment.
+- Production project: `work-social` (`ejpcgcaoqyqjionvtsdi`), region `ap-northeast-2`, PostgreSQL 17.6.1.165, status ACTIVE_HEALTHY.
+- Applied migration: `marketplace_listing_social_interactions`; production migration history version `20261222060834`.
+- Applied the branch migration `supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql`, including the owner-comment RLS adjustment committed as `d563dca82f5c7ecd83f1fc7fbe214ffc31bb0f37`.
+- Post-apply verification: all three tables exist (`marketplace_listing_reactions`, `marketplace_listing_comments`, `hidden_marketplace_listings`); RLS is enabled on all three; authenticated table grants exist for the required CRUD operations; all expected table-specific policies are present; current row counts are 0/0/0 (no existing rows changed).
+- Supabase security issues query completed. It reports existing project-wide warnings including leaked-password protection disabled and SECURITY DEFINER functions callable by authenticated users; these are pre-existing and outside this Marketplace migration's scope. No migration-specific finding was returned in the listed findings.
+- Scope boundary honored: PR #297 remains open and Draft; it was NOT merged. No Cloudflare/Workers build or deployment was started. No unrelated database objects or application data were changed.
+- Note: production schema is now ahead of `main` until the migration is eventually merged; do not merge/deploy automatically. Runtime UI validation still requires the app code to be deployed separately.
