@@ -266,6 +266,8 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
    };
  },[]);
 
+ useEffect(()=>{if(!blockConfirmOpen)return;const handleKeyDown=(event:globalThis.KeyboardEvent)=>{if(event.key==='Escape'&&!busyAction)setBlockConfirmOpen(false);};window.addEventListener('keydown',handleKeyDown);return()=>window.removeEventListener('keydown',handleKeyDown);},[blockConfirmOpen,busyAction]);
+
  useEffect(()=>{let active=true;(async()=>{
    setLoading(true);setError(null);
    if(!isOwner&&viewerId){
