@@ -167,7 +167,22 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
         font-size: 14px;
       }
-      .premium-profile-page .account-action-row {\n        display: grid;\n        grid-template-columns: repeat(2, minmax(0, 1fr));\n        gap: 8px;\n      }\n      .premium-profile-page .account-action-row button { width: 100%; min-width: 0; }\n      .premium-profile-page .account-switch-button {\n        border-color: rgba(37,99,235,.20);\n        background: linear-gradient(135deg, #eff6ff, #e0f2fe);\n        color: #1d4ed8;\n      }\n      .premium-profile-page .account-switch-button:hover:not(:disabled) {\n        border-color: rgba(37,99,235,.36);\n        box-shadow: 0 8px 18px rgba(37,99,235,.11);\n      }\n      .premium-profile-page .account-signout-button {
+      .premium-profile-page .account-action-row {\n        display: grid;\n        grid-template-columns: repeat(2, minmax(0, 1fr));\n        gap: 8px;\n      }\n      .premium-profile-page .account-action-row button { width: 100%; min-width: 0; }\n      .premium-profile-page .account-switch-button {\n        border-color: rgba(37,99,235,.20);\n        background: linear-gradient(135deg, #eff6ff, #e0f2fe);\n        color: #1d4ed8;\n      }\n      .premium-profile-page .account-switch-button:hover:not(:disabled) {\n        border-color: rgba(37,99,235,.36);\n        box-shadow: 0 8px 18px rgba(37,99,235,.11);\n      }\n      .premium-profile-page .account-action-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .premium-profile-page .account-action-row button { width: 100%; min-width: 0; }
+      .premium-profile-page .account-switch-button {
+        border-color: rgba(37,99,235,.20);
+        background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+        color: #1d4ed8;
+      }
+      .premium-profile-page .account-switch-button:hover:not(:disabled) {
+        border-color: rgba(37,99,235,.36);
+        box-shadow: 0 8px 18px rgba(37,99,235,.11);
+      }
+      .premium-profile-page .account-signout-button {
         width: 100%;
         min-height: 42px;
         flex-shrink: 0;
@@ -230,7 +245,10 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
     <ProfilePanel profileId={profileId} viewerId={viewerId} />
     {isOwner && <section className="foundation-card" aria-label="Account">
       <h2>Account</h2>
-      <button type="button" className="account-signout-button" onClick={() => void signOut()}>Sign out</button>
+      <div className="account-action-row">
+        <button type="button" className="account-signout-button" onClick={() => void signOut()}>↪ Sign out</button>
+        <button type="button" className="account-switch-button" onClick={() => void signOut()}>⇄ Switch account</button>
+      </div>
       <button type="button" className="account-terms-button" onClick={() => navigate('/terms-and-conditions')}>
         <span className="account-terms-button__label"><span className="account-terms-button__icon" aria-hidden="true">▤</span>Terms &amp; Conditions</span>
         <span className="account-terms-button__chevron" aria-hidden="true">›</span>
