@@ -21,9 +21,20 @@ begin
  if not exists(select 1 from pg_trigger where tgrelid='public.page_showcase_comments'::regclass and tgname='page_showcase_comments_prepare_before' and not tgisinternal) then raise exception 'Showcase reply integrity trigger missing'; end if;
  if has_table_privilege('anon','public.page_showcase_comments','INSERT') then raise exception 'anon has Showcase INSERT'; end if;
 end $$;
+do $profile_stub$
+begin
+ if to_regclass('public.profiles') is null then
+  execute 'create table public.profiles (id uuid primary key, username text, display_name text, avatar_url text)';
+ end if;
+end
+$profile_stub$;
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
 ('50000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','showcase-owner@example.invalid','',now(),'{"provider":"email","providers":["email"]}','{}',now(),now()),
 ('50000000-0000-4000-8000-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','showcase-follower@example.invalid','',now(),'{"provider":"email","providers":["email"]}','{}',now(),now());
+insert into public.profiles(id,username,display_name) values
+('50000000-0000-4000-8000-000000000001','showcaseowner','Showcase Owner'),
+('50000000-0000-4000-8000-000000000002','showcasefollower','Showcase Follower')
+on conflict (id) do update set username=excluded.username,display_name=excluded.display_name;
 insert into public.pages(id,owner_id,name,slug,category,settings) values
 ('60000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000001','Showcase fixture','showcase-fixture','Community','{"post_approval":false,"reviews_enabled":true,"comments_enabled":true,"who_can_publish":"admin_editor"}');
 set local role authenticated;
