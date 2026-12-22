@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { navigate } from '../navigationHistory';
+import { navigate, useOverlayBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 import { ReactionPickerModal } from '../../features/posts/components/ReactionPickerModal';
 
@@ -34,6 +34,7 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  useOverlayBack(expanded, () => { setExpanded(false); return true; });
 
   const load = useCallback(async () => {
     setLoading(true);
