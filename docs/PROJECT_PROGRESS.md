@@ -397,3 +397,13 @@ Append a dated entry for each substantial task:
 - No schema, migration, RLS, storage bucket, auth, finance/work calculation, status expiry policy, or new backend API changes.
 - Verification at implementation time: source-level changes only; tests/build/CI and browser/device screenshots still pending. No merge/deploy or real-device verification.
 - Next exact action: run `npm test` and `npm run build`, inspect current-head CI, then review 360px/390px contacts strip, signed-image expiry refresh, and the plus-to-update publish flow on Android.
+
+
+### Home contacts — circular avatar and compact plus-button correction — 2026-12-22
+- Follow-up to Draft PR #296 on branch `feat/home-contacts-compact-status-avatar`; base `main` SHA `41af5889a2aa05596bd88ab96ac4254d3b2c53fb`.
+- User screenshot showed the signed-in user's avatar/update preview rendered with distorted proportions and the plus action appearing oversized/pill-like.
+- Updated `src/app/components/HomeContactsStrip.tsx` so the plus glyph has a dedicated visual mark inside its own button.
+- Updated `src/app/pages/home-premium-2027.css` to lock avatar wrapper and image/fallback to square dimensions with a circular crop, prevent flex/intrinsic image sizing from stretching the avatar, and make the plus mark a small 19px circle inside a larger 36px hit area.
+- Preserved 57px desktop / 53px narrow-mobile avatar dimensions, avatar-only strip, horizontal scrolling, status image previews/expiry refresh, online-first ordering, and the existing `/updates` publishing action.
+- No changes to database, RLS, storage, auth, status expiry, or update publishing behavior.
+- Verification for this follow-up: source changes only at commit time; tests/build/current-head CI and 360px/390px browser plus Android visual QA remain pending. No merge or deployment.
