@@ -23,7 +23,11 @@ assert.match(directory, /\.ws-pages-category-menu/, 'Create Page category dropdo
 assert.match(directory, /<dialog[\s\S]*className="ws-pages-create-dialog"/, 'Create New Page must use its own accessible modal dialog');
 assert.match(directory, /showModal\(\)/, 'Create Page must open as a real modal, not an inline form');
 assert.match(directory, /pageNameInputRef\.current\?\.focus\(\)/, 'Opening the modal must focus the first field for keyboard entry');
-assert.match(directory, /max-height:calc\(100dvh - 16px\)/, 'Create Page modal must fit short mobile viewports and keyboard layouts');
+assert.match(directory, /visualViewport/, 'Create Page modal must track Android keyboard viewport changes');
+assert.match(directory, /--ws-pages-viewport-height/, 'Create Page modal height must follow the visible viewport');
+assert.match(directory, /--ws-pages-viewport-top/, 'Create Page modal must follow visual viewport offset');
+assert.match(directory, /flex:1 1 auto/, 'Create Page modal body must shrink and scroll when the keyboard opens');
+assert.match(directory, /flex:0 0 auto/, 'Create Page action footer must remain visible above the keyboard');
 assert.match(directory, /enterKeyHint="next"/, 'Text fields must guide mobile keyboard navigation');
 assert.match(directory, /autoComplete="organization"/, 'Page name must use the organization keyboard autofill context');
 assert.match(directory, /inputMode="tel"/, 'WhatsApp field must open a telephone keypad');
