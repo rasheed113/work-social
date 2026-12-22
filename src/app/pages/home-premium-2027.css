@@ -394,3 +394,56 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
   .ws-home-contact-avatar-wrap { width:53px !important; height:53px !important; flex-basis:53px !important; }
   .ws-home-contact-add { width:16px !important; height:16px !important; right:0 !important; bottom:0 !important; font-size:10px !important; }
 }
+
+
+/* Home contacts avatar geometry + own update action — prevent flex/intrinsic image distortion. */
+.ws-home-contact-item { position:relative; flex-shrink:0 !important; align-self:center !important; }
+.ws-home-contact-item .ws-home-contact {
+  flex:0 0 61px !important; width:61px !important; min-width:61px !important;
+  max-width:61px !important; min-height:61px !important; height:61px !important;
+  flex-shrink:0 !important; overflow:visible !important;
+}
+.ws-home-contact-avatar-wrap {
+  display:grid !important; place-items:center !important; box-sizing:border-box !important;
+  flex:0 0 57px !important; width:57px !important; min-width:57px !important;
+  max-width:57px !important; height:57px !important; min-height:57px !important;
+  max-height:57px !important; aspect-ratio:1 / 1 !important; border-radius:50% !important;
+}
+.ws-home-contact-avatar-wrap img,.ws-home-contact-avatar-wrap .ws-home-contact-fallback {
+  display:grid !important; box-sizing:border-box !important; flex:none !important;
+  width:100% !important; min-width:0 !important; max-width:100% !important;
+  height:100% !important; min-height:0 !important; max-height:100% !important;
+  aspect-ratio:1 / 1 !important; border-radius:50% !important; object-fit:cover !important;
+  object-position:center !important;
+}
+/* Keep the plus visually small while giving it a larger, easy-to-hit control surface. */
+.ws-home-contact-add {
+  position:absolute !important; z-index:5 !important; right:-5px !important; bottom:-5px !important;
+  top:auto !important; display:grid !important; place-items:center !important;
+  width:36px !important; height:36px !important; padding:0 !important;
+  border:0 !important; border-radius:50% !important; background:transparent !important;
+  box-shadow:none !important; color:inherit !important; line-height:1 !important;
+  -webkit-tap-highlight-color:transparent;
+}
+.ws-home-contact-add-mark {
+  display:grid; place-items:center; width:19px; height:19px; box-sizing:border-box;
+  border:2px solid #fff; border-radius:50%; color:#fff;
+  background:linear-gradient(145deg,#A78BFA 0%,#648FEA 100%);
+  box-shadow:0 2px 7px rgba(91,75,190,.32),inset 0 1px 0 rgba(255,255,255,.4);
+  font-size:12px; font-weight:900; line-height:1;
+}
+.ws-home-contact-add:active .ws-home-contact-add-mark { transform:scale(.9); }
+.ws-home-contact-add:focus-visible { outline:2px solid #7965D8 !important; outline-offset:0 !important; }
+@media(max-width:380px) {
+  .ws-home-contact-item .ws-home-contact {
+    flex-basis:57px !important; width:57px !important; min-width:57px !important;
+    max-width:57px !important; min-height:57px !important; height:57px !important;
+  }
+  .ws-home-contact-avatar-wrap {
+    flex-basis:53px !important; width:53px !important; min-width:53px !important;
+    max-width:53px !important; height:53px !important; min-height:53px !important;
+    max-height:53px !important;
+  }
+  .ws-home-contact-add { right:-6px !important; bottom:-6px !important; }
+  .ws-home-contact-add-mark { width:18px; height:18px; font-size:11px; }
+}
