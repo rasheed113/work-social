@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
+import { ReactionPickerModal } from '../../posts/components/ReactionPickerModal';
 
 type Reaction = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
 type CommentReaction = 'like' | 'dislike' | 'angry' | 'love' | 'sad' | 'laugh';
@@ -223,11 +224,6 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
           </div>}
           <button type="button" onClick={() => startReply(row)} style={{ ...button, minHeight: 26, padding: '2px 9px', color: '#6254B2', background: 'linear-gradient(135deg,#F4F0FF,#EEF5FF)', borderColor: '#E5DDFB' }}>↩ Reply</button>
         </div>
-        {commentPickerId === row.id && <div role="group" aria-label="Comment reactions" style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'nowrap', overflowX: 'auto', maxWidth: '100%', padding: '3px 0 5px', scrollbarWidth: 'thin' }}>
-          {commentOptions.map((item) => <button key={item.value} type="button" title={item.label} aria-label={item.label} disabled={saving}
-            onClick={() => void reactToComment(row.id, item.value)}
-            style={{ flex: '0 0 auto', width: 32, height: 32, border: myCommentReaction === item.value ? '1px solid #C7D2FE' : '1px solid transparent', borderRadius: 9, background: myCommentReaction === item.value ? '#EEF2FF' : 'transparent', fontSize: 19, cursor: 'pointer' }}>{item.emoji}</button>)}
-        </div>}
         {depth === 0 && replyToId === row.id && <div>{composer(replyText, setReplyText, () => void submitComment(row.id), 'Write a reply…', replyMention, () => setReplyMention(null))}<button type="button" onClick={() => { setReplyToId(null); setReplyText(''); setReplyMention(null); }} style={{ ...button, minHeight: 25, marginTop: 4, padding: '2px 9px' }}>Cancel reply</button></div>}
         {depth === 0 && (() => {
           const children = childrenOf(row.id);
@@ -244,9 +240,6 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
         <button type="button" style={{ ...button, background: myReaction ? 'linear-gradient(135deg,#EEF2FF,#FCE7F3)' : button.background, color: myReaction ? '#5145A5' : button.color }} aria-haspopup="true" aria-expanded={pickerOpen} onClick={() => setPickerOpen((value) => !value)} disabled={saving}>
           {myReaction ? options.find((item) => item.value === myReaction)?.emoji : '♡'} {myReaction ? options.find((item) => item.value === myReaction)?.label : 'React'}{total ? ` · ${total}` : ''}
         </button>
-        {pickerOpen && <div role="group" aria-label="Choose reaction" style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 7px)', zIndex: 30, display: 'flex', gap: 4, padding: 7, border: '1px solid #E7E3F3', borderRadius: 14, background: '#FFFFFF', boxShadow: '0 12px 30px rgba(54,45,100,.16)' }}>
-          {options.map((item) => <button key={item.value} type="button" title={item.label} aria-label={item.label} onClick={() => void react(item.value)} disabled={saving} style={{ width: 34, height: 34, border: 0, borderRadius: 9, background: myReaction === item.value ? '#EEF2FF' : 'transparent', fontSize: 21, cursor: 'pointer' }}>{item.emoji}</button>)}
-        </div>}
       </div>
       <button type="button" style={button} onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>💬 View comments{comments.length ? ` · ${comments.length > 99 ? '99+' : comments.length}` : ''}</button>
     </div>
@@ -257,5 +250,10 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
       {composer(comment, setComment, () => void submitComment(null), 'Write a comment…')}
       {error && <p role="alert" style={{ margin: '7px 2px 0', color: '#B42318', fontSize: 11 }}>{error}</p>}
     </div>}
+    <ReactionPickerModal open={pickerOpen} title="React to listing" options={options} selected={myReaction}
+      onClose={() => setPickerOpen(false)} onSelect={(value) => void react(value as Reaction)} disabled={saving} />
+    <ReactionPickerModal open={Boolean(commentPickerId)} title="React to comment" options={commentOptions}
+      selected={commentPickerId ? commentReactions.find((row) => row.comment_id === commentPickerId && row.profile_id === profileId)?.reaction ?? null : null}
+      onClose={() => setCommentPickerId(null)} onSelect={(value) => { const target = commentPickerId; if (target) void reactToComment(target, value as CommentReaction); }} disabled={saving} />
   </section>;
 }
