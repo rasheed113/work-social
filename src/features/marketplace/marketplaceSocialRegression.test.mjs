@@ -9,6 +9,10 @@ const api = readFileSync(new URL('./api/marketplace.ts', import.meta.url), 'utf8
 const migration = readFileSync(new URL('../../../supabase/migrations/20261222130000_marketplace_listing_social_interactions.sql', import.meta.url), 'utf8');
 const threadsMigration = readFileSync(new URL('../../../supabase/migrations/20261222140000_marketplace_comment_threads_mentions.sql', import.meta.url), 'utf8');
 const commentReactionsMigration = readFileSync(new URL('../../../supabase/migrations/20261222150000_comment_reactions_dislike_laugh_marketplace.sql', import.meta.url), 'utf8');
+const pageSocial = readFileSync(new URL('../../app/pages/PagePostSocial.tsx', import.meta.url), 'utf8');
+const pageProfile = readFileSync(new URL('../../app/pages/PageProfilePage.tsx', import.meta.url), 'utf8');
+const pageSocialMigration = readFileSync(new URL('../../../supabase/migrations/20261222160000_page_post_social_interactions.sql', import.meta.url), 'utf8');
+const reactionModal = readFileSync(new URL('../posts/components/ReactionPickerModal.tsx', import.meta.url), 'utf8');
 
 assert.match(page, /MarketplaceListingSocial listingId=\{listing\.id\}/, 'listing cards must render the real social interaction component');
 assert.match(page, /create_direct_conversation/, 'Marketplace Chat must use the existing direct-conversation RPC');
@@ -18,7 +22,7 @@ assert.match(page, /Copy listing link/, 'the listing options menu must expose li
 assert.match(social, /marketplace_listing_reactions/, 'reactions must read/write the Marketplace reaction table');
 assert.match(social, /marketplace_listing_comments/, 'comments must read/write the Marketplace comment table');
 assert.match(social, /onConflict: 'listing_id,profile_id'/, 'a profile must have one reaction per listing');
-assert.match(social, /Choose reaction/, 'the six-reaction picker must be accessible');
+assert.match(social, /ReactionPickerModal/, 'Marketplace post reactions must use the dedicated modal');
 assert.match(migration, /enable row level security/i, 'Marketplace interaction tables must have RLS enabled');
 assert.match(migration, /marketplace_listing_comments_insert_own/, 'comment creation must be owner-authenticated');
 assert.match(migration, /marketplace_listing_reactions_insert_own/, 'reaction creation must be owner-authenticated');
@@ -40,10 +44,10 @@ assert.match(social, /marketplace_listing_comment_reactions/, 'Marketplace comme
 assert.match(social, /commentOptions\.map/, 'Marketplace comments and replies must expose the six comment reactions');
 assert.match(social, /reactToComment\(row\.id, item\.value\)/, 'each Marketplace comment and reply must react independently');
 assert.match(social, /visibleReactionTypes = showMoreCommentReactions/, 'Marketplace comment reaction summaries must be limited with a More control');
-assert.match(social, /overflowX: 'auto'/, 'Marketplace reaction picker must be a horizontal strip');
+assert.match(social, /title=\"React to comment\"/, 'Marketplace comment reactions must use a dedicated modal');
 assert.match(social, /View comments/, 'Marketplace listing social footer must expose a View comments action');
 assert.match(home, /showMoreCommentReactions/, 'Home comment reaction summaries must be limited with a More control');
-assert.match(home, /overflowX: 'auto'/, 'Home comment reaction picker must be a horizontal strip');
+assert.match(home, /ReactionPickerModal/, 'Home post and comment reactions must use dedicated modals');
 assert.match(home, /commentReactionOptions/, 'Home comments and replies must use the dedicated six-reaction set');
 for (const reaction of ['like', 'dislike', 'angry', 'love', 'sad', 'laugh']) {
   assert.match(home, new RegExp(`value: '${reaction}'`), `Home comment reactions must include ${reaction}`);
@@ -54,4 +58,14 @@ assert.match(commentReactionsMigration, /enable row level security/i, 'Marketpla
 assert.match(commentReactionsMigration, /comment_reactions_reaction_check/, 'Home comment reaction constraint must be updated');
 assert.match(commentReactionsMigration, /when 'haha' then 'laugh' when 'wow' then 'like'/, 'existing Home comment reactions must be migrated without violating the new constraint');
 
-console.log('Marketplace social interaction regression checks passed.');
+assert.match(pageProfile, /PagePostSocial pageId=\{page\.id\} postId=\{post\.id\}/, 'Page post cards must mount real social interactions');
+assert.match(pageSocial, /page_post_reactions/, 'Page post reactions must persist in isolated Page storage');
+assert.match(pageSocial, /page_post_comments/, 'Page post comments and replies must persist in isolated Page storage');
+assert.match(pageSocial, /page_post_comment_reactions/, 'Page comment and reply reactions must persist in isolated Page storage');
+assert.match(pageSocialMigration, /enable row level security/i, 'Page social interaction tables must enforce RLS');
+assert.match(pageSocialMigration, /Replies must belong to the same Page post/, 'Page replies must be constrained to the same post and one nesting level');
+assert.match(reactionModal, /role=\"dialog\"/, 'reaction picker must be an accessible dedicated dialog');
+assert.match(reactionModal, /More reactions/, 'reaction picker must expose the expanded reaction collection');
+assert.match(reactionModal, /aria-modal=\"true\"/, 'reaction picker must use modal accessibility semantics');
+
+console.log('Marketplace and cross-module social interaction regression checks passed.');
