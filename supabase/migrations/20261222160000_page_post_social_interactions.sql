@@ -113,8 +113,26 @@ create policy page_post_reactions_self_insert on public.page_post_reactions
 drop policy if exists page_post_reactions_self_update on public.page_post_reactions;
 create policy page_post_reactions_self_update on public.page_post_reactions
   for update to authenticated
-  using (profile_id = (select auth.uid()))
-  with check (profile_id = (select auth.uid()));
+  using (
+    profile_id = (select auth.uid())
+    and exists (
+      select 1 from public.page_posts pp
+      join public.pages p on p.id = pp.page_id
+      where pp.id = page_post_reactions.post_id
+        and pp.status in ('approved', 'published')
+        and p.is_active
+    )
+  )
+  with check (
+    profile_id = (select auth.uid())
+    and exists (
+      select 1 from public.page_posts pp
+      join public.pages p on p.id = pp.page_id
+      where pp.id = page_post_reactions.post_id
+        and pp.status in ('approved', 'published')
+        and p.is_active
+    )
+  );
 
 drop policy if exists page_post_reactions_self_delete on public.page_post_reactions;
 create policy page_post_reactions_self_delete on public.page_post_reactions
@@ -210,8 +228,28 @@ create policy page_post_comment_reactions_self_insert on public.page_post_commen
 drop policy if exists page_post_comment_reactions_self_update on public.page_post_comment_reactions;
 create policy page_post_comment_reactions_self_update on public.page_post_comment_reactions
   for update to authenticated
-  using (profile_id = (select auth.uid()))
-  with check (profile_id = (select auth.uid()));
+  using (
+    profile_id = (select auth.uid())
+    and exists (
+      select 1 from public.page_post_comments c
+      join public.page_posts pp on pp.id = c.post_id
+      join public.pages p on p.id = c.page_id
+      where c.id = page_post_comment_reactions.comment_id
+        and pp.status in ('approved', 'published')
+        and p.is_active
+    )
+  )
+  with check (
+    profile_id = (select auth.uid())
+    and exists (
+      select 1 from public.page_post_comments c
+      join public.page_posts pp on pp.id = c.post_id
+      join public.pages p on p.id = c.page_id
+      where c.id = page_post_comment_reactions.comment_id
+        and pp.status in ('approved', 'published')
+        and p.is_active
+    )
+  );
 
 drop policy if exists page_post_comment_reactions_self_delete on public.page_post_comment_reactions;
 create policy page_post_comment_reactions_self_delete on public.page_post_comment_reactions
