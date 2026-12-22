@@ -90,15 +90,15 @@ begin
     if parent_author is not null and parent_author <> new.profile_id then
       perform public.create_notification(
         parent_author, new.profile_id, 'comment_reply',
-        new.listing_id, new.id,
-        jsonb_build_object('parent_comment_id', new.parent_comment_id, 'entity_type', 'marketplace_listing')
+        null, null,
+        jsonb_build_object('entity_type', 'marketplace_listing', 'listing_id', new.listing_id, 'marketplace_comment_id', new.id, 'parent_comment_id', new.parent_comment_id)
       );
     end if;
   elsif owner_id is not null and owner_id <> new.profile_id then
     perform public.create_notification(
       owner_id, new.profile_id, 'comment',
-      new.listing_id, new.id,
-      jsonb_build_object('entity_type', 'marketplace_listing')
+      null, null,
+      jsonb_build_object('entity_type', 'marketplace_listing', 'listing_id', new.listing_id, 'marketplace_comment_id', new.id)
     );
   end if;
 
@@ -110,10 +110,12 @@ begin
   loop
     perform public.create_notification(
       mentioned.id, new.profile_id, 'mention_comment',
-      new.listing_id, new.id,
+      null, null,
       jsonb_build_object(
         'username', (select username from public.profiles where id = mentioned.id),
-        'entity_type', 'marketplace_listing'
+        'entity_type', 'marketplace_listing',
+        'listing_id', new.listing_id,
+        'marketplace_comment_id', new.id
       )
     );
   end loop;
