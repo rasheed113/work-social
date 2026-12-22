@@ -444,3 +444,10 @@ Append a dated entry for each substantial task:
 - This is the actual Home avatar flow; changes to `WorkSocialUpdatesPage.tsx` alone were not sufficient.
 - Commits: `e87baee5b85b5026cfc6b967c121f810d527884c` (Home viewer sequence/navigation), `083f8be6813a29f2a514462741c5f7f751339492` (Home viewer fullscreen styling).
 - Exact latest-head build, route/device testing, and visual QA pending. PR #296 remains Draft. No merge or deployment.
+
+
+### Home update viewer invisible navigation tap-zones — 2026-12-22
+- User screenshot showed large white/grey side panels over the media. These were the transparent previous/next navigation buttons inheriting global button appearance styles.
+- Added highly specific reset rules scoped to the Home update viewer side navigation buttons: no fill, border, radius, outline, shadow, pseudo-element, or tap highlight. The side zones remain clickable for previous/next navigation but visually transparent.
+- Commit: `a2ea40236cc693c3f8784e74ffe34f6e36e1d580`.
+- Latest-head CI and mobile browser visual verification pending; PR #296 remains Draft and is not deployed.
