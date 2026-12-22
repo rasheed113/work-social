@@ -668,6 +668,51 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
 
     
 
+      /* Reviews — Soft Colorful Premium 2027 */
+      .ws-page-reviews{display:grid;gap:14px;min-width:0}
+      .ws-page-reviews-heading{display:flex;align-items:center;gap:11px;padding:4px 2px}
+      .ws-page-reviews-mark{width:43px;height:43px;display:grid;place-items:center;flex:0 0 43px;border-radius:14px;background:linear-gradient(145deg,#FFF2D8,#FFE7F0);color:#D78A20;font-size:23px}
+      .ws-page-reviews-heading h2{margin:0;color:#292D43;font-size:17px;font-weight:850}
+      .ws-page-reviews-heading p{margin:4px 0 0;color:#7B8498;font-size:11px;line-height:1.45}
+      .ws-page-reviews-summary{display:grid;grid-template-columns:minmax(105px,.72fr) minmax(0,1.5fr);gap:14px;align-items:center;padding:15px;border:1px solid #E9E2F5;border-radius:17px;background:linear-gradient(125deg,#FFF9EC 0%,#F8F4FF 52%,#EEF6FF 100%)}
+      .ws-page-reviews-score{display:grid;justify-items:center;gap:3px;padding:5px;border-right:1px solid #E8E1F1}
+      .ws-page-reviews-score strong{color:#282B45;font-size:35px;line-height:1;font-weight:900;letter-spacing:-.04em}
+      .ws-page-reviews-score span,.ws-page-review-stars{color:#E6A32C;letter-spacing:2px;font-size:14px;white-space:nowrap}
+      .ws-page-reviews-score small{color:#7C8295;font-size:10px;font-weight:700}
+      .ws-page-reviews-breakdown{display:grid;gap:7px}
+      .ws-page-reviews-bar{display:grid;grid-template-columns:28px minmax(0,1fr) 17px;align-items:center;gap:6px;color:#6C7186;font-size:10px;font-weight:750}
+      .ws-page-reviews-bar i{height:7px;overflow:hidden;border-radius:99px;background:#E9E6F0}
+      .ws-page-reviews-bar i b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#F3B84F,#E78D7B)}
+      .ws-page-reviews-bar small{text-align:right;color:#85899A;font-size:10px}
+      .ws-page-review-form{display:grid;gap:9px;padding:15px;border:1px solid #E5DFF4;border-radius:17px;background:linear-gradient(145deg,#FFFFFF,#FAF7FF 65%,#F4F8FF);box-shadow:0 5px 16px rgba(85,74,145,.055)}
+      .ws-page-review-form-heading{display:flex;align-items:center;gap:9px;margin-bottom:2px}
+      .ws-page-review-form-heading>span{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#F0EAFF;color:#6554C8;font-size:18px}
+      .ws-page-review-form-heading h3,.ws-page-reviews-list-heading h3{margin:0;color:#30334A;font-size:14px;font-weight:850}
+      .ws-page-review-form-heading p{margin:3px 0 0;color:#81869A;font-size:10px;line-height:1.4}
+      .ws-page-review-label{margin-top:3px;color:#555D74;font-size:11px;font-weight:800}
+      .ws-page-review-rating{display:flex;align-items:center;gap:10px}
+      .ws-page-review-rating select{min-height:40px;max-width:170px;padding:7px 30px 7px 10px;border:1px solid #E2DCF1;border-radius:11px;background:#FFFFFF;color:#4F4A75;color-scheme:light;font:inherit;font-size:12px;font-weight:750}
+      .ws-page-review-rating>span{color:#E6A32C;font-size:18px;letter-spacing:2px}
+      .ws-page-review-textarea{width:100%;min-height:94px;padding:11px 12px;border:1px solid #E2DCF1;border-radius:12px;background:#FFFFFF;color:#30364B;font:inherit;font-size:12px;line-height:1.5;resize:vertical}
+      .ws-page-review-textarea:focus,.ws-page-review-rating select:focus{outline:none;border-color:#A99AE8;box-shadow:0 0 0 3px #F1EDFF}
+      .ws-page-review-form-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+      .ws-page-review-form-footer small{color:#9295A5;font-size:10px}
+      .ws-page-review-form-footer button{min-height:39px;padding:0 13px;font-size:11px}
+      .ws-page-review-feedback,.ws-page-reviews-notice{margin:0;padding:10px 11px;border:1px solid #DCE9FA;border-radius:11px;background:#F2F7FF;color:#4B64A1;font-size:11px;line-height:1.45}
+      .ws-page-reviews-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px}
+      .ws-page-reviews-list-heading span{padding:4px 8px;border-radius:999px;background:#F1EDFF;color:#6554C8;font-size:10px;font-weight:800}
+      .ws-page-review-card{display:grid;gap:6px;padding:13px;border:1px solid #EAE6F2;border-radius:15px;background:linear-gradient(145deg,#FFFFFF,#FCFBFF);box-shadow:0 3px 10px rgba(55,65,100,.035)}
+      .ws-page-review-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .ws-page-review-card-top time{color:#9699A8;font-size:10px}
+      .ws-page-review-card>strong{color:#565C72;font-size:10px}
+      .ws-page-review-card p{margin:0;color:#4D566D;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+      .ws-page-review-card p.ws-page-review-no-comment{color:#999BAD;font-size:11px;font-style:italic}
+      .ws-page-reviews-empty{display:grid;justify-items:center;gap:5px;padding:25px 12px;border:1px dashed #DED7EF;border-radius:15px;background:linear-gradient(145deg,#FCFAFF,#F5F8FF);text-align:center}
+      .ws-page-reviews-empty>span{color:#9B8BE0;font-size:27px}
+      .ws-page-reviews-empty strong{color:#44435F;font-size:13px}
+      .ws-page-reviews-empty p{margin:0;color:#85899C;font-size:11px}
+      @media(max-width:380px){.ws-page-reviews-summary{grid-template-columns:92px minmax(0,1fr);gap:8px;padding:11px}.ws-page-reviews-score strong{font-size:30px}.ws-page-review-form{padding:12px}.ws-page-review-rating{flex-wrap:wrap}}
+
       /* Soft Colorful Premium 2027 — Page profile and all nested surfaces */
       .ws-page-profile{background:#F8FAFC!important;color:#20243A!important;padding:12px 12px 34px!important}
       .ws-profile-back{border-color:#E3DDF7!important;background:#F1EDFF!important;color:#6554C8!important;border-radius:13px!important}
@@ -872,15 +917,25 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
           </form>}
           {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}<PageShowcaseSocial pageId={page.id} showcaseId={item.id} viewerId={viewerId} />{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
         </>}
-        {tab === 'Reviews' && <>
-          {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-profile-edit" onSubmit={submitReview}><h2>Write a Review</h2>
-            <label>Rating<select value={reviewRating} onChange={event=>setReviewRating(event.target.value)}><option value="5">5 - Excellent</option><option value="4">4 - Very Good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select></label>
-            <label>Review<textarea value={reviewComment} onChange={event=>setReviewComment(event.target.value)} maxLength={1000} placeholder="Share your experience…"/></label>
-            {reviewMessage && <p className="ws-profile-muted" role="status">{reviewMessage}</p>}
-            <button className="ws-profile-action primary" type="submit" disabled={reviewBusy}>{reviewBusy ? 'Submitting…' : 'Submit Review'}</button>
+        {tab === 'Reviews' && <section className="ws-page-reviews">
+          <header className="ws-page-reviews-heading"><span className="ws-page-reviews-mark">★</span><div><h2>Reviews & Ratings</h2><p>Real feedback from people who experienced {page.name}.</p></div></header>
+          <div className="ws-page-reviews-summary">
+            <div className="ws-page-reviews-score"><strong>{reviews.length ? (reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length).toFixed(1) : '—'}</strong><span aria-label="Average rating">{reviews.length ? '★★★★★'.slice(0, Math.round(reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length)) : '☆☆☆☆☆'}</span><small>{reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</small></div>
+            <div className="ws-page-reviews-breakdown">{[5,4,3,2,1].map(star=>{const count=reviews.filter(review=>Number(review.rating)===star).length;const percent=reviews.length?count/reviews.length*100:0;return <div className="ws-page-reviews-bar" key={star}><span>{star} ★</span><i><b style={{width:percent+'%'}}/></i><small>{count}</small></div>})}</div>
+          </div>
+          {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-page-review-form" onSubmit={submitReview}>
+            <div className="ws-page-review-form-heading"><span>✦</span><div><h3>Share your experience</h3><p>Your feedback helps others make a confident choice.</p></div></div>
+            <label className="ws-page-review-label" htmlFor="ws-page-review-rating">Your rating</label>
+            <div className="ws-page-review-rating"><select id="ws-page-review-rating" value={reviewRating} onChange={event=>setReviewRating(event.target.value)}><option value="5">5 · Excellent</option><option value="4">4 · Very good</option><option value="3">3 · Good</option><option value="2">2 · Fair</option><option value="1">1 · Poor</option></select><span aria-hidden="true">{'★'.repeat(Number(reviewRating))}{'☆'.repeat(5-Number(reviewRating))}</span></div>
+            <label className="ws-page-review-label" htmlFor="ws-page-review-comment">Your review</label>
+            <textarea id="ws-page-review-comment" className="ws-page-review-textarea" value={reviewComment} onChange={event=>setReviewComment(event.target.value)} maxLength={1000} placeholder="What did you like? Tell the community about your experience…"/>
+            <div className="ws-page-review-form-footer"><small>{reviewComment.length}/1000 characters</small><button className="ws-profile-action primary" type="submit" disabled={reviewBusy}>{reviewBusy ? 'Submitting…' : '✦  Submit review'}</button></div>
+            {reviewMessage && <p className="ws-page-review-feedback" role="status">{reviewMessage}</p>}
           </form>}
-          {reviews.length ? reviews.map(review=><article className="ws-profile-item" key={review.id}><strong>{review.rating} / 5</strong>{review.comment && <p>{review.comment}</p>}</article>) : <p className="ws-profile-muted">No reviews yet.</p>}
-        </>}
+          {page.settings?.reviews_enabled === false && <div className="ws-page-reviews-notice">Reviews are currently turned off for this Page.</div>}
+          <div className="ws-page-reviews-list-heading"><h3>Community feedback</h3><span>{reviews.length} total</span></div>
+          {reviews.length ? reviews.map(review=><article className="ws-page-review-card" key={review.id}><div className="ws-page-review-card-top"><span className="ws-page-review-stars" aria-label={review.rating+' out of 5 stars'}>{'★'.repeat(Math.max(0,Math.min(5,Number(review.rating))))}{'☆'.repeat(5-Math.max(0,Math.min(5,Number(review.rating))))}</span><time>{new Date(review.created_at).toLocaleDateString()}</time></div><strong>{review.rating} out of 5</strong>{review.comment ? <p>{review.comment}</p> : <p className="ws-page-review-no-comment">Rating shared without a written comment.</p>}</article>) : <div className="ws-page-reviews-empty"><span>✧</span><strong>No reviews yet</strong><p>Be the first to share an experience with this Page.</p></div>}
+        </section>}
         {tab === 'About' && <section className="ws-page-about">
           <header className="ws-page-about-heading"><span className="ws-page-about-mark">✦</span><div><h2>About this Page</h2><p>Get to know {page.name} and connect directly.</p></div></header>
           <div className="ws-page-about-bio"><span className="ws-page-about-label">ABOUT</span><p>{page.bio?.trim() || 'No Page description has been added yet.'}</p></div>
