@@ -36,6 +36,8 @@ assert.match(panel, /removeEventListener\('resize',update\)/, 'Profile editor mu
 assert.match(panel, /removeProperty\(property\)/, 'Profile editor must restore its global viewport CSS variable on unmount');
 assert.match(panel, /position:sticky;bottom:0;z-index:25/, 'Profile edit actions must remain visible while the form scrolls');
 assert.match(panel, /max-height:calc\(var\(--ws-visual-viewport-height,100dvh\) - 88px - env\(safe-area-inset-bottom,0px\)\)/, 'Profile settings scroll area must reserve space above the bottom navigation');
+assert.match(panel, /\.premium-profile-page \.premium-profile-panel\.edit-profile-card \{[\s\S]*?overflow-y:auto !important;[\s\S]*?touch-action:pan-y;/, 'Mobile profile settings must remain vertically scrollable above the global footer');
+assert.doesNotMatch(panel, /\.premium-profile-panel\.edit-profile-card \{ max-height:calc\(var\(--ws-visual-viewport-height,100dvh\) - 14px\)/, 'Mobile settings must not use a viewport height that sits behind the global footer');
 assert.match(panel, /safe-area-inset-bottom/, 'Profile edit actions must respect the device safe area');
 assert.match(panel, /prefers-reduced-motion:reduce/, 'Profile motion must respect reduced-motion preferences');
 
