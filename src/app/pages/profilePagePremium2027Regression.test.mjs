@@ -129,3 +129,6 @@ assert.match(router, /safe-area-inset-bottom/, 'The refreshed global footer must
 // Reuse the globalMenu source loaded above for the menu-trigger assertions.
 
 assert.match(globalMenu, /border-radius:14px;color:#6D28D9;background:linear-gradient\(145deg,#F5F0FF,#EAF2FF\)/, 'The three-line global menu trigger must use the modern purple treatment');
+assert.match(globalMenu, /src="\\/icons\\/work-social\\.png" alt="Work Social logo"/, 'The workspace menu header must display the real Work Social app logo');
+assert.match(globalMenu, /ws-title\\{display:block;font-size:16px;line-height:1\\.3;font-weight:900;letter-spacing:-\\.025em;color:#6D28D9/, 'The workspace menu brand name must use the same high-contrast purple as the global header');
+assert.match(globalMenu, /circle cx="9" cy="8" r="3\\.2"/, 'Social Media must use a people/network icon rather than a chat bubble');
