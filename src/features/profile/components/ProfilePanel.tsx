@@ -300,7 +300,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
      supabase.from('friend_requests').select('id').eq('sender_id',viewerId).eq('receiver_id',profileId).eq('status','pending').maybeSingle()
    ]);if(!active)return;const e=fe??fre??re;if(e){setError(e.message);return;}setFollowing(Boolean(follows));setFriend(Boolean(friends));setFriendPending(Boolean(req));})();return()=>{active=false};},[isOwner,viewerId,profileId,blockedByMe,blockedMe]);
 
- const openEditor=()=>{if(!profile||!isOwner)return;setForm({display_name:profile.display_name??'',bio:profile.bio??'',date_of_birth:profile.date_of_birth??'',gender:profile.gender??'',location:profile.location??'',website:profile.website??''});setError(null);setSaved(false);setEditing(true);};
+ const openEditor=()=>{if(!profile||!isOwner)return;setPrivacySettingsOpen(false);setForm({display_name:profile.display_name??'',bio:profile.bio??'',date_of_birth:profile.date_of_birth??'',gender:profile.gender??'',location:profile.location??'',website:profile.website??''});setError(null);setSaved(false);setEditing(true);};
  const openPrivacySettings=async()=>{setPrivacySettingsOpen(true);setPrivacyLoading(true);setPrivacyError(null);setPrivacySaved(false);const {data,error:e}=await supabase.from('user_settings').select('tag_privacy,show_online_status').eq('profile_id',profileId).maybeSingle();if(e)setPrivacyError(e.message);else{setTagPrivacy((data?.tag_privacy??'everyone') as 'everyone'|'friends'|'followers'|'off');setShowOnlineStatus(data?.show_online_status??true);}setPrivacyLoading(false);};
  const savePrivacySettings=async()=>{if(privacySaving)return;setPrivacySaving(true);setPrivacyError(null);setPrivacySaved(false);const {error:e}=await supabase.from('user_settings').upsert({profile_id:profileId,tag_privacy:tagPrivacy,show_online_status:showOnlineStatus},{onConflict:'profile_id'});if(e)setPrivacyError(e.message);else setPrivacySaved(true);setPrivacySaving(false);};
  const handleSave=async()=>{if(!profile||!isOwner)return;const normalized={display_name:form.display_name.trim(),bio:form.bio.trim(),date_of_birth:form.date_of_birth,gender:form.gender,location:form.location.trim(),website:form.website.trim()};if(!normalized.display_name){setError('Display name is required.');return;}setSaving(true);setError(null);const {data,error:e}=await updateProfile(profileId,normalized);if(e||!data){setError(e?.message??'Profile could not be saved.');setSaving(false);return;}setProfile(data as Profile);setEditing(false);setSaved(true);setSaving(false);};
@@ -317,6 +317,21 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  if(!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p>Profile not found.</p></section></section>;
   if((editing||privacySettingsOpen)&&isOwner)return <section className="premium-profile-panel profile-settings-accordion">
     <style>{`${profilePremiumStyles}
+      .profile-settings-accordion .edit-profile-card{min-width:0;box-sizing:border-box;padding:14px;border:1px solid rgba(148,183,220,.32);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91));box-shadow:0 8px 22px rgba(37,99,235,.06),inset 0 1px 0 #fff}
+      .profile-settings-accordion .edit-profile-heading{margin:0 0 12px;font-size:20px;font-weight:900;color:#111827}
+      .profile-settings-accordion .edit-profile-avatar{padding:12px;margin-bottom:12px;border:1px solid rgba(148,183,220,.3);border-radius:14px;background:linear-gradient(145deg,#fff,#eff8ff)}
+      .profile-settings-accordion .edit-profile-fields{display:grid;gap:10px;min-width:0}
+      .profile-settings-accordion .edit-profile-field{display:grid;gap:5px;min-width:0}
+      .profile-settings-accordion .edit-profile-field>span{font-size:12px;font-weight:800;color:#344256}
+      .profile-settings-accordion .edit-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+      .profile-settings-accordion .edit-profile-actions button{min-height:42px;padding:9px 15px;border:1px solid transparent;border-radius:999px;font-weight:850;cursor:pointer}
+      .profile-settings-accordion .edit-save{background:linear-gradient(135deg,#2563EB,#159ED4);color:#fff}
+      .profile-settings-accordion .edit-cancel{background:#EFF6FF;border-color:#DBEAFE;color:#1D4ED8}
+      .profile-settings-accordion .privacy-setting{padding:13px 0;border-top:1px solid #E5E7EB}
+      .profile-settings-accordion .tag-privacy-trigger{border:1px solid rgba(119,166,218,.42);border-radius:11px;background:linear-gradient(180deg,#fff,#F7FBFF)}
+      .profile-settings-accordion .tag-privacy-options{border:1px solid rgba(119,166,218,.38);border-radius:14px;background:#fff;box-shadow:0 12px 30px rgba(17,48,91,.14)}
+      .profile-settings-accordion .tag-privacy-option{min-height:42px;border:0;border-radius:9px;background:#fff;color:#374151;text-align:left}
+      .profile-settings-accordion .tag-privacy-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8;font-weight:800}
       .profile-settings-accordion{display:grid;gap:10px;min-width:0}
       .profile-settings-accordion .settings-section{min-width:0;overflow:visible;border:1px solid rgba(119,166,218,.34);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(242,248,255,.94) 62%,rgba(235,252,255,.9));box-shadow:0 9px 24px rgba(37,99,235,.065),inset 0 1px 0 #fff}
       .profile-settings-accordion .settings-section-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:12px 15px;border:0;border-radius:16px;background:transparent;color:#172554;font:inherit;font-size:15px;font-weight:900;text-align:left;cursor:pointer}
@@ -347,7 +362,6 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       </button>
       {editing&&!privacySettingsOpen&&<div className="settings-section-content" id="profile-settings-content">
    <h2 className="edit-profile-heading">Edit your profile</h2>
-   <button type="button" onClick={()=>void openPrivacySettings()} disabled={privacySaving} style={{width:'100%',minHeight:44,marginBottom:13,padding:'9px 13px',border:'1px solid #BFDBFE',borderRadius:10,background:'#EFF6FF',color:'#1D4ED8',fontWeight:850,textAlign:'left',cursor:'pointer'}}>Privacy Settings <span style={{float:'right'}}>›</span></button>
    <div className="edit-profile-avatar"><AvatarUploader userId={profileId} avatarUrl={profile.avatar_url} onUploaded={(url)=>setProfile(p=>p?{...p,avatar_url:url}:p)}/></div>
    <div className="edit-profile-fields">
      <label className="edit-profile-field"><span>Display name</span><input value={form.display_name} onChange={e=>setForm(v=>({...v,display_name:e.target.value}))}/></label>
@@ -373,7 +387,6 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
         <span><span className="settings-section-icon" aria-hidden="true">♧</span>Privacy Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
       </button>
       {privacySettingsOpen&&<div className="settings-section-content" id="privacy-settings-content">
-   <button type="button" className="edit-cancel" onClick={()=>{setPrivacySettingsOpen(false);setEditing(true);}} style={{minHeight:38,marginBottom:12,border:'1px solid #E5E7EB',borderRadius:999,padding:'7px 13px',background:'#F8F9FA',color:'#1D4ED8',fontWeight:800}}>← Back to Edit Profile</button>
    <h2>Privacy Settings</h2>
    {privacyLoading?<p>Loading privacy settings…</p>:<>
     <section className="privacy-setting">
