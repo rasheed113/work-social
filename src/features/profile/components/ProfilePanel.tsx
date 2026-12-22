@@ -342,7 +342,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       .profile-settings-accordion .edit-profile-fields{display:grid;gap:10px;min-width:0}
       .profile-settings-accordion .edit-profile-field{display:grid;gap:5px;min-width:0}
       .profile-settings-accordion .edit-profile-field>span{font-size:12px;font-weight:800;color:#344256}
-      .profile-settings-accordion .edit-profile-actions{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;padding:10px 0 6px;background:linear-gradient(180deg,rgba(245,249,255,0),rgba(245,249,255,.97) 28%,rgba(245,249,255,.99));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+      .profile-settings-accordion .edit-profile-actions{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;padding:10px 0 6px;background:linear-gradient(180deg,rgba(245,249,255,0),rgba(245,249,255,.97) 28%,rgba(245,249,255,.99));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
       .profile-settings-accordion .edit-profile-actions button{min-height:42px;padding:9px 15px;border:1px solid transparent;border-radius:999px;font-weight:850;cursor:pointer}
       .profile-settings-accordion .edit-save{background:linear-gradient(135deg,#2563EB,#159ED4);color:#fff}
       .profile-settings-accordion .edit-cancel{background:#EFF6FF;border-color:#DBEAFE;color:#1D4ED8}
