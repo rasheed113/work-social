@@ -53,8 +53,6 @@ using (
   )
 );
 
-grant select on public.work_social_status_reactions to authenticated;
-grant select on public.work_social_status_replies to authenticated;
 revoke all on public.work_social_status_reactions from public, anon, authenticated;
 revoke all on public.work_social_status_replies from public, anon, authenticated;
 grant select on public.work_social_status_reactions to authenticated;
