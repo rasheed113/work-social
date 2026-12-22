@@ -315,7 +315,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
  if(blockedMe)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><h2>Profile unavailable</h2><p>This profile is not available.</p></section></section>;
  if(error&&!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p role="alert">{error}</p></section></section>;
  if(!profile)return <section className="premium-profile-panel"><style>{profilePremiumStyles}</style><section className="profile-state-card"><p>Profile not found.</p></section></section>;
-  if((editing||privacySettingsOpen)&&isOwner)return <section className="premium-profile-panel profile-settings-accordion">
+  if((editing||privacySettingsOpen)&&isOwner)return <section className="foundation-card edit-profile-card premium-profile-panel profile-settings-accordion">
     <style>{`${profilePremiumStyles}
       .profile-settings-accordion .edit-profile-card{min-width:0;box-sizing:border-box;padding:14px;border:1px solid rgba(148,183,220,.32);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,249,255,.91));box-shadow:0 8px 22px rgba(37,99,235,.06),inset 0 1px 0 #fff}
       .profile-settings-accordion .edit-profile-heading{margin:0 0 12px;font-size:20px;font-weight:900;color:#111827}
@@ -360,7 +360,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       <button type="button" className="settings-section-trigger" aria-expanded={editing&&!privacySettingsOpen} aria-controls="profile-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);setEditing(true);}else{setEditing(value=>!value);}}}>
         <span><span className="settings-section-icon" aria-hidden="true">✎</span>Profile Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
       </button>
-      {editing&&!privacySettingsOpen&&<div className="settings-section-content" id="profile-settings-content">
+      {editing&&!privacySettingsOpen&&<div className="settings-section-content edit-profile-card" id="profile-settings-content">
    <h2 className="edit-profile-heading">Edit your profile</h2>
    <div className="edit-profile-avatar"><AvatarUploader userId={profileId} avatarUrl={profile.avatar_url} onUploaded={(url)=>setProfile(p=>p?{...p,avatar_url:url}:p)}/></div>
    <div className="edit-profile-fields">
@@ -386,7 +386,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       <button type="button" className="settings-section-trigger" aria-expanded={privacySettingsOpen} aria-controls="privacy-settings-content" onClick={()=>{if(privacySettingsOpen){setPrivacySettingsOpen(false);setEditing(true);}else{setEditing(false);void openPrivacySettings();}}}>
         <span><span className="settings-section-icon" aria-hidden="true">♧</span>Privacy Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
       </button>
-      {privacySettingsOpen&&<div className="settings-section-content" id="privacy-settings-content">
+      {privacySettingsOpen&&<div className="settings-section-content edit-profile-card" id="privacy-settings-content">
    <h2>Privacy Settings</h2>
    {privacyLoading?<p>Loading privacy settings…</p>:<>
     <section className="privacy-setting">
