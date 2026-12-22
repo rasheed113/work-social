@@ -353,6 +353,75 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .ws-updates-page .ws-updates-sub{font-size:12px;line-height:1.45;color:#64748B;margin:0}
       .ws-updates-page .ws-my-day-summary{padding:14px 15px;border:1px solid #E4E9F5;border-radius:20px;background:linear-gradient(115deg,#fff,#F4F7FF 58%,#F8F3FF);box-shadow:0 8px 22px rgba(38,57,112,.055)}
       @media(max-width:480px){.ws-updates-page .ws-updates-title{font-size:22px}.ws-updates-page .ws-updates-sub{font-size:10px}}
+      /* Soft Colorful Premium 2027 — Updates page and Recent updates cards */
+      .ws-updates-page{max-width:760px;min-height:100%;padding:18px 14px 34px;background:radial-gradient(ellipse at 4% 0%,rgba(219,234,254,.62),transparent 34%),radial-gradient(ellipse at 100% 10%,rgba(237,233,254,.56),transparent 32%),#F8FAFC;border-radius:22px;box-sizing:border-box}
+      .ws-updates-hero{align-items:flex-start;margin:2px 0 16px}
+      .ws-updates-heading{gap:10px}
+      .ws-updates-mark{width:42px;height:42px;flex-basis:42px;border-radius:14px;background:linear-gradient(145deg,#4388F5 0%,#6672E9 58%,#9A75E8 100%);box-shadow:0 7px 16px rgba(80,103,211,.19);font-size:12px}
+      .ws-updates-title{font-size:23px;line-height:1.12;letter-spacing:-.045em}
+      .ws-updates-sub{max-width:300px;font-size:10.5px;line-height:1.4}
+      .ws-updates-share-trigger{min-height:42px;padding:0 13px;border-radius:13px;font-size:11px;box-shadow:0 6px 15px rgba(56,92,211,.2),inset 0 1px 0 rgba(255,255,255,.34)}
+      .ws-my-day-summary{min-height:70px;padding:11px 13px!important;gap:11px;border-color:#E4E8F5!important;border-radius:18px!important;background:linear-gradient(112deg,#FFFFFF 0%,#F1F6FF 58%,#F7F1FF 100%)!important;box-shadow:0 7px 18px rgba(54,74,133,.055),inset 0 1px 0 #fff!important}
+      .ws-my-day-avatar{width:44px;height:44px;flex-basis:44px;box-shadow:0 0 0 2px #B7C6FA,0 4px 10px rgba(82,105,186,.12)}
+      .ws-my-day-copy{gap:3px}
+      .ws-my-day-copy strong{font-size:14px;letter-spacing:-.02em}
+      .ws-my-day-copy span{font-size:10.5px}
+      .ws-my-day-expiry{padding:6px 9px;border-color:#DCE5FF;background:linear-gradient(120deg,#EDF4FF,#F2EEFF);color:#4F5FC0;font-size:10px}
+      .ws-updates-recent{margin-top:21px}
+      .ws-updates-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 11px}
+      .ws-updates-section-head h2{margin:0;color:#172033;font-size:16px;line-height:1.2;font-weight:900;letter-spacing:-.035em}
+      .ws-updates-section-head p{margin:4px 0 0;color:#8792A6;font-size:10px;line-height:1.3;font-weight:550}
+      .ws-updates-people-count{display:inline-flex;align-items:center;min-height:25px;padding:0 9px;border:1px solid #E5E8F4;border-radius:999px;background:rgba(255,255,255,.8);color:#65718B;font-size:9px;font-weight:800;white-space:nowrap}
+      .ws-status-list{gap:8px}
+      .ws-status-row{position:relative;min-height:76px;gap:11px;padding:10px 11px;border:1px solid #E7EAF3;border-radius:17px;background:linear-gradient(110deg,#FFFFFF 0%,#FFFFFF 72%,#F8F7FF 100%);box-shadow:0 4px 12px rgba(44,61,104,.035),inset 0 1px 0 #fff;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+      .ws-status-row:active{transform:scale(.99);border-color:#C9D5F8;box-shadow:0 6px 16px rgba(66,86,151,.09)}
+      .ws-status-row:focus-visible{outline:3px solid rgba(91,112,221,.28);outline-offset:2px}
+      .ws-status-row.is-my-day{border-color:#DCE3FB;background:linear-gradient(112deg,#FFFFFF 0%,#F5F8FF 64%,#F7F1FF 100%)}
+      .ws-status-ring{width:49px;height:49px;flex-basis:49px;padding:2.5px;border:0;background:conic-gradient(from 20deg,#F0A7D1,#9A86F0,#75B5F5,#80D5C6,#F0A7D1);box-shadow:0 3px 9px rgba(102,103,191,.13)}
+      .ws-status-ring img,.ws-status-ring .ws-status-avatar-fallback{display:grid;width:100%;height:100%;border:2px solid #fff;border-radius:50%;object-fit:cover}
+      .ws-status-avatar-fallback{place-items:center;background:linear-gradient(145deg,#DCEBFF,#EDE6FF);color:#5266BD;font-size:16px;font-weight:900}
+      .ws-status-row-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:5px}
+      .ws-status-name{overflow:hidden;color:#202A40;font-size:13px;font-weight:850;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+      .ws-status-row-meta{display:flex;align-items:center;gap:8px;min-width:0}
+      .ws-status-kind{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;padding:3px 6px;border:1px solid #E5E7F7;border-radius:7px;background:#F2F1FF;color:#625EB4;font-size:9px;font-weight:800;line-height:1.2}
+      .ws-status-kind>span{font-size:9px}
+      .ws-status-time{display:block;min-width:0;margin:0;overflow:hidden;color:#8290A4;font-size:9.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+      .ws-status-count{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:1px solid #DDE6FB;border-radius:9px;background:#EEF4FF;color:#4D65C7;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+      .ws-status-row-arrow{display:grid;place-items:center;width:18px;height:24px;color:#A2ACC0;font-size:22px;font-weight:400;line-height:1}
+      .ws-updates-state{display:flex;align-items:center;justify-content:center;min-height:84px;padding:18px;border:1px solid #E7EAF3;border-radius:17px;background:rgba(255,255,255,.86);color:#8290A4;font-size:11px;text-align:center}
+      .ws-updates-empty{flex-direction:column;gap:5px;padding:24px 18px}
+      .ws-updates-empty-mark{display:grid;place-items:center;width:38px;height:38px;margin-bottom:3px;border-radius:13px;background:linear-gradient(145deg,#E7F0FF,#F0E9FF);color:#6675D3;font-size:19px}
+      .ws-updates-empty strong{color:#27324A;font-size:13px;font-weight:850}
+      .ws-updates-empty p{max-width:240px;margin:0;color:#8490A4;font-size:10px;line-height:1.45}
+      @media(max-width:480px){
+        .ws-updates-page{padding:13px 10px 26px;border-radius:18px}
+        .ws-updates-hero{gap:8px;margin-bottom:13px}
+        .ws-updates-heading{gap:8px}
+        .ws-updates-mark{width:38px;height:38px;flex-basis:38px;border-radius:12px}
+        .ws-updates-title{font-size:21px}
+        .ws-updates-sub{max-width:190px;font-size:9px}
+        .ws-updates-share-trigger{min-height:40px;padding:0 10px;border-radius:12px;font-size:10px}
+        .ws-my-day-summary{min-height:64px;padding:9px 11px!important;border-radius:16px!important}
+        .ws-my-day-avatar{width:41px;height:41px;flex-basis:41px}
+        .ws-updates-recent{margin-top:18px}
+        .ws-updates-section-head h2{font-size:15px}
+        .ws-status-row{min-height:70px;padding:9px;border-radius:15px}
+        .ws-status-ring{width:45px;height:45px;flex-basis:45px}
+        .ws-status-row-meta{gap:6px}
+        .ws-status-kind{padding:3px 5px;font-size:8px}
+        .ws-status-time{font-size:8.5px}
+      }
+      @media(max-width:360px){
+        .ws-updates-title{font-size:20px}
+        .ws-updates-sub{max-width:158px}
+        .ws-updates-share-trigger{padding:0 8px;font-size:9px}
+        .ws-status-row{gap:8px}
+        .ws-status-ring{width:42px;height:42px;flex-basis:42px}
+        .ws-status-count{min-width:21px;height:22px;padding:0 4px}
+        .ws-status-row-arrow{width:12px}
+      }
+      @media(prefers-reduced-motion:reduce){.ws-status-row{transition:none}}
+
     `}</style>
     <header className="ws-updates-hero">
       <div className="ws-updates-heading"><span className="ws-updates-mark" aria-hidden="true">24</span><div><h1 className="ws-updates-title">Updates</h1><p className="ws-updates-sub">My Day stays visible for 24 hours, then expires automatically.</p></div></div>
@@ -379,12 +448,21 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       </section>
     </div>}
     {error && <div className="ws-status-error" role="alert">{error}</div>}
-    <section aria-label="Recent updates"><h2 style={{fontSize:17,fontWeight:800,margin:'18px 2px 10px'}}>Recent updates</h2>
-      {loading ? <p>Loading updates…</p> : !statusGroups.length ? <div className="ws-status-card" style={{textAlign:'center',color:'#6B7280'}}>No active updates yet. Share the first My Day.</div> : <div className="ws-status-list" aria-label="Updates by people">
-        {statusGroups.map(group => <button key={group.ownerId} type="button" className="ws-status-row" onClick={()=>void openStatus(group.latest)} aria-label={`Open ${group.ownerId===profileId?'My Day':displayName(group.ownerId)}, ${group.updates.length} updates`}>
-          <span className="ws-status-ring"><img src={profiles[group.ownerId]?.avatar_url || ''} alt=""/></span>
-          <span style={{minWidth:0,flex:1}}><span className="ws-status-name">{group.ownerId===profileId?'My Day':displayName(group.ownerId)}</span><span className="ws-status-time">{group.updates.length} update{group.updates.length===1?'':'s'} · {timeLabel(group.latest.created_at)}</span></span>
-          <span className="ws-status-seen">{group.updates.length}</span>
+    <section className="ws-updates-recent" aria-label="Recent updates">
+      <div className="ws-updates-section-head">
+        <div><h2>Recent updates</h2><p>Fresh moments from your people</p></div>
+        <span className="ws-updates-people-count">{statusGroups.length} {statusGroups.length===1?'person':'people'}</span>
+      </div>
+      {loading ? <div className="ws-updates-state is-loading" role="status">Loading recent updates…</div> : !statusGroups.length ? <div className="ws-updates-state ws-updates-empty"><span className="ws-updates-empty-mark" aria-hidden="true">✦</span><strong>No recent updates</strong><p>When you or your contacts share a moment, it will appear here.</p></div> : <div className="ws-status-list" aria-label="Updates by people">
+        {statusGroups.map(group => <button key={group.ownerId} type="button" className={`ws-status-row${group.ownerId===profileId?' is-my-day':''}`} onClick={()=>void openStatus(group.latest)} aria-label={`Open ${group.ownerId===profileId?'My Day':displayName(group.ownerId)}, ${group.updates.length} updates`}>
+          <span className="ws-status-ring">
+            {profiles[group.ownerId]?.avatar_url ? <img src={profiles[group.ownerId].avatar_url} alt=""/> : <span className="ws-status-avatar-fallback">{(displayName(group.ownerId).slice(0,1)||'W').toUpperCase()}</span>}
+          </span>
+          <span className="ws-status-row-copy">
+            <span className="ws-status-name">{group.ownerId===profileId?'My Day':displayName(group.ownerId)}</span>
+            <span className="ws-status-row-meta"><span className="ws-status-kind"><span aria-hidden="true">{group.latest.media_type==='video'?'▶':group.latest.media_type==='image'?'▧':'✎'}</span>{group.latest.media_type==='video'?'Video':group.latest.media_type==='image'?'Photo':'Text'}</span><span className="ws-status-time">{group.updates.length} update{group.updates.length===1?'':'s'} · {timeLabel(group.latest.created_at)}</span></span>
+          </span>
+          <span className="ws-status-count">{group.updates.length}</span><span className="ws-status-row-arrow" aria-hidden="true">›</span>
         </button>)}
       </div>}
     </section>
