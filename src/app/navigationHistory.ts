@@ -7,9 +7,77 @@ const overlays: OverlayEntry[] = [];
 const overlayHistory: HistoryOverlayEntry[] = [];
 let suppressNextPop = false;
 let cleanupScheduled = false;
+let lastCommittedLocation = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+let lastCommittedState: Record<string, unknown> = { ...(window.history.state ?? {}) };
+let keyboardVisibleRecently = false;
+let keyboardHideTimer: number | undefined;
 
 function currentLocation() {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
+
+export function rememberCurrentHistoryEntry() {
+  lastCommittedLocation = currentLocation();
+  lastCommittedState = { ...(window.history.state ?? {}) };
+}
+
+function isEditableElement(element: Element | null): element is HTMLElement {
+  if (!(element instanceof HTMLElement)) return false;
+  if (element.isContentEditable) return true;
+  if (element instanceof HTMLTextAreaElement) return !element.disabled && !element.readOnly;
+  if (!(element instanceof HTMLInputElement)) return false;
+  return !element.disabled && !element.readOnly
+    && !['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'].includes(element.type);
+}
+
+function isVirtualKeyboardVisible() {
+  const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+  const layoutGap = window.innerHeight - viewportHeight;
+  const screenGap = window.screen.height - viewportHeight;
+  return isEditableElement(document.activeElement) && (layoutGap > 100 || screenGap > 170);
+}
+
+/** Tracks the short interval in which Android dismisses the IME before dispatching popstate. */
+export function watchKeyboardVisibility() {
+  const update = () => {
+    if (isVirtualKeyboardVisible()) {
+      keyboardVisibleRecently = true;
+      if (keyboardHideTimer !== undefined) window.clearTimeout(keyboardHideTimer);
+      keyboardHideTimer = undefined;
+      return;
+    }
+    if (keyboardVisibleRecently) {
+      if (keyboardHideTimer !== undefined) window.clearTimeout(keyboardHideTimer);
+      keyboardHideTimer = window.setTimeout(() => {
+        keyboardVisibleRecently = false;
+        keyboardHideTimer = undefined;
+      }, 350);
+    }
+  };
+  window.visualViewport?.addEventListener('resize', update);
+  window.addEventListener('resize', update);
+  update();
+  return () => {
+    window.visualViewport?.removeEventListener('resize', update);
+    window.removeEventListener('resize', update);
+    if (keyboardHideTimer !== undefined) window.clearTimeout(keyboardHideTimer);
+    keyboardHideTimer = undefined;
+    keyboardVisibleRecently = false;
+  };
+}
+
+/** Consume the first Android/browser Back press while the software keyboard is open. */
+export function consumeKeyboardBack(): boolean {
+  if (!keyboardVisibleRecently && !isVirtualKeyboardVisible()) return false;
+  if (keyboardHideTimer !== undefined) window.clearTimeout(keyboardHideTimer);
+  keyboardHideTimer = undefined;
+  keyboardVisibleRecently = false;
+
+  // popstate has already moved one entry back. Restore the exact page/overlay entry
+  // so the next Back press can continue through the normal app navigation stack.
+  window.history.pushState(lastCommittedState, '', lastCommittedLocation);
+  if (isEditableElement(document.activeElement)) document.activeElement.blur();
+  return true;
 }
 
 export function navigate(path: string) {
@@ -31,11 +99,10 @@ export function navigate(path: string) {
   const routeState = { ...(window.history.state ?? {}) };
   delete routeState.__wsOverlayToken;
   const currentIndex = Number(routeState.__wsRouteIndex ?? 0);
-  window.history.pushState(
-    { ...routeState, __wsRouteIndex: currentIndex + 1, __wsRouteEntry: true },
-    '',
-    next,
-  );
+  const nextState = { ...routeState, __wsRouteIndex: currentIndex + 1, __wsRouteEntry: true };
+  window.history.pushState(nextState, '', next);
+  lastCommittedLocation = next;
+  lastCommittedState = { ...nextState };
   window.dispatchEvent(new CustomEvent('work-social:navigation'));
 }
 
@@ -55,6 +122,8 @@ export function goBack(fallbackPath: string) {
   const routeState = { ...(window.history.state ?? {}), __wsRouteIndex: 0, __wsRouteEntry: true };
   delete routeState.__wsOverlayToken;
   window.history.replaceState(routeState, '', next);
+  lastCommittedLocation = next;
+  lastCommittedState = { ...routeState };
   window.dispatchEvent(new CustomEvent('work-social:navigation'));
 }
 
@@ -133,11 +202,9 @@ function registerOverlay(token: string, onBack: () => void | boolean) {
 
   overlays.push({ token, onBack });
   overlayHistory.push({ token, active: true });
-  window.history.pushState(
-    { ...(window.history.state ?? {}), __wsOverlayToken: token },
-    '',
-    currentLocation(),
-  );
+  const overlayState = { ...(window.history.state ?? {}), __wsOverlayToken: token };
+  window.history.pushState(overlayState, '', currentLocation());
+  rememberCurrentHistoryEntry();
 
   return () => {
     const index = overlays.findIndex(entry => entry.token === token);
