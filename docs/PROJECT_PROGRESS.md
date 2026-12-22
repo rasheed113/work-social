@@ -814,3 +814,14 @@ Append a dated entry for each substantial task:
 - No Supabase insert logic, schema, RLS, migrations, auth, permissions, page fields or business workflows changed.
 - Verification pending: focused Pages regression, full `npm test`, `npm run build`, exact-head GitHub Actions and real Android keyboard-open visual QA. Do not claim these passed until evidence is available.
 - PR review only: no merge, production migration or production deployment authorized or performed.
+
+
+### Pages Create a Post + Showcase composer dialogs — 2026-12-22
+- Continued the existing PR #300 branch `fix/pages-create-modal-keyboard-footer`; no new PR or branch.
+- Page Posts: replaced the inline Create a Post composer with a dedicated accessible native dialog. The dialog has a soft-colorful branded header, scrollable content area, premium photo action and a distinct gradient Publish / soft Cancel footer.
+- Showcase: replaced the inline Add to Showcase form with a dedicated native dialog using the same modal system, with a warm colorful action treatment and dedicated footer.
+- Both dialogs track `window.visualViewport` height/offset during keyboard resize/scroll, keep the form body independently scrollable, keep Cancel/Publish actions in a non-shrinking footer, focus the first field without forced scroll, and clean up listeners/CSS variables on close.
+- Existing Page post and Showcase Supabase inserts, image uploads, four-photo cap, 10 MB image checks, preview/remove controls, visibility choices, validation, saving/error/success feedback, and reload behavior are preserved. No schema, RLS, migration, auth, permission or production data changes.
+- Added source regression assertions for both dialogs, keyboard viewport tracking, scrollable bodies and fixed action footers.
+- Verification for this incremental update: focused regression, full `npm test`, `npm run build`, exact-head CI and real Android keyboard-open visual QA pending. The previously verified PR #300 head passed its full build workflow before these new changes; that result does not cover this update.
+- No merge, production migration or Cloudflare deployment authorized or performed.
