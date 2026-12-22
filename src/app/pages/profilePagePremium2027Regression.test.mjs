@@ -6,6 +6,7 @@ const page = readFileSync(new URL('./ProfilePage.tsx', import.meta.url), 'utf8')
 const avatar = readFileSync(new URL('../../features/profile/components/AvatarUploader.tsx', import.meta.url), 'utf8');
 const profileApi = readFileSync(new URL('../../features/profile/api/updateProfile.ts', import.meta.url), 'utf8');
 const router = readFileSync(new URL('../Router.tsx', import.meta.url), 'utf8');
+const navigationHistory = readFileSync(new URL('../navigationHistory.ts', import.meta.url), 'utf8');
 const terms = readFileSync(new URL('./TermsAndConditionsPage.tsx', import.meta.url), 'utf8');
 
 // Profile presentation contract.
@@ -89,6 +90,17 @@ assert.match(terms, /Your account/, 'The legal page must explain account respons
 assert.match(terms, /Your content and interactions/, 'The legal page must explain user content responsibilities');
 assert.match(terms, /Work, team and financial records/, 'The legal page must explain the scope of work and financial record tools');
 assert.match(terms, /goBack\('\/profile'\)/, 'The legal page must provide a working return-to-profile action');
+
+// Android Back must be layered: keyboard, local menus, profile accordions, then route.
+assert.match(router, /consumeKeyboardBack\(\)\)return;[\s\S]*?consumeOverlayBack\(\)/, 'The keyboard must consume Back before any overlay or route navigation');
+assert.match(router, /watchKeyboardVisibility\(\)/, 'The global router must track Android software-keyboard visibility');
+assert.match(navigationHistory, /window\.history\.pushState\(lastCommittedState, '', lastCommittedLocation\)/, 'A keyboard Back press must restore the current route/overlay history entry');
+assert.match(navigationHistory, /document\.activeElement\.blur\(\)/, 'A keyboard Back press must blur the focused editable field');
+assert.match(navigationHistory, /keyboardHideTimer[\s\S]*?350/, 'Keyboard dismissal must tolerate Android viewport-resize ordering');
+assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner/, 'Profile Settings must have its own Back-history layer');
+assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner && \(editing \|\| privacySettingsOpen\)/, 'Open Profile/Privacy accordions must close before leaving the settings panel');
+assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner && editing && genderMenuOpen/, 'The gender picker must close before the Profile Settings accordion');
+assert.match(panel, /useOverlayBack\(settingsPanelOpen && isOwner && privacySettingsOpen && tagPrivacyMenuOpen/, 'The tag privacy picker must close before its accordion');
 assert.match(avatar, /const BUCKET = 'avatars'/, 'Avatar uploads must keep the existing storage bucket');
 assert.match(avatar, /storage\.from\(BUCKET\)/, 'Avatar uploads must use the configured storage bucket');
 assert.match(avatar, /MAX_FILE_SIZE = 10 \* 1024 \* 1024/, 'Avatar upload must retain its 10 MB limit');
