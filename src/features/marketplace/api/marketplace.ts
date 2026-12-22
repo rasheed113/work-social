@@ -43,7 +43,7 @@ export interface ListingInput {
 
 export async function listMarketplaceListings(options: { profileId: string; mine?: boolean; category?: MarketplaceCategory | 'all'; search?: string }) {
   let query = supabase.from('marketplace_listings')
-    .select('id,profile_id,kind,category,title,description,location,price_amount,price_period,currency,condition,contact_phone,status,sale_source,created_at,availability_confirmed_at,availability_prompted_at,profiles(display_name,username,avatar_url)')
+    .select('id,profile_id,kind,category,title,description,location,price_amount,price_period,currency,condition,contact_phone,status,sale_source,created_at,availability_confirmed_at,availability_prompted_at,profiles!marketplace_listings_profile_id_fkey(display_name,username,avatar_url)')
     .order('created_at', { ascending: false });
   if (options.mine) query = query.eq('profile_id', options.profileId);
   else query = query.in('status', ['available', 'availability_unconfirmed']);
