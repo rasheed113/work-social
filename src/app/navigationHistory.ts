@@ -15,6 +15,17 @@ function currentLocation() {
 export function navigate(path: string) {
   const target = new URL(path, window.location.origin);
   const next = `${target.pathname}${target.search}${target.hash}`;
+  const currentPath = window.location.pathname;
+  const isRefreshableCurrentPage = target.pathname === currentPath
+    && (currentPath === '/' || currentPath === '/notifications' || currentPath === '/marketplace' || currentPath.startsWith('/marketplace/'));
+  if (isRefreshableCurrentPage) {
+    // Re-selecting the active Home, Activity or Marketplace tab is an explicit refresh action.
+    // Preserve a one-time marker so the freshly mounted app always starts at the top.
+    try { window.sessionStorage.setItem('work-social:reset-scroll-after-refresh', '1'); } catch { /* Reload still works if storage is unavailable. */ }
+    window.history.scrollRestoration = 'manual';
+    window.location.reload();
+    return;
+  }
   if (next === currentLocation()) return;
   const routeState = { ...(window.history.state ?? {}) };
   delete routeState.__wsOverlayToken;
