@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { navigate } from '../../../app/navigationHistory';
+import { supabase } from '../../../lib/supabase/client';
+import { MarketplaceListingSocial } from '../components/MarketplaceListingSocial';
 import {
   createMarketplaceListing, deleteMarketplaceListing, listMarketplaceListings, listMyMarketplaceResponses, respondToMarketplaceListing,
   updateMarketplaceListing, updateMarketplaceStatus, type MarketplaceCategory, type MarketplaceKind, type MarketplaceListing,
@@ -101,6 +103,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const [responseMessage, setResponseMessage] = useState('');
   const [saleListing, setSaleListing] = useState<MarketplaceListing | null>(null);
   const [confirmDeleteListing, setConfirmDeleteListing] = useState<MarketplaceListing | null>(null);
+  const [openListingMenuId, setOpenListingMenuId] = useState<string | null>(null);
   const [saleSource, setSaleSource] = useState<SaleSource>('work_social');
   const [kind, setKind] = useState<MarketplaceKind>('sale');
   const [newCategory, setNewCategory] = useState<MarketplaceCategory>('machinery');
@@ -133,8 +136,35 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    const listingId = new URLSearchParams(window.location.search).get('listing');
+    if (!listingId || loading) return;
+    document.getElementById('ws-marketplace-listing-' + listingId)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [loading, listings]);
+
   const counts = useMemo(() => categories.map((item) => ({ ...item, count: item.id === 'all' ? listings.length : listings.filter((listing) => listing.category === item.id).length })), [listings]);
 
+  async function openSellerChat(listing: MarketplaceListing) {
+    setOpenListingMenuId(null); setError('');
+    const { data, error: chatError } = await supabase.rpc('create_direct_conversation', { target_profile: listing.profile_id });
+    if (chatError || !data) { setError(chatError?.message ?? 'Could not open the seller chat.'); return; }
+    navigate('/inbox?conversation=' + encodeURIComponent(data as string));
+  }
+
+  async function hideListing(listing: MarketplaceListing) {
+    setOpenListingMenuId(null); setError('');
+    const { error: hideError } = await supabase.from('hidden_marketplace_listings').insert({ profile_id: profileId, listing_id: listing.id });
+    if (hideError) { setError(hideError.message); return; }
+    setListings((current) => current.filter((item) => item.id !== listing.id));
+    setNotice('This listing is hidden from your Marketplace feed.');
+  }
+
+  async function copyListingLink(listing: MarketplaceListing) {
+    setOpenListingMenuId(null);
+    const url = window.location.origin + '/marketplace?listing=' + encodeURIComponent(listing.id);
+    try { await navigator.clipboard.writeText(url); setNotice('Listing link copied.'); }
+    catch { setError('Could not copy the listing link on this device.'); }
+  }
   function openEditListing(listing: MarketplaceListing) {
     setEditingListing(listing); setKind(listing.kind); setNewCategory(listing.category); setTitle(listing.title);
     setDescription(listing.description ?? ''); setLocation(listing.location ?? ''); setPrice(listing.price_amount === null ? '' : String(listing.price_amount));
@@ -431,12 +461,22 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       : listings.length ? <section className="ws-marketplace-grid">{listings.map((listing) => {
         const mine = listing.profile_id === profileId;
         const label = listing.profiles?.display_name || listing.profiles?.username || 'Work Social member';
-        return <article className="ws-marketplace-card" key={listing.id}>
-          <div style={{ padding: '12px 13px 0' }}>
+        return <article className="ws-marketplace-card" id={'ws-marketplace-listing-' + listing.id} key={listing.id}>
+          <div style={{ padding: '12px 13px 0', position: 'relative' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" onClick={() => navigate('/profile/' + encodeURIComponent(listing.profile_id))} aria-label={'Open public profile of ' + label} style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', minWidth: 0, margin: '0 0 11px', padding: 0, border: 0, background: 'transparent', color: '#111827', textAlign: 'left', cursor: 'pointer' }}>
             {listing.profiles?.avatar_url ? <img src={listing.profiles.avatar_url} alt="" width={36} height={36} style={{ width: 36, height: 36, flex: '0 0 36px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #E5E7EB' }} /> : <span aria-hidden="true" style={{ width: 36, height: 36, flex: '0 0 36px', display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 15, fontWeight: 850 }}>{label.slice(0,1).toUpperCase()}</span>}
             <span style={{ minWidth: 0, display: 'grid', gap: 2 }}><strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: 850 }}>{label}</strong><span style={{ color: '#6B7280', fontSize: 10 }}>View public profile ↗</span></span>
           </button>
+          <button type="button" aria-label="Listing options" aria-haspopup="menu" aria-expanded={openListingMenuId === listing.id} onClick={() => setOpenListingMenuId(openListingMenuId === listing.id ? null : listing.id)} style={{ width: 36, height: 36, flex: '0 0 36px', border: '1px solid #E6E2F2', borderRadius: 12, background: 'linear-gradient(135deg,#FFFFFF,#F3F0FF)', color: '#62558F', fontSize: 21, fontWeight: 800, cursor: 'pointer' }}>⋯</button>
+          </div>
+          {openListingMenuId === listing.id && <div role="menu" aria-label="Listing actions" style={{ position: 'absolute', right: 12, top: 54, zIndex: 25, width: 'min(220px, calc(100vw - 48px))', display: 'grid', gap: 4, padding: 8, border: '1px solid #E8E2F4', borderRadius: 16, background: 'rgba(255,255,255,.98)', boxShadow: '0 16px 38px rgba(48,38,90,.18)', backdropFilter: 'blur(14px)' }}>
+            {mine ? <button role="menuitem" type="button" onClick={() => { setOpenListingMenuId(null); setSaleListing(listing); }} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: '#F1F0FF', color: '#5145A5', textAlign: 'left', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>⚙ Manage listing</button> : <>
+              <button role="menuitem" type="button" onClick={() => void openSellerChat(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: '#EEF5FF', color: '#1D4ED8', textAlign: 'left', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>💬 Message seller</button>
+              <button role="menuitem" type="button" onClick={() => void hideListing(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>🙈 Hide this listing</button>
+            </>}
+            <button role="menuitem" type="button" onClick={() => void copyListingLink(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>🔗 Copy listing link</button>
+          </div>}
           </div>
           <MarketplacePhotoGallery media={listing.media} title={listing.title} />
           <div style={{ padding: 13 }}>
@@ -446,8 +486,9 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
             <p style={{ margin: '0 0 9px', minHeight: 38, color: '#6B7280', fontSize: 11.5, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{listing.description}</p>
             <strong style={{ display: 'block', marginBottom: 7, color: '#111827', fontSize: 14 }}>{money(listing)}</strong>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, color: '#6B7280', fontSize: 10.5 }}><span>{listing.location || 'Location not specified'}</span><span>{dateLabel(listing.created_at)}</span></div>
+            <MarketplaceListingSocial listingId={listing.id} profileId={profileId} />
             <div style={{ marginTop: 10, paddingTop: 9, borderTop: '1px solid #F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#4B5563', fontSize: 11, fontWeight: 700 }}>{label}</span>
-              {mine ? <button type="button" style={secondary} onClick={() => setSaleListing(listing)}>Manage</button> : <button type="button" style={{ ...primary, minHeight: 34, padding: '0 10px', fontSize: 11 }} onClick={() => { setResponseListing(listing); setResponseMessage(''); }}> {listing.kind === 'job' ? 'Apply' : 'Contact'} </button>}
+              {mine ? <button type="button" style={secondary} onClick={() => setSaleListing(listing)}>Manage</button> : <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}><button type="button" style={{ ...secondary, minHeight: 34, padding: '0 9px', fontSize: 10 }} onClick={() => void openSellerChat(listing)}>Chat</button><button type="button" style={{ ...primary, minHeight: 34, padding: '0 10px', fontSize: 11 }} onClick={() => { setResponseListing(listing); setResponseMessage(''); }}> {listing.kind === 'job' ? 'Apply' : 'Contact'} </button></div>}
             </div>
           </div>
         </article>;
