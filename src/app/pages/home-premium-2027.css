@@ -539,3 +539,8 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
 
 .ws-home-status-interactions.is-video{bottom:calc(150px + env(safe-area-inset-bottom))}
 @media(max-width:480px){.ws-home-status-interactions.is-video{bottom:calc(145px + env(safe-area-inset-bottom))}}
+
+.ws-home-update-progress span{position:relative;overflow:hidden}
+.ws-home-update-progress span i{display:block;width:0;height:100%;border-radius:inherit;background:#fff;transition:width .05s linear}
+.ws-home-update-progress span.done i{width:100%!important}
+.ws-home-update-progress span.active{background:rgba(255,255,255,.3)}
