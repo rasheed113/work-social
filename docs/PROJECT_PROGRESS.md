@@ -903,3 +903,10 @@ Append a dated entry for each substantial task:
 - Account now shows Sign out and Switch account side by side. Both call the existing Supabase `signOut()` function; the app's existing auth-state listener then returns to the existing Login screen, where another account can be used. No parallel session/account persistence or auth behavior was added.
 - Regression checks cover the Terms Back handler, stale-overlay cleanup ordering, and the real sign-out path for Switch account.
 - Awaiting CI on the latest PR head and real Android device confirmation. No merge or production deploy performed.
+
+
+### Profile Account Switcher wiring correction
+- Profile > Account > Switch account now opens the existing `GlobalModuleMenu` account-list panel through the `work-social:open-account-switcher` event.
+- The Profile action does not call `signOut()`; only the separate Sign out action ends the active session.
+- Account listing and secure `supabase.auth.setSession()` handoff remain owned by the existing global menu. No duplicate account/session implementation added.
+- Regression coverage verifies the Profile action dispatches the switcher event and the global menu retains the registered-account list and session handoff.
