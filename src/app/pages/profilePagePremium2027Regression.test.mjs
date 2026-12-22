@@ -118,7 +118,7 @@ console.log('Profile Soft Colorful Premium regression checks passed.');
 
 assert.match(router, /src="\/icons\/work-social\.png"/, 'The global header must use the real Work Social app icon instead of the old text mark');
 assert.match(router, /Connect · Work · Grow/, 'The global header must use the refreshed brand tagline');
-assert.match(router, /background:linear-gradient\(110deg,#FFFFFF 0%,#F5F8FF 54%,#FFF7FB 100%\)/, 'The global header must use the refreshed soft-color surface');
+assert.match(router, /background:linear-gradient\(105deg,#EAF2FF 0%,#F2EDFF 48%,#FFF0F7 100%\)/, 'The global header must use the refreshed soft-color surface');
 assert.match(router, /ws-global-bottom-nav__icon/, 'The global footer must render modern icon containers');
 assert.match(router, /renderNavIcon\(item\.icon\)/, 'The global footer must render scalable vector navigation icons, not legacy text glyphs');
 assert.match(router, /ws-global-bottom-nav__item\[data-active=true\]/, 'The global footer must have a distinct premium active state');
