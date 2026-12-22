@@ -357,6 +357,6 @@ Append a dated entry for each substantial task:
 - `src/app/pages/PageProfilePage.tsx`: Showcase “Add to Showcase” form is now rendered in a dedicated body-level modal with a soft pearl/blue/mist-teal surface, blurred backdrop, compact premium fields, styled photo picker, and sticky action row. Modal is height-limited and scrollable on mobile; backdrop dismissal is disabled while saving.
 - `src/app/pages/PagePostEditorPage.tsx`: Page Create a Post editor is presented as a dedicated modal-style workspace with a softened blurred backdrop, floating premium composer surface, and keyboard-aware fixed action dock retained above the Android keyboard.
 - Existing Page post routes, Showcase insert/update behavior, storage bucket, upload constraints, visibility schema gating, and RLS contracts were not changed by this visual update.
-- Commits: `a43dff5871da8532b715c68e99cfd833e7e38e4d` (Showcase modal), `15c723affebcbcbd070f65a57c562a9a9d0de6f9` (Create Post modal styling).
+- Commits: `a43dff5871da8532b715c68e99cfd833e7e38e4d` (Showcase modal), `15c723affebcbcbd070f65a57c562a9a9d0de6f9` (Create Post modal styling), `2de009fbf97eb9e64abc4d178cb4a4133c54fe2d` (Showcase modal conditional fix), plus the latest dialog accessibility follow-up.
 - Verification: source committed to the existing PR branch. Build/CI and manual 360px/390px, Android keyboard, Android Back, modal close, Showcase create/edit, and post publish QA are pending; do not call the redesign verified until these pass.
 - No merge, deployment, or production database migration was performed.
