@@ -507,3 +507,11 @@ Append a dated entry for each substantial task:
 - Reserved independent vertical space for the video stage, toolbar, reactions/reply area, and bottom navigation; included mobile safe-area spacing.
 - Preserved video playback duration tracking, ended-to-next behavior, final-item close behavior, and fullscreen viewer ownership.
 - Validation pending on the new commit: regression suite and production build via GitHub Actions. No merge or Cloudflare deployment authorized.
+
+
+### Updates / My Day composer premium redesign — 2026-12-22
+- Redesigned the /updates page header and My Day summary with compact premium typography, blue-violet accent, avatar treatment and a single prominent Share update action.
+- Replaced the always-visible inline text composer with a dedicated responsive modal window. The composer includes message input, Photo / Video picker, selected-file details/removal, real upload progress, and premium Publish / Cancel / close actions.
+- Added Escape and backdrop dismissal when not uploading; prevent dismissal while publishing/uploading. A Page-share deep link opens the composer with its prepared draft.
+- Existing status insert, private bucket upload, 50 MB validation, upload progress events, expiry, view tracking, delete and signed URL behavior remain unchanged. Successful publish closes the composer and refreshes active updates.
+- Regression assertions added for the dedicated dialog, premium publish/cancel controls and upload progress. Exact-head CI/build and Android keyboard/safe-area visual QA remain pending. PR #296 remains Draft; no merge or Cloudflare deployment.
