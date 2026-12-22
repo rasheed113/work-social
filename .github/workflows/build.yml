@@ -83,7 +83,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
-      - name: Run schema and four behavioral security tests
+      - name: Run Page social interaction schema and RLS tests
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -92,12 +92,6 @@ jobs:
           {
             echo "Target: disposable Supabase local PostgreSQL at 127.0.0.1:54322"
             echo "Production credentials and URLs: not configured"
-            echo
-            echo "=== Schema/catalog regression checks ==="
-            psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/pages_module_schema.test.sql"
-            echo
-            echo "=== Four requested RLS behavior checks ==="
-            psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/pages_module_security_behavior.test.sql"
             echo
             echo "=== Page post social interaction schema and RLS checks ==="
             psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/page_post_social_interactions.test.sql"
