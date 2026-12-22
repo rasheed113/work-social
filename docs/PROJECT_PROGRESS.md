@@ -897,3 +897,9 @@ Append a dated entry for each substantial task:
 - Changed files: `src/app/navigationHistory.ts`, `src/app/Router.tsx`, `src/features/profile/components/ProfilePanel.tsx`, `src/app/pages/profilePagePremium2027Regression.test.mjs`, and this progress ledger.
 - Same branch and PR #300; no new PR. No schema, RLS, migration, authentication, finance, or production data changes. No merge/deploy.
 - Verification: GitHub Actions run `51089320503` passed on code commit `a7b8e2c0c139f6289fae99e7b2b0ae0be5526f4d`: `npm test`, `npm run build`, service-worker syntax check, all Deno checks and Deno tests succeeded. Real Android hardware QA is still pending. Specifically validate keyboard-first Back on text inputs/textarea, picker → accordion → Profile sequence, and ensure the next Back after returning to Profile goes to the actual previous route—not a stale Notifications entry.
+
+## Profile Account follow-up — Terms Back and Switch Account
+- Terms & Conditions page Back now calls the browser history back operation directly, avoiding the shared overlay-aware fallback path that could consume an extra Back step. This relies on the existing Account entry opening Terms as a normal route history entry.
+- Account now shows Sign out and Switch account side by side. Both call the existing Supabase `signOut()` function; the app's existing auth-state listener then returns to the existing Login screen, where another account can be used. No parallel session/account persistence or auth behavior was added.
+- Regression checks cover the one-step Terms Back handler and the real sign-out path for Switch account.
+- Awaiting CI on the latest PR head and real Android device confirmation. No merge or production deploy performed.
