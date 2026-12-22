@@ -447,3 +447,29 @@ body:has(main.ws-home-page) .ws-global-bottom-nav > .ws-global-bottom-nav__item 
   .ws-home-contact-add { right:-6px !important; bottom:-6px !important; }
   .ws-home-contact-add-mark { width:18px; height:18px; font-size:11px; }
 }
+
+
+/* The avatar-triggered status viewer is rendered by HomeContactsStrip, not /updates. */
+.ws-home-update-viewer{position:fixed!important;inset:0!important;z-index:15000!important;display:block!important;padding:0!important;margin:0!important;overflow:hidden!important;background:#05070B!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.ws-home-update-viewer-card{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;height:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:hidden!important;padding:0!important;border:0!important;border-radius:0!important;background:#05070B!important;color:#fff!important;box-shadow:none!important}
+.ws-home-update-progress{position:absolute;z-index:8;top:calc(8px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:4px;padding:0 12px}
+.ws-home-update-progress span{height:3px;flex:1;border-radius:99px;background:rgba(255,255,255,.28)}
+.ws-home-update-progress span.done{background:#fff}
+.ws-home-update-viewer-top{position:absolute!important;z-index:8;top:calc(19px + env(safe-area-inset-top));left:0;right:0;display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 16px!important;background:linear-gradient(180deg,rgba(0,0,0,.58),transparent)}
+.ws-home-update-owner img,.ws-home-update-owner>span{width:38px!important;height:38px!important;flex:0 0 38px!important;border:1.5px solid rgba(255,255,255,.85)!important;border-radius:50%!important}
+.ws-home-update-owner strong{color:#fff!important;font-size:13px!important}
+.ws-home-update-owner small{color:rgba(255,255,255,.76)!important;font-size:10px!important}
+.ws-home-update-viewer-top>button{width:38px!important;height:38px!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:50%!important;color:#fff!important;background:rgba(0,0,0,.32)!important;font-size:24px!important;backdrop-filter:blur(12px)}
+.ws-home-update-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#05070B}
+.ws-home-update-backdrop{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(26px) brightness(.42);transform:scale(1.04)}
+.ws-home-update-media{position:relative;z-index:1;display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;border:0!important;border-radius:0!important;background:transparent!important}
+.ws-home-update-text-only{max-width:88%;color:#fff;font-size:clamp(23px,6vw,34px);font-weight:800;line-height:1.4;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+.ws-home-update-copy{position:absolute;z-index:5;left:16px;right:16px;bottom:calc(102px + env(safe-area-inset-bottom));max-height:32%;overflow:auto;margin:0!important;padding:12px 14px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;color:#fff!important;background:rgba(5,7,12,.58)!important;backdrop-filter:blur(14px);font-size:14px!important;line-height:1.5!important}
+.ws-home-update-nav{position:absolute;z-index:4;top:18%;bottom:18%;width:23%;border:0;background:transparent}
+.ws-home-update-nav.prev{left:0}.ws-home-update-nav.next{right:0}
+.ws-home-update-nav:disabled{pointer-events:none}
+.ws-home-update-footer{position:absolute;z-index:8;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:24px 14px calc(12px + env(safe-area-inset-bottom))!important;color:rgba(255,255,255,.8)!important;background:linear-gradient(0deg,rgba(0,0,0,.76),rgba(0,0,0,.3) 70%,transparent);font-size:11px!important}
+.ws-home-update-footer>div{display:flex;gap:8px}
+.ws-home-update-footer button{min-height:34px;padding:0 13px;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff;background:rgba(255,255,255,.12);font-size:11px;font-weight:750}
+.ws-home-update-footer button:disabled{opacity:.3}
+@media(max-width:480px){.ws-home-update-footer{padding-left:12px!important;padding-right:12px!important}.ws-home-update-copy{left:12px;right:12px}}
