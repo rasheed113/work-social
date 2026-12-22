@@ -38,6 +38,14 @@ assert.match(profile, /\.ws-followers-dialog/, 'Followers dialog must receive th
 assert.match(profile, /\.ws-remove-dialog/, 'Destructive confirmation must retain its dedicated treatment');
 assert.match(settings, /\.ws-light-select-menu/, 'Settings custom dropdown must remain a light custom menu');
 assert.match(social, /ws-page-post-social/, 'Page post reaction and comment surface must receive the visual treatment');
+assert.match(profile, /ws-page-composer-dialog/, 'Page post and Showcase composers must use dedicated modal dialogs');
+assert.match(profile, /postDialogRef/, 'Page post modal must have a managed dialog ref');
+assert.match(profile, /showcaseDialogRef/, 'Showcase modal must have a managed dialog ref');
+assert.match(profile, /visualViewport/, 'Page content dialogs must track Android keyboard viewport changes');
+assert.match(profile, /--ws-page-dialog-viewport-height/, 'Page content dialogs must size to the visible viewport');
+assert.match(profile, /ws-page-composer-body/, 'Page content dialog fields must scroll independently');
+assert.match(profile, /ws-page-composer-footer/, 'Page content dialog actions must remain in a fixed footer');
+assert.match(profile, /ws-page-composer-publish/, 'Page content publish actions must use the premium colorful button treatment');
 
 // Guard existing real flows while keeping this a visual-only change.
 assert.match(directory, /supabase\.from\('pages'\)\.insert/, 'Page creation must keep its real Supabase insert');
