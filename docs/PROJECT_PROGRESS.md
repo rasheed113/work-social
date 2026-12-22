@@ -350,3 +350,13 @@ Append a dated entry for each substantial task:
 - Regression CI investigation: the Pages media workflow created a disposable Supabase project but copied only the multi-image migration, omitting the separately added `20261221093000_grant_page_posts_insert.sql`. This caused its INSERT privilege assertion to fail even though the grant migration exists on the branch. Workflow now copies that grant migration and watches its filename so the existing Page post INSERT grant regression is tested against the full migration set.
 - Commits for this fix set: `af92531106b73ddef2956f3948f212b9ae37adc7` (keyboard-aware action dock), `a454a891ee3373b6858a110d6339d235b083202b` and `b991e2e8a19af4435a69440ae2a08c63718c174d` (Page refresh loading/retry), `3dda1a4d8fb3b109f1a97ae1b6bda1d39ef88c25` (regression workflow migration setup), `3baf73470354b5f4ff7e56cad9c18a98e82ac932` (keyboard style typing).
 - Verification: earlier Page editor build at `1449cfa662854020175e0540457ccb6071f6b892` passed, but the latest build and corrected regression workflow are pending. Android device keyboard behavior and refresh-on-device remain unverified. No merge or deployment performed.
+
+
+### 2026-12-22 — Pages Create Post and Showcase modal redesign
+- PR #293 was reopened at the user's explicit direction; it remains Draft and targets `main`. No new PR was created.
+- `src/app/pages/PageProfilePage.tsx`: Showcase “Add to Showcase” form is now rendered in a dedicated body-level modal with a soft pearl/blue/mist-teal surface, blurred backdrop, compact premium fields, styled photo picker, and sticky action row. Modal is height-limited and scrollable on mobile; backdrop dismissal is disabled while saving.
+- `src/app/pages/PagePostEditorPage.tsx`: Page Create a Post editor is presented as a dedicated modal-style workspace with a softened blurred backdrop, floating premium composer surface, and keyboard-aware fixed action dock retained above the Android keyboard.
+- Existing Page post routes, Showcase insert/update behavior, storage bucket, upload constraints, visibility schema gating, and RLS contracts were not changed by this visual update.
+- Commits: `a43dff5871da8532b715c68e99cfd833e7e38e4d` (Showcase modal), `15c723affebcbcbd070f65a57c562a9a9d0de6f9` (Create Post modal styling).
+- Verification: source committed to the existing PR branch. Build/CI and manual 360px/390px, Android keyboard, Android Back, modal close, Showcase create/edit, and post publish QA are pending; do not call the redesign verified until these pass.
+- No merge, deployment, or production database migration was performed.
