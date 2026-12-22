@@ -4,6 +4,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { goBack, navigate } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
 import { PagePostSocial } from './PagePostSocial';
+import { PageShowcaseSocial } from './PageShowcaseSocial';
 
 type PageRecord = {
   id: string; owner_id: string; name: string; slug: string | null; category: string;
@@ -108,6 +109,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const [following, setFollowing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [pageChatBusy, setPageChatBusy] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [posts, setPosts] = useState<Array<{id:string;content:string;media_urls:string[];created_at:string;status:string;visibility:ContentVisibility}>>([]);
   const [visibilitySchemaAvailable, setVisibilitySchemaAvailable] = useState(false);
@@ -222,6 +224,15 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
   const isOwner = page?.owner_id === viewerId;
   const canManageContent = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
   const canCreatePost = isOwner || memberRole === 'owner' || memberRole === 'admin' || memberRole === 'editor';
+  const messagePageOwner = async () => {
+    if (!page || page.owner_id === viewerId || pageChatBusy) return;
+    setPageChatBusy(true); setShareMessage('');
+    const { data, error } = await supabase.rpc('create_direct_conversation', { target_profile: page.owner_id });
+    setPageChatBusy(false);
+    if (error || !data) { setShareMessage(error?.message ?? 'Could not open the Page inbox chat. Please try again.'); return; }
+    navigate('/inbox?conversation=' + encodeURIComponent(data as string));
+  };
+
   const pageShareUrl = () => page ? window.location.origin + '/pages/' + encodeURIComponent(page.slug || page.id) : '';
   const copyPageLink = async () => {
     const url = pageShareUrl();
@@ -687,6 +698,36 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       .ws-showcase-upload-icon{background:#EAE4FF!important;color:#6554C8!important}
       .ws-showcase-browse{border-color:#E2DCF4!important;background:#FFFFFF!important;color:#5D4CC3!important}
       @media(max-width:420px){.ws-profile-cover{height:154px!important;border-radius:16px!important}.ws-profile-identity{padding:0 8px!important}.ws-profile-avatar{width:84px!important;height:84px!important;flex-basis:84px!important}.ws-profile-name{font-size:19px!important}.ws-profile-tabs{gap:2px!important;padding:4px!important}.ws-profile-tab{min-height:40px!important;padding:6px 1px!important;font-size:10px!important}.ws-profile-panel{padding:12px!important}}
+
+      /* Page About and Inbox contact — Soft Colorful Premium 2027 */
+      .ws-page-message-action{background:linear-gradient(125deg,#ECFDF5,#EAF7FF)!important;border-color:#CDEEE2!important;color:#167A62!important}
+      .ws-page-about{display:grid;gap:13px;min-width:0}
+      .ws-page-about-heading{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #E5DFF6;border-radius:15px;background:linear-gradient(112deg,#F3EEFF,#EEF5FF 62%,#EDFCF7)}
+      .ws-page-about-mark{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:13px;background:linear-gradient(140deg,#725CE7,#5796E8);color:#fff;font-size:19px;box-shadow:0 5px 12px rgba(105,83,194,.17)}
+      .ws-page-about-heading h2{margin:0;color:#30275D;font-size:15px;font-weight:900;letter-spacing:-.02em}
+      .ws-page-about-heading p{margin:3px 0 0;color:#77718F;font-size:11px;line-height:1.4}
+      .ws-page-about-bio{padding:13px;border:1px solid #EAE5F8;border-radius:15px;background:linear-gradient(145deg,#fff,#FAF8FF)}
+      .ws-page-about-label{display:inline-flex;padding:4px 8px;border-radius:999px;background:#F0EBFF;color:#6654C4;font-size:9px;font-weight:900;letter-spacing:.08em}
+      .ws-page-about-bio p{margin:9px 0 0;color:#30344A;font-size:14px;font-weight:750;line-height:1.55;overflow-wrap:anywhere}
+      .ws-page-about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .ws-page-about-detail{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #E9E5F2;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(55,65,100,.035)}
+      .ws-page-about-detail>div{display:grid;gap:4px;min-width:0}
+      .ws-page-about-detail small{color:#8B86A0;font-size:10px;font-weight:750}
+      .ws-page-about-detail strong{color:#30344A;font-size:12px;font-weight:850;overflow-wrap:anywhere}
+      .ws-page-about-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#EEE9FF;color:#6554C8;font-size:17px;font-weight:900}
+      .ws-page-about-city .ws-page-about-icon{background:#EAF2FF;color:#3674D8}
+      .ws-page-about-rate .ws-page-about-icon{background:#FFF1E7;color:#C47737}
+      .ws-page-about-whatsapp{grid-column:1/-1;background:linear-gradient(110deg,#F0FCF6,#F3FAFF)}
+      .ws-page-about-whatsapp .ws-page-about-icon{background:#DDF8E9;color:#13865F}
+      .ws-page-about-whatsapp a{margin-left:auto;padding:8px 10px;border:1px solid #CDEEDB;border-radius:999px;background:#fff;color:#16805E;font-size:10px;font-weight:900;text-decoration:none;white-space:nowrap}
+      .ws-page-about-inbox{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;column-gap:10px;width:100%;min-height:62px;padding:10px 12px;border:1px solid #DCD6F4;border-radius:15px;background:linear-gradient(112deg,#F3EEFF,#EEF5FF 62%,#EDFCF7);color:#5145A5;text-align:left;cursor:pointer}
+      .ws-page-about-inbox>span{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,#725CE7,#5796E8);color:#fff;font-size:17px}
+      .ws-page-about-inbox strong{font-size:12px;font-weight:900}
+      .ws-page-about-inbox small{grid-column:2;color:#77718F;font-size:10px}
+      .ws-page-about-inbox b{grid-column:3;grid-row:1/3;color:#6554C8;font-size:22px}
+      .ws-page-about-inbox:disabled{opacity:.6;cursor:wait}
+      @media(max-width:380px){.ws-page-about-grid{grid-template-columns:minmax(0,1fr)}.ws-page-about-whatsapp{grid-column:auto}}
+
       @media(prefers-reduced-motion:reduce){.ws-page-profile *{transition:none!important;scroll-behavior:auto!important}}
 `}</style>
     <button className="ws-profile-back" type="button" aria-label="Back to Pages" onClick={() => goBack('/pages')}>‹</button>
@@ -709,7 +750,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       {photoBusy && <p className="ws-photo-feedback" role="status">Uploading {photoBusy === 'profile' ? 'profile' : 'cover'} photo…</p>}
       {photoMessage && <p className="ws-photo-feedback" role="status">{photoMessage}</p>}
       <div className="ws-profile-actions">
-        {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/settings')}>Page Settings</button> : <button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button>}
+        {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/settings')}>Page Settings</button> : <><button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? 'Please wait…' : following ? 'Unfollow' : 'Follow'}</button><button className="ws-profile-action ws-page-message-action" type="button" disabled={pageChatBusy} onClick={() => void messagePageOwner()}>{pageChatBusy ? 'Opening Inbox…' : '✉ Message'}</button></>}
         <div className="ws-page-share-menu-wrap">
           <button className="ws-profile-action" type="button" aria-haspopup="menu" aria-expanded={shareMenuOpen} onClick={() => setShareMenuOpen(value=>!value)}>Share <span aria-hidden="true">⌄</span></button>
           {shareMenuOpen && <>
@@ -816,7 +857,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
             {showcaseMessage && <p className="ws-profile-muted" role="status">{showcaseMessage}</p>}
             <div className="ws-showcase-form-actions"><button className="ws-post-cancel" type="button" onClick={() => { setShowcaseFormOpen(false); setShowcaseTitle(''); setShowcaseDescription(''); setShowcasePrice(''); setShowcaseFile(null); setShowcasePhotoPreview(''); setShowcaseMessage(''); if (showcasePhotoInput.current) showcasePhotoInput.current.value = ''; }}>Cancel</button><button className="ws-profile-action primary" type="submit" disabled={showcaseBusy}>{showcaseBusy ? 'Saving…' : 'Add Showcase Item'}</button></div>
           </form>}
-          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
+          {showcase.length ? showcase.map(item=><article className="ws-profile-item" key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}{item.image_url && <img className="ws-profile-image" src={item.image_url} alt={item.title} />}{item.price !== null && <p>Price: {formatRate(item.price)}</p>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startShowcaseEdit(item)}>Edit</button><label className="ws-content-privacy"><VisibilityDropdown value={item.visibility ?? 'public'} onChange={value=>void updateShowcasePrivacy(item.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Showcase privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deleteShowcaseItem(item.id)}>Remove</button></div>}<PageShowcaseSocial pageId={page.id} showcaseId={item.id} viewerId={viewerId} />{editingShowcaseId===item.id && <div className="ws-content-editor"><label className="ws-visibility-field">Title<input value={editingShowcaseTitle} onChange={event=>setEditingShowcaseTitle(event.target.value)} maxLength={100}/></label><label className="ws-visibility-field">Description<textarea value={editingShowcaseDescription} onChange={event=>setEditingShowcaseDescription(event.target.value)} maxLength={1000}/></label><label className="ws-visibility-field">Price (optional)<input value={editingShowcasePrice} onChange={event=>setEditingShowcasePrice(event.target.value)} inputMode="decimal"/></label><div className="ws-content-actions"><button className="ws-content-action" type="button" disabled={contentEditBusy} onClick={()=>void saveShowcaseEdit(item.id)}>{contentEditBusy?'Saving…':'Save changes'}</button><button className="ws-content-action" type="button" onClick={()=>setEditingShowcaseId(null)}>Cancel</button></div></div>}</article>) : <p className="ws-profile-muted">No showcase items yet.</p>}
         </>}
         {tab === 'Reviews' && <>
           {page.settings?.reviews_enabled !== false && !isOwner && <form className="ws-profile-edit" onSubmit={submitReview}><h2>Write a Review</h2>
@@ -827,7 +868,16 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
           </form>}
           {reviews.length ? reviews.map(review=><article className="ws-profile-item" key={review.id}><strong>{review.rating} / 5</strong>{review.comment && <p>{review.comment}</p>}</article>) : <p className="ws-profile-muted">No reviews yet.</p>}
         </>}
-        {tab === 'About' && <><h2>About</h2><p className="ws-profile-muted">{page.bio || 'No Page description has been added yet.'}</p><div className="ws-profile-item"><strong>City</strong><p>{page.location || 'Not provided'}</p></div><div className="ws-profile-item"><strong>WhatsApp</strong><p>{page.whatsapp || 'Not provided'}</p></div><div className="ws-profile-item"><strong>Rate</strong><p>{formatRate(page.rate)}</p></div></>}
+        {tab === 'About' && <section className="ws-page-about">
+          <header className="ws-page-about-heading"><span className="ws-page-about-mark">✦</span><div><h2>About this Page</h2><p>Get to know {page.name} and connect directly.</p></div></header>
+          <div className="ws-page-about-bio"><span className="ws-page-about-label">ABOUT</span><p>{page.bio?.trim() || 'No Page description has been added yet.'}</p></div>
+          <div className="ws-page-about-grid">
+            <article className="ws-page-about-detail ws-page-about-city"><span className="ws-page-about-icon">⌖</span><div><small>City</small><strong>{page.location?.trim() || 'Not provided'}</strong></div></article>
+            <article className="ws-page-about-detail ws-page-about-rate"><span className="ws-page-about-icon">＄</span><div><small>Rate</small><strong>{formatRate(page.rate)}</strong></div></article>
+            <article className="ws-page-about-detail ws-page-about-whatsapp"><span className="ws-page-about-icon">◉</span><div><small>WhatsApp</small><strong>{page.whatsapp?.trim() || 'Not provided'}</strong></div>{page.whatsapp?.trim() && <a href={'https://wa.me/' + page.whatsapp.replace(/\\D/g, '')} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">Chat ↗</a>}</article>
+          </div>
+          {!isOwner && <button className="ws-page-about-inbox" type="button" disabled={pageChatBusy} onClick={() => void messagePageOwner()}><span>✉</span><strong>{pageChatBusy ? 'Opening Inbox…' : 'Message in Work Social Inbox'}</strong><small>Start a private conversation with the Page owner</small><b>›</b></button>}
+        </section>}
       </section>
     </>}
     {pendingRemoval && <div className="ws-remove-dialog-backdrop" role="presentation" onClick={() => !removalBusy && setPendingRemoval(null)}><section className="ws-remove-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ws-remove-title" aria-describedby="ws-remove-description" onClick={event => event.stopPropagation()}><div className="ws-remove-dialog-icon" aria-hidden="true">!</div><h2 id="ws-remove-title">Remove {pendingRemoval.kind === 'post' ? 'Page post' : 'Showcase item'}?</h2><p id="ws-remove-description">This action cannot be undone. The selected {pendingRemoval.kind === 'post' ? 'post' : 'Showcase item'} will be permanently removed.</p><div className="ws-remove-dialog-actions"><button type="button" className="ws-remove-cancel" disabled={removalBusy} onClick={() => setPendingRemoval(null)}>Cancel</button><button type="button" className="ws-remove-confirm" disabled={removalBusy} onClick={async () => { if (!page || !pendingRemoval || removalBusy) return; setRemovalBusy(true); const target = pendingRemoval; const result = target.kind === 'post' ? await supabase.from('page_posts').delete().eq('id', target.id).eq('page_id', page.id) : await supabase.from('page_showcase').delete().eq('id', target.id).eq('page_id', page.id); setRemovalBusy(false); setPendingRemoval(null); if (result.error) { if (target.kind === 'post') setPostMessage('Could not remove this post. Please try again.'); else setShowcaseMessage('Could not remove this showcase item.'); } else { if (target.kind === 'post') setPostMessage('Post removed.'); else setShowcaseMessage('Showcase item removed.'); await loadPage(); } }}>{removalBusy ? 'Removing…' : 'Remove'}</button></div></section></div>}
