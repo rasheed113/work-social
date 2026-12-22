@@ -200,7 +200,38 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       .ws-pages-category-option{border-radius:10px;color:#344054}
       .ws-pages-category-option[aria-selected=true]{background:#EFF6FF;color:#1D4ED8}
       @media(max-width:420px){.ws-pages{padding:10px 10px 30px!important}.ws-pages-head{padding:11px}.ws-pages-form{padding:14px}.ws-pages-title{font-size:23px}}
-    `}</style>
+    
+
+      /* Soft Colorful Premium 2027 — Pages directory and create flow */
+      .ws-pages{background:#F8FAFC!important;color:#172033!important}
+      .ws-pages-head{border:1px solid #E8E3F6!important;border-radius:19px!important;background:linear-gradient(128deg,#FFFFFF 0%,#F5F0FF 54%,#EEF5FF 100%)!important;box-shadow:0 7px 22px rgba(86,75,155,.075)!important}
+      .ws-pages-back{border-color:#E1D9FA!important;background:#F1EDFF!important;color:#6654C7!important;border-radius:13px!important}
+      .ws-pages-title{color:#20233A!important;font-size:24px!important;letter-spacing:-.035em!important}
+      .ws-pages-sub{color:#68738A!important;font-size:13px!important}
+      .ws-pages-create,.ws-pages-save{background:linear-gradient(112deg,#477CF0 0%,#665CE4 100%)!important;box-shadow:0 6px 15px rgba(91,103,218,.2)!important;border-radius:13px!important}
+      .ws-pages-create:hover,.ws-pages-save:hover{filter:saturate(1.04) brightness(.98)}
+      .ws-pages-section{margin-top:23px!important;color:#292D43!important;font-size:17px!important}
+      .ws-pages-card{min-height:72px!important;border:1px solid #E9E8F2!important;border-radius:16px!important;background:#FFFFFF!important;box-shadow:0 3px 12px rgba(57,65,105,.045)!important}
+      .ws-pages-card:hover{background:#FBFAFF!important;border-color:#DCD5F5!important;box-shadow:0 6px 16px rgba(86,75,155,.09)!important}
+      .ws-pages-avatar{border:1px solid #E4DDFB!important;background:linear-gradient(145deg,#F0EAFF,#E7F1FF)!important;color:#6253C5!important}
+      .ws-pages-card-name{color:#24283D!important;font-size:15px!important}
+      .ws-pages-card-meta{color:#718096!important;font-size:12px!important}
+      .ws-pages-form{gap:13px!important;border:1px solid #E8E0FA!important;border-radius:17px!important;background:linear-gradient(145deg,#FFFFFF 0%,#FAF8FF 100%)!important;box-shadow:0 8px 22px rgba(93,80,164,.075)!important;padding:15px!important}
+      .ws-pages-form-title{color:#292D43!important;font-size:18px!important}
+      .ws-pages-label{color:#47516A!important;font-size:12px!important;font-weight:750!important}
+      .ws-pages-input{border:1px solid #E1E5EF!important;border-radius:12px!important;background:#FFFFFF!important;color:#20283A!important;font-size:15px!important}
+      .ws-pages-input:focus{border-color:#9A8BEA!important;box-shadow:0 0 0 3px #F0ECFF!important}
+      .ws-pages-category-menu{border-color:#E3DDF5!important;border-radius:14px!important;background:#FFFFFF!important;box-shadow:0 14px 30px rgba(55,52,95,.14)!important}
+      .ws-pages-category-option{border-radius:10px!important;color:#46516A!important}
+      .ws-pages-category-option[aria-selected=true]{background:#F1EDFF!important;color:#5D4CC3!important}
+      .ws-pages-category-option-mark{color:#6656CF!important}
+      .ws-pages-notice{border-color:#CDEEDD!important;background:#ECFAF2!important;color:#18764A!important;border-radius:13px!important}
+      .ws-pages-error{color:#B4233B!important}
+      .ws-pages-cancel{border-color:#E1E5EF!important;background:#FFFFFF!important;color:#526078!important;border-radius:12px!important}
+      .ws-pages-empty{border-color:#E4E3EF!important;background:linear-gradient(135deg,#FFFFFF,#F8F6FF)!important;color:#718096!important}
+      @media(max-width:420px){.ws-pages{padding:10px 10px 28px!important}.ws-pages-head{padding:11px 12px!important}.ws-pages-title{font-size:22px!important}.ws-pages-form{padding:13px!important}.ws-pages-card{min-height:68px!important}.ws-pages-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}}
+      @media(prefers-reduced-motion:reduce){.ws-pages *{transition:none!important;scroll-behavior:auto!important}}
+`}</style>
     <header className="ws-pages-head">
       <button className="ws-pages-back" type="button" aria-label="Back to Social Home" onClick={() => onNavigate('/')}><ChevronLeftIcon /></button>
       <div><h1 className="ws-pages-title">Pages</h1><p className="ws-pages-sub">Showcase your work and business to everyone</p></div>
