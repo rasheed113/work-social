@@ -887,3 +887,13 @@ Append a dated entry for each substantial task:
 - No database/schema/RLS/migration, authentication, sign-out behavior, finance calculation, storage, production data, merge or deployment changes.
 - Verification: source-level regression assertions added; `npm test`, `npm run build`, exact-head CI and Android visual QA have not yet been run/verified in this environment. Legal wording is a general product-terms draft and should receive owner/legal review before being treated as final legal advice or a jurisdiction-specific agreement.
 - Next action: run the regression test, full test suite and production build on the exact latest PR head; then inspect the Account layout and Terms route at 360px/390px and on a real Android device.
+
+
+### Android Back navigation — keyboard-first and stepwise Profile Settings — 2026-12-22
+- Added a global keyboard-first Back guard in `src/app/navigationHistory.ts`: when Android's software keyboard is visible (or has just dismissed and the viewport resize is still settling), the first Back-triggered `popstate` restores the exact current route/overlay history entry and blurs the focused editable field. The next Back continues through the normal overlay/route stack.
+- Router now processes Back in this order: keyboard dismissal → active overlay → route navigation. It tracks the last committed history entry so restoring the current screen does not accidentally jump to the preceding route.
+- Profile Settings now registers separate history layers for the settings panel, its open Profile/Privacy accordion, and the Gender/Tag Privacy pickers. Expected sequence: keyboard closes first; then an open picker; then the open accordion; then the settings panel returns to the Profile page; only a later Back leaves Profile.
+- Added source regression assertions for keyboard-first ordering, history restoration, focused-field blur, Android viewport timing, and Profile/Privacy nested Back layers.
+- Changed files: `src/app/navigationHistory.ts`, `src/app/Router.tsx`, `src/features/profile/components/ProfilePanel.tsx`, `src/app/pages/profilePagePremium2027Regression.test.mjs`, and this progress ledger.
+- Same branch and PR #300; no new PR. No schema, RLS, migration, authentication, finance, or production data changes. No merge/deploy.
+- Verification: exact-head CI and real Android hardware QA are pending. Specifically validate keyboard-first Back on text inputs/textarea, picker → accordion → Profile sequence, and ensure the next Back after returning to Profile goes to the actual previous route—not a stale Notifications entry.
