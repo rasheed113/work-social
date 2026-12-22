@@ -690,3 +690,11 @@ Append a dated entry for each substantial task:
 - CI exposed infinite recursion in the `page_post_comments` INSERT policy: the policy queried `page_post_comments` itself to validate the reply parent.
 - Removed that self-query from the policy. Parent belongs-to-post and one-level reply-depth validation remains enforced by the existing `private.prepare_page_post_comment()` SECURITY DEFINER trigger with `row_security=off`.
 - This is a policy design fix, not a test bypass. Await a fresh exact-head disposable Supabase run before marking Pages RLS verified.
+
+
+### Reaction picker compact premium refinement — 2026-12-22
+- User reported the shared reaction popup was oversized and requested a compact, premium 2027 treatment.
+- Refined the shared `src/features/posts/components/ReactionPickerModal.tsx` used by Home, Pages and Marketplace: reduced dialog width to 318px, tightened outer padding and header, removed the secondary subtitle, reduced reaction tiles to 61px, emoji scale to 23px, and More control to 31px.
+- Kept the dedicated modal interaction, selected-state styling, full reaction expansion, Escape/backdrop dismissal and body-scroll locking. No reaction values, persistence, API, RLS or database behavior changed.
+- Implementation commit: `3e305e5cd272a2cd1da0f20f4de2de2f957ad819`.
+- Build/tests and responsive browser/device visual QA for this latest commit are pending. PR #297 remains Draft/open; no merge, production migration or deployment.
