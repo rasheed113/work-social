@@ -22,6 +22,14 @@ const visibilityOptions: Array<{value: ContentVisibility; label: string}> = [
 
 const tabs: Tab[] = ['Posts', 'Showcase', 'Reviews', 'About'];
 
+function whatsappUrl(value: string) {
+  const digits = value.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0')) return 'https://wa.me/92' + digits.slice(1);
+  if (digits.length === 10 && digits.startsWith('3')) return 'https://wa.me/92' + digits;
+  return 'https://wa.me/' + digits;
+}
+
 function formatRate(rate: number | null) {
   if (rate === null || !Number.isFinite(Number(rate))) return 'Not provided';
   return new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 }).format(Number(rate));
@@ -874,7 +882,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
           <div className="ws-page-about-grid">
             <article className="ws-page-about-detail ws-page-about-city"><span className="ws-page-about-icon">⌖</span><div><small>City</small><strong>{page.location?.trim() || 'Not provided'}</strong></div></article>
             <article className="ws-page-about-detail ws-page-about-rate"><span className="ws-page-about-icon">＄</span><div><small>Rate</small><strong>{formatRate(page.rate)}</strong></div></article>
-            <article className="ws-page-about-detail ws-page-about-whatsapp"><span className="ws-page-about-icon">◉</span><div><small>WhatsApp</small><strong>{page.whatsapp?.trim() || 'Not provided'}</strong></div>{page.whatsapp?.trim() && <a href={'https://wa.me/' + page.whatsapp.replace(/\\D/g, '')} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">Chat ↗</a>}</article>
+            <article className="ws-page-about-detail ws-page-about-whatsapp"><span className="ws-page-about-icon">◉</span><div><small>WhatsApp</small><strong>{page.whatsapp?.trim() || 'Not provided'}</strong></div>{page.whatsapp?.trim() && <a href={'https://wa.me/' + whatsappUrl(page.whatsapp)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">Chat ↗</a>}</article>
           </div>
           {!isOwner && <button className="ws-page-about-inbox" type="button" disabled={pageChatBusy} onClick={() => void messagePageOwner()}><span>✉</span><strong>{pageChatBusy ? 'Opening Inbox…' : 'Message in Work Social Inbox'}</strong><small>Start a private conversation with the Page owner</small><b>›</b></button>}
         </section>}
