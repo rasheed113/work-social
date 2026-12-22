@@ -662,3 +662,11 @@ Append a dated entry for each substantial task:
 - Updated `marketplaceSocialRegression.test.mjs` to cover shared modal usage, More expansion, Pages UI wiring, Pages persistence tables and RLS/reply constraints.
 - Source writes and subsequent GitHub fetches confirm the new files and module integration points are present. GitHub Actions build workflow was queued/running on intermediate commits at the time of this entry; final exact-head result is still pending. No local build, full test suite, disposable-Supabase migration/RLS execution, or browser/Android visual QA is claimed.
 - No production migration, merge, Cloudflare deployment or production data changes. PR #297 remains the review target; wait for final CI and manual review before requesting Boss approval.
+
+
+### Pages social-interaction CI coverage — 2026-12-22
+- Added `supabase/tests/page_post_social_interactions.test.sql` for catalog/RLS checks and disposable-user behavior: follower can react/comment/reply on a published Page post, cannot react to a pending post, and cannot create replies deeper than one level.
+- Extended `.github/workflows/build.yml` so the existing disposable Supabase Pages security job runs for PR #297 as well as its original PR #283 scope. The job copies the original Pages foundation migration plus the new Page social migration into a temporary local Supabase project, applies them, and executes the Pages schema/security tests plus the new social-interaction test. No production credentials or database are used.
+- Updated the Page reaction column grants to support Supabase upsert conflict updates while retaining row-level ownership and visible-post checks.
+- Exact-head CI for commit `fd212a7` reported the full npm test suite and TypeScript/Vite build successful before the SQL-test/workflow additions. The newer disposable-Supabase workflow and final exact-head build are running/pending; do not treat the earlier run as final verification.
+- Production migration remains unapplied; PR #297 remains Draft/open. No merge or deployment.
