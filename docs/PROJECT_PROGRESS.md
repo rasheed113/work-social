@@ -793,3 +793,14 @@ Append a dated entry for each substantial task:
 - Added disposable-Supabase schema/RLS behavior test `supabase/tests/page_showcase_social_interactions.test.sql`; CI workflow now includes PR #298, applies the migration only to its temporary local Supabase stack and executes the test. Added focused source regression and wired into `npm test`.
 - Verification pending: focused regression, full `npm test`, `npm run build`, exact-head GitHub Actions including disposable Supabase, and 360px/390px Android visual QA. No test result is claimed passed.
 - No merge, production migration, production deploy or production data change. PR #298 remains Draft/Open.
+
+
+### Pages Create New Page — dedicated Soft Colorful Premium modal — 2026-12-22
+- Branch: `feat/pages-create-page-premium-modal`, created from the latest `main` SHA `aa407fc4977691fca9679cfa5774cc58485e81ed` (PR #298 merged).
+- Changed `src/app/pages/PagesModulePage.tsx`: replaced the inline Create New Page form with a dedicated native accessible `<dialog>` modal, custom backdrop blur, lavender/blue/mint soft-colorful header, Page icon, close action, grouped form body and sticky Cancel/Create Page footer.
+- Keyboard/mobile handling: opening focuses Page Name; `enterKeyHint` guides text entry; organization/city/telephone autocomplete contexts; WhatsApp uses telephone keypad; scrollable modal body and sticky actions adapt to dynamic viewport height and safe-area insets; Escape closes the modal while Escape in the category menu only closes that menu. Modal supports backdrop and explicit close/cancel.
+- Preserved existing real Supabase `pages` insert, slug generation, duplicate-name handling, missing-table error handling, category choices, field limits, save loading state, success state, form reset, reload and post-create navigation. No schema, RLS, migration, API or business logic change intended.
+- Extended `src/app/pages/pagesPremium2027Regression.test.mjs` to assert modal, first-field focus, mobile viewport sizing, keyboard hints, organization autofill, telephone keypad and sticky actions.
+- Commits: `cc3812897c1e1a8c7c3351d115887d06e906702b` (modal), `25222712c52474279b3543768a24842b1ab41fa2` (regression checks), `f9e37babf771d0e3158e95c00add095cc5274779` (Escape behavior), `429a7f2b4bc2f1cff981d9dccce0b1c2f767443e` (modal styling), `fac08b9d29f05e1e658ece3b98e70338607b60d5` (stable trigger label).
+- Verification: automated regression, full `npm test`, `npm run build`, GitHub CI and real Android 360px/390px keyboard-open visual QA are not yet verified. Do not claim pass or visual completion.
+- No merge, production migration or Cloudflare deploy performed. Open a Draft PR from this branch for review; production remains unchanged.
