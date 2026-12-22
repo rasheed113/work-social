@@ -169,8 +169,9 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   useEffect(() => {
     if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowLeft') { event.preventDefault(); void navigateStatus(1); }
-      if (event.key === 'ArrowRight') { event.preventDefault(); void navigateStatus(-1); }
+      if (event.key === 'Escape') { event.preventDefault(); setActive(null); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); void navigateStatus(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); void navigateStatus(1); }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -212,10 +213,35 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       .ws-status-time{font-size:12px;color:#6B7280;display:block;margin-top:4px}
       .ws-status-seen{font-size:12px;color:#1D4ED8;font-weight:700;margin-left:auto;white-space:nowrap}
       .ws-status-error{padding:10px 12px;border-radius:12px;background:#FEF2F2;color:#991B1B;font-size:13px;margin:10px 0}
-      .ws-status-viewer{position:fixed;inset:0;z-index:9000;background:#05070B;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
-      .ws-status-viewer-card{position:relative;display:flex;flex-direction:column;gap:8px;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:auto;border-radius:0;background:#05070B;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
-       .ws-status-viewer-media{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#05070B;flex:1 1 auto;min-height:0}
-      .ws-status-viewer-card small{color:#D1D5DB!important}
+      .ws-status-viewer{position:fixed;inset:0;z-index:12000;background:#080B14;display:block;overflow:hidden;color:#fff;touch-action:pan-y}
+      .ws-status-viewer-card{position:absolute;inset:0;display:flex;flex-direction:column;gap:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;border-radius:0;background:radial-gradient(ellipse at 50% 35%,#20263A 0%,#0B0F19 58%,#05070C 100%);color:#fff;padding:calc(9px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom))}
+      .ws-status-progress{display:flex;gap:4px;padding:0 12px 12px;flex:0 0 auto}
+      .ws-status-progress-track{height:3px;flex:1;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.27)}
+      .ws-status-progress-track>span{display:block;height:100%;border-radius:99px}
+      .ws-status-viewer-head{display:flex;align-items:center;gap:10px;padding:0 14px 12px;flex:0 0 auto;min-width:0}
+      .ws-status-viewer-avatar{width:39px;height:39px;flex:0 0 39px;object-fit:cover;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:#29334A}
+      .ws-status-viewer-identity{min-width:0;flex:1}
+      .ws-status-viewer-name{display:block;font-size:14px;font-weight:800;line-height:1.25;color:#fff}
+      .ws-status-viewer-time{display:block;margin-top:3px;font-size:11px;color:rgba(255,255,255,.68)}
+      .ws-status-viewer-close{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:23px;line-height:1}
+      .ws-status-viewer-stage{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;padding:0 0 8px}
+      .ws-status-viewer-media{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:0;background:transparent;flex:1 1 auto;min-height:0}
+      .ws-status-viewer-text{position:absolute;left:18px;right:18px;bottom:16px;max-height:42%;overflow:auto;margin:0;padding:14px 16px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(13,18,31,.78);backdrop-filter:blur(14px);color:#fff;font-size:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+      .ws-status-viewer-nav{position:absolute;top:0;bottom:0;z-index:2;width:19%;border:0;background:transparent;color:transparent}
+      .ws-status-viewer-nav.prev{left:0}.ws-status-viewer-nav.next{right:0}
+      .ws-status-viewer-nav:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:-4px}
+      .ws-status-viewer-foot{flex:0 0 auto;padding:8px 14px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,11,20,0),rgba(8,11,20,.92) 18%)}
+      .ws-status-viewer-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:rgba(255,255,255,.66);font-size:11px}
+      .ws-status-viewer-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+      .ws-status-viewer-action{min-height:42px;padding:0 14px;border:1px solid rgba(255,255,255,.17);border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:750}
+      .ws-status-viewer-action:disabled{opacity:.32}
+      .ws-status-viewer-action.delete{border-color:rgba(251,113,133,.35);background:rgba(190,35,70,.16);color:#FDA4AF}
+      .ws-status-viewer-seen{max-height:90px;overflow:auto;margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.07);color:#fff}
+      .ws-status-viewer-seen strong{font-size:12px}
+      .ws-status-viewer-seen-row{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:12px}
+      .ws-status-viewer-card small{color:rgba(255,255,255,.68)!important}
+      @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}.ws-status-viewer-head{padding-left:13px;padding-right:13px}.ws-status-viewer-foot{padding-left:13px;padding-right:13px}}
+      @media(prefers-reduced-motion:reduce){.ws-status-viewer *{scroll-behavior:auto!important;transition:none!important}}
       @media(max-width:480px){.ws-updates-page{padding:12px 10px 24px}.ws-updates-title{font-size:24px}.ws-status-card{padding:12px}.ws-status-row{min-height:78px}}
     `}</style>
     <h1 className="ws-updates-title">Updates</h1><p className="ws-updates-sub">My Day stays visible for 24 hours, then expires automatically.</p>
@@ -242,22 +268,35 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         </button>)}
       </div>}
     </section>
-    {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="View status" onClick={()=>setActive(null)} onTouchStart={event=>{swipeStartX.current=event.changedTouches[0]?.clientX??null}} onTouchEnd={event=>{const start=swipeStartX.current;swipeStartX.current=null;if(start===null)return;const delta=event.changedTouches[0]?.clientX-start;if(Math.abs(delta)>55)void navigateStatus(delta<0?1:-1)}}>
-      <div className="ws-status-viewer-card" onClick={event=>event.stopPropagation()} style={{overflow:'hidden',minHeight:0}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:4}}><strong>{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span style={{fontSize:12,color:'#D1D5DB'}}>{statusSequence.findIndex(row=>row.id===active.id)+1} / {statusSequence.length}</span><button className="ws-status-btn" type="button" onClick={()=>setActive(null)}>Close</button></div>
-        <div style={{display:'flex',gap:3,height:3,marginBottom:6}}>{statusSequence.map((row,index)=><span key={row.id} style={{height:3,flex:1,borderRadius:999,background:row.id===active.id?'#2563EB':index<statusSequence.findIndex(item=>item.id===active.id)?'#93C5FD':'#475569'}}/>)}</div>
-        {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
-        {active.text_content && <p style={{fontSize:17,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{renderUpdateText(active.text_content)}</p>}
-        <small style={{color:'#D1D5DB'}}>Posted {timeLabel(active.created_at)} · expires {expiryLabel(active.expires_at)}</small>
-        {active.profile_id===profileId && <section aria-label="Seen list for this update" style={{maxHeight:130,overflowY:'auto',padding:'8px 10px',borderRadius:12,background:'#111827',color:'#fff'}}>
-          <strong style={{fontSize:13}}>Seen by · {seenBy(active.id).length}</strong>
-          {seenBy(active.id).length ? seenBy(active.id).map(view=><div key={view.viewer_id} style={{padding:'6px 0',borderBottom:'1px solid #374151',fontSize:13}}>{displayName(view.viewer_id)} <span style={{color:'#9CA3AF',fontSize:11}}>{timeLabel(view.viewed_at)}</span></div>) : <p style={{margin:'6px 0 0',fontSize:12,color:'#D1D5DB'}}>No one has seen this update yet.</p>}
-        </section>}
-        <div style={{display:'flex',justifyContent:'space-between',gap:8}}>
-          <button className="ws-status-btn" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}>Previous</button>
-          {active.profile_id===profileId && <button className="ws-status-btn" type="button" style={{color:'#B91C1C',borderColor:'#FECACA',background:'#FEF2F2'}} onClick={()=>setDeleteConfirm(active)}>Delete update</button>}
-          <button className="ws-status-btn" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}>Next</button>
+    {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="Full-screen 24-hour update" onTouchStart={event=>{swipeStartX.current=event.changedTouches[0]?.clientX??null}} onTouchEnd={event=>{const start=swipeStartX.current;swipeStartX.current=null;if(start===null)return;const delta=event.changedTouches[0]?.clientX-start;if(Math.abs(delta)>55)void navigateStatus(delta<0?1:-1)}}>
+      <div className="ws-status-viewer-card">
+        <div className="ws-status-progress" aria-label={`Update ${statusSequence.findIndex(row=>row.id===active.id)+1} of ${statusSequence.length}`}>
+          {statusSequence.map((row,index)=><span className="ws-status-progress-track" key={row.id}><span style={{width:index===statusSequence.findIndex(item=>item.id===active.id)?'100%':index<statusSequence.findIndex(item=>item.id===active.id)?'100%':'0%',background:index<=statusSequence.findIndex(item=>item.id===active.id)?'#A78BFA':'rgba(255,255,255,.18)'}}/></span>)}
         </div>
+        <header className="ws-status-viewer-head">
+          <img className="ws-status-viewer-avatar" src={profiles[active.profile_id]?.avatar_url || ''} alt=""/>
+          <div className="ws-status-viewer-identity"><strong className="ws-status-viewer-name">{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span className="ws-status-viewer-time">{timeLabel(active.created_at)} · {statusSequence.findIndex(row=>row.id===active.id)+1} of {statusSequence.length}</span></div>
+          <button className="ws-status-viewer-close" type="button" onClick={()=>setActive(null)} aria-label="Close update viewer">×</button>
+        </header>
+        <div className="ws-status-viewer-stage">
+          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <video className="ws-status-viewer-media" src={urls[active.media_path]} controls playsInline autoPlay/> : <img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/>)}
+          {!active.media_path && active.text_content && <div className="ws-status-viewer-text" style={{position:'static',maxHeight:'80%',margin:'auto',fontSize:22,textAlign:'center',background:'transparent',border:0,backdropFilter:'none'}}>{renderUpdateText(active.text_content)}</div>}
+          {active.media_path && active.text_content && <p className="ws-status-viewer-text">{renderUpdateText(active.text_content)}</p>}
+          <button className="ws-status-viewer-nav prev" type="button" aria-label="Previous update" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}/>
+          <button className="ws-status-viewer-nav next" type="button" aria-label="Next update" disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}/>
+        </div>
+        <footer className="ws-status-viewer-foot">
+          <div className="ws-status-viewer-meta"><span>Posted {timeLabel(active.created_at)}</span><span>Expires {expiryLabel(active.expires_at)}</span></div>
+          {active.profile_id===profileId && <section className="ws-status-viewer-seen" aria-label="Seen list for this update">
+            <strong>Seen by · {seenBy(active.id).length}</strong>
+            {seenBy(active.id).length ? seenBy(active.id).map(view=><div className="ws-status-viewer-seen-row" key={view.viewer_id}>{displayName(view.viewer_id)} <small>{timeLabel(view.viewed_at)}</small></div>) : <p style={{margin:'5px 0 0',fontSize:11,color:'rgba(255,255,255,.65)'}}>No one has seen this update yet.</p>}
+          </section>}
+          <div className="ws-status-viewer-actions">
+            <button className="ws-status-viewer-action" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}>Previous</button>
+            {active.profile_id===profileId && <button className="ws-status-viewer-action delete" type="button" onClick={()=>setDeleteConfirm(active)}>Delete</button>}
+            <button className="ws-status-viewer-action" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}>Next</button>
+          </div>
+        </footer>
       </div>
     </div>}
     {deleteConfirm && <div role="dialog" aria-modal="true" aria-label="Confirm delete update" style={{position:'fixed',inset:0,zIndex:9500,display:'grid',placeItems:'center',padding:18,background:'rgba(0,0,0,.55)'}}><div style={{width:'min(360px,100%)',padding:20,borderRadius:18,background:'#fff',color:'#111827',boxShadow:'0 20px 60px rgba(0,0,0,.25)'}}><strong style={{fontSize:18}}>Delete this update?</strong><p style={{fontSize:14,color:'#6B7280',lineHeight:1.5}}>Are you sure you want to delete this My Day update? This cannot be undone.</p><div style={{display:'flex',justifyContent:'flex-end',gap:9,marginTop:18}}><button type="button" className="ws-status-btn" onClick={()=>setDeleteConfirm(null)}>No</button><button type="button" className="ws-status-btn" style={{background:'#DC2626',color:'#fff',borderColor:'#DC2626'}} onClick={()=>void deleteStatus(deleteConfirm)}>Yes, delete</button></div></div></div>}
