@@ -138,7 +138,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
       }
       .premium-profile-page > section > footer.foundation-card p { margin: 0; }
       .premium-profile-page > section.foundation-card[aria-label="Account"] {
-        margin-top: 18px;
+        margin-top: 18px;\n        margin-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
         padding: 14px 16px;
         display: flex;
         align-items: center;
@@ -176,8 +176,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         border-color: rgba(220,38,38,.28);
         box-shadow: 0 8px 18px rgba(127,29,29,.10);
       }
-      @media (max-width: 767px) {
-        .premium-profile-page > h1 { margin-bottom: 13px; }
+      @media (max-width: 767px) {\n        .premium-profile-page { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }\n        .premium-profile-page > h1 { margin-bottom: 13px; }
         .premium-profile-page > section > section.foundation-card[style*="text-align:center"] { padding: 22px 14px 19px; border-radius: 19px; }
         .premium-profile-page > section > section.foundation-card[style*="text-align:center"] > h2 { font-size: 23px; }
         .premium-profile-page button { min-height: 36px; padding: 7px 11px; font-size: 12.5px; }
