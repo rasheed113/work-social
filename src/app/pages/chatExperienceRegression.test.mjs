@@ -14,6 +14,7 @@ const [inbox, chat, updates, calls, pkg, reactionMigration, router, homeContacts
   read('../../../supabase/migrations/20261222090000_work_social_status_reactions_and_inbox_replies.sql'),
   read('../../../supabase/tests/work_social_status_interactions.test.sql'),
 ]);
+const homeCss = await read('./home-premium-2027.css');
 
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
 assert.match(inbox, /gridTemplateRows:replyId\?'auto minmax\(0,1fr\) auto auto':'auto minmax\(0,1fr\) auto'/, 'Composer grid must reserve a row for Reply only when it is visible');
