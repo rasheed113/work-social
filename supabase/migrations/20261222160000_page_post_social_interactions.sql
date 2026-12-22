@@ -172,15 +172,10 @@ create policy page_post_comments_authenticated_insert on public.page_post_commen
         and p.is_active
         and private.page_content_visible(pp.page_id, pp.visibility, pp.author_id)
     )
-    and (
-      parent_comment_id is null
-      or exists (
-        select 1 from public.page_post_comments parent
-        where parent.id = page_post_comments.parent_comment_id
-          and parent.post_id = page_post_comments.post_id
-          and parent.parent_comment_id is null
-      )
-    )
+    -- Parent ownership and one-level reply depth are validated by
+    -- private.prepare_page_post_comment(), a SECURITY DEFINER trigger with
+    -- row_security=off. Do not query page_post_comments from its own RLS
+    -- INSERT policy: that causes infinite recursive policy evaluation.
   );
 
 drop policy if exists page_post_comments_author_or_page_team_update on public.page_post_comments;
