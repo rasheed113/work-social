@@ -128,3 +128,8 @@ assert.match(statusInteractionMigration, /public\.create_direct_conversation\(v_
 assert.match(statusInteractionMigration, /insert into public\.messages/, 'Status reactions and replies must be delivered as real Inbox messages');
 assert.match(statusInteractionMigration, /private\.can_view_work_social_status\(v_owner\)/, 'Status interaction RPCs must enforce the existing status audience rules');
 assert.match(statusInteractionTest, /Clients must write status interactions only through validated RPCs/, 'Status interaction regression SQL must protect direct table writes');
+
+assert.match(homeContacts, /className="ws-home-update-video"/, 'Home avatar viewer must use the custom video player rather than browser-native controls');
+assert.doesNotMatch(homeContacts, /<video[^>]*controls/, 'Home avatar viewer must not expose dated native video controls');
+assert.match(homeContacts, /toggleStatusFullscreen/, 'Home custom video player must fullscreen the complete viewer');
+assert.match(homeContacts, /setVideoMuted\(value=>!value\)/, 'Home custom video player must provide a working mute toggle');
