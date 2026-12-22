@@ -22,7 +22,7 @@ assert.match(directory, /\.ws-pages-head:after/, 'Pages directory hero must reta
 assert.match(directory, /\.ws-pages-category-menu/, 'Create Page category dropdown must be styled');
 assert.match(directory, /<dialog[\s\S]*className="ws-pages-create-dialog"/, 'Create New Page must use its own accessible modal dialog');
 assert.match(directory, /showModal\(\)/, 'Create Page must open as a real modal, not an inline form');
-assert.match(directory, /pageNameInputRef\.current\?\.focus\(\)/, 'Opening the modal must focus the first field for keyboard entry');
+assert.match(directory, /pageNameInputRef\.current\?\.focus\(\{ preventScroll: true \}\)/, 'Opening the modal must focus the first field without scrolling the dialog away from the visible viewport');
 assert.match(directory, /\.ws-pages-create-dialog:not\(\[open\]\)\{display:none\}/, 'Create Page modal must remain hidden until opened');
 assert.match(directory, /visualViewport/, 'Create Page modal must track Android keyboard viewport changes');
 assert.match(directory, /--ws-pages-viewport-height/, 'Create Page modal height must follow the visible viewport');
