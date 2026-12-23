@@ -10,7 +10,7 @@ export function WorkSlide() {
         <h2>Kaam aur earning ka clear record.</h2>
         <p>Apna work manage karo, progress dekho aur teams ke saath organized raho.</p>
       </div>
-      <GuideScreenshot src="/guide/work/work-dashboard.webp" alt="Work Social Work dashboard">
+      <GuideScreenshot src="/guide/work/Screenshot_20261223-155832.webp" alt="Personal Work dashboard showing Personal Work, My Teams, Settings and Work House navigation">
         <GuideSpotlight top="12%" left="4%" width="92%" height="24%" label="Work overview" />
       </GuideScreenshot>
       <div className="ws-guide-callouts">
