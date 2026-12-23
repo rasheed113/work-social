@@ -15,13 +15,14 @@ export function WorkSlide({ language }: SlideProps) {
       </div>
       <GuideScreenshot
         src="/guide/work/Screenshot_20261223-155832.webp"
+        language={language}
         alt={ur ? 'پرسنل ورک ڈیش بورڈ' : 'Personal Work dashboard'}
         shots={[
-          { src: '/guide/work/Screenshot_20261223-155832.webp', alt: 'Personal Work dashboard', label: ur ? 'پرسنل ورک' : 'Personal Work' },
-          { src: '/guide/work/Screenshot_20261223-155839.webp', alt: 'Work House dashboard', label: ur ? 'ورک ہاؤس' : 'Work House' },
-          { src: '/guide/work/Screenshot_20261223-155842.jpg', alt: 'Finance Command Center', label: ur ? 'فنانس' : 'Finance' },
-          { src: '/guide/work/Screenshot_20261223-155852.webp', alt: 'Work mode selector', label: ur ? 'ورک موڈ' : 'Work mode' },
-          { src: '/guide/work/Screenshot_20261223-155918.webp', alt: 'Workspace navigation menu', label: ur ? 'ورک اسپیس مینو' : 'Workspace menu' },
+          { src: '/guide/work/Screenshot_20261223-155832.webp', alt: ur ? 'پرسنل ورک ڈیش بورڈ' : 'Personal Work dashboard', label: ur ? 'پرسنل ورک' : 'Personal Work' },
+          { src: '/guide/work/Screenshot_20261223-155839.webp', alt: ur ? 'ورک ہاؤس ڈیش بورڈ' : 'Work House dashboard', label: ur ? 'ورک ہاؤس' : 'Work House' },
+          { src: '/guide/work/Screenshot_20261223-155842.jpg', alt: ur ? 'فنانس کمانڈ سینٹر' : 'Finance Command Center', label: ur ? 'فنانس' : 'Finance' },
+          { src: '/guide/work/Screenshot_20261223-155852.webp', alt: ur ? 'ورک موڈ کا انتخاب' : 'Work mode selector', label: ur ? 'ورک موڈ' : 'Work mode' },
+          { src: '/guide/work/Screenshot_20261223-155918.webp', alt: ur ? 'ورک اسپیس نیویگیشن مینو' : 'Workspace navigation menu', label: ur ? 'ورک اسپیس مینو' : 'Workspace menu' },
         ]}
       >
         <GuideSpotlight top="10%" left="4%" width="92%" height="27%" label={ur ? 'پرسنل ورک کا جائزہ' : 'Personal Work overview'} />
