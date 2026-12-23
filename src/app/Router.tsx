@@ -170,10 +170,6 @@ export function Router({ profileId, accountMode }: RouterProps) {
         window.history.replaceState(homeState,'','/');
         rememberCurrentHistoryEntry();
         persistLastVisitedRoute();
-        flushSync(()=>{setLocationVersion('/');
-          setRoute('home');
-        });
-        return;
       }
       rememberCurrentHistoryEntry();
       persistLastVisitedRoute();
