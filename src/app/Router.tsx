@@ -69,6 +69,7 @@ interface RouterProps { profileId: string; accountMode: WorkAccountMode; }
 const notificationCopy: Record<string, string> = { marketplace_availability_check: 'Please confirm whether your Marketplace listing is still available.', message: 'You have a new message.', friend_request: 'You have a new friend request.', friend_accept: 'Your friend request was accepted.', like: 'Someone liked your post.', comment: 'Someone commented on your post.', comment_reply: 'Someone replied to your comment.', mention_post: 'You were mentioned in a post.', mention_comment: 'You were mentioned in a comment.', post_tag_request: 'Someone tagged you in a post.', post_timeline_tag_request: 'Someone asked to add your post to their timeline.', follow: 'Someone started following you.' };
 
 const LAST_VISITED_ROUTE_KEY = 'work-social:last-visited-route';
+const INBOX_BACK_GUARD = '__wsInboxBackGuard';
 
 function restoreLastVisitedRoute(): void {
   // Restore only when the app is launched at its root URL. A real deep link
@@ -132,6 +133,16 @@ export function Router({ profileId, accountMode }: RouterProps) {
   const loadUnread = async () => { const { count, error } = await supabase.from('notifications').select('id',{count:'exact',head:true}).eq('receiver_id',profileId).eq('is_read',false); if(!error)setNotificationUnread(count??0); };
   const loadChatUnread = async () => { const { data: mine, error: memberError } = await supabase.from('conversation_members').select('conversation_id,last_read_at').eq('profile_id',profileId); if(memberError)return; const ids=(mine??[]).map((member:{conversation_id:string})=>member.conversation_id); if(!ids.length){setChatUnread(0);return;} const { data: incoming, error }=await supabase.from('messages').select('conversation_id,sender_id,created_at').in('conversation_id',ids).neq('sender_id',profileId); if(error)return; const readMap=new Map((mine??[]).map((member:{conversation_id:string;last_read_at:string|null})=>[member.conversation_id,member.last_read_at?new Date(member.last_read_at).getTime():0])); setChatUnread((incoming??[]).filter((message:{conversation_id:string;created_at:string})=>new Date(message.created_at).getTime()>(readMap.get(message.conversation_id)??0)).length); };
   useEffect(()=>{
+    if(route!=='inbox')return;
+    const state=window.history.state??{};
+    if(state[INBOX_BACK_GUARD] || Number(state.__wsRouteIndex??0)>0)return;
+    // Keep a same-URL sentinel only for a root/deep-linked Inbox entry.
+    // Navigations that already have an in-app parent keep their normal stack.
+    window.history.pushState({...state,[INBOX_BACK_GUARD]:true},'',
+      `${window.location.pathname}${window.location.search}${window.location.hash}`);
+    rememberCurrentHistoryEntry();
+  },[route]);
+  useEffect(()=>{
     window.history.scrollRestoration='manual';
     try {
       if(window.sessionStorage.getItem('work-social:reset-scroll-after-refresh')==='1'){
@@ -147,6 +158,21 @@ export function Router({ profileId, accountMode }: RouterProps) {
       if(consumeKeyboardBack())return;
       if(consumeOverlayBack()){
         rememberCurrentHistoryEntry();
+        return;
+      }
+      // A directly opened /inbox page may have no in-app route behind it.
+      // Its one-time history guard turns the first Back press into Home
+      // instead of allowing Android/browser navigation to leave the site.
+      if(window.location.pathname==='/inbox' && !window.history.state?.[INBOX_BACK_GUARD]
+        && Number(window.history.state?.__wsRouteIndex ?? 0)===0){
+        const homeState={...(window.history.state??{}),__wsRouteIndex:0,__wsRouteEntry:true};
+        delete (homeState as Record<string,unknown>)[INBOX_BACK_GUARD];
+        window.history.replaceState(homeState,'','/');
+        rememberCurrentHistoryEntry();
+        persistLastVisitedRoute();
+        flushSync(()=>{setLocationVersion('/');
+          setRoute('home');
+        });
         return;
       }
       rememberCurrentHistoryEntry();
