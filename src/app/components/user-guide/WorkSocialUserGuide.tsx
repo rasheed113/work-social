@@ -18,7 +18,7 @@ function storageKey(userId: string) {
 export function WorkSocialUserGuide({ userId }: WorkSocialUserGuideProps) {
   const [visible, setVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [language, setLanguage] = useState<GuideLanguage>('en');
+  const [language, setLanguage] = useState<GuideLanguage>('ur');
 
   const close = useCallback(() => {
     setVisible(false);
