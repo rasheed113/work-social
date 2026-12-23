@@ -15,13 +15,14 @@ export function SocialMediaSlide({ language }: SlideProps) {
       </div>
       <GuideScreenshot
         src="/guide/social/Screenshot_20261223-123023.webp"
+        language={language}
         alt={ur ? 'ورک سوشل ہوم اسکرین' : 'Work Social Home screen'}
         shots={[
-          { src: '/guide/social/Screenshot_20261223-123023.webp', alt: 'Work Social Home screen', label: ur ? 'ہوم' : 'Home' },
-          { src: '/guide/social/Screenshot_20261223-123033.webp', alt: 'Marketplace screen', label: ur ? 'مارکیٹ پلیس' : 'Marketplace' },
-          { src: '/guide/social/Screenshot_20261223-123038.webp', alt: 'Friends screen', label: ur ? 'دوست' : 'Friends' },
-          { src: '/guide/social/Screenshot_20261223-123041.webp', alt: 'Notifications screen', label: ur ? 'اطلاعات' : 'Notifications' },
-          { src: '/guide/social/Screenshot_20261223-123047.webp', alt: 'Profile screen', label: ur ? 'پروفائل' : 'Profile' },
+          { src: '/guide/social/Screenshot_20261223-123023.webp', alt: ur ? 'ورک سوشل ہوم اسکرین' : 'Work Social Home screen', label: ur ? 'ہوم' : 'Home' },
+          { src: '/guide/social/Screenshot_20261223-123033.webp', alt: ur ? 'مارکیٹ پلیس اسکرین' : 'Marketplace screen', label: ur ? 'مارکیٹ پلیس' : 'Marketplace' },
+          { src: '/guide/social/Screenshot_20261223-123038.webp', alt: ur ? 'دوستوں کی اسکرین' : 'Friends screen', label: ur ? 'دوست' : 'Friends' },
+          { src: '/guide/social/Screenshot_20261223-123041.webp', alt: ur ? 'اطلاعات کی اسکرین' : 'Notifications screen', label: ur ? 'اطلاعات' : 'Notifications' },
+          { src: '/guide/social/Screenshot_20261223-123047.webp', alt: ur ? 'پروفائل اسکرین' : 'Profile screen', label: ur ? 'پروفائل' : 'Profile' },
         ]}
       >
         <GuideSpotlight top="8%" left="4%" width="92%" height="6%" label={ur ? 'دعوت، چیٹ اور مینو' : 'Invite, Chat & menu'} />
