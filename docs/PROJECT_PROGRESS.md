@@ -954,3 +954,15 @@ Append a dated entry for each substantial task:
 - No schema, RLS, migration, auth contract, finance calculations, storage behavior, Pages/Games, or AI launcher changes.
 - Verification still pending: full `npm test`, `npm run build`, exact-head GitHub Actions, 360px/390px visual QA, short-viewport scroll, and Android Back/device QA. No test/build/CI PASS is claimed.
 - PR #302 remains Draft/open and unmerged. No Cloudflare preview or production deployment is claimed or performed.
+
+
+### User Guide — real screenshot collages, spotlight callouts and Urdu/English switch — 2026-12-23
+- Follow-up branch: `feat/user-guide-collage-bilingual-highlights`, based on current `main`; PR #302 was already merged, so this work is isolated in a new review branch and does not rewrite the merged PR.
+- Replaced the single-image presentation with real per-slide screenshot collages: Social Media 5 images, Work 5 images (including the uploaded JPG), Expense Manager 4 images, Inbox & AI 2 images, and Personal Diary 1 image. Each screenshot remains an independent image file with its own caption and accessible description; no flattened/generated collage assets.
+- Added responsive hero/supporting-image layouts for 1, 2, 4 and 5 images. The hero screenshot carries percentage-positioned spotlight rings and labels; compact explanatory action cards sit below the collage.
+- Added a visible language switch: Urdu (RTL, Urdu script only for guide copy) and English. The selected language applies to the guide shell, slide headings/descriptions, screenshot captions/alt text, spotlight labels, callouts, navigation and missing-image state. Work Social remains the product brand.
+- Existing five-slide order, first-visit behavior, manual reopen event, Escape and Android/browser Back handling are preserved.
+- Added a regression test covering the bilingual switch, responsive collage layouts, exact real screenshot asset existence/counts and retained screenshot highlights/callouts.
+- Protected scope: no database/schema/RLS/auth contract/finance calculation/storage changes; no Pages/Games rebuild; AI launcher untouched.
+- Verification: exact-head CI, `npm test`, `npm run build`, 360px/390px and short-viewport visual QA, and real Android device checks are pending. No PASS is claimed until actual results are available.
+- Draft review only. No merge, Cloudflare preview or production deployment authorized or performed.
