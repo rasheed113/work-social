@@ -6,6 +6,8 @@ type InstallPromptEvent = Event & {
 };
 
 const SHARE_DISMISSED_KEY = 'work-social:community-share-dismissed';
+const SHARE_SNOOZED_UNTIL_KEY = 'work-social:community-share-snoozed-until';
+const SHARE_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
 function isIosDevice() {
   return /iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -15,6 +17,25 @@ function isIosDevice() {
 function isRunningInstalled() {
   return window.matchMedia('(display-mode: standalone)').matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+function shouldShowSharePrompt() {
+  try {
+    if (window.localStorage.getItem(SHARE_DISMISSED_KEY) === '1') return false;
+    const snoozedUntil = Number(window.localStorage.getItem(SHARE_SNOOZED_UNTIL_KEY) || 0);
+    return !Number.isFinite(snoozedUntil) || Date.now() >= snoozedUntil;
+  } catch {
+    // If storage is unavailable, show the prompt rather than silently suppressing it.
+    return true;
+  }
+}
+
+function snoozeSharePrompt() {
+  try {
+    window.localStorage.setItem(SHARE_SNOOZED_UNTIL_KEY, String(Date.now() + SHARE_SNOOZE_MS));
+  } catch {
+    // The prompt still closes for this visit when storage is unavailable.
+  }
 }
 
 function markSharePromptSeen() {
@@ -35,14 +56,8 @@ export function InstallPrompt() {
 
   useEffect(() => {
     const showCommunityShare = () => {
-      let dismissed = false;
-      try {
-        dismissed = window.localStorage.getItem(SHARE_DISMISSED_KEY) === '1';
-      } catch {
-        // Storage can be unavailable in private browsing; keep the flow usable.
-      }
       setVisible(false);
-      setShareVisible(!dismissed);
+      setShareVisible(shouldShowSharePrompt());
     };
 
     if (isRunningInstalled()) {
@@ -119,7 +134,7 @@ export function InstallPrompt() {
     return (
       <div className="ws-install-backdrop" role="presentation">
         <section className="ws-install-card ws-community-card" role="dialog" aria-modal="true" aria-labelledby="ws-community-title">
-          <button className="ws-install-close" type="button" aria-label="Close share prompt" onClick={() => { markSharePromptSeen(); setShareVisible(false); }}>×</button>
+          <button className="ws-install-close" type="button" aria-label="Close share prompt" onClick={() => { snoozeSharePrompt(); setShareVisible(false); }}>×</button>
           <div className="ws-community-icon" aria-hidden="true">♥</div>
           <p className="ws-install-eyebrow">GROW THE WORK SOCIAL COMMUNITY</p>
           <h2 id="ws-community-title">Bring your friends along</h2>
