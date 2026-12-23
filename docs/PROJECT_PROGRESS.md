@@ -927,3 +927,11 @@ Append a dated entry for each substantial task:
 - Scope: no changes to Diary data/forms/reminders, Work routes, Finance calculations, auth, RLS, schema, storage, or production data.
 - Verification: focused navigation visibility regression test added to the repository test script. Tests/build/CI and real Android visual QA are pending; no merge or deployment performed.
 - Next action: run `npm test` and `npm run build` on this branch, then verify `/work/diary` on Android and confirm Work House footer remains visible on other Work routes.
+
+
+### Personal Diary User Guide navigation — 2026-12-23
+- Added a dedicated `📘 User Guide` button to the Personal Diary header.
+- Button dispatches the existing `work-social:open-user-guide` event; the shared five-slide guide is provided by merged PR #302. No duplicate guide state or navigation implementation added.
+- Existing Diary `← Work House` return action and Timeline/Calendar controls remain unchanged.
+- Scope: one Diary header action plus this progress entry; no Diary data/forms/reminders, DB/RLS/schema, auth, or finance behavior changed.
+- CI must rerun on the updated PR #303 head before merge. Production deployment has not been requested in this step.
