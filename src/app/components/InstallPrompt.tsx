@@ -25,7 +25,6 @@ function shouldShowSharePrompt() {
     const snoozedUntil = Number(window.localStorage.getItem(SHARE_SNOOZED_UNTIL_KEY) || 0);
     return !Number.isFinite(snoozedUntil) || Date.now() >= snoozedUntil;
   } catch {
-    // If storage is unavailable, show the prompt rather than silently suppressing it.
     return true;
   }
 }
@@ -42,7 +41,7 @@ function markSharePromptSeen() {
   try {
     window.localStorage.setItem(SHARE_DISMISSED_KEY, '1');
   } catch {
-    // The share prompt still closes for this visit when storage is unavailable.
+    // The prompt still closes for this visit when storage is unavailable.
   }
 }
 
@@ -63,7 +62,6 @@ export function InstallPrompt() {
     if (isRunningInstalled()) {
       showCommunityShare();
     } else {
-      // A later visit gets another chance: choosing Maybe Later is never stored.
       setVisible(true);
     }
 
@@ -93,7 +91,6 @@ export function InstallPrompt() {
       const choice = await event.userChoice;
       if (choice.outcome === 'accepted') {
         setVisible(false);
-        // appinstalled opens the community-share prompt after the OS confirms installation.
       } else {
         setShowInstructions(true);
       }
@@ -108,22 +105,25 @@ export function InstallPrompt() {
       text: 'Join Work Social — your social work space for teams, work and business.',
       url: window.location.origin,
     };
+    const completeShare = (message = '') => {
+      markSharePromptSeen();
+      setShareFeedback(message);
+      setShareVisible(false);
+    };
+
     try {
       if (navigator.share) {
         await navigator.share(shareData);
-        markSharePromptSeen();
-        setShareVisible(false);
+        completeShare();
         return;
       }
       await navigator.clipboard.writeText(shareData.url);
-      setShareFeedback('Work Social link copied. Share it with your friends!');
-      markSharePromptSeen();
+      completeShare('Work Social link copied. Share it with your friends!');
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
       try {
         await navigator.clipboard.writeText(shareData.url);
-        setShareFeedback('Work Social link copied. Share it with your friends!');
-        markSharePromptSeen();
+        completeShare('Work Social link copied. Share it with your friends!');
       } catch {
         setShareFeedback('Please copy the Work Social address from your browser and share it with friends.');
       }
@@ -135,11 +135,22 @@ export function InstallPrompt() {
       <div className="ws-install-backdrop" role="presentation">
         <section className="ws-install-card ws-community-card" role="dialog" aria-modal="true" aria-labelledby="ws-community-title">
           <button className="ws-install-close" type="button" aria-label="Close share prompt" onClick={() => { snoozeSharePrompt(); setShareVisible(false); }}>×</button>
-          <div className="ws-community-icon" aria-hidden="true">♥</div>
-          <p className="ws-install-eyebrow">GROW THE WORK SOCIAL COMMUNITY</p>
-          <h2 id="ws-community-title">Bring your friends along</h2>
-          <p className="ws-install-copy">Work is better together. Invite friends, workers and teams to join the Work Social community.</p>
-          <button className="ws-install-primary ws-share-primary" type="button" onClick={() => void share()}>↗ Share Work Social</button>
+          <div className="ws-prompt-art ws-community-art" aria-hidden="true">
+            <span className="ws-prompt-orbit ws-prompt-orbit-one" />
+            <span className="ws-prompt-orbit ws-prompt-orbit-two" />
+            <span className="ws-prompt-symbol">♥</span>
+            <span className="ws-prompt-spark ws-prompt-spark-one">✦</span>
+            <span className="ws-prompt-spark ws-prompt-spark-two">✧</span>
+          </div>
+          <p className="ws-install-eyebrow ws-community-eyebrow">GROW TOGETHER · WORK SOCIAL</p>
+          <h2 id="ws-community-title">Good things are better shared.</h2>
+          <p className="ws-install-copy">Invite your friends, workers and teams to discover a smarter space to connect and work together.</p>
+          <div className="ws-community-pills" aria-label="Who you can invite">
+            <span>Friends</span><span>Workers</span><span>Teams</span>
+          </div>
+          <button className="ws-install-primary ws-share-primary" type="button" onClick={() => void share()}>
+            <span aria-hidden="true">↗</span> Share Work Social
+          </button>
           <button className="ws-install-later" type="button" onClick={() => { snoozeSharePrompt(); setShareVisible(false); }}>Maybe Later</button>
           {shareFeedback && <p className="ws-share-feedback" role="status">{shareFeedback}</p>}
         </section>
@@ -150,12 +161,23 @@ export function InstallPrompt() {
   if (!visible) return null;
   return (
     <div className="ws-install-backdrop" role="presentation">
-      <section className="ws-install-card" role="dialog" aria-modal="true" aria-labelledby="ws-install-title">
+      <section className="ws-install-card ws-install-premium-card" role="dialog" aria-modal="true" aria-labelledby="ws-install-title">
         <button className="ws-install-close" type="button" aria-label="Close install prompt" onClick={() => setVisible(false)}>×</button>
-        <div className="ws-install-icon" aria-hidden="true">WS</div>
-        <p className="ws-install-eyebrow">YOUR WORKSPACE, ONE TAP AWAY</p>
-        <h2 id="ws-install-title">Install Work Social</h2>
-        <p className="ws-install-copy">Add Work Social to your phone for quick access, just like an app.</p>
+        <div className="ws-prompt-art ws-install-art" aria-hidden="true">
+          <span className="ws-prompt-orbit ws-prompt-orbit-one" />
+          <span className="ws-prompt-orbit ws-prompt-orbit-two" />
+          <span className="ws-prompt-symbol ws-install-symbol">WS</span>
+          <span className="ws-prompt-spark ws-prompt-spark-one">✦</span>
+          <span className="ws-prompt-spark ws-prompt-spark-two">✧</span>
+        </div>
+        <p className="ws-install-eyebrow">YOUR WORKSPACE · ONE TAP AWAY</p>
+        <h2 id="ws-install-title">Make Work Social yours.</h2>
+        <p className="ws-install-copy">Install the app for a faster, app-like experience and keep your workspace just one tap away.</p>
+        <div className="ws-install-benefits">
+          <span><i aria-hidden="true">⚡</i> Quick access</span>
+          <span><i aria-hidden="true">⌂</i> Home screen</span>
+          <span><i aria-hidden="true">✦</i> App-like feel</span>
+        </div>
         {showInstructions && (
           <div className="ws-install-instructions">
             {ios ? (
@@ -173,8 +195,9 @@ export function InstallPrompt() {
             )}
           </div>
         )}
-        <button className="ws-install-primary" type="button" onClick={() => void install()}>
-          {showInstructions ? 'Got it' : installEvent ? 'Install Work Social' : 'How to install'}
+        <button className="ws-install-primary ws-install-cta" type="button" onClick={() => void install()}>
+          {showInstructions ? 'Got it' : installEvent ? 'Install Work Social' : 'Show me how to install'}
+          {!showInstructions && <span aria-hidden="true"> →</span>}
         </button>
         <button className="ws-install-later" type="button" onClick={() => setVisible(false)}>Maybe Later</button>
       </section>
