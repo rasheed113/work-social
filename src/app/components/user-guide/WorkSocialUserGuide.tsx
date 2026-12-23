@@ -7,14 +7,9 @@ import { SocialMediaSlide } from './slides/SocialMediaSlide';
 import { WorkSlide } from './slides/WorkSlide';
 
 interface WorkSocialUserGuideProps { userId: string; }
+type GuideLanguage = 'ur' | 'en';
 
-const slides = [
-  SocialMediaSlide,
-  WorkSlide,
-  ExpenseManagerSlide,
-  InboxAISlide,
-  PersonalDiarySlide,
-];
+const slides = [SocialMediaSlide, WorkSlide, ExpenseManagerSlide, InboxAISlide, PersonalDiarySlide];
 
 function storageKey(userId: string) {
   return `work-social:user-guide:v1:${userId}`;
@@ -23,6 +18,7 @@ function storageKey(userId: string) {
 export function WorkSocialUserGuide({ userId }: WorkSocialUserGuideProps) {
   const [visible, setVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [language, setLanguage] = useState<GuideLanguage>('en');
 
   const close = useCallback(() => {
     setVisible(false);
@@ -76,33 +72,40 @@ export function WorkSocialUserGuide({ userId }: WorkSocialUserGuideProps) {
   if (!visible) return null;
   const Slide = slides[activeIndex];
   const isLast = activeIndex === slides.length - 1;
+  const urdu = language === 'ur';
 
   return (
     <div className="ws-guide-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
-      <section className="ws-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-guide-title">
+      <section className="ws-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-guide-title" dir={urdu ? 'rtl' : 'ltr'}>
         <header className="ws-guide-header">
           <div className="ws-guide-brand">
             <span className="ws-guide-brand-mark" aria-hidden="true">WS</span>
-            <div><strong id="ws-guide-title">Welcome to Work Social</strong><small>Your workspace, one simple guide</small></div>
+            <div><strong id="ws-guide-title">{urdu ? 'ورک سوشل میں خوش آمدید' : 'Welcome to Work Social'}</strong><small>{urdu ? 'آپ کے تمام کاموں کے لیے ایک آسان رہنما' : 'Your workspace, one simple guide'}</small></div>
           </div>
-          <button type="button" className="ws-guide-close" onClick={close} aria-label="Close user guide">×</button>
+          <div className="ws-guide-header-actions">
+            <div className="ws-guide-language" role="group" aria-label={urdu ? 'زبان منتخب کریں' : 'Choose language'}>
+              <button type="button" className={urdu ? 'is-active' : ''} aria-pressed={urdu} onClick={() => setLanguage('ur')}>اردو</button>
+              <button type="button" className={!urdu ? 'is-active' : ''} aria-pressed={!urdu} onClick={() => setLanguage('en')}>English</button>
+            </div>
+            <button type="button" className="ws-guide-close" onClick={close} aria-label={urdu ? 'رہنما بند کریں' : 'Close user guide'}>×</button>
+          </div>
         </header>
 
-        <div className="ws-guide-progress" aria-label={`Step ${activeIndex + 1} of ${slides.length}`}>
+        <div className="ws-guide-progress" aria-label={urdu ? `مرحلہ ${activeIndex + 1} از ${slides.length}` : `Step ${activeIndex + 1} of ${slides.length}`}>
           {slides.map((_, index) => <span key={index} className={index <= activeIndex ? 'is-active' : ''} />)}
         </div>
 
         <div className="ws-guide-content">
-          <Slide />
+          <Slide language={language} />
         </div>
 
         <footer className="ws-guide-footer">
           <span className="ws-guide-step">{String(activeIndex + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
           <div className="ws-guide-actions">
-            {activeIndex > 0 && <button type="button" className="ws-guide-secondary" onClick={() => setActiveIndex(index => Math.max(0, index - 1))}>Previous</button>}
+            {activeIndex > 0 && <button type="button" className="ws-guide-secondary" onClick={() => setActiveIndex(index => Math.max(0, index - 1))}>{urdu ? 'پچھلا' : 'Previous'}</button>}
             {!isLast
-              ? <button type="button" className="ws-guide-primary" onClick={() => setActiveIndex(index => Math.min(slides.length - 1, index + 1))}>Next <span aria-hidden="true">→</span></button>
-              : <button type="button" className="ws-guide-primary" onClick={close}>Get Started <span aria-hidden="true">✓</span></button>}
+              ? <button type="button" className="ws-guide-primary" onClick={() => setActiveIndex(index => Math.min(slides.length - 1, index + 1))}>{urdu ? 'اگلا' : 'Next'} <span aria-hidden="true">→</span></button>
+              : <button type="button" className="ws-guide-primary" onClick={close}>{urdu ? 'شروع کریں' : 'Get Started'} <span aria-hidden="true">✓</span></button>}
           </div>
         </footer>
       </section>
