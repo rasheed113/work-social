@@ -15,6 +15,7 @@ export function SocialMediaSlide() {
         src="/guide/social/Screenshot_20261223-123023.webp"
         alt="Work Social Home screen showing Pages, stories, Create a post, Community feed and bottom navigation"
       >
+        <GuideSpotlight top="7%" left="34%" width="32%" height="5%" label="06" />
         <GuideSpotlight top="29%" left="34%" width="32%" height="8%" label="01" />
         <GuideSpotlight top="41%" left="34%" width="32%" height="7%" label="02" />
         <GuideSpotlight top="49%" left="34%" width="32%" height="10%" label="03" />
