@@ -918,3 +918,12 @@ Append a dated entry for each substantial task:
 - Replaced legacy Unicode footer glyphs with accessible inline SVG navigation icons and a compact soft-color footer with a clear active state and preserved unread badges.
 - Preserved existing routes, unread counts, WorkerNavigation routing, hidden-footer route rules, and Android safe-area spacing. No auth, DB, RLS, or finance behavior changed.
 - Added source-derived regression assertions for the refreshed header/footer and retained mobile-safe layout contracts.
+
+
+### Personal Diary footer navigation isolation — 2026-12-23
+- User-confirmed behavior: hide the Work House global footer while the Personal Diary route `/work/diary` is active. Diary's own Timeline and Calendar controls remain unchanged; the Diary header's Work House return action remains unchanged.
+- Root cause: `Router.tsx` rendered `WorkerNavigation` for every `route === 'work'`, including `/work/diary`. Simply hiding that component would fall through to the Social global footer, so the route dispatch now explicitly renders no global footer for the Diary route.
+- Changed files: `src/app/Router.tsx`, `src/app/navigationVisibility.ts`, `src/app/navigationVisibility.test.ts`, `package.json`, and this progress ledger.
+- Scope: no changes to Diary data/forms/reminders, Work routes, Finance calculations, auth, RLS, schema, storage, or production data.
+- Verification: focused navigation visibility regression test added to the repository test script. Tests/build/CI and real Android visual QA are pending; no merge or deployment performed.
+- Next action: run `npm test` and `npm run build` on this branch, then verify `/work/diary` on Android and confirm Work House footer remains visible on other Work routes.
