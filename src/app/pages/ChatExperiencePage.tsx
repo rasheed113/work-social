@@ -132,6 +132,14 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
     .ws-chat-experience .ws-chat-tabs{left:0!important;right:0!important;width:auto!important;transform:none!important}
    }
    @media(prefers-reduced-motion:reduce){.ws-chat-experience .ws-chat-tab,.ws-chat-experience main.premium-chat-page aside>button{transition:none!important}}
+   /* Premium workspace icon system: colorful glass tiles with clear touch feedback. */
+   .ws-chat-tabs{background:linear-gradient(110deg,rgba(213,201,255,.92),rgba(202,235,255,.94),rgba(255,218,239,.91))!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 -12px 30px rgba(80,67,166,.17)!important;backdrop-filter:blur(26px) saturate(170%)!important;-webkit-backdrop-filter:blur(26px) saturate(170%)!important}
+   .ws-chat-tab{gap:5px!important;color:#625b91!important;font-weight:850!important;-webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important}
+   .ws-chat-tab-icon{display:grid!important;place-items:center!important;width:39px!important;height:34px!important;border:1px solid rgba(255,255,255,.96)!important;border-radius:13px!important;background:linear-gradient(140deg,rgba(255,255,255,.94),rgba(225,224,255,.82))!important;box-shadow:0 5px 13px rgba(91,77,171,.15),inset 0 1px 0 #fff!important;font-size:20px!important;filter:saturate(1.35)!important;transition:transform .16s ease,box-shadow .16s ease!important}
+   .ws-chat-tab[aria-current="page"]{background:transparent!important;color:#432a9c!important}
+   .ws-chat-tab[aria-current="page"] .ws-chat-tab-icon{background:linear-gradient(135deg,#9860ed,#5c72e8 55%,#31b6d4)!important;color:#fff!important;border-color:rgba(255,255,255,.85)!important;box-shadow:0 8px 18px rgba(91,77,205,.30),inset 0 1px 0 rgba(255,255,255,.4)!important;transform:translateY(-2px) scale(1.04)!important}
+   .ws-chat-tab:active .ws-chat-tab-icon{transform:scale(.88)!important}
+   @media(hover:hover){.ws-chat-tab:hover .ws-chat-tab-icon{transform:translateY(-2px)!important;box-shadow:0 8px 18px rgba(91,77,205,.23)!important}}
   `}</style>
   <div className={`ws-chat-experience__content${tab==='chats'?' ws-chat-experience__content--chats':''}`} data-active-chat-tab={tab}>
    {tab==='chats'&&<><InboxPage profileId={profileId}/><InboxGroupMaker profileId={profileId}/><InboxGroupMenu profileId={profileId}/></>}
