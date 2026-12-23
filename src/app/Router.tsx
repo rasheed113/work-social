@@ -8,6 +8,7 @@ import { WorkSocialUpdatesPage } from './pages/WorkSocialUpdatesPage';
 import { CreatePostForm } from '../features/posts/components/CreatePostForm';
 import { PagesModulePage } from './pages/PagesModulePage';
 import { PageProfilePage } from './pages/PageProfilePage';
+import { PagePostEditorPage } from './pages/PagePostEditorPage';
 import { PageSettingsPage } from './pages/PageSettingsPage';
 import { MarketplacePage } from '../features/marketplace/pages/MarketplacePage';
 import { FriendsPage } from './pages/FriendsPage';
@@ -26,19 +27,21 @@ import { WorkerWorkHistoryPage } from '../features/worker/pages/WorkerWorkHistor
 import { WorkerFinancePage } from '../features/worker/pages/WorkerFinancePage';
 import { WorkerSettingsPage } from '../features/worker/pages/WorkerSettingsPage';
 import { WorkerNavigation } from '../features/worker/components/WorkerNavigation';
+import { shouldShowWorkerNavigation } from './navigationVisibility';
 import { ContractorAccountPage } from '../features/contractor/pages/ContractorAccountPage';
 import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseManagerPage';
 import { consumeKeyboardBack, consumeOverlayBack, goBack, navigate, rememberCurrentHistoryEntry, watchKeyboardVisibility } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
 export { navigate };
 
-type Route = 'home' | 'createPost' | 'updates' | 'pages' | 'pageSettings' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager' | 'terms';
+type Route = 'home' | 'createPost' | 'updates' | 'pages' | 'pageSettings' | 'pagePostEditor' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager' | 'terms';
 
 function routeFromPath(pathname: string): Route {
   if (pathname === '/terms-and-conditions') return 'terms';
   if (pathname === '/create-post') return 'createPost';
   if (pathname === '/updates') return 'updates';
   if (/^\/pages\/[^/]+\/settings\/?$/.test(pathname)) return 'pageSettings';
+  if (/^\/pages\/[^/]+\/posts\/(create|[^/]+\/edit)\/?$/.test(pathname)) return 'pagePostEditor';
   if (pathname === '/pages' || pathname.startsWith('/pages/')) return 'pages';
   if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return 'marketplace';
   if (pathname === '/expense-manager' || pathname.startsWith('/expense-manager/')) return 'expenseManager';
@@ -249,6 +252,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
   let createPostInitialContent = '';
   if (sharedPageParam) { try { const shared = new URL(sharedPageParam); if (shared.origin === window.location.origin && /^\/pages\/[^/]+\/?$/.test(shared.pathname)) createPostInitialContent = 'Sharing this Page on Work Social:\n' + shared.toString(); } catch { /* Ignore invalid shared Page links. */ } }
   const pathname=window.location.pathname;
+  const pagePostIdFromPath = route === 'pagePostEditor' && /\/posts\/[^/]+\/edit\/?$/.test(pathname) ? decodeURIComponent(pathname.split('/').filter(Boolean)[3] || '') : undefined;
   const inboxPage:ReactNode=<ChatExperiencePage profileId={profileId} accountMode={accountMode}/>;
   const workPage:ReactNode=pathname==='/work/identity'
     ?<WorkerIdentityPage profileId={profileId}/>
@@ -271,6 +275,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
     updates:<WorkSocialUpdatesPage profileId={profileId}/>,
     pages:pathname==='/pages'?<PagesModulePage profileId={profileId} onNavigate={navigate}/>:<PageProfilePage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
     pageSettings:<PageSettingsPage pageKey={pageKeyFromPath(pathname)} viewerId={profileId}/>,
+    pagePostEditor:<PagePostEditorPage pageKey={pageKeyFromPath(pathname)} viewerId={profileId} postId={pagePostIdFromPath}/>,
     marketplace:<MarketplacePage profileId={profileId}/>,
     friends:<FriendsPage/>,
     notifications:<NotificationsPage/>,
@@ -328,7 +333,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
       @media (max-width:420px){.ws-invite-trigger{min-width:78px;min-height:44px;padding:0 10px;font-size:12px}.ws-invite-menu{right:-45px;width:210px}.ws-main-header{padding-left:8px;padding-right:8px;gap:7px}.ws-main-header__brand{gap:8px}.ws-main-header__logo{width:38px;height:38px;flex-basis:38px;font-size:17px}.ws-main-header__title{font-size:16px}.ws-main-header__tagline{font-size:7px;letter-spacing:.1em}.ws-main-header__chat{min-width:72px;min-height:44px;padding:0 10px;font-size:12px}.ws-main-header__badge{min-width:18px;height:18px}}\
       @media (max-width:340px){.ws-invite-trigger{width:40px;height:44px;min-height:44px;padding:0}.ws-invite-label{display:none}.ws-main-header{gap:4px}.ws-main-header__brand{gap:5px;padding-left:0;padding-right:0}.ws-main-header__logo{width:34px;height:34px;flex-basis:34px;font-size:15px}.ws-main-header__title{font-size:13px}.ws-main-header__tagline{font-size:5px;letter-spacing:.065em}.ws-main-header__chat{min-width:0;padding:0 7px;font-size:11px;gap:4px}.ws-header-action-icon{width:16px;height:16px;flex-basis:16px}.ws-header-action-label{font-size:10px}}\
     `}</style>
-    {route !== 'pageSettings' && route !== 'createPost' && <header className="ws-main-header">
+    {route !== 'pageSettings' && route !== 'createPost' && route !== 'pagePostEditor' && <header className="ws-main-header">
       <button type="button" className="ws-main-header__brand" onClick={()=>navigate('/')} aria-label="Work Social home"><img className="ws-main-header__logo" src="/icons/work-social.png" alt="" aria-hidden="true"/><span className="ws-main-header__brand-copy"><strong className="ws-main-header__title">Work Social</strong><span className="ws-main-header__tagline">Connect · Work · Grow</span></span></button>
       <div className="ws-invite-control">
         <button type="button" className="ws-invite-trigger" aria-haspopup="menu" aria-expanded={inviteMenuOpen} aria-label="Invite friends" onClick={()=>setInviteMenuOpen(open=>!open)}>
@@ -344,8 +349,8 @@ export function Router({ profileId, accountMode }: RouterProps) {
       {route==='inbox'?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick={()=>navigate('/')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span className="ws-header-action-label">Home</span></button>:<button type="button" className="ws-main-header__chat" aria-label="Open Chat" onClick={()=>navigate('/inbox')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span className="ws-header-action-label">Chat</span>{chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>}
       <GlobalModuleMenu onNavigate={navigate}/>
     </header>}
-    <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'||route==='createPost'?0:route==='home'?'calc(168px + env(safe-area-inset-bottom, 0px))':'calc(84px + env(safe-area-inset-bottom, 0px))',overflowX:'clip'}}>{pages[route]}</div>
+    <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'||route==='createPost'||route==='pagePostEditor'?0:route==='home'?'calc(168px + env(safe-area-inset-bottom, 0px))':'calc(84px + env(safe-area-inset-bottom, 0px))',overflowX:'clip'}}>{pages[route]}</div>
     <StableInboxCallControls key={profileId} profileId={profileId}/>
-    {route==='work'?<WorkerNavigation/>:route==='expenseManager'||route==='inbox'||route==='pageSettings'||route==='createPost'?null:<nav className="ws-global-bottom-nav" aria-label="Main navigation">{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" data-active={active} key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined}><span className="ws-global-bottom-nav__icon">{renderNavIcon(item.icon)}</span><span className="ws-global-bottom-nav__label">{item.label}</span>{!!item.count&&<b className="ws-global-bottom-nav__badge">{badge(item.count)}</b>}</button>})}</nav>}
+    {route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation homeOnly={pathname.replace(/\/$/, '')==='/work/diary'}/>:null):route==='expenseManager'||route==='inbox'||route==='pageSettings'||route==='createPost'||route==='pagePostEditor'?null:<nav className="ws-global-bottom-nav" aria-label="Main navigation">{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" data-active={active} key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined}><span className="ws-global-bottom-nav__icon">{renderNavIcon(item.icon)}</span><span className="ws-global-bottom-nav__label">{item.label}</span>{!!item.count&&<b className="ws-global-bottom-nav__badge">{badge(item.count)}</b>}</button>})}</nav>}
   </>;
 }

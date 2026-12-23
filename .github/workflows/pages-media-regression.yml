@@ -1,0 +1,73 @@
+name: Pages multi-image media regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/app/pages/PageProfilePage.tsx'
+      - 'supabase/migrations/*_pages_multi_image_uploads.sql'
+      - 'supabase/migrations/*_grant_page_posts_insert.sql'
+      - 'supabase/tests/page_media_multi_image.test.sql'
+      - '.github/workflows/pages-media-regression.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pages-media-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.34.3
+
+      - name: Prepare isolated temporary Supabase project
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/pages-media-supabase/supabase/migrations"
+          cd "$RUNNER_TEMP/pages-media-supabase"
+          supabase init --force
+          for migration in \
+            20261220023500_pages_module_database_rls.sql \
+            20261220100000_page_content_visibility.sql \
+            20261220130000_remove_page_post_approval.sql \
+            20261221070000_pages_multi_image_uploads.sql \
+            20261221093000_grant_page_posts_insert.sql; do
+            cp "$GITHUB_WORKSPACE/supabase/migrations/$migration" "supabase/migrations/$migration"
+          done
+
+      - name: Start disposable local Supabase stack
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd "$RUNNER_TEMP/pages-media-supabase"
+          supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Apply migrations and run Pages media regression checks
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd "$RUNNER_TEMP/pages-media-supabase"
+          supabase db reset --local
+          DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/page_content_visibility.test.sql"
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/supabase/tests/page_media_multi_image.test.sql"
+
+      - name: Stop and destroy disposable Supabase stack
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "$RUNNER_TEMP/pages-media-supabase" ]; then
+            cd "$RUNNER_TEMP/pages-media-supabase"
+            supabase stop --no-backup || true
+          fi

@@ -966,3 +966,12 @@ Append a dated entry for each substantial task:
 - Protected scope: no database/schema/RLS/auth contract/finance calculation/storage changes; no Pages/Games rebuild; AI launcher untouched.
 - Verification: exact-head CI, `npm test`, `npm run build`, 360px/390px and short-viewport visual QA, and real Android device checks are pending. No PASS is claimed until actual results are available.
 - Draft review only. No merge, Cloudflare preview or production deployment authorized or performed.
+
+
+## 2026-12-23 — Combined Pages media + Personal Diary navigation
+
+- Consolidates Page multi-image media/editor work from PR #293 and Personal Diary footer isolation/User Guide entry from PR #303 on latest main.
+- Page post create/edit uses the dedicated full-screen editor. Showcase supports up to 10 JPEG/PNG/WebP/GIF images, 20 MiB each, private page-media storage, signed display URLs, sequential uploads, and multi-photo edit/remove.
+- Includes Pages media migrations, scoped Page post INSERT grant, SQL regression test and disposable local Supabase CI workflow for review. The grant migration is not applied to production by this PR.
+- Personal Diary hides Work House footer destinations while retaining Timeline/Calendar and Work House return action; User Guide opens through the existing shared-guide event.
+- Verification is pending on this combined branch. No merge, production migration or deployment is performed.
