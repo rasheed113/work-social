@@ -10,7 +10,7 @@ export function ExpenseManagerSlide() {
         <h2>Expenses par nazar rakho.</h2>
         <p>Apne expenses ko record karo aur apni spending ko samajhne ke liye history review karo.</p>
       </div>
-      <GuideScreenshot src="/guide/expense/expense-manager.webp" alt="Work Social Expense Manager">
+      <GuideScreenshot src="/guide/expense/Screenshot_20261223-155926.webp" alt="Financial Overview with balance and financial activity periods">
         <GuideSpotlight top="7%" left="4%" width="92%" height="22%" label="Expense overview" />
       </GuideScreenshot>
       <div className="ws-guide-callouts">
