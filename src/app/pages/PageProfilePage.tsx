@@ -319,7 +319,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
           supabase.from('page_showcase').select(legacyShowcaseColumns).eq('page_id', loaded.id).order('created_at', { ascending: false }),
         ]);
         postRows = (legacyPosts.data ?? []) as Array<typeof posts[number]>;
-        showcaseRows = (legacyShowcase.data ?? []) as Array<typeof showcase[number]>;
+        showcaseRows = (legacyShowcase.data ?? []) as unknown as Array<typeof showcase[number]>;
         contentLoadFailed = Boolean(legacyPosts.error || legacyShowcase.error);
         setVisibilitySchemaAvailable(!missingVisibilitySchema && !postResult.error && !showcaseResult.error);
         setShowcaseMediaSchemaAvailable(!missingShowcaseMediaSchema);
@@ -472,16 +472,6 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
     } finally {
       setFollowBusy(false);
     }  };
-
-  const uploadPageMedia = async (file: File, folder: 'posts'|'showcase') => {
-    if (!page) throw new Error('Page is unavailable.');
-    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) throw new Error('Choose an image up to 10 MB.');
-    const extension = file.type === 'image/jpeg' ? 'jpg' : (file.type.split('/')[1] || 'jpg').replace(/[^a-z0-9]/gi, '');
-    const path = viewerId + '/pages/' + page.id + '/' + folder + '/' + crypto.randomUUID() + '.' + extension;
-    const { error } = await supabase.storage.from('avatars').upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
-    if (error) throw error;
-    return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
-  };
 
   const createPost = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
