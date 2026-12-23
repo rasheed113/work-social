@@ -42,3 +42,18 @@
 @media(max-width:420px){.ws-install-backdrop{padding:14px}.ws-install-card{width:min(100%,390px);padding:22px 19px 16px;border-radius:25px}.ws-install-card h2{font-size:23px}.ws-prompt-art{width:100px;height:94px;margin-bottom:10px}.ws-prompt-symbol{width:60px;height:60px;border-radius:21px}}
 @media(max-height:650px){.ws-install-backdrop{place-items:start center}.ws-install-card{max-height:calc(100dvh - 28px);padding-top:18px;padding-bottom:14px}.ws-prompt-art{height:78px;margin-bottom:7px}.ws-prompt-orbit-one{height:56px}.ws-prompt-orbit-two{height:72px}.ws-prompt-symbol{width:54px;height:54px;border-radius:18px}.ws-install-copy{margin:8px auto 12px}.ws-install-benefits,.ws-community-pills{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.ws-install-backdrop,.ws-install-card{animation:none}.ws-install-close,.ws-install-primary{transition:none}}
+
+
+.ws-welcome-backdrop{z-index:10001}
+.ws-welcome-card{background:linear-gradient(155deg,#fff 0%,#fbf8ff 48%,#eff6ff 100%)}
+.ws-welcome-card:before{background:radial-gradient(ellipse,rgba(167,139,250,.32),rgba(96,165,250,.15) 55%,transparent 73%)}
+.ws-welcome-art .ws-prompt-symbol{background:linear-gradient(145deg,#7c3aed 0%,#6366f1 52%,#0ea5e9 100%)}
+.ws-welcome-eyebrow{color:#6651c7}
+.ws-welcome-card .ws-install-copy{max-width:340px;margin-bottom:13px}
+.ws-welcome-highlights{display:grid;gap:7px;margin:0 0 13px;text-align:left}
+.ws-welcome-highlights span{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid #e7e5f4;border-radius:12px;background:rgba(255,255,255,.78);color:#5b6478;font-size:12px;line-height:1.45}
+.ws-welcome-highlights i{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:8px;background:linear-gradient(145deg,#ede9fe,#dbeafe);color:#6651c7;font-size:12px;font-style:normal}
+.ws-welcome-highlights b{font-weight:750}
+.ws-welcome-footnote{margin:0 0 13px;color:#8992a5;font-size:11px;line-height:1.5}
+.ws-welcome-primary{background:linear-gradient(105deg,#6d28d9 0%,#4f46e5 52%,#2563eb 100%)}
+@media(max-height:720px){.ws-welcome-card{padding-top:17px;padding-bottom:13px}.ws-welcome-card .ws-prompt-art{height:74px;margin-bottom:5px}.ws-welcome-highlights{gap:5px;margin-bottom:9px}.ws-welcome-highlights span{padding:7px 9px}}
