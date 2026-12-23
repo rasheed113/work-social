@@ -6,6 +6,16 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 };
 
+function isIosDevice() {
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isRunningInstalled() {
+  return window.matchMedia('(display-mode: standalone)').matches
+    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
 export function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
@@ -112,7 +122,7 @@ export function InstallPrompt() {
           <button className="ws-install-primary ws-share-primary" type="button" onClick={() => void share()}>
             <span aria-hidden="true">↗</span> Share Work Social
           </button>
-          <button className="ws-install-later" type="button" onClick={() => { snoozeSharePrompt(); setShareVisible(false); }}>Maybe Later</button>
+          <button className="ws-install-later" type="button" onClick={() => { snoozeCommunitySharePrompt(window.localStorage); setShareVisible(false); }}>Maybe Later</button>
           {shareFeedback && <p className="ws-share-feedback" role="status">{shareFeedback}</p>}
         </section>
       </div>
