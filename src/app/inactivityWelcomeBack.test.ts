@@ -5,7 +5,7 @@ import {
   INACTIVITY_REMINDER_ROLLOUT_AT,
 } from './inactivityWelcomeBack';
 
-const now = Date.parse('2026-12-23T12:00:00.000Z');
+const now = INACTIVITY_REMINDER_ROLLOUT_AT + INACTIVITY_REMINDER_MS;
 const createdAt = new Date(now - INACTIVITY_REMINDER_MS + 1).toISOString();
 
 assert.equal(
