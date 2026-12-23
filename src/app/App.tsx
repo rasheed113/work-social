@@ -12,6 +12,8 @@ import { Router } from './Router';
 import { WorkSocialPremiumLoader } from './components/WorkSocialPremiumLoader';
 import { InactivityWelcomeBackPrompt } from './components/InactivityWelcomeBackPrompt';
 import './install-prompt.css';
+import './components/user-guide/user-guide.css';
+import { WorkSocialUserGuide } from './components/user-guide/WorkSocialUserGuide';
 import { getUserFacingErrorMessage } from '../lib/errors/userFacingError';
 
 const AUTH_INIT_TIMEOUT_MS = 8000;
@@ -95,6 +97,7 @@ export function App() {
     <WorkSocialAiAssistant profileId={session.user.id} accountMode={accountMode} />
     <MovableAiLauncher />
     <InactivityWelcomeBackPrompt userId={session.user.id} displayName={String(session.user.user_metadata?.display_name || session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split('@')[0] || 'there')} />
+    <WorkSocialUserGuide userId={session.user.id} />
     <style>{`.work-social-router-shell > header{flex:0 0 auto;position:sticky!important;top:0!important}.work-social-router-shell > div.work-social-page-content{flex:1 1 auto;min-height:0!important;min-width:0!important;width:100%!important;max-width:100%!important;overflow-y:auto!important;overflow-x:clip!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.work-social-router-shell > nav{flex:0 0 auto}.work-social-router-shell > div.work-social-inbox-content{overflow-y:hidden!important;overflow-x:hidden!important;min-height:0!important;padding-bottom:0!important}.work-social-router-shell > div.work-social-inbox-content main.premium-chat-page{height:100%!important;min-height:0!important}@media(max-width:767px){.work-social-router-shell > div.work-social-inbox-content{padding-bottom:0!important}.work-social-router-shell > div.work-social-inbox-content main.premium-chat-page{height:100%!important}}`}</style>
   </main>;
 }

@@ -918,3 +918,28 @@ Append a dated entry for each substantial task:
 - Replaced legacy Unicode footer glyphs with accessible inline SVG navigation icons and a compact soft-color footer with a clear active state and preserved unread badges.
 - Preserved existing routes, unread counts, WorkerNavigation routing, hidden-footer route rules, and Android safe-area spacing. No auth, DB, RLS, or finance behavior changed.
 - Added source-derived regression assertions for the refreshed header/footer and retained mobile-safe layout contracts.
+
+
+## User Guide — initial implementation
+
+- Date: 2026-12-23
+- Base: `693d54f8f128698f7ff6c210cb0679bcf0944b48` (latest verified `main` at task start).
+- Branch: `feat/work-social-user-guide`, created directly from the base commit.
+- Scope: authenticated first-visit guide with five independent feature slides and a manual reopen action in the workspace menu.
+- Components added:
+  - `src/app/components/user-guide/WorkSocialUserGuide.tsx`
+  - `src/app/components/user-guide/GuideScreenshot.tsx`
+  - `src/app/components/user-guide/GuideCallout.tsx`
+  - `src/app/components/user-guide/GuideSpotlight.tsx`
+  - `src/app/components/user-guide/slides/SocialMediaSlide.tsx`
+  - `src/app/components/user-guide/slides/WorkSlide.tsx`
+  - `src/app/components/user-guide/slides/ExpenseManagerSlide.tsx`
+  - `src/app/components/user-guide/slides/InboxAISlide.tsx`
+  - `src/app/components/user-guide/slides/PersonalDiarySlide.tsx`
+  - `src/app/components/user-guide/user-guide.css`
+- Integration: guide is mounted only for authenticated sessions, auto-opens once per user/browser storage key after the install/share modal is gone, supports Previous/Next/Get Started, Escape, Android/browser Back via the existing `useOverlayBack` mechanism, and can be reopened from the workspace menu.
+- Screenshot assets: intentionally not fabricated. Five real screenshot paths are wired and currently pending user uploads under `public/guide/{social,work,expense,inbox-ai,diary}/`; missing assets show an explicit upload-pending state.
+- Exclusions: no database/schema/RLS/auth contract/finance calculation/storage changes; no Pages/Games rebuild; no AI launcher changes; no merge or deployment.
+- Verification: GitHub source changes prepared; local `npm test`, `npm run build`, CI and browser/device checks are pending/not run in this environment.
+- Remaining: verify exact slide claims against real screens; add the five real WebP screenshots; run CI and fix any failures; visually check 360px/390px and short viewport; test first-visit, manual reopen, close, and Android Back.
+- Next action: review the draft PR, upload the five screenshots, then run automated checks and visual verification.
