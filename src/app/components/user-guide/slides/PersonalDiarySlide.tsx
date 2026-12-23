@@ -15,6 +15,7 @@ export function PersonalDiarySlide({ language }: SlideProps) {
       </div>
       <GuideScreenshot
         src="/guide/diary/Screenshot_20261223-162428.webp"
+        language={language}
         alt={ur ? 'ذاتی ڈائری کا کیلنڈر، یاد دہانیاں اور نوٹس' : 'Personal Diary calendar, reminders and notes'}
         shots={[
           { src: '/guide/diary/Screenshot_20261223-162428.webp', alt: 'Personal Diary calendar, reminders and notes', label: ur ? 'ذاتی ڈائری' : 'Personal Diary' },
