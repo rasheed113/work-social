@@ -16,6 +16,9 @@ assert.match(screenshot, /gallery\.map/);
 assert.match(css, /ws-guide-collage--count-5/);
 assert.match(css, /ws-guide-collage--count-4/);
 assert.match(css, /ws-guide-dialog\[dir=rtl\]/);
+assert.match(css, /border:2\.5px solid #facc15/);
+assert.match(css, /background:#0f172a;color:#fef08a/);
+assert.doesNotMatch(css, /0 0 0 999px rgba\(65,48,116/);
 
 const galleries = [
   ['src/app/components/user-guide/slides/SocialMediaSlide.tsx', 5, ['social/Screenshot_20261223-123023.webp', 'social/Screenshot_20261223-123033.webp', 'social/Screenshot_20261223-123038.webp', 'social/Screenshot_20261223-123041.webp', 'social/Screenshot_20261223-123047.webp']],
