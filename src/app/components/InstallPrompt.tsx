@@ -55,14 +55,22 @@ export function InstallPrompt() {
   }, []);
 
   const install = async () => {
+    if (showInstructions) {
+      setVisible(false);
+      return;
+    }
     if (installEvent) {
       const event = installEvent;
       setInstallEvent(null);
-      await event.prompt();
-      const choice = await event.userChoice;
-      if (choice.outcome === 'accepted') {
-        setVisible(false);
-      } else {
+      try {
+        await event.prompt();
+        const choice = await event.userChoice;
+        if (choice.outcome === 'accepted') {
+          setVisible(false);
+        } else {
+          setShowInstructions(true);
+        }
+      } catch {
         setShowInstructions(true);
       }
       return;
@@ -76,10 +84,10 @@ export function InstallPrompt() {
       text: 'Join Work Social — your social work space for teams, work and business.',
       url: window.location.origin,
     };
-    const completeShare = (message = '') => {
+    const completeShare = (message = '', closePrompt = true) => {
       markCommunitySharePromptSeen(window.localStorage);
       setShareFeedback(message);
-      setShareVisible(false);
+      if (closePrompt) setShareVisible(false);
     };
 
     try {
@@ -89,7 +97,7 @@ export function InstallPrompt() {
         return;
       }
       await navigator.clipboard.writeText(shareData.url);
-      completeShare('Work Social link copied. Share it with your friends!');
+      completeShare('Work Social link copied. Share it with your friends!', false);
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
       try {
@@ -119,8 +127,8 @@ export function InstallPrompt() {
           <div className="ws-community-pills" aria-label="Who you can invite">
             <span>Friends</span><span>Workers</span><span>Teams</span>
           </div>
-          <button className="ws-install-primary ws-share-primary" type="button" onClick={() => void share()}>
-            <span aria-hidden="true">↗</span> Share Work Social
+          <button className="ws-install-primary ws-share-primary" type="button" onClick={() => void share()} disabled={Boolean(shareFeedback)}>
+            <span aria-hidden="true">{shareFeedback ? '✓' : '↗'}</span> {shareFeedback ? 'Link copied' : 'Share Work Social'}
           </button>
           <button className="ws-install-later" type="button" onClick={() => { snoozeCommunitySharePrompt(window.localStorage); setShareVisible(false); }}>Maybe Later</button>
           {shareFeedback && <p className="ws-share-feedback" role="status">{shareFeedback}</p>}
