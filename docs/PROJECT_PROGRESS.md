@@ -943,3 +943,14 @@ Append a dated entry for each substantial task:
 - Verification: GitHub source changes prepared; local `npm test`, `npm run build`, CI and browser/device checks are pending/not run in this environment.
 - Remaining: verify exact slide claims against real screens; add the five real WebP screenshots; run CI and fix any failures; visually check 360px/390px and short viewport; test first-visit, manual reopen, close, and Android Back.
 - Next action: review the draft PR, upload the five screenshots, then run automated checks and visual verification.
+
+
+### User Guide — real screenshot wiring, numbered highlights and manual entry points — 2026-12-23
+- Continued the existing Draft PR #302 branch `feat/work-social-user-guide`; no new branch or PR.
+- Wired the five guide slides to the actual uploaded image files in `public/guide/{social,work,expense,inbox-ai,diary}/`. The earlier canonical filenames in the first implementation note were placeholders and are superseded by these exact timestamped uploaded paths.
+- Social Home slide now uses the real Home screenshot and six numbered spotlight regions for Pages, Stories, Create a post, Community feed, bottom navigation, and header shortcuts (Invite, Chat, workspace menu). Spotlight positions are aligned against the complete screenshot aspect ratio; the guide screenshot is no longer height-cropped.
+- Added a manual User Guide & Help action in all three requested places: the existing Social workspace menu, Profile > Account, and Profile > Profile & Privacy Settings. All three dispatch the same `work-social:open-user-guide` event to the single mounted guide; no duplicate guide state or storage was introduced.
+- Existing first-visit per-user behavior, five-slide order, Previous/Next/Get Started, Escape and Android/browser Back behavior are retained.
+- No schema, RLS, migration, auth contract, finance calculations, storage behavior, Pages/Games, or AI launcher changes.
+- Verification still pending: full `npm test`, `npm run build`, exact-head GitHub Actions, 360px/390px visual QA, short-viewport scroll, and Android Back/device QA. No test/build/CI PASS is claimed.
+- PR #302 remains Draft/open and unmerged. No Cloudflare preview or production deployment is claimed or performed.
