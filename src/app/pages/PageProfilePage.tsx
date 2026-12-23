@@ -330,7 +330,8 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       if (contentLoadFailed) setLoadError('Could not load Page content. Please refresh and try again.');
       setFollowers(followerResult.count ?? 0);
       setFollowing(Boolean(followResult.data));
-      setPosts(postRows.map(post => ({ ...post, visibility: post.visibility ?? 'public' })));
+      const postsWithSignedMedia = await Promise.all(postRows.map(async post => ({ ...post, media_urls: await signPageMediaUrls(post.media_urls ?? []), visibility: post.visibility ?? 'public' })));
+      setPosts(postsWithSignedMedia);
       const showcaseWithSignedMedia = await Promise.all(showcaseRows.map(async item => {
         const paths = Array.isArray(item.image_urls) ? item.image_urls : [];
         const display = paths.length ? await signPageMediaUrls(paths) : (item.image_url ? [item.image_url] : []);
@@ -655,6 +656,17 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
 
   return <main className="ws-page-profile">
     <style>{`
+      .ws-page-upload-progress{display:grid;gap:10px;margin:12px 0;padding:13px;border:1px solid #dbe7f5;border-radius:16px;background:linear-gradient(120deg,#f5f9ff,#f2fbfa);color:#26364c}
+      .ws-page-upload-progress-top,.ws-page-upload-progress-current{display:flex;align-items:center;gap:10px}.ws-page-upload-progress-top b{margin-left:auto;font-variant-numeric:tabular-nums}
+      .ws-page-upload-progress-current img,.ws-page-upload-progress-placeholder{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:10px;background:#e7effa}
+      .ws-page-upload-progress-current div{display:grid;min-width:0;gap:3px}.ws-page-upload-progress-current div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#66758a}
+      .ws-page-upload-progress-track{height:7px;overflow:hidden;border-radius:99px;background:#dce8f6}.ws-page-upload-progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3985e8,#37b5a4);transition:width .2s}
+      .ws-page-upload-progress p{margin:0;font-size:11px;color:#718096}
+      .ws-showcase-photo-grid,.ws-page-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+      .ws-showcase-photo-thumb{position:relative;aspect-ratio:1;overflow:hidden;border-radius:12px;background:#edf2f7}.ws-showcase-photo-thumb img{width:100%;height:100%;object-fit:cover}
+      .ws-showcase-photo-thumb button{position:absolute;top:5px;right:5px;width:28px;height:28px;border:0;border-radius:50%;background:#172033;color:#fff;font-size:19px}
+      .ws-post-add-photo{min-height:40px;padding:0 13px;border:1px solid #cbdcf0;border-radius:11px;background:#eff6ff;color:#1d4ed8;font-weight:800}
+      @media(max-width:420px){.ws-showcase-photo-grid,.ws-page-media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .ws-page-profile{width:100%;max-width:900px;margin:0 auto;padding:12px 12px 28px;color:#111827;box-sizing:border-box}
       .ws-page-profile *{box-sizing:border-box}
       .ws-profile-back{width:44px;height:44px;display:grid;place-items:center;border:1px solid #E5E7EB;border-radius:12px;background:#fff;color:#1D4ED8;font-size:23px;cursor:pointer}
