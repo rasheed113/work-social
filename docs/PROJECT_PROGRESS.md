@@ -938,7 +938,7 @@ Append a dated entry for each substantial task:
   - `src/app/components/user-guide/slides/PersonalDiarySlide.tsx`
   - `src/app/components/user-guide/user-guide.css`
 - Integration: guide is mounted only for authenticated sessions, auto-opens once per user/browser storage key after the install/share modal is gone, supports Previous/Next/Get Started, Escape, Android/browser Back via the existing `useOverlayBack` mechanism, and can be reopened from the workspace menu.
-- Screenshot assets: intentionally not fabricated. Five real screenshot paths are wired and currently pending user uploads under `public/guide/{social,work,expense,inbox-ai,diary}/`; missing assets show an explicit upload-pending state.
+- Screenshot assets: intentionally not fabricated. Five real screenshot paths are wired; upload folders are tracked with `.gitkeep` and are currently awaiting user-provided WebP images under `public/guide/{social,work,expense,inbox-ai,diary}/`; missing assets show an explicit upload-pending state.
 - Exclusions: no database/schema/RLS/auth contract/finance calculation/storage changes; no Pages/Games rebuild; no AI launcher changes; no merge or deployment.
 - Verification: GitHub source changes prepared; local `npm test`, `npm run build`, CI and browser/device checks are pending/not run in this environment.
 - Remaining: verify exact slide claims against real screens; add the five real WebP screenshots; run CI and fix any failures; visually check 360px/390px and short viewport; test first-visit, manual reopen, close, and Android Back.
