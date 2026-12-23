@@ -21,6 +21,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   const [page, setPage] = useState<PageInfo | null>(null);
   const [existing, setExisting] = useState<ExistingPost | null>(null);
   const [existingUrls, setExistingUrls] = useState<string[]>([]);
+  const [existingMediaUrls, setExistingMediaUrls] = useState<string[]>([]);
   const [content, setContent] = useState('');
   const [visibility, setVisibility] = useState<Visibility>('public');
   const [files, setFiles] = useState<File[]>([]);
@@ -93,6 +94,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         setPage(resolved);
         if (postResult.data) {
           setExisting(postResult.data);
+          setExistingMediaUrls(postResult.data.media_urls ?? []);
           setContent(postResult.data.content);
           setVisibility(postResult.data.visibility ?? 'public');
           const paths = (postResult.data.media_urls ?? []).map(pagePath).filter((value): value is string => Boolean(value));
@@ -111,11 +113,11 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   const back = () => goBack('/pages/' + encodeURIComponent(page?.slug || pageKey));
   const requestClose = () => {
     if (busy) return;
-    if (existing ? content !== existing.content || files.length > 0 : content.trim() || files.length > 0) setConfirmDiscard(true);
+    if (existing ? content !== existing.content || files.length > 0 || existingMediaUrls.length !== existing.media_urls.length : content.trim() || files.length > 0) setConfirmDiscard(true);
     else back();
   };
   const addFiles = (selected: File[]) => {
-    const remaining = MAX_PHOTOS - (existing?.media_urls.length ?? 0) - files.length;
+    const remaining = MAX_PHOTOS - existingMediaUrls.length - files.length;
     const accepted = selected.filter(validPhoto).slice(0, Math.max(0, remaining));
     const issues = [];
     if (selected.some(file => !TYPES.has(file.type))) issues.push('Only JPG, PNG, WebP and GIF are supported.');
@@ -142,12 +144,14 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         if (uploadError) throw uploadError;
         uploaded.push(path);
       }
-      const media_urls = [...(existing?.media_urls ?? []), ...uploaded];
+      const media_urls = [...existingMediaUrls, ...uploaded];
       const payload = { content: content.trim(), media_urls, visibility };
       const result = existing
         ? await supabase.from('page_posts').update(payload).eq('id', existing.id).eq('page_id', page.id)
         : await supabase.from('page_posts').insert({ ...payload, page_id: page.id, author_id: viewerId });
       if (result.error) throw result.error;
+      const removedPaths = (existing?.media_urls ?? []).filter(value => !existingMediaUrls.includes(value)).map(pagePath).filter((value): value is string => Boolean(value));
+      if (removedPaths.length) await supabase.storage.from('page-media').remove(removedPaths);
       back();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (existing ? 'Could not update the Page post.' : 'Could not create the Page post.'));
@@ -190,8 +194,8 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         <textarea aria-label="Post text" placeholder="Share an update about your work or business…" value={content} onChange={event=>setContent(event.target.value)} maxLength={3000} autoFocus />
         <div className="ws-page-post-editor__controls"><label>Who can see this? <select value={visibility} onChange={event=>setVisibility(event.target.value as Visibility)}><option value="public">Public</option><option value="followers">Only Followers</option><option value="private">Only Me</option></select></label><button type="button" className="ws-page-post-editor__add" disabled={busy || (existing?.media_urls.length ?? 0) + files.length >= MAX_PHOTOS} onClick={()=>inputRef.current?.click()}>＋ Add photos</button></div>
         <input ref={inputRef} hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={event=>{addFiles(Array.from(event.target.files ?? []));event.target.value='';}} />
-        <div className="ws-page-post-editor__grid">{existingUrls.map((url,index)=><div className="ws-page-post-editor__photo" key={'old-'+index}><img src={url} alt={'Existing post photo '+(index+1)} /></div>)}{previews.map((url,index)=><div className="ws-page-post-editor__photo" key={url}><img src={url} alt={'Selected photo '+(index+1)} /><button type="button" className="ws-page-post-editor__remove" aria-label={'Remove photo '+(index+1)} disabled={busy} onClick={()=>{URL.revokeObjectURL(url);setFiles(current=>current.filter((_,i)=>i!==index));setPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>
-        <p style={{margin:'6px 0',color:'#64748b',fontSize:12}}>{(existing?.media_urls.length ?? 0)+files.length}/{MAX_PHOTOS} photos · Up to 20 MiB each · Original quality</p>
+        <div className="ws-page-post-editor__grid">{existingUrls.map((url,index)=><div className="ws-page-post-editor__photo" key={'old-'+index}><img src={url} alt={'Existing post photo '+(index+1)} /><button type="button" className="ws-page-post-editor__remove" aria-label={'Remove existing photo '+(index+1)} disabled={busy} onClick={()=>{setExistingUrls(current=>current.filter((_,i)=>i!==index));setExistingMediaUrls(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}{previews.map((url,index)=><div className="ws-page-post-editor__photo" key={url}><img src={url} alt={'Selected photo '+(index+1)} /><button type="button" className="ws-page-post-editor__remove" aria-label={'Remove photo '+(index+1)} disabled={busy} onClick={()=>{URL.revokeObjectURL(url);setFiles(current=>current.filter((_,i)=>i!==index));setPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>
+        <p style={{margin:'6px 0',color:'#64748b',fontSize:12}}>{existingMediaUrls.length+files.length}/{MAX_PHOTOS} photos · Up to 20 MiB each · Original quality</p>
         {busy && files.length > 0 && <p role="status" aria-live="polite" style={{padding:'10px 12px',borderRadius:10,background:'#eff6ff',color:'#1d4ed8',fontSize:13,fontWeight:700}}>Uploading photo {uploadingPhoto} of {files.length} in original quality. Keep this screen open.</p>}
         {error && <p className="ws-page-post-editor__error" role="alert">{error}</p>}
       </form>}
