@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   getInactivityReminderDecision,
   INACTIVITY_REMINDER_MS,
+  INACTIVITY_REMINDER_ROLLOUT_AT,
 } from './inactivityWelcomeBack';
 
 const now = Date.parse('2026-12-23T12:00:00.000Z');
@@ -37,6 +38,14 @@ assert.equal(
   }).shouldShow,
   false,
   'recent activity prevents a reminder even when the account is old',
+);
+assert.equal(
+  getInactivityReminderDecision({
+    createdAt: new Date(INACTIVITY_REMINDER_ROLLOUT_AT - 1).toISOString(),
+    now,
+  }).shouldShow,
+  false,
+  'pre-existing accounts without activity history are not falsely treated as inactive',
 );
 assert.equal(
   getInactivityReminderDecision({ createdAt: 'invalid-date', now }).shouldShow,
