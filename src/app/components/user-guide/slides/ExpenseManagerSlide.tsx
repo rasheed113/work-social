@@ -15,12 +15,13 @@ export function ExpenseManagerSlide({ language }: SlideProps) {
       </div>
       <GuideScreenshot
         src="/guide/expense/Screenshot_20261223-155926.webp"
+        language={language}
         alt={ur ? 'مالی جائزہ اور سرگرمی' : 'Financial overview and activity'}
         shots={[
-          { src: '/guide/expense/Screenshot_20261223-155926.webp', alt: 'Financial overview', label: ur ? 'جائزہ' : 'Overview' },
-          { src: '/guide/expense/Screenshot_20261223-155929.webp', alt: 'Transactions list', label: ur ? 'لین دین' : 'Transactions' },
-          { src: '/guide/expense/Screenshot_20261223-155938.webp', alt: 'Accounts and balances', label: ur ? 'اکاؤنٹس' : 'Accounts' },
-          { src: '/guide/expense/Screenshot_20261223-155951.webp', alt: 'Expense Manager more menu', label: ur ? 'مزید اختیارات' : 'More options' },
+          { src: '/guide/expense/Screenshot_20261223-155926.webp', alt: ur ? 'مالی جائزہ' : 'Financial overview', label: ur ? 'جائزہ' : 'Overview' },
+          { src: '/guide/expense/Screenshot_20261223-155929.webp', alt: ur ? 'لین دین کی فہرست' : 'Transactions list', label: ur ? 'لین دین' : 'Transactions' },
+          { src: '/guide/expense/Screenshot_20261223-155938.webp', alt: ur ? 'اکاؤنٹس اور بیلنس' : 'Accounts and balances', label: ur ? 'اکاؤنٹس' : 'Accounts' },
+          { src: '/guide/expense/Screenshot_20261223-155951.webp', alt: ur ? 'اخراجات کے مینیجر کا مزید اختیارات مینو' : 'Expense Manager more menu', label: ur ? 'مزید اختیارات' : 'More options' },
         ]}
       >
         <GuideSpotlight top="7%" left="4%" width="92%" height="18%" label={ur ? 'مالی جائزہ' : 'Financial overview'} />
