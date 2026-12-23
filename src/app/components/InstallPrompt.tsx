@@ -140,7 +140,7 @@ export function InstallPrompt() {
           <h2 id="ws-community-title">Bring your friends along</h2>
           <p className="ws-install-copy">Work is better together. Invite friends, workers and teams to join the Work Social community.</p>
           <button className="ws-install-primary ws-share-primary" type="button" onClick={() => void share()}>↗ Share Work Social</button>
-          <button className="ws-install-later" type="button" onClick={() => { markSharePromptSeen(); setShareVisible(false); }}>Maybe Later</button>
+          <button className="ws-install-later" type="button" onClick={() => { snoozeSharePrompt(); setShareVisible(false); }}>Maybe Later</button>
           {shareFeedback && <p className="ws-share-feedback" role="status">{shareFeedback}</p>}
         </section>
       </div>
