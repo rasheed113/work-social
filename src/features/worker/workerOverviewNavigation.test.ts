@@ -39,8 +39,14 @@ assert.ok(
   'Worker navigation must show a blue active destination with high-contrast white text',
 );
 assert.ok(
-  router.includes("route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation/>:null)"),
+  router.includes("route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation homeOnly={pathname.replace(/\\/$/, '')==='/work/diary'}/>:null)"),
   'Worker navigation must remain mounted on Worker routes',
+);
+
+assert.ok(
+  navigation.includes("WorkerNavigation({homeOnly=false}:{homeOnly?:boolean})") &&
+    navigation.includes("homeOnly?[{path:'/',label:'Home',icon:'⌂'}]"),
+  'Personal Diary must show only the Home destination while other Worker routes retain their standard navigation',
 );
 
 assert.ok(
