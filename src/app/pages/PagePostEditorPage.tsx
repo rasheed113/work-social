@@ -130,7 +130,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!page || busy) return;
-    if (!content.trim() && !files.length && !existing?.media_urls.length) { setError('Add text or at least one photo.'); return; }
+    if (!content.trim() && !files.length && !existingMediaUrls.length) { setError('Add text or at least one photo.'); return; }
     if (files.some(file => !validPhoto(file))) { setError('Each photo must be JPG, PNG, WebP or GIF and 20 MiB or smaller.'); return; }
     setBusy(true); setError('');
     const uploaded: string[] = [];
@@ -151,7 +151,10 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         : await supabase.from('page_posts').insert({ ...payload, page_id: page.id, author_id: viewerId });
       if (result.error) throw result.error;
       const removedPaths = (existing?.media_urls ?? []).filter(value => !existingMediaUrls.includes(value)).map(pagePath).filter((value): value is string => Boolean(value));
-      if (removedPaths.length) await supabase.storage.from('page-media').remove(removedPaths);
+      if (removedPaths.length) {
+        try { await supabase.storage.from('page-media').remove(removedPaths); }
+        catch { /* The post is already saved; orphan cleanup can be retried separately. */ }
+      }
       back();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (existing ? 'Could not update the Page post.' : 'Could not create the Page post.'));
