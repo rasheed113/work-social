@@ -102,7 +102,7 @@ export function InstallPrompt() {
       if (error instanceof Error && error.name === 'AbortError') return;
       try {
         await navigator.clipboard.writeText(shareData.url);
-        completeShare('Work Social link copied. Share it with your friends!');
+        completeShare('Work Social link copied. Share it with your friends!', false);
       } catch {
         setShareFeedback('Please copy the Work Social address from your browser and share it with friends.');
       }
