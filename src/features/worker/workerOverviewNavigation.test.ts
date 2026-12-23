@@ -39,7 +39,7 @@ assert.ok(
   'Worker navigation must show a blue active destination with high-contrast white text',
 );
 assert.ok(
-  router.includes("route==='work'?<WorkerNavigation/>"),
+  router.includes("route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation/>:null)"),
   'Worker navigation must remain mounted on Worker routes',
 );
 
