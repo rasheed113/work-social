@@ -5,7 +5,7 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 };
 
-const INSTALL_REQUEST_EVENT = 'work-social:request-install';
+const SHARE_DISMISSED_KEY = 'work-social:community-share-dismissed';
 
 function isIosDevice() {
   return /iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -17,31 +17,54 @@ function isRunningInstalled() {
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
+function markSharePromptSeen() {
+  try {
+    window.localStorage.setItem(SHARE_DISMISSED_KEY, '1');
+  } catch {
+    // The share prompt still closes for this visit when storage is unavailable.
+  }
+}
+
 export function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
+  const [shareVisible, setShareVisible] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState('');
   const ios = isIosDevice();
 
   useEffect(() => {
-    if (isRunningInstalled()) return;
-    const onRequestInstall = () => {
-      setShowInstructions(false);
-      setVisible(true);
+    const showCommunityShare = () => {
+      let dismissed = false;
+      try {
+        dismissed = window.localStorage.getItem(SHARE_DISMISSED_KEY) === '1';
+      } catch {
+        // Storage can be unavailable in private browsing; keep the flow usable.
+      }
+      setVisible(false);
+      setShareVisible(!dismissed);
     };
+
+    if (isRunningInstalled()) {
+      showCommunityShare();
+    } else {
+      // A later visit gets another chance: choosing Maybe Later is never stored.
+      setVisible(true);
+    }
+
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallEvent(event as InstallPromptEvent);
+      setShowInstructions(false);
     };
     const onInstalled = () => {
-      setVisible(false);
       setInstallEvent(null);
+      showCommunityShare();
     };
-    window.addEventListener(INSTALL_REQUEST_EVENT, onRequestInstall);
+
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onInstalled);
     return () => {
-      window.removeEventListener(INSTALL_REQUEST_EVENT, onRequestInstall);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
     };
@@ -49,16 +72,67 @@ export function InstallPrompt() {
 
   const install = async () => {
     if (installEvent) {
-      await installEvent.prompt();
-      const choice = await installEvent.userChoice;
+      const event = installEvent;
+      setInstallEvent(null);
+      await event.prompt();
+      const choice = await event.userChoice;
       if (choice.outcome === 'accepted') {
         setVisible(false);
-        setInstallEvent(null);
+        // appinstalled opens the community-share prompt after the OS confirms installation.
+      } else {
+        setShowInstructions(true);
       }
       return;
     }
     setShowInstructions(true);
   };
+
+  const share = async () => {
+    const shareData = {
+      title: 'Work Social',
+      text: 'Join Work Social — your social work space for teams, work and business.',
+      url: window.location.origin,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        markSharePromptSeen();
+        setShareVisible(false);
+        return;
+      }
+      await navigator.clipboard.writeText(shareData.url);
+      setShareFeedback('Work Social link copied. Share it with your friends!');
+      markSharePromptSeen();
+      setShareVisible(false);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+        setShareFeedback('Work Social link copied. Share it with your friends!');
+        markSharePromptSeen();
+        setShareVisible(false);
+      } catch {
+        setShareFeedback('Please copy the Work Social address from your browser and share it with friends.');
+      }
+    }
+  };
+
+  if (shareVisible) {
+    return (
+      <div className="ws-install-backdrop" role="presentation">
+        <section className="ws-install-card ws-community-card" role="dialog" aria-modal="true" aria-labelledby="ws-community-title">
+          <button className="ws-install-close" type="button" aria-label="Close share prompt" onClick={() => { markSharePromptSeen(); setShareVisible(false); }}>×</button>
+          <div className="ws-community-icon" aria-hidden="true">♥</div>
+          <p className="ws-install-eyebrow">GROW THE WORK SOCIAL COMMUNITY</p>
+          <h2 id="ws-community-title">Bring your friends along</h2>
+          <p className="ws-install-copy">Work is better together. Invite friends, workers and teams to join the Work Social community.</p>
+          <button className="ws-install-primary ws-share-primary" type="button" onClick={() => void share()}>↗ Share Work Social</button>
+          <button className="ws-install-later" type="button" onClick={() => { markSharePromptSeen(); setShareVisible(false); }}>Maybe Later</button>
+          {shareFeedback && <p className="ws-share-feedback" role="status">{shareFeedback}</p>}
+        </section>
+      </div>
+    );
+  }
 
   if (!visible) return null;
   return (
@@ -87,9 +161,9 @@ export function InstallPrompt() {
           </div>
         )}
         <button className="ws-install-primary" type="button" onClick={() => void install()}>
-          {showInstructions ? 'Got it' : installEvent ? 'Install app' : 'How to install'}
+          {showInstructions ? 'Got it' : installEvent ? 'Install Work Social' : 'How to install'}
         </button>
-        <button className="ws-install-later" type="button" onClick={() => setVisible(false)}>Close</button>
+        <button className="ws-install-later" type="button" onClick={() => setVisible(false)}>Maybe Later</button>
       </section>
     </div>
   );
