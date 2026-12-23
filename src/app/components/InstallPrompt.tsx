@@ -1,49 +1,10 @@
 import { useEffect, useState } from 'react';
+import { markCommunitySharePromptSeen, shouldShowCommunitySharePrompt, snoozeCommunitySharePrompt } from '../communitySharePrompt';
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 };
-
-const SHARE_DISMISSED_KEY = 'work-social:community-share-dismissed';
-const SHARE_SNOOZED_UNTIL_KEY = 'work-social:community-share-snoozed-until';
-const SHARE_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
-
-function isIosDevice() {
-  return /iPhone|iPad|iPod/i.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-}
-
-function isRunningInstalled() {
-  return window.matchMedia('(display-mode: standalone)').matches
-    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-}
-
-function shouldShowSharePrompt() {
-  try {
-    if (window.localStorage.getItem(SHARE_DISMISSED_KEY) === '1') return false;
-    const snoozedUntil = Number(window.localStorage.getItem(SHARE_SNOOZED_UNTIL_KEY) || 0);
-    return !Number.isFinite(snoozedUntil) || Date.now() >= snoozedUntil;
-  } catch {
-    return true;
-  }
-}
-
-function snoozeSharePrompt() {
-  try {
-    window.localStorage.setItem(SHARE_SNOOZED_UNTIL_KEY, String(Date.now() + SHARE_SNOOZE_MS));
-  } catch {
-    // The prompt still closes for this visit when storage is unavailable.
-  }
-}
-
-function markSharePromptSeen() {
-  try {
-    window.localStorage.setItem(SHARE_DISMISSED_KEY, '1');
-  } catch {
-    // The prompt still closes for this visit when storage is unavailable.
-  }
-}
 
 export function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
@@ -56,7 +17,7 @@ export function InstallPrompt() {
   useEffect(() => {
     const showCommunityShare = () => {
       setVisible(false);
-      setShareVisible(shouldShowSharePrompt());
+      setShareVisible(shouldShowCommunitySharePrompt(window.localStorage));
     };
 
     if (isRunningInstalled()) {
@@ -106,7 +67,7 @@ export function InstallPrompt() {
       url: window.location.origin,
     };
     const completeShare = (message = '') => {
-      markSharePromptSeen();
+      markCommunitySharePromptSeen(window.localStorage);
       setShareFeedback(message);
       setShareVisible(false);
     };
@@ -134,7 +95,7 @@ export function InstallPrompt() {
     return (
       <div className="ws-install-backdrop" role="presentation">
         <section className="ws-install-card ws-community-card" role="dialog" aria-modal="true" aria-labelledby="ws-community-title">
-          <button className="ws-install-close" type="button" aria-label="Close share prompt" onClick={() => { snoozeSharePrompt(); setShareVisible(false); }}>×</button>
+          <button className="ws-install-close" type="button" aria-label="Close share prompt" onClick={() => { snoozeCommunitySharePrompt(window.localStorage); setShareVisible(false); }}>×</button>
           <div className="ws-prompt-art ws-community-art" aria-hidden="true">
             <span className="ws-prompt-orbit ws-prompt-orbit-one" />
             <span className="ws-prompt-orbit ws-prompt-orbit-two" />
