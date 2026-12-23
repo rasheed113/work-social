@@ -5,7 +5,7 @@ import {
   LAST_ACTIVE_METADATA_KEY,
 } from '../inactivityWelcomeBack';
 
-const ACTIVITY_HEARTBEAT_MS = 5 * 60 * 1000;
+const ACTIVITY_HEARTBEAT_MS = 15 * 60 * 1000;
 
 type Props = {
   userId: string;
