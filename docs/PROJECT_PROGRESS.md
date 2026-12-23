@@ -918,3 +918,39 @@ Append a dated entry for each substantial task:
 - Replaced legacy Unicode footer glyphs with accessible inline SVG navigation icons and a compact soft-color footer with a clear active state and preserved unread badges.
 - Preserved existing routes, unread counts, WorkerNavigation routing, hidden-footer route rules, and Android safe-area spacing. No auth, DB, RLS, or finance behavior changed.
 - Added source-derived regression assertions for the refreshed header/footer and retained mobile-safe layout contracts.
+
+
+## User Guide — initial implementation
+
+- Date: 2026-12-23
+- Base: `693d54f8f128698f7ff6c210cb0679bcf0944b48` (latest verified `main` at task start).
+- Branch: `feat/work-social-user-guide`, created directly from the base commit.
+- Scope: authenticated first-visit guide with five independent feature slides and a manual reopen action in the workspace menu.
+- Components added:
+  - `src/app/components/user-guide/WorkSocialUserGuide.tsx`
+  - `src/app/components/user-guide/GuideScreenshot.tsx`
+  - `src/app/components/user-guide/GuideCallout.tsx`
+  - `src/app/components/user-guide/GuideSpotlight.tsx`
+  - `src/app/components/user-guide/slides/SocialMediaSlide.tsx`
+  - `src/app/components/user-guide/slides/WorkSlide.tsx`
+  - `src/app/components/user-guide/slides/ExpenseManagerSlide.tsx`
+  - `src/app/components/user-guide/slides/InboxAISlide.tsx`
+  - `src/app/components/user-guide/slides/PersonalDiarySlide.tsx`
+  - `src/app/components/user-guide/user-guide.css`
+- Integration: guide is mounted only for authenticated sessions, auto-opens once per user/browser storage key after the install/share modal is gone, supports Previous/Next/Get Started, Escape, Android/browser Back via the existing `useOverlayBack` mechanism, and can be reopened from the workspace menu.
+- Screenshot assets: intentionally not fabricated. Five real screenshot paths are wired; upload folders are tracked with `.gitkeep` and are currently awaiting user-provided WebP images under `public/guide/{social,work,expense,inbox-ai,diary}/`; missing assets show an explicit upload-pending state.
+- Exclusions: no database/schema/RLS/auth contract/finance calculation/storage changes; no Pages/Games rebuild; no AI launcher changes; no merge or deployment.
+- Verification: GitHub source changes prepared; local `npm test`, `npm run build`, CI and browser/device checks are pending/not run in this environment.
+- Remaining: verify exact slide claims against real screens; add the five real WebP screenshots; run CI and fix any failures; visually check 360px/390px and short viewport; test first-visit, manual reopen, close, and Android Back.
+- Next action: review the draft PR, upload the five screenshots, then run automated checks and visual verification.
+
+
+### User Guide — real screenshot wiring, numbered highlights and manual entry points — 2026-12-23
+- Continued the existing Draft PR #302 branch `feat/work-social-user-guide`; no new branch or PR.
+- Wired the five guide slides to the actual uploaded image files in `public/guide/{social,work,expense,inbox-ai,diary}/`. The earlier canonical filenames in the first implementation note were placeholders and are superseded by these exact timestamped uploaded paths.
+- Social Home slide now uses the real Home screenshot and six numbered spotlight regions for Pages, Stories, Create a post, Community feed, bottom navigation, and header shortcuts (Invite, Chat, workspace menu). Spotlight positions are aligned against the complete screenshot aspect ratio; the guide screenshot is no longer height-cropped.
+- Added a manual User Guide & Help action in all three requested places: the existing Social workspace menu, Profile > Account, and Profile > Profile & Privacy Settings. All three dispatch the same `work-social:open-user-guide` event to the single mounted guide; no duplicate guide state or storage was introduced.
+- Existing first-visit per-user behavior, five-slide order, Previous/Next/Get Started, Escape and Android/browser Back behavior are retained.
+- No schema, RLS, migration, auth contract, finance calculations, storage behavior, Pages/Games, or AI launcher changes.
+- Verification still pending: full `npm test`, `npm run build`, exact-head GitHub Actions, 360px/390px visual QA, short-viewport scroll, and Android Back/device QA. No test/build/CI PASS is claimed.
+- PR #302 remains Draft/open and unmerged. No Cloudflare preview or production deployment is claimed or performed.

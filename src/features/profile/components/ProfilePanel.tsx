@@ -408,6 +408,11 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       .profile-settings-accordion .edit-save{background:linear-gradient(135deg,#2563EB,#159ED4);color:#fff}
       .profile-settings-accordion .edit-cancel{background:#EFF6FF;border-color:#DBEAFE;color:#1D4ED8}`}</style>
     <section className="settings-section">
+      <button type="button" className="settings-section-trigger" onClick={() => window.dispatchEvent(new Event('work-social:open-user-guide'))}>
+        <span><span className="settings-section-icon" aria-hidden="true">📖</span>User Guide &amp; Help</span><span className="settings-chevron" aria-hidden="true">›</span>
+      </button>
+    </section>
+    <section className="settings-section">
       <button type="button" className="settings-section-trigger" aria-expanded={editing&&!privacySettingsOpen} aria-controls="profile-settings-content" onClick={()=>{if(editing){setEditing(false);}else{setPrivacySettingsOpen(false);setEditing(true);}}}>
         <span><span className="settings-section-icon" aria-hidden="true">✎</span>Profile Settings</span><span className="settings-chevron" aria-hidden="true">›</span>
       </button>

@@ -249,6 +249,10 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         <button type="button" className="account-signout-button" onClick={() => void signOut()}>↪ Sign out</button>
         <button type="button" className="account-switch-button" onClick={() => window.dispatchEvent(new Event('work-social:open-account-switcher'))}>⇄ Switch account</button>
       </div>
+      <button type="button" className="account-terms-button" onClick={() => window.dispatchEvent(new Event('work-social:open-user-guide'))}>
+        <span className="account-terms-button__label"><span className="account-terms-button__icon" aria-hidden="true">📖</span>User Guide &amp; Help</span>
+        <span className="account-terms-button__chevron" aria-hidden="true">›</span>
+      </button>
       <button type="button" className="account-terms-button" onClick={() => navigate('/terms-and-conditions')}>
         <span className="account-terms-button__label"><span className="account-terms-button__icon" aria-hidden="true">▤</span>Terms &amp; Conditions</span>
         <span className="account-terms-button__chevron" aria-hidden="true">›</span>
