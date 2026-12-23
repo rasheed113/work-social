@@ -10,7 +10,7 @@ export function InboxAISlide() {
         <h2>Conversations aur smart help — ek jagah.</h2>
         <p>Friends aur teams se chat karo; zaroorat par Work Social AI assistant se help lo.</p>
       </div>
-      <GuideScreenshot src="/guide/inbox-ai/inbox-ai.webp" alt="Work Social Inbox and AI assistant">
+      <GuideScreenshot src="/guide/inbox-ai/Screenshot_20261223-155803 (1).webp" alt="Inbox with Create group, people search, chats and Chats, Updates, Calls and AI Chat navigation">
         <GuideSpotlight top="9%" left="5%" width="90%" height="20%" label="Inbox & assistant" />
       </GuideScreenshot>
       <div className="ws-guide-callouts">
