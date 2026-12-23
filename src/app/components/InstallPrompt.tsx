@@ -103,7 +103,6 @@ export function InstallPrompt() {
       await navigator.clipboard.writeText(shareData.url);
       setShareFeedback('Work Social link copied. Share it with your friends!');
       markSharePromptSeen();
-      setShareVisible(false);
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
       try {
