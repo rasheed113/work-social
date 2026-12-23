@@ -15,10 +15,11 @@ export function InboxAISlide({ language }: SlideProps) {
       </div>
       <GuideScreenshot
         src="/guide/inbox-ai/Screenshot_20261223-155803 (1).webp"
+        language={language}
         alt={ur ? 'ان باکس، گروپ بنانے اور گفتگو کی فہرست' : 'Inbox, create group and conversation list'}
         shots={[
-          { src: '/guide/inbox-ai/Screenshot_20261223-155803 (1).webp', alt: 'Inbox and conversations', label: ur ? 'ان باکس' : 'Inbox' },
-          { src: '/guide/inbox-ai/Screenshot_20261223-155817 (1).webp', alt: 'Chat conversation with shared media', label: ur ? 'چیٹ' : 'Chat' },
+          { src: '/guide/inbox-ai/Screenshot_20261223-155803 (1).webp', alt: ur ? 'ان باکس اور گفتگو' : 'Inbox and conversations', label: ur ? 'ان باکس' : 'Inbox' },
+          { src: '/guide/inbox-ai/Screenshot_20261223-155817 (1).webp', alt: ur ? 'شیئر کیے گئے میڈیا کے ساتھ چیٹ' : 'Chat conversation with shared media', label: ur ? 'چیٹ' : 'Chat' },
         ]}
       >
         <GuideSpotlight top="10%" left="57%" width="38%" height="8%" label={ur ? 'گروپ بنائیں' : 'Create group'} />
