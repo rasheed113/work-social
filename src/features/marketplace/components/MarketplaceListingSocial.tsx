@@ -250,10 +250,10 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
           <button type="button" onClick={() => void saveEdit(row.id)} style={button}>{t('save')}</button><button type="button" onClick={() => { setEditingId(null); setEditingText(''); }} style={button} >{t('cancel')}</button>
         </div> : <div style={{ marginTop: 3, color: '#26334D', fontSize: 12, lineHeight: 1.5, overflowWrap: 'anywhere' }}>{renderContent(row.content)}</div>}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 5, flexWrap: 'wrap' }}>
-          <button type="button" aria-label="React to comment" aria-expanded={commentPickerId === row.id}
+          <button type="button" aria-label={t('reactToComment')} aria-expanded={commentPickerId === row.id}
             onClick={() => setCommentPickerId(commentPickerId === row.id ? null : row.id)} disabled={saving}
             style={{ border: 0, padding: '3px 5px', borderRadius: 7, background: 'transparent', color: myCommentReaction ? '#5145A5' : '#687493', font: 'inherit', fontSize: 10, fontWeight: 750, cursor: 'pointer' }}>
-            {myCommentReaction ? localizedCommentOptions.find((item) => item.value === myCommentReaction)?.emoji : '♡'} React
+            {myCommentReaction ? localizedCommentOptions.find((item) => item.value === myCommentReaction)?.emoji : '♡'} {t('react')}
           </button>
           {commentReactionTotal > 0 && <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, fontSize: 10, color: '#687493' }}>
             {visibleReactionTypes.map((item) => <span key={item.value} title={item.label} style={{ whiteSpace: 'nowrap' }}>{item.emoji} {reactionCounts[item.value]}</span>)}
@@ -288,9 +288,9 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
       {composer(comment, setComment, () => void submitComment(null), t('writeComment'))}
       {error && <p role="alert" style={{ margin: '7px 2px 0', color: '#B42318', fontSize: 11 }}>{error}</p>}
     </div>}
-    <ReactionPickerModal open={pickerOpen} title="React to listing" options={options} selected={myReaction}
+    <ReactionPickerModal open={pickerOpen} title={t('reactToListing')} options={localizedOptions} selected={myReaction}
       onClose={() => setPickerOpen(false)} onSelect={(value) => void react(value as Reaction)} disabled={saving} />
-    <ReactionPickerModal open={Boolean(commentPickerId)} title="React to comment" options={commentOptions}
+    <ReactionPickerModal open={Boolean(commentPickerId)} title={t('reactToComment')} options={localizedCommentOptions}
       selected={commentPickerId ? commentReactions.find((row) => row.comment_id === commentPickerId && row.profile_id === profileId)?.reaction ?? null : null}
       onClose={() => setCommentPickerId(null)} onSelect={(value) => { const target = commentPickerId; if (target) void reactToComment(target, value as CommentReaction); }} disabled={saving} />
   </section>;
