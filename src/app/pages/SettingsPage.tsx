@@ -61,7 +61,7 @@ export function SettingsPage() {
     <section className="foundation-card" style={{ padding: 18, border: '1px solid #D8CCFA', borderRadius: 16, background: 'linear-gradient(145deg,#FFFFFF 0%,#F8F5FF 100%)' }}>
       <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 850 }}>{t('appLanguage')}</h2>
       <p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 13, lineHeight: 1.5 }}>{t('appLanguageDescription')}</p>
-      <div role="group" aria-label={t('chooseLanguage')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      <div dir="ltr" role="group" aria-label={t('chooseLanguage')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <button type="button" disabled={languageBusy} aria-pressed={language === 'en'} onClick={() => void setLanguage('en')} style={{ minHeight: 46, border: language === 'en' ? '1px solid #8B7AE8' : '1px solid #E5E7EB', borderRadius: 12, background: language === 'en' ? 'linear-gradient(135deg,#EDE9FE,#E0F2FE)' : '#FFFFFF', color: '#312E81', fontSize: 14, fontWeight: 850, cursor: languageBusy ? 'default' : 'pointer' }}>English</button>
         <button type="button" disabled={languageBusy} aria-pressed={language === 'ur'} onClick={() => void setLanguage('ur')} style={{ minHeight: 46, border: language === 'ur' ? '1px solid #8B7AE8' : '1px solid #E5E7EB', borderRadius: 12, background: language === 'ur' ? 'linear-gradient(135deg,#EDE9FE,#E0F2FE)' : '#FFFFFF', color: '#312E81', fontFamily: "'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,sans-serif", fontSize: 16, fontWeight: 850, cursor: languageBusy ? 'default' : 'pointer' }}>اردو</button>
       </div>
