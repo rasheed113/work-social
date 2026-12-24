@@ -149,7 +149,7 @@ export function ChatExperiencePage({profileId,accountMode}:{profileId:string;acc
    {tab==='calls'&&<WorkSocialCallsPage profileId={profileId}/>}
    <div style={{display:tab==='ai-chat'?'flex':'none',height:'100%',minHeight:0,flexDirection:'column'}}><WorkSocialAiAssistant profileId={profileId} accountMode={accountMode} embedded active={tab==='ai-chat'}/></div>
   </div>
-  <nav className="ws-chat-tabs" aria-label="Chat navigation">
+  <nav className="ws-chat-tabs" aria-label={t('chatNavigation')}>
    {tabs.map(item=><button key={item.id} type="button" className="ws-chat-tab" aria-current={tab===item.id?'page':undefined} onClick={()=>select(item.id)}><span className="ws-chat-tab-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span></button>)}
   </nav>
  </div>;
