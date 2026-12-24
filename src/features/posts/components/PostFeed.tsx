@@ -432,7 +432,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
     main.ws-home-page .ws-post-feed article>header>button:first-child strong{color:#282052!important;font-size:13px!important;font-weight:850!important}
     main.ws-home-page .ws-post-feed article>header>button:first-child small{color:#7B7890!important;opacity:1!important}
     main.ws-home-page .ws-post-feed article>header>span:not(:first-child){border:1px solid #E7DFFC!important;background:linear-gradient(120deg,#F4F0FF,#EFF7FF)!important;color:#6556A5!important}
-    main.ws-home-page .ws-post-feed article>header>button[aria-label={t('postOptions')}]{border:1px solid #E7DFFC!important;border-radius:12px!important;background:linear-gradient(145deg,#FFFFFF,#F1EDFF)!important;color:#6857B4!important;box-shadow:0 4px 11px rgba(91,75,150,.07)!important}
+    main.ws-home-page .ws-post-feed article>header>button.ws-home-post-options-trigger{border:1px solid #E7DFFC!important;border-radius:12px!important;background:linear-gradient(145deg,#FFFFFF,#F1EDFF)!important;color:#6857B4!important;box-shadow:0 4px 11px rgba(91,75,150,.07)!important}
     main.ws-home-page .ws-post-feed article>footer{margin-top:13px!important;padding-top:12px!important;border-top:1px solid #EEE9FA!important}
     main.ws-home-page .ws-post-feed article>footer>div:first-child button{min-height:35px!important;border:1px solid #E4DDF8!important;border-radius:12px!important;background:linear-gradient(120deg,#FFFFFF,#F2EEFF 60%,#EEF6FF)!important;color:#6250A8!important;box-shadow:0 4px 12px rgba(91,75,150,.07)!important;font-weight:800!important}
     main.ws-home-page .ws-post-feed article>footer>div:first-child button:active{transform:scale(.97)!important}
@@ -477,7 +477,7 @@ export function PostFeed({ refreshKey, profileId, feedProfileId, scope = 'profil
       box-shadow:0 3px 10px rgba(108,87,186,.12)!important;
     }
     main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button:first-child img{width:43px!important;height:43px!important}
-    main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button[aria-label={t('postOptions')}]{
+    main.ws-home-page .ws-post-feed article.ws-home-post-card>.ws-home-post-author>button.ws-home-post-options-trigger{
       width:36px!important;height:36px!important;border-radius:13px!important;background:#fff!important;border:1px solid #E7E1F6!important;
       box-shadow:0 4px 12px rgba(76,62,135,.07)!important
     }
