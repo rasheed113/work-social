@@ -61,4 +61,30 @@ assert.match(friends, /t\('friendRequests'\)/);
 assert.match(presenceLabel, /formatLastSeen\(status\.lastSeenAt, Date\.now\(\), language\)/);
 assert.match(presenceTime, /language: 'en' \| 'ur' = 'en'/);
 
-console.log('Language provider integration contracts passed.');
+
+const marketplace = read('../features/marketplace/pages/MarketplacePage.tsx');
+const marketplaceSocial = read('../features/marketplace/components/MarketplaceListingSocial.tsx');
+const marketplaceMessages = read('./messages.ts');
+assert.match(marketplace, /useLanguage\(\)/);
+assert.match(marketplace, /t\('marketplaceSearchPlaceholder'\)/);
+assert.match(marketplace, /t\('publishListing'\)/);
+assert.match(marketplace, /t\('manageListing'\)/);
+assert.match(marketplace, /t\('deleteListingQuestion'\)/);
+assert.match(marketplace, /categoryLabelKeys\[item\.id\]/);
+assert.match(marketplaceSocial, /useLanguage\(\)/);
+assert.match(marketplaceSocial, /t\('viewComments'\)/);
+assert.match(marketplaceSocial, /t\('writeComment'\)/);
+assert.match(marketplaceSocial, /t\('reactToListing'\)/);
+assert.match(marketplace, /\{listing\.title\}/);
+assert.match(marketplace, /\{listing\.description\}/);
+assert.match(marketplace, /\{listing\.location \|\| t\('locationNotSpecified'\)\}/);
+assert.match(marketplaceSocial, /\{renderContent\(row\.content\)\}/);
+const enMarketplaceKeys = [...marketplaceMessages.matchAll(/^\s{4}(marketplace\w+|postAnAd|exploreMarketplace|myListings|myApplications|findWhatYouNeed|searchMarketplace\w*|category\w+|listingKind\w+|status\w+|loadingMarketplace|jobApplication|listingInquiry|noApplicationsYet|viewPublicProfile|listingOptions|listingActions|manageListing|messageSeller|hideThisListing|copyListingLink|locationNotSpecified|noListingsFound|firstMarketplaceListing|createFirstListing|editYourListing|createMarketplacePost|updateListingDetails|shareMarketplaceOpportunity|closeMarketplaceDialog|keepListingUpdated|reviewSaveChanges|bringOpportunity|addClearListingDetails|details|priceAndLocation|listingType|requiredField|optionalField|titlePlaceholder|descriptionPlaceholder|pricingAndLocation|optionalDetails|cityArea|priceSalaryRent|negotiablePrice|pricePeriod|notSpecified|oneTime|perHour|perDay|perWeek|perMonth|conditionOptional|conditionPlaceholder|contactDetails|contactPhone|phoneWhatsapp|photosGallery|upToTenImages|addListingPhotos|chooseMarketplacePhotos|tooManyPhotos|morePhotosCanBeAdded|addPhotos|openCameraGallery|existingPhotosKept|removePhoto|saveMarketplaceChanges|publishListing|publishingListing|applyForJob|contactListingOwner|introduceExperience|writeQuestionOffer|editListing|deleteListing|confirmStillAvailable|markAsSold|whereSold|saleSource|localOffline|otherPlatform|confirmSold|markRentedOut|markPositionFilled|markCompleted|closeListing|doneMarketplace|deleteListingQuestion|deleteListingDescription|keepListing|deletingListing|deletePermanently|listingHiddenNotice|listingLinkCopied|couldNotCopyListingLink|listingAndPhotosDeleted|listingTitleRequired|networkRequestFailed|listingPublishFailed|listingUpdated|listingPublished|jobApplicationSent|inquirySent|couldNotOpenSellerChat|listingStatusUpdated|viewPhotoOf|previousPhoto|nextPhoto|showPhoto|listingPhotos|photosForListing|closePhotoViewer|marketplaceSocialLabel|reactToListing|viewComments|loadingComments|startListingConversation|writeComment|writeReply|cancelReply|removeReplyMention|openProfileOf|marketplaceCommentOptions|seeMoreRepliesCount|hideReplies|marketplaceCommentError|salaryNegotiable|contactForPrice|selectPricePeriod|openListingPhoto):/gm)].map(x=>x[1]);
+const urStart = marketplaceMessages.indexOf('  ur: {');
+const enPart = marketplaceMessages.slice(0, urStart);
+const urPart = marketplaceMessages.slice(urStart);
+for (const key of enMarketplaceKeys) {
+  assert.match(enPart, new RegExp('^\\s{4}' + key + ':', 'm'), 'English Marketplace key missing: ' + key);
+  assert.match(urPart, new RegExp('^\\s{4}' + key + ':', 'm'), 'Urdu Marketplace key missing: ' + key);
+}
+console.log('Language provider and Marketplace integration contracts passed.');
