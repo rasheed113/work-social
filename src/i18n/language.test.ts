@@ -18,5 +18,8 @@ assert.equal(translate('ur', 'latestPosts'), 'تازہ پوسٹس');
 assert.equal(translate('en', 'writeComment'), 'Write a comment...');
 assert.equal(translate('ur', 'notifications'), 'نوٹیفکیشنز');
 assert.equal(translate('ur', 'harassmentOrBullying'), 'ہراسانی یا تنگ کرنا');
+assert.equal(translate('ur', 'profilePrivacySettings'), 'پروفائل اور پرائیویسی سیٹنگز');
+assert.equal(translate('ur', 'friendRequests'), 'دوستی کی درخواستیں');
+assert.equal(translate('ur', 'lastSeen'), 'آخری بار دیکھا');
 
 console.log('Language dictionary and locale contracts passed.');
