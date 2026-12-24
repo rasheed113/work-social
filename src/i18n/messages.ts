@@ -2,6 +2,13 @@ import type { Language } from './types';
 
 export const messages = {
   en: {
+    groupPhotoPreview: "Group preview",
+    loadingPeople: "Loading people…",
+    membersCount: "members",
+    viewMembers: "View Members",
+    leaveGroup: "Leave Group",
+    creator: "Creator",
+    groupAvatarNotPersisted: "Group avatar was uploaded but the conversation avatar was not persisted.",
     unreadMessages: "unread messages",
     shareMaxFive: "Select up to 5 conversations.",
     couldNotSharePage: "Could not share Page.",
@@ -907,6 +914,13 @@ export const messages = {
     moreReactions: "More reactions",
   },
   ur: {
+    groupPhotoPreview: "گروپ تصویر کا پیش منظر",
+    loadingPeople: "لوگ لوڈ ہو رہے ہیں…",
+    membersCount: "اراکین",
+    viewMembers: "اراکین دیکھیں",
+    leaveGroup: "گروپ چھوڑیں",
+    creator: "بنانے والا",
+    groupAvatarNotPersisted: "گروپ کی تصویر اپ لوڈ ہوئی لیکن گفتگو میں محفوظ نہیں ہو سکی۔",
     unreadMessages: "غیر پڑھے پیغامات",
     shareMaxFive: "زیادہ سے زیادہ 5 گفتگوئیں منتخب کریں۔",
     couldNotSharePage: "پیج شیئر نہیں ہو سکا۔",
