@@ -2,6 +2,13 @@ import type { Language } from './types';
 
 export const messages = {
   en: {
+    shareLimit: "Long-press started. Select 2 to 5 conversations.",
+    saveMessage: "Save message",
+    sendMessage: "Send message",
+    myDaySummary: "My Day summary",
+    updatesByPeople: "Updates by people",
+    textType: "Text",
+    of: "of",
     selectAtLeastTwo: "Select at least 2",
     loadingChats: "Loading chats…",
     messageComposer: "Message composer",
@@ -896,6 +903,13 @@ export const messages = {
     moreReactions: "More reactions",
   },
   ur: {
+    shareLimit: "دیر تک دبانے کا انتخاب شروع ہو گیا۔ 2 سے 5 گفتگوئیں منتخب کریں۔",
+    saveMessage: "پیغام محفوظ کریں",
+    sendMessage: "پیغام بھیجیں",
+    myDaySummary: "میری اسٹوری کا خلاصہ",
+    updatesByPeople: "لوگوں کی اپ ڈیٹس",
+    textType: "متن",
+    of: "میں سے",
     selectAtLeastTwo: "کم از کم 2 منتخب کریں",
     loadingChats: "چیٹس لوڈ ہو رہی ہیں…",
     messageComposer: "پیغام لکھنے کا خانہ",
