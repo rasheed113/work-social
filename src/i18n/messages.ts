@@ -918,6 +918,7 @@ export const messages = {
     showLess: "Show less",
     moreReactions: "More reactions",
     // AI assistant and remaining communication labels
+    aiRequestFailed: "Work Social AI could not complete the request.",
     aiHistoryLoadFailed: "Could not load AI history.",
     aiConversationLoadFailed: "Could not load that conversation.",
     aiEmptyReply: "Work Social AI returned an empty reply. Please try again.",
@@ -1881,6 +1882,7 @@ export const messages = {
     selectPricePeriod: "قیمت کی مدت منتخب کریں",
     openListingPhoto: "لسٹنگ کی تصویر کھولیں",
     // AI assistant and remaining communication labels
+    aiRequestFailed: "Work Social AI درخواست مکمل نہیں کر سکا۔",
     aiHistoryLoadFailed: "اے آئی ہسٹری لوڈ نہیں ہو سکی۔",
     aiConversationLoadFailed: "یہ گفتگو لوڈ نہیں ہو سکی۔",
     aiEmptyReply: "Work Social AI کا جواب خالی ہے۔ دوبارہ کوشش کریں۔",
