@@ -1090,3 +1090,17 @@ Append a dated entry for each substantial task:
 - Explicitly preserved listing titles/descriptions, seller names, user comments/replies, locations, prices/currency, and business data. Marketplace API/service, storage, auth, RLS, listing lifecycle, response submission, and business rules were not changed.
 - Automated tests/build and exact-head CI are not yet verified for this increment. Mobile browser/device QA (360px/390px, short viewport, keyboard, RTL dialogs/dropdowns, Android Back) remains pending. No merge or deployment.
 - Next action: inspect exact-head CI, fix any test/type/build issues on this same branch, and complete any uncovered Marketplace strings/states.
+
+### Marketplace localization — regression recovery — 2026-12-24
+
+- Continued PR #306 on `feat/account-language-engine`; the current branch head before this progress update is `56dc853d690c3e3d6ec5a5e719dfb0fb20fd83a5`.
+- Marketplace page and Marketplace listing social component now use the shared account language provider. English/Urdu dictionaries cover Marketplace heading/navigation, category filters, search, listing kinds/statuses, browse cards, application list, create/edit listing form, custom dropdown options, photo picker/gallery/viewer accessibility, seller/menu actions, status management, delete confirmation, and listing comments/replies/reactions.
+- Marketplace date labels use the selected locale. Currency amounts and values remain formatted with the existing PKR/currency behavior; one-time pricing retains its previous display behavior.
+- Added RTL inward alignment for Marketplace dropdown/listing menus, search icon/input, and photo gallery navigation. No API, database, storage, auth, RLS, permissions, listing lifecycle, or finance/business logic was changed.
+- User-authored listing title/description, seller identity, location, phone, comments/replies, application messages, price/amount/currency, and other business data remain unchanged.
+- Added Marketplace localization assertions to `src/i18n/languageProvider.contract.test.mjs` and updated `src/features/marketplace/marketplaceSocialRegression.test.mjs` to assert translated UI keys rather than English literals.
+- CI run `51584006869` on earlier head `d63c52bae55abf614015ef52667c5e3cd1ea0893` completed with `npm install` PASS and `npm test` FAIL. The failure was an existing Marketplace regression assertion expecting literal `Copy listing link` after the UI moved to `t('copyListingLink')`. Updated that assertion and other identified English-literal assertions (reply fallback, collapsed reply label, reaction modal title, and View comments action) to check the translation contract.
+- Latest exact-head CI has not yet been reported by GitHub Actions; no successful `npm test` or `npm run build` is claimed for the current Marketplace implementation. No local checkout is available in this execution environment for local test/build execution.
+- Manual verification remains pending: 360px/390px, short viewport, Android keyboard and Back behavior, RTL dropdown/photo viewer positioning, and real-device testing.
+- PR #306 remains Draft/open/unmerged. The account-language preference migration was separately approved, applied, and verified in production earlier; this Marketplace increment makes no database changes. No merge or deployment.
+- Next action: obtain a fresh CI run on the latest branch head and fix any remaining regression/type/build failures on this same PR.
