@@ -180,9 +180,9 @@ const inboxSurfaces = [['Inbox', inbox], ['chat tabs', chat], ['group creation',
 for (const [name, source] of inboxSurfaces) {
   assert.match(source, /useLanguage\(\)/, name + ' must consume the account-wide language preference');
 }
-const dictionaryKeys = new Set([...languageMessages.matchAll(/^\\s{4}([A-Za-z0-9_]+):/gm)].map(match => match[1]));
+const dictionaryKeys = new Set([...languageMessages.matchAll(/^\s{4}([A-Za-z0-9_]+):/gm)].map(match => match[1]));
 for (const [name, source] of inboxSurfaces) {
-  for (const match of source.matchAll(/\\bt\\('([^']+)'\\)/g)) {
+  for (const match of source.matchAll(/\bt\\('([^']+)'\\)/g)) {
     assert.ok(dictionaryKeys.has(match[1]), name + ' references a missing language dictionary key: ' + match[1]);
   }
 }
