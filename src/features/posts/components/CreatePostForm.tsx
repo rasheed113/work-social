@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPost, type PostAttachmentInput, type PostLocationInput } from '../api/createPost';
 import { supabase } from '../../../lib/supabase/client';
+import { useLanguage } from '../../../i18n/LanguageProvider';
 
 interface CreatePostFormProps { profileId: string; onCreated?: () => void; initialContent?: string; fullScreen?: boolean; onExit?: () => void; }
 type SelectedFile = PostAttachmentInput & { preview: string };
@@ -11,6 +12,7 @@ const cardStyle: React.CSSProperties = { position: 'relative', overflow: 'hidden
 const actionStyle: React.CSSProperties = { minHeight: 42, padding: '0 12px', border: '1px solid rgba(148,183,220,.38)', borderRadius: 12, background: 'linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,247,255,.92))', color: '#36516F', boxShadow: '0 4px 12px rgba(37,99,235,.045)', fontWeight: 700, fontSize: 12, cursor: 'pointer', transition: 'transform .15s ease,box-shadow .15s ease,border-color .15s ease' };
 
 export function CreatePostForm({ profileId, onCreated, initialContent = '', fullScreen = false, onExit }: CreatePostFormProps) {
+  const { t } = useLanguage();
   const [content, setContent] = useState('');
   const [authorProfile, setAuthorProfile] = useState<AuthorProfile | null>(null);
   const [isComposerOpen, setIsComposerOpen] = useState(true);
@@ -76,7 +78,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
     setSelectedFiles((current) => current.filter((_, currentIndex) => currentIndex !== index));
   }
   function getLocation() {
-    if (!navigator.geolocation) return setError('Location is not supported by this browser.');
+    if (!navigator.geolocation) return setError(t('locationNotSupported'));
     setLocationLoading(true); setError(null);
     navigator.geolocation.getCurrentPosition(
       (position) => { setLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude }); setLocationLoading(false); },
@@ -88,7 +90,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
     if (saving) return;
     setSaving(true); setError(null); setFeedback(null);
     const { data: createdPost, error: createError } = await createPost(profileId, content, selectedFiles.map(({ file, kind }) => ({ file, kind })), location);
-    if (createError || !createdPost) { setError(createError?.message ?? 'Post could not be created.'); setSaving(false); return; }
+    if (createError || !createdPost) { setError(createError?.message ?? t('postCouldNotBeCreated')); setSaving(false); return; }
     selectedFiles.forEach((item) => URL.revokeObjectURL(item.preview));
     setSelectedFiles([]); setLocation(null); setContent(''); setIsComposerOpen(false);
     setCreatedPostId(createdPost.id);
@@ -108,7 +110,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
     ]);
     setTagLoading(false);
     if (friendError || everyoneError) {
-      setError(friendError?.message ?? everyoneError?.message ?? 'Could not load people to tag.');
+      setError(friendError?.message ?? everyoneError?.message ?? t('couldNotLoadPeopleToTag'));
       return;
     }
     setTagFriends((friendRows ?? []) as TagProfile[]);
@@ -133,7 +135,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
     setTagSubmitting(false);
     if (tagError) { setError(tagError.message); return; }
     setShowTagPicker(false); setCreatedPostId(null); setTaggedProfileIds([]);
-    setFeedback('Tag requests sent. People will appear on the post after they accept.');
+    setFeedback(t('tagRequestsSent'));
     onExit?.();
   }
   function skipTagging() {
@@ -230,32 +232,32 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
          .ws-create-post-screen .ws-create-post-publish button{flex:1 1 0!important;min-width:0!important;padding-inline:10px!important}
        }
     `}</style>}
-    {fullScreen && <><div className="ws-create-post-top"><div className="ws-create-post-brand"><span className="ws-create-post-mark" aria-hidden="true">＋</span><div><p className="ws-create-post-eyebrow">WORK SOCIAL · NEW UPDATE</p><h1 className="ws-create-post-title">Create a post</h1></div></div><button type="button" className="ws-create-post-close" onClick={() => onExit?.()} disabled={saving} aria-label="Close and return Home">×</button></div><div className="ws-create-post-author"><span className="ws-create-post-author-icon" aria-hidden="true">{authorProfile?.avatar_url ? <img src={authorProfile.avatar_url} alt="" /> : (authorProfile?.display_name ?? authorProfile?.username ?? 'U').slice(0, 1).toUpperCase()}</span><div><strong style={{display:'block',fontSize:13,color:'#0F172A'}}>{authorProfile?.display_name ?? authorProfile?.username ?? 'Your profile'}</strong><span className="ws-create-post-audience">● Public feed</span></div></div></>}
+    {fullScreen && <><div className="ws-create-post-top"><div className="ws-create-post-brand"><span className="ws-create-post-mark" aria-hidden="true">＋</span><div><p className="ws-create-post-eyebrow">{t('newUpdate')}</p><h1 className="ws-create-post-title">{t('createPost')}</h1></div></div><button type="button" className="ws-create-post-close" onClick={() => onExit?.()} disabled={saving} aria-label={t('closeAndReturnHome')}>×</button></div><div className="ws-create-post-author"><span className="ws-create-post-author-icon" aria-hidden="true">{authorProfile?.avatar_url ? <img src={authorProfile.avatar_url} alt="" /> : (authorProfile?.display_name ?? authorProfile?.username ?? 'U').slice(0, 1).toUpperCase()}</span><div><strong style={{display:'block',fontSize:13,color:'#0F172A'}}>{authorProfile?.display_name ?? authorProfile?.username ?? t('yourProfile')}</strong><span className="ws-create-post-audience">{t('publicFeed')}</span></div></div></>}
     <div className={fullScreen ? 'ws-create-post-body' : undefined}>
     {!fullScreen && !isComposerOpen ? <button
       type="button"
       onClick={() => setIsComposerOpen(true)}
-      aria-label="Create a post"
+      aria-label={t('createPost')}
       style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 54, padding: '4px 2px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
     >
       <span aria-hidden="true" style={{ width: 42, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 19, fontWeight: 700 }}>＋</span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <strong style={{ display: 'block', color: '#111827', fontSize: 14, fontWeight: 750 }}>Create a post</strong>
-        <small style={{ display: 'block', marginTop: 3, color: '#6B7280', fontSize: 12 }}>Share something with your community</small>
+        <strong style={{ display: 'block', color: '#111827', fontSize: 14, fontWeight: 750 }}>{t('createPost')}</strong>
+        <small style={{ display: 'block', marginTop: 3, color: '#6B7280', fontSize: 12 }}>{t('shareSomething')}</small>
       </span>
-      <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 36, padding: '0 13px', borderRadius: 11, background: '#2563EB', color: '#FFFFFF', fontSize: 12, fontWeight: 750 }}>Create</span>
+      <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 36, padding: '0 13px', borderRadius: 11, background: '#2563EB', color: '#FFFFFF', fontSize: 12, fontWeight: 750 }}>{t('create')}</span>
     </button> : <>
       {!fullScreen && <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
         <div style={{ minWidth: 0 }}>
-          <h2 style={{ margin: 0, color: '#111827', fontSize: 16, lineHeight: 1.25, fontWeight: 750, letterSpacing: '-.02em' }}>Create a post</h2>
-          <p style={{ margin: '3px 0 0', color: '#6B7280', fontSize: 12 }}>Share something with your community</p>
+          <h2 style={{ margin: 0, color: '#111827', fontSize: 16, lineHeight: 1.25, fontWeight: 750, letterSpacing: '-.02em' }}>{t('createPost')}</h2>
+          <p style={{ margin: '3px 0 0', color: '#6B7280', fontSize: 12 }}>{t('shareSomething')}</p>
         </div>
-        <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ width: 36, height: 36, flexShrink: 0, border: '1px solid #E5E7EB', borderRadius: 11, background: '#FFFFFF', color: '#6B7280', fontSize: 20, cursor: 'pointer' }} aria-label="Close composer">×</button>
+        <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ width: 36, height: 36, flexShrink: 0, border: '1px solid #E5E7EB', borderRadius: 11, background: '#FFFFFF', color: '#6B7280', fontSize: 20, cursor: 'pointer' }} aria-label={t('closeComposer')}>×</button>
       </header>}
       <textarea
         value={content}
         onChange={(event) => setContent(event.target.value)}
-        placeholder="What's happening?"
+        placeholder={t('whatsHappening')}
         disabled={saving}
         style={{ display: 'block', width: '100%', minHeight: 112, boxSizing: 'border-box', resize: 'vertical', padding: '13px 14px', border: '1px solid #E5E7EB', borderRadius: 14, outline: 'none', background: '#F9FAFB', color: '#111827', fontSize: 14, lineHeight: 1.5 }}
       />
@@ -264,54 +266,54 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
       {selectedFiles.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 8, marginTop: 10 }}>
         {selectedFiles.map((item, index) => <div key={item.file.name + '-' + index} style={{ position: 'relative', minWidth: 0, overflow: 'hidden', border: '1px solid #E5E7EB', borderRadius: 12, background: '#F9FAFB' }}>
           {item.kind === 'image' ? <img src={item.preview} alt={item.file.name} style={{ display: 'block', width: '100%', height: 112, objectFit: 'cover' }} /> : item.kind === 'video' ? <video src={item.preview} controls style={{ display: 'block', width: '100%', height: 112, objectFit: 'cover' }} /> : <div style={{ minHeight: 70, display: 'flex', alignItems: 'center', padding: 9, color: '#374151', fontSize: 11, overflowWrap: 'anywhere' }}>📎 {item.file.name}</div>}
-          <button type="button" className="ws-destructive-action" onClick={() => removeSelectedFile(index)} disabled={saving} style={{ display: 'block', width: '100%', minHeight: 34, border: 0, borderTop: '1px solid #E5E7EB', background: '#FFFFFF', color: '#B91C1C', fontSize: 11, fontWeight: 750, cursor: 'pointer' }}>Remove</button>
+          <button type="button" className="ws-destructive-action" onClick={() => removeSelectedFile(index)} disabled={saving} style={{ display: 'block', width: '100%', minHeight: 34, border: 0, borderTop: '1px solid #E5E7EB', background: '#FFFFFF', color: '#B91C1C', fontSize: 11, fontWeight: 750, cursor: 'pointer' }}>{t('remove')}</button>
         </div>)}
       </div>}
       <div className={fullScreen ? 'ws-create-post-tools' : undefined} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginTop: 11 }}>
         <button type="button" onClick={chooseMedia} disabled={saving} style={actionStyle}>＋ Photo / Video</button>
         <button type="button" onClick={chooseFile} disabled={saving} style={actionStyle}>＋ File</button>
-        <button type="button" onClick={getLocation} disabled={saving || locationLoading} style={actionStyle}>{locationLoading ? 'Getting location…' : '＋ Location'}</button>
+        <button type="button" onClick={getLocation} disabled={saving || locationLoading} style={actionStyle}>{locationLoading ? t('gettingLocation') : t('location')}</button>
         <span style={{ flex: '1 1 auto' }} />
       </div>
       <div className={fullScreen ? 'ws-create-post-publish' : undefined} style={fullScreen ? undefined : { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
-        <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ ...actionStyle, minWidth: 76 }}>{fullScreen ? 'Discard' : 'Cancel'}</button>
-        <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ minHeight: 42, padding: '0 18px', border: 0, borderRadius: 12, color: '#FFFFFF', fontWeight: 750, fontSize: 13, background: saving || !canPost ? '#9CA3AF' : '#2563EB', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? 'Publishing…' : 'Publish post'}</button>
+        <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ ...actionStyle, minWidth: 76 }}>{fullScreen ? t('discard') : t('cancel')}</button>
+        <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ minHeight: 42, padding: '0 18px', border: 0, borderRadius: 12, color: '#FFFFFF', fontWeight: 750, fontSize: 13, background: saving || !canPost ? '#9CA3AF' : '#2563EB', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? t('publishing') : t('publishPost')}</button>
       </div>
-      {location && <p style={{ margin: '10px 0 0', padding: '9px 11px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 650 }}>Location attached ({location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}) <button type="button" onClick={() => setLocation(null)} disabled={saving} style={{ marginLeft: 6, border: 0, background: 'transparent', color: '#047857', fontWeight: 800, cursor: 'pointer' }}>Remove</button></p>}
+      {location && <p style={{ margin: '10px 0 0', padding: '9px 11px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 650 }}>Location attached ({location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}) <button type="button" onClick={() => setLocation(null)} disabled={saving} style={{ marginLeft: 6, border: 0, background: 'transparent', color: '#047857', fontWeight: 800, cursor: 'pointer' }}>{t('remove')}</button></p>}
     </>}
     {feedback && <p role="status" style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 700 }}>{feedback}</p>}
     {error && <p role="alert" style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 11, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
     {showTagPrompt && <div role="dialog" aria-modal="true" aria-labelledby="tag-anyone-title" style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'grid', placeItems: 'center', padding: 18, boxSizing: 'border-box', background: 'rgba(10,18,32,.48)', backdropFilter: 'blur(6px)' }}>
       <div style={{ width: 'min(380px, calc(100vw - 36px))', padding: 20, boxSizing: 'border-box', borderRadius: 20, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 18px 48px rgba(17,24,39,.2)' }}>
-        <h3 id="tag-anyone-title" style={{ margin: 0, color: '#111827', fontSize: 19 }}>Tag anyone?</h3>
-        <p style={{ margin: '7px 0 16px', color: '#6B7280', fontSize: 13, lineHeight: 1.45 }}>Your post is published. You can now tag friends, or skip this step.</p>
+        <h3 id="tag-anyone-title" style={{ margin: 0, color: '#111827', fontSize: 19 }}>{t('tagAnyone')}</h3>
+        <p style={{ margin: '7px 0 16px', color: '#6B7280', fontSize: 13, lineHeight: 1.45 }}>{t('postPublishedTagPrompt')}</p>
         {error && <p role="alert" style={{ margin: '0 0 12px', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <button type="button" onClick={skipTagging} style={{ ...actionStyle, minHeight: 40, padding: '0 15px' }}>Skip</button>
-          <button type="button" onClick={() => void openTagPicker()} disabled={tagLoading} style={{ minHeight: 40, padding: '0 15px', border: 0, borderRadius: 10, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 850 }}>{tagLoading ? 'Loading…' : 'Tag people'}</button>
+          <button type="button" onClick={skipTagging} style={{ ...actionStyle, minHeight: 40, padding: '0 15px' }}>{t('skip')}</button>
+          <button type="button" onClick={() => void openTagPicker()} disabled={tagLoading} style={{ minHeight: 40, padding: '0 15px', border: 0, borderRadius: 10, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 850 }}>{tagLoading ? t('loading') : t('tagPeople')}</button>
         </div>
       </div>
     </div>}
     {showTagPicker && <div role="dialog" aria-modal="true" aria-labelledby="tag-people-title" style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'grid', placeItems: 'center', padding: 18, boxSizing: 'border-box', background: 'rgba(10,18,32,.48)', backdropFilter: 'blur(6px)' }}>
       <div style={{ width: 'min(440px, calc(100vw - 36px))', maxHeight: 'min(650px, calc(100dvh - 36px))', display: 'flex', flexDirection: 'column', padding: 18, boxSizing: 'border-box', borderRadius: 20, background: '#FFFFFF', border: '1px solid #E5E7EB', boxShadow: '0 18px 48px rgba(17,24,39,.2)' }}>
-        <h3 id="tag-people-title" style={{ margin: 0, color: '#111827', fontSize: 18 }}>Tag people</h3>
-        <p style={{ margin: '6px 0 12px', color: '#6B7280', fontSize: 12 }}>Only friends and followers are available here. Each person must approve the tag.</p>
+        <h3 id="tag-people-title" style={{ margin: 0, color: '#111827', fontSize: 18 }}>{t('tagPeople')}</h3>
+        <p style={{ margin: '6px 0 12px', color: '#6B7280', fontSize: 12 }}>{t('onlyFriendsFollowers')}</p>
         {error && <p role="alert" style={{ margin: '0 0 10px', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7, padding: 4, borderRadius: 12, background: '#F3F4F6' }}>
-          <button type="button" onClick={() => chooseTagScope('friends')} style={{ minHeight: 36, border: 0, borderRadius: 9, background: tagScope === 'friends' ? '#FFFFFF' : 'transparent', color: tagScope === 'friends' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>Friends</button>
-          <button type="button" onClick={() => chooseTagScope('everyone')} style={{ minHeight: 36, border: 0, borderRadius: 9, background: tagScope === 'everyone' ? '#FFFFFF' : 'transparent', color: tagScope === 'everyone' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>Everyone ({tagEveryone.length})</button>
+          <button type="button" onClick={() => chooseTagScope('friends')} style={{ minHeight: 36, border: 0, borderRadius: 9, background: tagScope === 'friends' ? '#FFFFFF' : 'transparent', color: tagScope === 'friends' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>{t('friends')}</button>
+          <button type="button" onClick={() => chooseTagScope('everyone')} style={{ minHeight: 36, border: 0, borderRadius: 9, background: tagScope === 'everyone' ? '#FFFFFF' : 'transparent', color: tagScope === 'everyone' ? '#1D4ED8' : '#4B5563', fontSize: 12, fontWeight: 850 }}>{t('everyone')} ({tagEveryone.length})</button>
         </div>
         <div style={{ flex: 1, minHeight: 90, overflowY: 'auto', marginTop: 8 }}>
           {visibleTagPeople.length ? visibleTagPeople.map(person => <label key={person.id} style={{ display: 'flex', alignItems: 'center', gap: 9, minHeight: 42, padding: '5px 2px', borderBottom: '1px solid #F3F4F6', color: '#111827', fontSize: 13 }}>
             <input type="checkbox" checked={taggedProfileIds.includes(person.id)} disabled={tagSubmitting || tagScope === 'everyone'} onChange={event => setTaggedProfileIds(current => event.target.checked ? [...current, person.id] : current.filter(id => id !== person.id))} />
             {person.avatar_url ? <img src={person.avatar_url} alt="" width={30} height={30} style={{ borderRadius: '50%', objectFit: 'cover' }} /> : <span aria-hidden="true" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#F3F4F6' }}>👤</span>}
             <span>{person.display_name ?? 'Work Social friend'}</span>
-          </label>) : <p style={{ padding: 12, color: '#6B7280', fontSize: 12, textAlign: 'center' }}>No eligible people available.</p>}
+          </label>) : <p style={{ padding: 12, color: '#6B7280', fontSize: 12, textAlign: 'center' }}>{t('noEligiblePeople')}</p>}
         </div>
-        <small style={{ marginTop: 8, color: '#64748B', fontSize: 11 }}>{tagScope === 'everyone' ? 'Everyone selects all eligible friends and followers — not all app users.' : taggedProfileIds.length + ' selected'}</small>
+        <small style={{ marginTop: 8, color: '#64748B', fontSize: 11 }}>{tagScope === 'everyone' ? t('everyoneEligibleScope') : taggedProfileIds.length + ' ' + t('selected')}</small>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 13 }}>
           <button type="button" disabled={tagSubmitting} onClick={() => { setShowTagPicker(false); setShowTagPrompt(true); }} style={{ ...actionStyle, minHeight: 40, padding: '0 13px' }}>Back</button>
-          <button type="button" disabled={tagSubmitting || !taggedProfileIds.length} onClick={() => void sendTagRequests()} style={{ minHeight: 40, padding: '0 15px', border: 0, borderRadius: 10, background: tagSubmitting || !taggedProfileIds.length ? '#E5E7EB' : '#2563EB', color: tagSubmitting || !taggedProfileIds.length ? '#6B7280' : '#FFFFFF', fontSize: 12, fontWeight: 850 }}>{tagSubmitting ? 'Sending…' : 'Send tag requests'}</button>
+          <button type="button" disabled={tagSubmitting || !taggedProfileIds.length} onClick={() => void sendTagRequests()} style={{ minHeight: 40, padding: '0 15px', border: 0, borderRadius: 10, background: tagSubmitting || !taggedProfileIds.length ? '#E5E7EB' : '#2563EB', color: tagSubmitting || !taggedProfileIds.length ? '#6B7280' : '#FFFFFF', fontSize: 12, fontWeight: 850 }}>{tagSubmitting ? t('sending') : t('sendTagRequests')}</button>
         </div>
       </div>
     </div>}
