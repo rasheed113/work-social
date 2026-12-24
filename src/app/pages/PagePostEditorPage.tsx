@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { goBack, useOverlayBack } from '../navigationHistory';
@@ -18,6 +19,7 @@ const pagePath = (value: string) => {
 };
 
 export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: string; viewerId: string; postId?: string }) {
+  const { t } = useLanguage();
   const [page, setPage] = useState<PageInfo | null>(null);
   const [existing, setExisting] = useState<ExistingPost | null>(null);
   const [existingUrls, setExistingUrls] = useState<string[]>([]);
@@ -192,10 +194,10 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
     `}</style>
     <div className="ws-page-post-editor__shell">
       <header className="ws-page-post-editor__top"><button type="button" className="ws-page-post-editor__back" onClick={requestClose} aria-label="Back to Page">‹</button><div className="ws-page-post-editor__heading"><h1 id="ws-post-editor-title">{existing ? 'Edit Post' : 'Create a Post'}</h1><p>{existing ? 'Update your Page post' : 'Share an update with your followers'}</p></div></header>
-      {loading ? <div className="ws-page-post-editor__surface" role="status">Loading Page editor…</div> : error && !page ? <div className="ws-page-post-editor__error" role="alert">{error}</div> : page && <form className="ws-page-post-editor__surface" onSubmit={submit}>
+      {loading ? <div className="ws-page-post-editor__surface" role="status">{t('loadingPageEditor')}</div> : error && !page ? <div className="ws-page-post-editor__error" role="alert">{error}</div> : page && <form className="ws-page-post-editor__surface" onSubmit={submit}>
         <div className="ws-page-post-editor__identity">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : <span className="ws-page-post-editor__avatar">{page.name.slice(0,1).toUpperCase()}</span>}<span><strong>{page.name}</strong><small>{existing ? 'Editing as Page' : 'Posting as Page'}</small></span></div>
         <textarea aria-label="Post text" placeholder="Share an update about your work or business…" value={content} onChange={event=>setContent(event.target.value)} maxLength={3000} autoFocus />
-        <div className="ws-page-post-editor__controls"><label>Who can see this? <select value={visibility} onChange={event=>setVisibility(event.target.value as Visibility)}><option value="public">Public</option><option value="followers">Only Followers</option><option value="private">Only Me</option></select></label><button type="button" className="ws-page-post-editor__add" disabled={busy || existingMediaUrls.length + files.length >= MAX_PHOTOS} onClick={()=>inputRef.current?.click()}>＋ Add photos</button></div>
+        <div className="ws-page-post-editor__controls"><label>Who can see this? <select value={visibility} onChange={event=>setVisibility(event.target.value as Visibility)}><option value="public">{t('public')}</option><option value="followers">{t('onlyFollowers')}</option><option value="private">{t('onlyMe')}</option></select></label><button type="button" className="ws-page-post-editor__add" disabled={busy || existingMediaUrls.length + files.length >= MAX_PHOTOS} onClick={()=>inputRef.current?.click()}>{t('addPhotos')}</button></div>
         <input ref={inputRef} hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={event=>{addFiles(Array.from(event.target.files ?? []));event.target.value='';}} />
         <div className="ws-page-post-editor__grid">{existingUrls.map((url,index)=><div className="ws-page-post-editor__photo" key={'old-'+index}><img src={url} alt={'Existing post photo '+(index+1)} /><button type="button" className="ws-page-post-editor__remove" aria-label={'Remove existing photo '+(index+1)} disabled={busy} onClick={()=>{setExistingUrls(current=>current.filter((_,i)=>i!==index));setExistingMediaUrls(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}{previews.map((url,index)=><div className="ws-page-post-editor__photo" key={url}><img src={url} alt={'Selected photo '+(index+1)} /><button type="button" className="ws-page-post-editor__remove" aria-label={'Remove photo '+(index+1)} disabled={busy} onClick={()=>{URL.revokeObjectURL(url);setFiles(current=>current.filter((_,i)=>i!==index));setPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>
         <p style={{margin:'6px 0',color:'#64748b',fontSize:12}}>{existingMediaUrls.length+files.length}/{MAX_PHOTOS} photos · Up to 20 MiB each · Original quality</p>
@@ -204,6 +206,6 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
       </form>}
     </div>
     {page && !loading && <div className="ws-page-post-editor__action-dock"><button type="button" className="ws-page-post-editor__cancel" disabled={busy} onClick={requestClose}>Cancel</button><button type="button" className="ws-page-post-editor__publish" disabled={busy} onClick={()=>{document.querySelector<HTMLFormElement>(".ws-page-post-editor form")?.requestSubmit();}}>{busy ? 'Saving…' : existing ? 'Save Changes' : 'Publish Post'}</button></div>}
-    {confirmDiscard && <div className="ws-page-post-editor__dialog" role="presentation"><section role="alertdialog" aria-modal="true" aria-labelledby="ws-page-post-discard-title"><h2 id="ws-page-post-discard-title">Discard this post?</h2><p>Your unsaved changes and selected photos will be lost.</p><div className="ws-page-post-editor__footer"><button type="button" className="ws-page-post-editor__cancel" onClick={()=>setConfirmDiscard(false)}>Keep editing</button><button type="button" className="ws-page-post-editor__publish" onClick={back}>Discard</button></div></section></div>}
+    {confirmDiscard && <div className="ws-page-post-editor__dialog" role="presentation"><section role="alertdialog" aria-modal="true" aria-labelledby="ws-page-post-discard-title"><h2 id="ws-page-post-discard-title">{t('discardPostQuestion')}</h2><p>{t('unsavedPostWarning')}</p><div className="ws-page-post-editor__footer"><button type="button" className="ws-page-post-editor__cancel" onClick={()=>setConfirmDiscard(false)}>{t('keepEditing')}</button><button type="button" className="ws-page-post-editor__publish" onClick={back}>{t('discard')}</button></div></section></div>}
   </main>;
 }
