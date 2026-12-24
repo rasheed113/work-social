@@ -276,7 +276,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
       <div style={{ position: 'relative' }}>
         <button type="button" style={{ ...button, background: myReaction ? 'linear-gradient(135deg,#EEF2FF,#FCE7F3)' : button.background, color: myReaction ? '#5145A5' : button.color }} aria-haspopup="true" aria-expanded={pickerOpen} onClick={() => setPickerOpen((value) => !value)} disabled={saving}>
-          {myReaction ? localizedOptions.find((item) => item.value === myReaction)?.emoji : '♡'} {myReaction ? options.find((item) => item.value === myReaction)?.label : t('react')}{total ? ` · ${total}` : ''}
+          {myReaction ? localizedOptions.find((item) => item.value === myReaction)?.emoji : '♡'} {myReaction ? localizedOptions.find((item) => item.value === myReaction)?.label : t('react')}{total ? ` · ${total}` : ''}
         </button>
       </div>
       <button type="button" style={button} onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>💬 {t('viewComments')}{comments.length ? ` · ${comments.length > 99 ? '99+' : comments.length}` : ''}</button>
