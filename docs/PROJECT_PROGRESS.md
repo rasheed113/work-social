@@ -1104,3 +1104,12 @@ Append a dated entry for each substantial task:
 - Manual verification remains pending: 360px/390px, short viewport, Android keyboard and Back behavior, RTL dropdown/photo viewer positioning, and real-device testing.
 - PR #306 remains Draft/open/unmerged. The account-language preference migration was separately approved, applied, and verified in production earlier; this Marketplace increment makes no database changes. No merge or deployment.
 - Next action: obtain a fresh CI run on the latest branch head and fix any remaining regression/type/build failures on this same PR.
+
+### Marketplace regression and RTL selector follow-up — 2026-12-24
+
+- Updated the existing `marketplaceSocialRegression.test.mjs` source contracts to assert dictionary keys for Copy listing link, reply fallback, collapsed replies, comment reaction modal title, and View comments instead of requiring English-only strings.
+- Corrected the final RTL selector details after tracing the actual Marketplace CSS class names: dropdowns retain full trigger width and right-align their trigger/options; photo arrows now use the existing `.ws-marketplace-gallery-prev` / `.ws-marketplace-gallery-next` selectors. Listing action menus continue opening inward from the RTL edge.
+- Preserved the existing one-time price display behavior while localizing non-one-time period labels.
+- Current implementation head before this progress update: `a670b21344f91dd0a92d3e469e1ce160da263a3d`.
+- Source-level validation: all 515 English dictionary keys have Urdu counterparts; all literal `t('…')` references in MarketplacePage and MarketplaceListingSocial resolve to dictionary keys. This is a static source check, not a substitute for `npm test` or a TypeScript build.
+- No new exact-head GitHub Actions run is visible for the current branch commits. The earlier CI failure remains the only test execution evidence for this Marketplace increment; the assertion fixes have not yet been run by CI.
