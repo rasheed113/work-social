@@ -64,3 +64,8 @@ assert.match(social, /supabase\.from\('page_post_reactions'\)/, 'Page post react
 assert.match(social, /supabase\.from\('page_post_comments'\)/, 'Page comments and replies must keep real persistence');
 
 console.log('Pages Soft Colorful Premium 2027 regression checks passed.');
+
+// Account-language integration: Pages surfaces consume the shared preference provider.
+for (const [name, source] of [['directory', directory], ['profile', profile], ['settings', settings], ['post social', social], ['showcase social', showcaseSocial]]) {
+  assert.match(source, /useLanguage\(\)/, name + ' must use the account-wide language provider');
+}
