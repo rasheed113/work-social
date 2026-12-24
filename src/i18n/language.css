@@ -1,0 +1,29 @@
+/* Global language direction is set by LanguageProvider on the document root. */
+html[data-language='ur'] {
+  font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, 'Poppins', sans-serif;
+}
+
+html[dir='rtl'],
+html[dir='rtl'] body {
+  direction: rtl;
+}
+
+html[dir='rtl'] input:not([type='number']):not([type='tel']),
+html[dir='rtl'] textarea {
+  text-align: start;
+}
+
+html[dir='rtl'] [dir='ltr'],
+html[dir='rtl'] .ws-ltr-content {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+html[dir='rtl'] .ws-guide-dialog {
+  font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, 'Poppins', sans-serif;
+  text-align: right;
+}
+
+html[dir='rtl'] .ws-guide-progress {
+  direction: rtl;
+}
