@@ -140,7 +140,7 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         box-shadow: 0 8px 22px rgba(15,23,42,.055), inset 0 1px 0 rgba(255,255,255,.96);
       }
       .premium-profile-page > section > footer.foundation-card p { margin: 0; }
-      .premium-profile-page > section.foundation-card[aria-label="Account"] {
+      .premium-profile-page > section.foundation-card.account-section {
         margin-top: 18px;\n        margin-bottom: 18px;
         padding: 14px 16px;
         display: flex;
@@ -150,13 +150,13 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         gap: 10px;
         background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(250,245,255,.95));
       }
-      .premium-profile-page > section.foundation-card[aria-label="Account"] h2 {
+      .premium-profile-page > section.foundation-card.account-section h2 {
         margin: 0;
         font-size: 16px;
         font-weight: 900;
         letter-spacing: -.015em;
       }
-      .premium-profile-page > section.foundation-card[aria-label="Account"] h2::before {
+      .premium-profile-page > section.foundation-card.account-section h2::before {
         content: '⚙';
         display: inline-grid;
         place-items: center;
@@ -240,12 +240,12 @@ export function ProfilePage({ profileId, viewerId }: ProfilePageProps) {
         .premium-profile-page > section > section.foundation-card[style*="text-align:center"] { padding: 22px 14px 19px; border-radius: 19px; }
         .premium-profile-page > section > section.foundation-card[style*="text-align:center"] > h2 { font-size: 23px; }
         .premium-profile-page button { min-height: 36px; padding: 7px 11px; font-size: 12.5px; }
-        .premium-profile-page > section.foundation-card[aria-label="Account"] { padding: 12px 13px; margin-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+        .premium-profile-page > section.foundation-card.account-section { padding: 12px 13px; margin-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
       }
     `}</style>
     <h1>{isOwner ? t('profile') : t('publicProfile')}</h1>
     <ProfilePanel profileId={profileId} viewerId={viewerId} />
-    {isOwner && <section className="foundation-card" aria-label={t('account')}>
+    {isOwner && <section className="foundation-card account-section" aria-label={t('account')}>
       <h2>{t('account')}</h2>
       <div className="account-action-row">
         <button type="button" className="account-signout-button" onClick={() => void signOut()}>↪ {t('signOut')}</button>
