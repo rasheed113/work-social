@@ -82,7 +82,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
     setLocationLoading(true); setError(null);
     navigator.geolocation.getCurrentPosition(
       (position) => { setLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude }); setLocationLoading(false); },
-      (geoError) => { setError(geoError.message || 'Unable to get your location.'); setLocationLoading(false); },
+      (geoError) => { setError(geoError.message || t('unableToGetLocation')); setLocationLoading(false); },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
   }
@@ -279,7 +279,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
         <button type="button" onClick={() => onExit ? onExit() : setIsComposerOpen(false)} disabled={saving} style={{ ...actionStyle, minWidth: 76 }}>{fullScreen ? t('discard') : t('cancel')}</button>
         <button type="button" onClick={() => void submit()} disabled={saving || !canPost} style={{ minHeight: 42, padding: '0 18px', border: 0, borderRadius: 12, color: '#FFFFFF', fontWeight: 750, fontSize: 13, background: saving || !canPost ? '#9CA3AF' : '#2563EB', cursor: saving || !canPost ? 'not-allowed' : 'pointer' }}>{saving ? t('publishing') : t('publishPost')}</button>
       </div>
-      {location && <p style={{ margin: '10px 0 0', padding: '9px 11px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 650 }}>Location attached ({location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}) <button type="button" onClick={() => setLocation(null)} disabled={saving} style={{ marginLeft: 6, border: 0, background: 'transparent', color: '#047857', fontWeight: 800, cursor: 'pointer' }}>{t('remove')}</button></p>}
+      {location && <p style={{ margin: '10px 0 0', padding: '9px 11px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 650 }}>{t('locationAttached')} ({location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}) <button type="button" onClick={() => setLocation(null)} disabled={saving} style={{ marginLeft: 6, border: 0, background: 'transparent', color: '#047857', fontWeight: 800, cursor: 'pointer' }}>{t('remove')}</button></p>}
     </>}
     {feedback && <p role="status" style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 11, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 700 }}>{feedback}</p>}
     {error && <p role="alert" style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 11, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
@@ -307,7 +307,7 @@ export function CreatePostForm({ profileId, onCreated, initialContent = '', full
           {visibleTagPeople.length ? visibleTagPeople.map(person => <label key={person.id} style={{ display: 'flex', alignItems: 'center', gap: 9, minHeight: 42, padding: '5px 2px', borderBottom: '1px solid #F3F4F6', color: '#111827', fontSize: 13 }}>
             <input type="checkbox" checked={taggedProfileIds.includes(person.id)} disabled={tagSubmitting || tagScope === 'everyone'} onChange={event => setTaggedProfileIds(current => event.target.checked ? [...current, person.id] : current.filter(id => id !== person.id))} />
             {person.avatar_url ? <img src={person.avatar_url} alt="" width={30} height={30} style={{ borderRadius: '50%', objectFit: 'cover' }} /> : <span aria-hidden="true" style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#F3F4F6' }}>👤</span>}
-            <span>{person.display_name ?? 'Work Social friend'}</span>
+            <span>{person.display_name ?? t('workSocialFriend')}</span>
           </label>) : <p style={{ padding: 12, color: '#6B7280', fontSize: 12, textAlign: 'center' }}>{t('noEligiblePeople')}</p>}
         </div>
         <small style={{ marginTop: 8, color: '#64748B', fontSize: 11 }}>{tagScope === 'everyone' ? t('everyoneEligibleScope') : taggedProfileIds.length + ' ' + t('selected')}</small>
