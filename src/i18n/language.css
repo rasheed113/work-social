@@ -48,3 +48,22 @@ html[dir='rtl'] input[type='tel'] {
   direction: ltr;
   text-align: left;
 }
+
+/* Mirror the shared workspace menu's text and active-edge treatment. */
+html[dir='rtl'] .ws-module,
+html[dir='rtl'] .ws-account {
+  text-align: right;
+}
+
+html[dir='rtl'] .ws-module[data-active='true'] {
+  box-shadow: inset -3px 0 #7C3AED, 0 3px 10px rgba(109,40,217,.07);
+}
+
+html[dir='rtl'] .ws-module:hover {
+  transform: translateX(-2px);
+}
+
+html[dir='rtl'] .ws-account-panel {
+  right: auto;
+  left: 18px;
+}
