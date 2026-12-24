@@ -306,7 +306,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
           <button type="button" className="ws-home-contact" onClick={() => void openUpdate(person)} aria-label={own ? (hasUpdate ? t('viewYourUpdate') : t('openYourProfile')) : (hasUpdate ? t('viewUpdate') : t('openProfile'))} disabled={opening}>
             <span className={`ws-home-contact-avatar-wrap ${hasUpdate ? 'has-update' : ''} ${online ? 'is-online' : ''}`}>
               {avatarUrl ? <img src={avatarUrl} alt="" loading="lazy"/> : <span className="ws-home-contact-fallback">{label(person).slice(0, 1).toUpperCase()}</span>}
-              {online && !own && <i aria-label="Online"/>}
+              {online && !own && <i aria-label={t('online')}/>}
             </span>
           </button>
           {own && <button type="button" className="ws-home-contact-add" onClick={() => navigate('/updates')} aria-label={t('share24HourUpdate')} title={t('share24HourUpdate')}><span className="ws-home-contact-add-mark" aria-hidden="true">＋</span></button>}
