@@ -45,6 +45,7 @@ async function removePageMedia(values: string[]) {
   if (error) throw error;
 }
 function PageUploadProgress({ files, previews, current, label }: { files: File[]; previews: string[]; current: number; label: string }) {
+  const { t } = useLanguage();
   if (!files.length || current < 1) return null;
   const total = files.length;
   const completed = Math.max(0, current - 1);
@@ -68,10 +69,10 @@ function PageUploadProgress({ files, previews, current, label }: { files: File[]
 }
 
 
-const visibilityOptions: Array<{value: ContentVisibility; label: string}> = [
-  { value: 'public', label: 'Public' },
-  { value: 'followers', label: 'Only Followers' },
-  { value: 'private', label: 'Only Me' },
+const visibilityOptions: Array<{value: ContentVisibility; labelKey: string}> = [
+  { value: 'public', labelKey: 'public' },
+  { value: 'followers', labelKey: 'onlyFollowers' },
+  { value: 'private', labelKey: 'onlyMe' },
 ];
 
 const tabs: Tab[] = ['Posts', 'Showcase', 'Reviews', 'About'];
@@ -90,6 +91,7 @@ function formatRate(rate: number | null) {
 }
 
 function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = false, ariaLabel = 'Content privacy' }: { value: ContentVisibility; onChange: (value: ContentVisibility) => void; disabledValues?: ContentVisibility[]; disabled?: boolean; ariaLabel?: string }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState<{top:number;left:number;maxHeight:number}>({top:0,left:0,maxHeight:220});
   const rootRef = useRef<HTMLDivElement>(null);
@@ -142,7 +144,7 @@ function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = f
   const selected = visibilityOptions.find(option => option.value === value) ?? visibilityOptions[0];
   return <div className="ws-visibility-dropdown" ref={rootRef}>
     <button type="button" className="ws-visibility-dropdown-trigger" aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} disabled={disabled} onClick={() => setOpen(current => !current)}>
-      <span>{selected.label}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      <span>{t(selected.labelKey)}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </button>
     {open && createPortal(<div ref={menuRef} className="ws-visibility-dropdown-menu" role="listbox" aria-label={ariaLabel} style={{position:'fixed',top:menuPosition.top,left:menuPosition.left,maxHeight:menuPosition.maxHeight,overflowY:'auto',overscrollBehavior:'contain'}}>
       {visibilityOptions.map(option => {
@@ -1034,7 +1036,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
           </div>
         </section>
       </div>}
-      <div className="ws-profile-tabs" role="tablist" aria-label={t('pageSections')}>{tabs.map(item=><button key={item} type="button" role="tab" className="ws-profile-tab" aria-selected={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</div>
+      <div className="ws-profile-tabs" role="tablist" aria-label={t('pageSections')}>{tabs.map(item=><button key={item} type="button" role="tab" className="ws-profile-tab" aria-selected={tab===item} onClick={()=>setTab(item)} >{t(item === 'Posts' ? 'postsTab' : item === 'Showcase' ? 'showcaseTab' : item === 'Reviews' ? 'reviewsTab' : 'aboutTab')}</button>)}</div>
       <section className="ws-profile-panel" role="tabpanel">
         {tab === 'Posts' && <>
           {canCreatePost && <button className="ws-create-post-trigger" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/posts/create')}>
