@@ -90,7 +90,7 @@ const pricePeriodLabelKeys: Record<string, MessageKey> = { one_time: 'oneTime', 
 function money(item: MarketplaceListing, t: (key: MessageKey) => string) {
   if (item.price_amount === null) return item.kind === 'job' ? t('salaryNegotiable') : t('contactForPrice');
   return new Intl.NumberFormat('en-PK', { style: 'currency', currency: item.currency, maximumFractionDigits: 0 }).format(item.price_amount)
-    + (item.price_period ? ` / ${t(pricePeriodLabelKeys[item.price_period] ?? 'notSpecified')}` : '');
+    + (item.price_period && item.price_period !== 'one_time' ? ` / ${t(pricePeriodLabelKeys[item.price_period] ?? 'notSpecified')}` : '');
 }
 function dateLabel(value: string, language: 'en' | 'ur') { return new Date(value).toLocaleDateString(language === 'ur' ? 'ur-PK' : 'en-PK', { day: 'numeric', month: 'short', year: 'numeric' }); }
 
