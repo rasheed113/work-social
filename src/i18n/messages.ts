@@ -2,6 +2,7 @@ import type { Language } from './types';
 
 export const messages = {
   en: {
+    closeOptions: "Close options",
     postsTab: "Posts",
     showcaseTab: "Showcase",
     reviewsTab: "Reviews",
@@ -753,6 +754,7 @@ export const messages = {
     moreReactions: "More reactions",
   },
   ur: {
+    closeOptions: "اختیارات بند کریں",
     postsTab: "پوسٹس",
     showcaseTab: "شوکیس",
     reviewsTab: "جائزے",
