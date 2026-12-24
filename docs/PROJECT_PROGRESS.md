@@ -993,3 +993,13 @@ Append a dated entry for each substantial task:
 - Protected: no changes to posts/messages/names/user-generated content, amounts/currency/calculations, auth/session logic, work/finance business rules, Pages permissions/RLS, storage contracts or AI launcher behavior.
 - Manual verification pending: 360px/390px, short viewport, language switch persistence after refresh and second-device/account switch, RTL nested menus/forms/dialogs, and real Android device QA. No visual/device PASS is claimed.
 - Next action: open a Draft PR, run exact-head CI, fix failures on this branch, then continue module-by-module translation and RTL verification. No merge, production migration or deployment is authorized/performed by this task.
+
+
+### Language engine CI recovery — 2026-12-24
+
+- First PR CI run `51526570337` failed in the existing `userGuideCollageBilingualRegression.test.mjs` because it asserted the retired local `GuideLanguage` state. This was a real regression-contract mismatch caused by the approved move to the shared account provider; it was not ignored.
+- Updated the existing User Guide regression to require `useLanguage()` and reject the old independent `useState<GuideLanguage>` state.
+- Run `51526717419` on commit `49c9d4919ede96862ed08fa7d3517475b9e16695`: `npm install` PASS and full `npm test` PASS; production build was still in progress at the time of this note.
+- Added explicit network-failure handling to both preference load/save paths and RTL mirroring for the shared workspace menu.
+- Latest branch head: `7698ca4165da5815199b76c193676635eb3bc2b7`. Exact-head CI run `51526763224` is in progress; do not use the earlier build state as evidence for this latest head.
+- Follow-up read-only grant audit: authenticated has SELECT/INSERT/UPDATE on `public.user_settings`; anon has neither SELECT nor INSERT. Existing owner-only RLS policies remain unchanged.
