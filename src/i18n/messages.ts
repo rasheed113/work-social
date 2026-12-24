@@ -2,6 +2,7 @@ import type { Language } from './types';
 
 export const messages = {
   en: {
+
     groupPhotoPreview: "Group preview",
     loadingPeople: "Loading people…",
     membersCount: "members",
@@ -914,6 +915,7 @@ export const messages = {
     moreReactions: "More reactions",
   },
   ur: {
+
     groupPhotoPreview: "گروپ تصویر کا پیش منظر",
     loadingPeople: "لوگ لوڈ ہو رہے ہیں…",
     membersCount: "اراکین",
