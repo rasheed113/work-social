@@ -1006,3 +1006,18 @@ Append a dated entry for each substantial task:
 
 
 - Final exact-head verification: workflow run `51526872398` on `87223e70144e6f32179fc1faa8ad4a11edfb866c` completed **SUCCESS**. `npm install`, `npm test`, `npm run build`, service-worker syntax check, all three Deno checks and all three Deno test files passed. Pages security regression was skipped by its path condition and is not claimed as tested here.
+
+
+### Social module language integration — 2026-12-24
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new PR or branch was created.
+- Reverified `main` remains at `1f5a61e00302f21333657b589cd5fa4f677f19be`; PR base is unchanged. Latest implementation commit at this entry: `83c556186d8f609c88043dfae83e520407ebd5ef`.
+- Added English/Urdu dictionary coverage for Social Home, the Home contacts/24-hour update viewer, the post composer and tag flow, core PostFeed/comment surfaces, and Notifications headings/actions.
+- Integrated the shared `useLanguage()` provider into `HomePage`, `HomeContactsStrip`, `CreatePostForm`, `PostFeed`, and `NotificationsPage`. Language remains account-wide; no independent module-level language state was introduced.
+- User-generated post/comment/update text, names, profile data, uploaded media, location values and business data remain unchanged. No translation is applied to user-authored content.
+- Added source-contract assertions covering Social Home, status viewer, composer, feed and Notifications provider integration. Dictionary parity remains required for every English/Urdu key.
+- This is partial Social localization, not complete module translation: remaining PostFeed action labels/reaction picker/report-reason choices and other Social surfaces still need audit and localization. Pages, Inbox, Work/Contractor, Expense Manager, Personal Diary, Games and AI remain pending.
+- Automated verification for this new exact head: pending GitHub Actions; no local repository checkout is available to run `npm test` or `npm run build` in this environment. Do not reuse the earlier green CI run as evidence for this newer head.
+- Manual verification remains pending: 360px/390px, short viewport, RTL mirroring of menus/dialogs, keyboard states, account persistence after refresh/device change, and real Android device QA.
+- Database migration remains unvalidated against a disposable database and unapplied to production. No merge or production deployment was performed or authorized.
+- Next action: inspect exact-head CI and fix any failures on this same PR branch, then complete remaining Social translations before moving to the next module.
