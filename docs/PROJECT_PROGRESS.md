@@ -1122,3 +1122,17 @@ Append a dated entry for each substantial task:
 - Current code head before this progress update: `5da2d71bb3e54c78a86ca28091a0b0140ca88ef6`.
 - Source-level checks confirm 519 English/Urdu dictionary keys are paired and all Marketplace/ReactionPickerModal `t('…')` references resolve. These static checks do not replace the full test suite or build.
 - No new exact-head CI run is available yet. The earlier Marketplace CI failure was caused by stale source-contract expectations for English-only strings; the affected assertions have been updated but are not yet rerun by CI.
+
+
+## 2026-12-24 — Account-wide language engine: Pages localization phase
+
+- Continued the existing draft PR #306 on `feat/account-language-engine`; base remains `main`. No new PR, merge, or deployment.
+- Pages localization is presentation-only and consumes the existing account-wide `useLanguage()` preference. Existing Pages routes, Page data, Supabase queries, media uploads/storage paths, roles, visibility, permissions, RLS, and business workflows were not intentionally changed.
+- Localized the Pages directory: hero and create-page copy, form labels, search, loading/retry/error and empty states.
+- Localized Page settings: profile/post settings labels, reviews description, roles, privacy and danger-zone copy.
+- Localized Page profile and Showcase surfaces: upload guidance, Page-not-found/loading, sharing actions, follower states, post/showcase entry labels, review/rating prompts, and About/City/Chat labels.
+- Localized Page post editor visibility options and discard confirmation, plus Page post and Showcase comment loading/reply/send/empty prompts.
+- Added a Pages regression contract requiring the directory, profile, settings, editor, post-social and showcase-social surfaces to use the shared language provider and requiring every referenced `t('key')` to exist in the dictionary.
+- Dictionary parity and duplicate-key verification is being rechecked on the exact current head. Exact-head GitHub Actions has not yet produced a run; local `npm test` / `npm run build` and full Android Pages RTL visual QA are not claimed as passed.
+- User confirmed the Marketplace Android keyboard action-footer fix passed on their device. That is user-reported device QA, not a CI/build result.
+- Remaining Pages localization audit: deeper nested Page profile forms/dialogs, role-management feedback, share/follower controls and any untranslated accessible labels. Do not mark the whole Pages module complete until this audit and exact-head verification are closed.
