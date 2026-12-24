@@ -35,7 +35,7 @@ const styles = {
 
 export function FriendsPage() {
   const { t } = useLanguage();
-  const [me, setMe = useState<string | null>(null);
+  const [me, setMe] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<any[]>([]);
   const [requests, setRequests] = useState<any[]>([]);
   const [friendIds, setFriendIds] = useState<Set<string>>(new Set());
