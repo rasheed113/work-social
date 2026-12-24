@@ -38,6 +38,7 @@ assert.match(guide, /useLanguage\(\)/);
 assert.doesNotMatch(guide, /useState<.*GuideLanguage/);
 assert.match(rtl, /html\[dir='rtl'\]/);
 assert.match(rtl, /Noto Naskh Arabic/);
+assert.match(rtl, /html\\[dir='rtl'\\] \\.ws-workspace-panel[\\s\\S]*?right: auto;[\\s\\S]*?left: 0;/);
 assert.match(home, /useLanguage\(\)/);
 assert.match(home, /t\('communityFeed'\)/);
 assert.match(contacts, /useLanguage\(\)/);
