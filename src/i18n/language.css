@@ -67,3 +67,9 @@ html[dir='rtl'] .ws-account-panel {
   right: auto;
   left: 18px;
 }
+
+/* The workspace trigger sits at the left edge in RTL; open its panel inward. */
+html[dir='rtl'] .ws-workspace-panel {
+  right: auto;
+  left: 0;
+}
