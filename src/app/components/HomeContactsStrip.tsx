@@ -68,7 +68,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     setStatuses(activeUpdates);
     setViewedStatusIds(new Set((seenRows ?? []).map((row:any) => row.status_id)));
     setLoading(false);
-  }, [profileId]);
+  }, [profileId, t]);
 
   useEffect(() => {
     void load();
