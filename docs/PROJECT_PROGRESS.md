@@ -1003,3 +1003,6 @@ Append a dated entry for each substantial task:
 - Added explicit network-failure handling to both preference load/save paths and RTL mirroring for the shared workspace menu.
 - Latest branch head: `7698ca4165da5815199b76c193676635eb3bc2b7`. Exact-head CI run `51526763224` is in progress; do not use the earlier build state as evidence for this latest head.
 - Follow-up read-only grant audit: authenticated has SELECT/INSERT/UPDATE on `public.user_settings`; anon has neither SELECT nor INSERT. Existing owner-only RLS policies remain unchanged.
+
+
+- Final exact-head verification: workflow run `51526872398` on `87223e70144e6f32179fc1faa8ad4a11edfb866c` completed **SUCCESS**. `npm install`, `npm test`, `npm run build`, service-worker syntax check, all three Deno checks and all three Deno test files passed. Pages security regression was skipped by its path condition and is not claimed as tested here.
