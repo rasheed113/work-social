@@ -69,3 +69,11 @@ console.log('Pages Soft Colorful Premium 2027 regression checks passed.');
 for (const [name, source] of [['directory', directory], ['profile', profile], ['settings', settings], ['post social', social], ['showcase social', showcaseSocial]]) {
   assert.match(source, /useLanguage\(\)/, name + ' must use the account-wide language provider');
 }
+
+const pageMessages = read('../../i18n/messages.ts');
+const pageDictionaryKeys = new Set([...pageMessages.matchAll(/^\\s{4}([A-Za-z0-9_]+):/gm)].map(match => match[1]));
+for (const [name, source] of [['directory', directory], ['profile', profile], ['settings', settings], ['post editor', read('./PagePostEditorPage.tsx')], ['post social', social], ['showcase social', showcaseSocial]]) {
+  for (const match of source.matchAll(/\\bt\\('([^']+)'\\)/g)) {
+    assert.ok(pageDictionaryKeys.has(match[1]), name + ' references a missing translation key: ' + match[1]);
+  }
+}
