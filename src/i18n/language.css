@@ -76,8 +76,10 @@ html[dir='rtl'] .ws-workspace-panel {
 
 /* Marketplace popovers open inward and align to the reading direction. */
 html[dir='rtl'] .ws-marketplace-dropdown-menu { left: 0; right: auto; text-align: right; }
+html[dir='rtl'] .ws-marketplace-dropdown > button,
+html[dir='rtl'] .ws-marketplace-dropdown-menu button { text-align: right !important; }
 html[dir='rtl'] .ws-marketplace-card [role='menu'] { left: 12px; right: auto; text-align: right; }
 html[dir='rtl'] .ws-marketplace-search-icon { left: auto !important; right: 14px !important; }
 html[dir='rtl'] .ws-marketplace-search-field input { padding-left: 13px !important; padding-right: 40px !important; }
-html[dir='rtl'] .ws-marketplace-gallery-arrow-prev { left: auto; right: 8px; }
-html[dir='rtl'] .ws-marketplace-gallery-arrow-next { right: auto; left: 8px; }
+html[dir='rtl'] .ws-marketplace-gallery-prev { left: auto; right: 8px; }
+html[dir='rtl'] .ws-marketplace-gallery-next { right: auto; left: 8px; }
