@@ -1178,3 +1178,14 @@ Append a dated entry for each substantial task:
 - Exact-head GitHub Actions workflow-run lookup returned no runs for this commit (both pull-request and push event queries). No `npm test` or `npm run build` pass is claimed. No local checkout/build runner was available in this session.
 - Manual verification remains pending: English/Urdu live app pass, 360px/390px and short viewport, RTL AI panel and history, keyboard-open composer, voice permissions and recognition, conversation list/detail navigation, Updates viewer and Calls alerts on Android.
 - No database, auth, RLS, messaging, calls, media-storage, AI backend, confirmation behavior, finance or business-rule changes. PR #306 remains Draft/open/unmerged; no deployment.
+
+
+### 2026-12-24 — Final communication-surface source audit
+
+- Expanded the same PR #306 pass to cover the remaining static Inbox/Updates labels and accessibility names: chat-tab navigation, media validation, delete-message fallback copy, shared-Page links, viewer progress, upload-path failure, and media fallback labels.
+- Removed the remaining hard-coded Roman Urdu validation/fallback messages from Inbox and Updates. Existing server-returned error details remain unchanged.
+- Regression contracts now cover the AI provider integration and preserved send/confirmation APIs, plus the localized Inbox, Updates and Calls labels/locale formatting.
+- Final dictionary source audit at this increment: 966 English / 966 Urdu entries; no duplicate keys and no missing counterparts. All static translation references in AI assistant, Inbox, Calls, Updates and ChatExperiencePage resolve.
+- Latest code/test commit before this documentation update: `00c16715b744d927f4932e343e2abb8811d1981a`.
+- Exact-head GitHub Actions lookup still reports no workflow runs for the current commit. Full `npm test`, `npm run build`, and browser/device QA are therefore not claimed.
+- All four communication screens remain presentation-only changes. AI send/confirm, messaging RPCs, call history/push, Updates storage and publishing behavior are unchanged. No merge or deployment.
