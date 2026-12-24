@@ -961,8 +961,7 @@ export const messages = {
     updatesSeenBy: "Seen by",
     confirmDeleteUpdateLabel: "Confirm delete update",
     inboxOpenPage: "Open Page",
-    deletedMessage: "Deleted message",
-    voice: "Voice",
+    voiceType: "Voice",
   },
   ur: {
     groupPhotoAdded: "گروپ کی تصویر شامل ہو گئی",
@@ -1925,8 +1924,7 @@ export const messages = {
     updatesSeenBy: "دیکھنے والے",
     confirmDeleteUpdateLabel: "اپ ڈیٹ حذف کرنے کی تصدیق",
     inboxOpenPage: "پیج کھولیں",
-    deletedMessage: "حذف شدہ پیغام",
-    voice: "آواز",
+    voiceType: "آواز",
   },
 } satisfies Record<Language, Record<string, string>>;
 
