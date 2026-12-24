@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import type { MessageKey } from '../../i18n/messages';
 import { supabase } from '../../lib/supabase/client';
 import { enableCallPush, getCallPushStatus } from '../services/callPush';
 
@@ -7,7 +8,7 @@ type CallRow = { id:string; call_id:string; conversation_id:string; caller_id:st
 type Person = { id:string; display_name:string|null; username:string|null; avatar_url:string|null };
 
 function callTime(value:string){return new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(value))}
-function callDuration(row:CallRow,t:(key:string)=>string){if(row.duration_seconds!==null)return `${Math.floor(row.duration_seconds/60)}:${String(row.duration_seconds%60).padStart(2,'0')}`;if(row.status==='connected')return t('inProgress');if(row.status==='ringing')return t('ringing');return t('notConnected')}
+function callDuration(row:CallRow,t:(key:MessageKey)=>string){if(row.duration_seconds!==null)return `${Math.floor(row.duration_seconds/60)}:${String(row.duration_seconds%60).padStart(2,'0')}`;if(row.status==='connected')return t('inProgress');if(row.status==='ringing')return t('ringing');return t('notConnected')}
 
 export function WorkSocialCallsPage({profileId}:{profileId:string}){
  const { t } = useLanguage();
