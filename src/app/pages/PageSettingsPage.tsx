@@ -257,7 +257,7 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
         <textarea className="ws-settings-textarea" id="ws-page-bio" value={profileBio} onChange={event=>setProfileBio(event.target.value)} maxLength={500} placeholder="Write a short introduction about your Page..."/>
         <label className="ws-settings-label" htmlFor="ws-page-city" style={{display:'block',marginTop:12,marginBottom:7}}>{t('cityArea')}</label>
         <input className="ws-settings-input" id="ws-page-city" value={profileLocation} onChange={event=>setProfileLocation(event.target.value)} maxLength={120}/>
-        <label className="ws-settings-label" htmlFor="ws-page-whatsapp" style={{display:'block',marginTop:12,marginBottom:7}}>{t('whatsapp')}</label>
+        <label className="ws-settings-label" htmlFor="ws-page-whatsapp" style={{display:'block',marginTop:12,marginBottom:7}}>{t('whatsappNumber')}</label>
         <input className="ws-settings-input" id="ws-page-whatsapp" value={profileWhatsapp} onChange={event=>setProfileWhatsapp(event.target.value)} inputMode="tel" maxLength={30}/>
         <label className="ws-settings-label" htmlFor="ws-page-rate" style={{display:'block',marginTop:12,marginBottom:7}}>{t('rate')}</label>
         <input className="ws-settings-input" id="ws-page-rate" value={profileRate} onChange={event=>setProfileRate(event.target.value)} inputMode="decimal" placeholder="Enter rate"/>
