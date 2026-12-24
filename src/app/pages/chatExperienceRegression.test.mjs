@@ -106,7 +106,8 @@ assert.match(updates, /\.ws-updates-page \.ws-updates-title\{color:#28365D/, 'Up
 assert.match(updates, /\.ws-updates-page \.ws-updates-sub\{max-width:270px;color:#7180A0/, 'Updates supporting copy must use readable muted blue text');
 assert.match(updates, /@media\(max-width:360px\)/, 'Updates cards must have a narrow 360px responsive layout');
 
-assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must render one publish action');
+assert.equal((updates.match(/className="ws-updates-share-trigger"/g) ?? []).length, 1,'Updates page must render one Share update entry point');
+assert.equal((updates.match(/className="ws-update-publish"/g) ?? []).length, 1,'Updates composer must render one Publish action');
 assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?? []).length, 1,'Chat experience must mount one Updates page');
 
 assert.match(pkg, /chatExperienceRegression\.test\.mjs/,'Regression checks must run in npm test');
