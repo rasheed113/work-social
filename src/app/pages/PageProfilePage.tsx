@@ -25,13 +25,13 @@ const pageMediaPathFromUrl = (value: string) => {
   if (index >= 0) return decodeURIComponent(value.slice(index + marker.length).split('?')[0]);
   return /^https?:\/\//i.test(value) ? null : value;
 };
-async function signPageMediaUrls(values: string[]) {
+async function signPageMediaUrls(values: string[], failureMessage: string) {
   const paths = [...new Set(values.map(pageMediaPathFromUrl).filter((path): path is string => Boolean(path)))];
   if (!paths.length) return values;
   const { data, error } = await supabase.storage.from('page-media').createSignedUrls(paths, 3600);
   if (error) throw error;
   const failed = (data ?? []).find(item => item.error);
-  if (failed) throw new Error(String(failed.error || t('couldNotLoadPagePhotos')));
+  if (failed) throw new Error(String(failed.error || failureMessage));
   const signed = new Map((data ?? []).filter(item => item.signedUrl).map(item => [item.path, item.signedUrl as string]));
   return values.map(value => {
     const path = pageMediaPathFromUrl(value);
@@ -150,7 +150,7 @@ function VisibilityDropdown({ value, onChange, disabledValues = [], disabled = f
       {visibilityOptions.map(option => {
         const optionDisabled = disabledValues.includes(option.value);
         return <button key={option.value} type="button" role="option" aria-selected={value === option.value} aria-disabled={optionDisabled} disabled={optionDisabled} className={`ws-visibility-dropdown-option${value === option.value ? ' selected' : ''}`} onClick={() => { onChange(option.value); setOpen(false); }}>
-          <span>{option.label}</span>{value === option.value && <span aria-hidden="true">✓</span>}
+          <span>{t(option.labelKey)}</span>{value === option.value && <span aria-hidden="true">✓</span>}
           {optionDisabled && <small>{t('databaseUpdateRequired')}</small>}
         </button>;
       })}
@@ -334,11 +334,11 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       if (contentLoadFailed) setLoadError(t('couldNotLoadPageContent'));
       setFollowers(followerResult.count ?? 0);
       setFollowing(Boolean(followResult.data));
-      const postsWithSignedMedia = await Promise.all(postRows.map(async post => ({ ...post, media_urls: await signPageMediaUrls(post.media_urls ?? []), visibility: post.visibility ?? 'public' })));
+      const postsWithSignedMedia = await Promise.all(postRows.map(async post => ({ ...post, media_urls: await signPageMediaUrls(post.media_urls ?? [], t('couldNotLoadPagePhotos')), visibility: post.visibility ?? 'public' })));
       setPosts(postsWithSignedMedia);
       const showcaseWithSignedMedia = await Promise.all(showcaseRows.map(async item => {
         const paths = Array.isArray(item.image_urls) ? item.image_urls : [];
-        const display = paths.length ? await signPageMediaUrls(paths) : (item.image_url ? [item.image_url] : []);
+        const display = paths.length ? await signPageMediaUrls(paths, t('couldNotLoadPagePhotos')) : (item.image_url ? [item.image_url] : []);
         return { ...item, image_urls: paths, display_image_urls: display, visibility: item.visibility ?? 'public', created_by: item.created_by ?? '' };
       }));
       setShowcase(showcaseWithSignedMedia);
