@@ -86,7 +86,7 @@ function whatsappUrl(value: string) {
 }
 
 function formatRate(rate: number | null) {
-  if (rate === null || !Number.isFinite(Number(rate))) return 'Not provided';
+  if (rate === null || !Number.isFinite(Number(rate))) return '—';
   return new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 }).format(Number(rate));
 }
 
@@ -1005,7 +1005,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
       <div className="ws-profile-actions">
         {isOwner ? <button className="ws-profile-action primary" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/settings')}>{t('pageSettings')}</button> : <><button className="ws-profile-action primary" type="button" disabled={followBusy} onClick={() => void toggleFollow()}>{followBusy ? t('pleaseWait') : following ? 'Unfollow' : 'Follow'}</button><button className="ws-profile-action ws-page-message-action" type="button" disabled={pageChatBusy} onClick={() => void messagePageOwner()}>{pageChatBusy ? t('openingInbox') : t('message')}</button></>}
         <div className="ws-page-share-menu-wrap">
-          <button className="ws-profile-action" type="button" aria-haspopup="menu" aria-expanded={shareMenuOpen} onClick={() => setShareMenuOpen(value=>!value)}>Share <span aria-hidden="true">⌄</span></button>
+          <button className="ws-profile-action" type="button" aria-haspopup="menu" aria-expanded={shareMenuOpen} onClick={() => setShareMenuOpen(value=>!value)}>{t('share')} <span aria-hidden="true">⌄</span></button>
           {shareMenuOpen && <>
             <button className="ws-page-share-dismiss" type="button" aria-label={t('closeShareMenu')} onClick={()=>setShareMenuOpen(false)}/>
             <div className="ws-page-share-menu" role="menu" aria-label={t('sharePage')}>
@@ -1019,7 +1019,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
         </div>
       </div>
       {shareMessage && <p className="ws-profile-muted" role="status">{shareMessage}</p>}
-      <div className="ws-profile-stats"><button className="ws-followers-trigger" type="button" onClick={openFollowers} aria-label={`${t('viewPageFollowers')} (${followers})`}><strong>{followers}</strong> Followers</button><span><strong>{page.rate === null ? '—' : formatRate(page.rate)}</strong> Rate</span>{page.location && <span>{page.location}</span>}</div>
+      <div className="ws-profile-stats"><button className="ws-followers-trigger" type="button" onClick={openFollowers} aria-label={`${t('viewPageFollowers')} (${followers})`}><strong>{followers}</strong> {t('followers')}</button><span><strong>{page.rate === null ? '—' : formatRate(page.rate)}</strong> {t('rate')}</span>{page.location && <span>{page.location}</span>}</div>
       {followersOpen && <div className="ws-followers-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setFollowersOpen(false); }}>
         <section className="ws-followers-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-followers-title">
           <header className="ws-followers-head"><h2 id="ws-followers-title">Followers ({followers})</h2><button className="ws-followers-close" type="button" aria-label={t('closeFollowers')} onClick={() => setFollowersOpen(false)}>×</button></header>
@@ -1042,7 +1042,7 @@ export function PageProfilePage({ pageKey, viewerId }: { pageKey: string; viewer
           {canCreatePost && <button className="ws-create-post-trigger" type="button" onClick={() => navigate('/pages/' + encodeURIComponent(page.slug || page.id) + '/posts/create')}>
             <span className="ws-create-post-plus" aria-hidden="true">＋</span><span className="ws-create-post-copy"><strong>{t('createPost')}</strong><span>{t('shareUpdateWithFollowers')}</span></span>
           </button>}
-          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.length>0 && <div className="ws-page-media-grid">{post.media_urls.map(url=><img key={url} className="ws-profile-image" src={url} alt={t('pagePostMedia')}/>)}</div>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>{t('edit')}</button><label className="ws-content-privacy"><VisibilityDropdown value={post.visibility ?? 'public'} onChange={value=>void updatePostPrivacy(post.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)}>Remove</button></div>}{(post.status === 'published' || post.status === 'approved') && <PagePostSocial pageId={page.id} postId={post.id} viewerId={viewerId} />}</article>) : <p className="ws-profile-muted">{t('noPublishedPosts')}</p>}
+          {posts.length ? posts.map(post=><article className="ws-profile-item" key={post.id}><p>{post.content}</p>{post.media_urls?.length>0 && <div className="ws-page-media-grid">{post.media_urls.map(url=><img key={url} className="ws-profile-image" src={url} alt={t('pagePostMedia')}/>)}</div>}{canManageContent && <div className="ws-content-actions"><button className="ws-content-action" type="button" onClick={()=>startPostEdit(post)}>{t('edit')}</button><label className="ws-content-privacy"><VisibilityDropdown value={post.visibility ?? 'public'} onChange={value=>void updatePostPrivacy(post.id,value)} disabled={contentEditBusy} disabledValues={visibilitySchemaAvailable ? [] : ['followers', 'private']} ariaLabel="Post privacy"/></label><button className="ws-content-action danger" type="button" onClick={()=>void deletePagePost(post.id)} >{t('remove')}</button></div>}{(post.status === 'published' || post.status === 'approved') && <PagePostSocial pageId={page.id} postId={post.id} viewerId={viewerId} />}</article>) : <p className="ws-profile-muted">{t('noPublishedPosts')}</p>}
         </>}
         {tab === 'Showcase' && <>
           {canManageContent && !showcaseFormOpen && <button className="ws-showcase-trigger" type="button" onClick={() => { setShowcaseMessage(''); setShowcaseFormOpen(true); }}>
