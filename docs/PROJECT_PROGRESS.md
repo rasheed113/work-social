@@ -1113,3 +1113,12 @@ Append a dated entry for each substantial task:
 - Current implementation head before this progress update: `a670b21344f91dd0a92d3e469e1ce160da263a3d`.
 - Source-level validation: all 515 English dictionary keys have Urdu counterparts; all literal `t('…')` references in MarketplacePage and MarketplaceListingSocial resolve to dictionary keys. This is a static source check, not a substitute for `npm test` or a TypeScript build.
 - No new exact-head GitHub Actions run is visible for the current branch commits. The earlier CI failure remains the only test execution evidence for this Marketplace increment; the assertion fixes have not yet been run by CI.
+
+### Shared reaction picker localization — 2026-12-24
+
+- Extended the same language foundation into the shared `ReactionPickerModal`, which is used by Marketplace and Social feed interactions. Its close button, available-reactions group label, and More reactions / Show less control now use the account language dictionary; reaction option labels continue to come from the caller's localized options.
+- Added paired English/Urdu dictionary entries and regression assertions for the shared modal. Updated Marketplace's social regression to assert the translated modal label rather than the former English literal.
+- Corrected the Marketplace reply-author fallback to use the translated `Member` label and fixed the resulting expression before verification.
+- Current code head before this progress update: `5da2d71bb3e54c78a86ca28091a0b0140ca88ef6`.
+- Source-level checks confirm 519 English/Urdu dictionary keys are paired and all Marketplace/ReactionPickerModal `t('…')` references resolve. These static checks do not replace the full test suite or build.
+- No new exact-head CI run is available yet. The earlier Marketplace CI failure was caused by stale source-contract expectations for English-only strings; the affected assertions have been updated but are not yet rerun by CI.
