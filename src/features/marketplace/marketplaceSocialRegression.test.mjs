@@ -71,7 +71,7 @@ assert.match(pageSocial, /page_post_comment_reactions/, 'Page comment and reply 
 assert.match(pageSocialMigration, /enable row level security/i, 'Page social interaction tables must enforce RLS');
 assert.match(pageSocialMigration, /Replies must belong to the same Page post/, 'Page replies must be constrained to the same post and one nesting level');
 assert.match(reactionModal, /role=\"dialog\"/, 'reaction picker must be an accessible dedicated dialog');
-assert.match(reactionModal, /More reactions/, 'reaction picker must expose the expanded reaction collection');
+assert.match(reactionModal, /t\('moreReactions'\)/, 'reaction picker must expose a translated expanded reaction collection');
 assert.match(reactionModal, /aria-modal=\"true\"/, 'reaction picker must use modal accessibility semantics');
 
 console.log('Marketplace and cross-module social interaction regression checks passed.');
