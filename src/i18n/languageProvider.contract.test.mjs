@@ -67,6 +67,7 @@ const marketplaceSocial = read('../features/marketplace/components/MarketplaceLi
 const marketplaceMessages = read('./messages.ts');
 assert.match(marketplace, /useLanguage\(\)/);
 assert.match(marketplace, /t\('marketplaceSearchPlaceholder'\)/);
+assert.match(marketplace, /t\('marketplace'\)/);
 assert.match(marketplace, /t\('publishListing'\)/);
 assert.match(marketplace, /t\('manageListing'\)/);
 assert.match(marketplace, /t\('deleteListingQuestion'\)/);
