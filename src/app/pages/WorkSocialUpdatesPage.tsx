@@ -544,7 +544,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         <footer className="ws-status-viewer-foot">
           <div className="ws-status-viewer-meta"><span>{t('posted')} {timeLabel(active.created_at)}</span><span>{t('expires')} {expiryLabel(active.expires_at)}</span></div>
           {active.profile_id===profileId && <section className="ws-status-viewer-seen" aria-label={t('seenList')}>
-            <strong>Seen by · {seenBy(active.id).length}</strong>
+            <strong>{t('updatesSeenBy')} · {seenBy(active.id).length}</strong>
             {seenBy(active.id).length ? seenBy(active.id).map(view=><div className="ws-status-viewer-seen-row" key={view.viewer_id}>{displayName(view.viewer_id)} <small>{timeLabel(view.viewed_at)}</small></div>) : <p style={{margin:'5px 0 0',fontSize:11,color:'rgba(255,255,255,.65)'}}>{t('noOneSeenUpdate')}</p>}
           </section>}
           <div className="ws-status-viewer-actions">
@@ -555,6 +555,6 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         </footer>
       </div>
     </div>}
-    {deleteConfirm && <div role="dialog" aria-modal="true" aria-label="Confirm delete update" style={{position:'fixed',inset:0,zIndex:9500,display:'grid',placeItems:'center',padding:18,background:'rgba(0,0,0,.55)'}}><div style={{width:'min(360px,100%)',padding:20,borderRadius:18,background:'#fff',color:'#111827',boxShadow:'0 20px 60px rgba(0,0,0,.25)'}}><strong style={{fontSize:18}}>{t('deleteUpdate')}</strong><p style={{fontSize:14,color:'#6B7280',lineHeight:1.5}}>{t('confirmDeleteUpdate')}</p><div style={{display:'flex',justifyContent:'flex-end',gap:9,marginTop:18}}><button type="button" className="ws-status-btn" onClick={()=>setDeleteConfirm(null)}>{t('no')}</button><button type="button" className="ws-status-btn" style={{background:'#DC2626',color:'#fff',borderColor:'#DC2626'}} onClick={()=>void deleteStatus(deleteConfirm)}>{t('yesDelete')}</button></div></div></div>}
+    {deleteConfirm && <div role="dialog" aria-modal="true" aria-label={t('confirmDeleteUpdateLabel')} style={{position:'fixed',inset:0,zIndex:9500,display:'grid',placeItems:'center',padding:18,background:'rgba(0,0,0,.55)'}}><div style={{width:'min(360px,100%)',padding:20,borderRadius:18,background:'#fff',color:'#111827',boxShadow:'0 20px 60px rgba(0,0,0,.25)'}}><strong style={{fontSize:18}}>{t('deleteUpdate')}</strong><p style={{fontSize:14,color:'#6B7280',lineHeight:1.5}}>{t('confirmDeleteUpdate')}</p><div style={{display:'flex',justifyContent:'flex-end',gap:9,marginTop:18}}><button type="button" className="ws-status-btn" onClick={()=>setDeleteConfirm(null)}>{t('no')}</button><button type="button" className="ws-status-btn" style={{background:'#DC2626',color:'#fff',borderColor:'#DC2626'}} onClick={()=>void deleteStatus(deleteConfirm)}>{t('yesDelete')}</button></div></div></div>}
   </main>;
 }
