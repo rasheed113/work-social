@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { navigate, useOverlayBack } from '../navigationHistory';
 import { supabase } from '../../lib/supabase/client';
@@ -20,6 +21,7 @@ type Profile = { id: string; username: string | null; display_name: string | nul
 type CommentRow = { id: string; post_id: string; page_id: string; profile_id: string; parent_comment_id: string | null; content: string; created_at: string };
 
 export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; postId: string; viewerId: string }) {
+  const { t } = useLanguage();
   const [postReactions, setPostReactions] = useState<Array<{ profile_id: string; reaction: PostReaction }>>([]);
   const [commentReactions, setCommentReactions] = useState<Array<{ comment_id: string; profile_id: string; reaction: CommentReaction }>>([]);
   const [comments, setComments] = useState<CommentRow[]>([]);
@@ -133,11 +135,11 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" onClick={() => setCommentPickerId(row.id)} disabled={busy} style={{ border: 0, padding: 3, background: 'transparent', color: '#6254B2', fontSize: 10, fontWeight: 800, cursor: 'pointer' }}>{myReaction ? commentOptions.find(item => item.value === myReaction)?.emoji : '♡'} React</button>
             {total > 0 && <span style={{ color: '#687493', fontSize: 10 }}>{Object.entries(counts).map(([key,value]) => commentOptions.find(item => item.value === key)?.emoji + ' ' + value).join('  ')} · {total > 99 ? '99+' : total}</span>}
-            {depth === 0 && <button type="button" onClick={() => { setReplyTarget(row.id); setReplyText(''); setExpanded(true); }} style={{ ...postButton, minHeight: 25, padding: '2px 9px', color: '#6254B2', background: 'linear-gradient(135deg,#F4F0FF,#EEF5FF)' }}>↩ Reply</button>}
+            {depth === 0 && <button type="button" onClick={() => { setReplyTarget(row.id); setReplyText(''); setExpanded(true); }} style={{ ...postButton, minHeight: 25, padding: '2px 9px', color: '#6254B2', background: 'linear-gradient(135deg,#F4F0FF,#EEF5FF)' }}>{t('reply')}</button>}
           </div>
           {depth === 0 && replyTarget === row.id && <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
             <input value={replyText} onChange={event => setReplyText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void submitComment(row.id); } }} placeholder="Write a reply…" style={{ flex: 1, minWidth: 0, minHeight: 36, padding: '7px 9px', border: '1px solid #DCE3F2', borderRadius: 10, fontSize: 12 }} />
-            <button type="button" onClick={() => void submitComment(row.id)} disabled={busy || !replyText.trim()} style={postButton}>Send</button>
+            <button type="button" onClick={() => void submitComment(row.id)} disabled={busy || !replyText.trim()} style={postButton}>{t('send')}</button>
             <button type="button" onClick={() => { setReplyTarget(null); setReplyText(''); }} style={postButton}>×</button>
           </div>}
           {depth === 0 && children.length > 0 && <div>{visible.map(child => renderComment(child, 1))}{children.length > 2 && <button type="button" onClick={() => setExpandedReplies(current => ({ ...current, [row.id]: !current[row.id] }))} style={{ ...postButton, marginTop: 5, color: '#2563EB' }}>{expandedReplies[row.id] ? 'Hide replies' : 'See ' + (children.length - 2) + ' more replies'}</button>}</div>}
@@ -165,11 +167,11 @@ export function PagePostSocial({ pageId, postId, viewerId }: { pageId: string; p
     </div>
     {expanded && <section style={{ marginTop: 9, padding: 10, border: '1px solid #E7E2F2', borderRadius: 14, background: 'linear-gradient(145deg,#FFFFFF,#F8F6FF 58%,#F1F7FF)' }}>
       <div style={{ maxHeight: 340, overflowY: 'auto', overscrollBehavior: 'contain' }}>
-        {loading ? <p style={{ margin: 0, padding: 12, textAlign: 'center', color: '#827A9D', fontSize: 11 }}>Loading comments…</p> : roots.length ? roots.map(row => renderComment(row)) : <p style={{ margin: 0, padding: 12, textAlign: 'center', color: '#827A9D', fontSize: 11 }}>Start the conversation.</p>}
+        {loading ? <p style={{ margin: 0, padding: 12, textAlign: 'center', color: '#827A9D', fontSize: 11 }}>{t('loadingComments')}</p> : roots.length ? roots.map(row => renderComment(row)) : <p style={{ margin: 0, padding: 12, textAlign: 'center', color: '#827A9D', fontSize: 11 }}>{t('startConversation')}</p>}
       </div>
       <div style={{ display: 'flex', gap: 7, marginTop: 8 }}>
         <input value={commentText} onChange={event => setCommentText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void submitComment(null); } }} placeholder="Write a comment…" style={{ flex: 1, minWidth: 0, minHeight: 38, padding: '8px 10px', border: '1px solid #DCE3F2', borderRadius: 11, fontSize: 12 }} />
-        <button type="button" onClick={() => void submitComment(null)} disabled={busy || !commentText.trim()} style={postButton}>Send</button>
+        <button type="button" onClick={() => void submitComment(null)} disabled={busy || !commentText.trim()} style={postButton}>{t('send')}</button>
       </div>
     </section>}
     {error && <p role="alert" style={{ margin: '7px 0 0', color: '#B42318', fontSize: 11 }}>{error}</p>}
