@@ -1053,3 +1053,17 @@ Append a dated entry for each substantial task:
 - Cloudflare Workers PR preview build for this exact code head completed **SUCCESS**. This is a preview build, not a production deployment.
 - PR #306 remains open, Draft, mergeable and unmerged. No production migration or deployment was performed.
 - Remaining: Marketplace and other uncovered Social surfaces, then Pages, Inbox, Work/Contractor, Expense Manager, Personal Diary, Games and AI localization; disposable-database migration validation; 360px/390px and short-viewport RTL QA; keyboard behavior; cross-device persistence; real Android device verification.
+
+
+## 2026-12-24 — Global language navigation in PR #306
+
+- Branch: `feat/account-language-engine`; continued the existing Draft PR #306 (no new branch or PR).
+- Base: `main` at PR base SHA `1f5a61e00302f21333657b589cd5fa4f677f19be`.
+- Added a visible **App language** row to the Global Workspace Menu, between workspace navigation and User Guide. It expands an inline English / اردو selector in the menu, so language can be changed from any module without first opening Profile Settings.
+- The global selector reuses the existing `useLanguage()` provider and account-persisted `setLanguage` operation; no duplicate preference state, route, table, or persistence path was introduced. Profile Settings remains available as a second entry point.
+- The menu exposes selected state, expanded state, accessible group labels, disables choices while loading/saving, and shows the provider's real loading/saving/success/error feedback.
+- Updated `src/i18n/languageProvider.contract.test.mjs` with source-contract assertions for the global selector.
+- Changed files in this increment: `src/app/components/GlobalModuleMenu.tsx`, `src/i18n/languageProvider.contract.test.mjs`, and this progress document.
+- Verification for this increment: automated tests/build/CI not yet run after these commits. No browser/device visual verification performed yet.
+- Database/auth/RLS/business rules/finance calculations unchanged. No migration applied, no merge, and no deployment.
+- Next action: run focused language contract tests, full `npm test`, and `npm run build`; inspect the final diff and exact-head CI before claiming verification.
