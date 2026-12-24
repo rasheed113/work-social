@@ -12,6 +12,11 @@ const contacts = read('../app/components/HomeContactsStrip.tsx');
 const composer = read('../features/posts/components/CreatePostForm.tsx');
 const feed = read('../features/posts/components/PostFeed.tsx');
 const notifications = read('../app/pages/NotificationsPage.tsx');
+const profile = read('../features/profile/components/ProfilePanel.tsx');
+const profilePage = read('../app/pages/ProfilePage.tsx');
+const friends = read('../app/pages/FriendsPage.tsx');
+const presenceLabel = read('../features/presence/OnlineStatusLabel.tsx');
+const presenceTime = read('../features/presence/presenceTime.ts');
 
 assert.match(provider, /\.from\('user_settings'\)[\s\S]*?\.select\('preferred_language'\)/);
 assert.match(provider, /\.eq\('profile_id', userId\)/);
@@ -38,5 +43,13 @@ assert.match(feed, /t\('tagPeopleInThisPost'\)/);
 assert.match(feed, /t\('deletePostWarning'\)/);
 assert.match(notifications, /useLanguage\(\)/);
 assert.match(notifications, /t\('markAllRead'\)/);
+assert.match(profile, /useLanguage\(\)/);
+assert.match(profile, /t\('privacySettings'\)/);
+assert.match(profile, /formatJoinedDate\(profile\.created_at,language\)/);
+assert.match(profilePage, /t\('publicProfile'\)/);
+assert.match(friends, /useLanguage\(\)/);
+assert.match(friends, /t\('friendRequests'\)/);
+assert.match(presenceLabel, /formatLastSeen\(status\.lastSeenAt, Date\.now\(\), language\)/);
+assert.match(presenceTime, /language: 'en' \| 'ur' = 'en'/);
 
 console.log('Language provider integration contracts passed.');
