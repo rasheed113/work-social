@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { navigate } from '../../../app/navigationHistory';
+import { useLanguage } from '../../../i18n/LanguageProvider';
+import type { MessageKey } from '../../../i18n/messages';
 import { supabase } from '../../../lib/supabase/client';
 import { MarketplaceListingSocial } from '../components/MarketplaceListingSocial';
 import {
@@ -19,8 +21,9 @@ const categories: Array<{ id: MarketplaceCategory | 'all'; label: string; icon: 
   { id: 'services', label: 'Business Services', icon: '◇' },
   { id: 'business_opportunities', label: 'Business Opportunities', icon: '↗' },
 ];
-const kindLabels: Record<MarketplaceKind, string> = { job: 'Job opening', sale: 'For sale', wanted: 'Wanted', rental: 'For rent', service: 'Service offer', business_opportunity: 'Opportunity' };
-const statusLabels: Record<MarketplaceStatus, string> = { available: 'Available', sold: 'Sold out', rented_out: 'Rented out', filled: 'Position filled', completed: 'Completed', closed: 'Closed', availability_unconfirmed: 'Availability unconfirmed' };
+const categoryLabelKeys: Record<MarketplaceCategory | 'all', MessageKey> = {"all":"categoryAllMarketplace","jobs":"categoryJobsHiring","machinery":"categoryMachinery","factory_space":"categoryFactorySpace","products_materials":"categoryProductsMaterials","services":"categoryBusinessServices","business_opportunities":"categoryBusinessOpportunities"};
+const kindLabelKeys: Record<MarketplaceKind, MessageKey> = {"job":"listingKindJob","sale":"listingKindSale","wanted":"listingKindWanted","rental":"listingKindRental","service":"listingKindService","business_opportunity":"listingKindOpportunity"};
+const statusLabelKeys: Record<MarketplaceStatus, MessageKey> = {"available":"statusAvailable","sold":"statusSold","rented_out":"statusRentedOut","filled":"statusFilled","completed":"statusCompleted","closed":"statusClosed","availability_unconfirmed":"statusAvailabilityUnconfirmed"};
 const card: React.CSSProperties = { border: '1px solid rgba(148,183,220,.28)', borderRadius: 20, background: 'linear-gradient(150deg,rgba(255,255,255,.98),rgba(245,251,255,.92))', boxShadow: '0 10px 26px rgba(31,76,128,.065),inset 0 1px 0 rgba(255,255,255,.96)', backdropFilter: 'blur(12px)' };
 const control: React.CSSProperties = { width: '100%', minHeight: 46, boxSizing: 'border-box', border: '1px solid rgba(37,99,235,.16)', borderRadius: 13, background: 'rgba(255,255,255,.9)', color: '#111827', boxShadow: 'inset 0 1px 3px rgba(15,23,42,.03)', padding: '10px 13px', fontSize: 13, outlineColor: '#2563EB' };
 const primary: React.CSSProperties = { minHeight: 46, padding: '0 17px', border: '1px solid #1D4ED8', borderRadius: 12, background: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 800, cursor: 'pointer' };
@@ -40,6 +43,7 @@ function MarketplaceDropdown({ value, onChange, options, label }: { value: strin
 }
 
 function MarketplaceSelectedPhoto({ file, index, onRemove }: { file: File; index: number; onRemove: () => void }) {
+  const { t } = useLanguage();
   const [previewUrl, setPreviewUrl] = useState('');
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -48,12 +52,13 @@ function MarketplaceSelectedPhoto({ file, index, onRemove }: { file: File; index
   }, [file]);
   return <div style={{ position: 'relative', minWidth: 0, border: '1px solid #E5EAF2', borderRadius: 13, overflow: 'hidden', background: '#F8FAFC' }}>
     {previewUrl && <img src={previewUrl} alt={file.name} style={{ display: 'block', width: '100%', height: 92, objectFit: 'cover' }} />}
-    <button type="button" onClick={onRemove} aria-label={'Remove ' + file.name} style={{ position: 'absolute', top: 6, right: 6, width: 27, height: 27, border: '1px solid rgba(255,255,255,.8)', borderRadius: 999, background: 'rgba(17,24,39,.78)', color: '#FFFFFF', fontSize: 15, cursor: 'pointer' }}>×</button>
+    <button type="button" onClick={onRemove} aria-label={t('removePhoto') + ' ' + file.name} style={{ position: 'absolute', top: 6, right: 6, width: 27, height: 27, border: '1px solid rgba(255,255,255,.8)', borderRadius: 999, background: 'rgba(17,24,39,.78)', color: '#FFFFFF', fontSize: 15, cursor: 'pointer' }}>×</button>
     <span title={file.name} style={{ display: 'block', padding: '6px 7px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#475467', fontSize: 10 }}>{index + 1}. {file.name}</span>
   </div>;
 }
 
 function MarketplacePhotoGallery({ media, title }: { media: MarketplaceListing['media']; title: string }) {
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
   const viewerHistoryRef = useRef(false);
@@ -74,20 +79,23 @@ function MarketplacePhotoGallery({ media, title }: { media: MarketplaceListing['
   }
   if (!media.length) return <div className="ws-marketplace-placeholder" aria-hidden="true">✦</div>;
   return <div className="ws-marketplace-gallery">
-    <div className="ws-marketplace-gallery-main"><button type="button" className="ws-marketplace-gallery-open" onClick={() => setViewerOpen(true)} aria-label={'View photo ' + (activeIndex + 1) + ' of ' + media.length + ' for ' + title}><img className="ws-marketplace-image" src={media[activeIndex]?.public_url} alt={title} /></button>
-      {media.length > 1 && <><button type="button" className="ws-marketplace-gallery-arrow ws-marketplace-gallery-prev" onClick={() => move(-1)} aria-label="Previous photo">‹</button><button type="button" className="ws-marketplace-gallery-arrow ws-marketplace-gallery-next" onClick={() => move(1)} aria-label="Next photo">›</button><span className="ws-marketplace-gallery-count">{activeIndex + 1} / {media.length}</span></>}</div>
-    {media.length > 1 && <div className="ws-marketplace-thumbnails" aria-label="Listing photos">{media.map((photo, index) => <button type="button" key={photo.id} className={index === activeIndex ? 'is-active' : ''} onClick={() => setActiveIndex(index)} aria-label={'Show photo ' + (index + 1)} aria-pressed={index === activeIndex}><img src={photo.public_url} alt={title + ' photo ' + (index + 1)} /></button>)}</div>}
-    {viewerOpen && <div className="ws-marketplace-photo-viewer" role="dialog" aria-modal="true" aria-label={'Photos for ' + title} onClick={closeViewer}><button type="button" className="ws-marketplace-viewer-close" onClick={(event) => { event.stopPropagation(); closeViewer(); }} aria-label="Close photo viewer">✕</button>{media.length > 1 && <><button type="button" className="ws-marketplace-viewer-zone ws-marketplace-viewer-zone-left" onClick={(event) => { event.stopPropagation(); move(-1); }} aria-label="Previous photo"></button><button type="button" className="ws-marketplace-viewer-zone ws-marketplace-viewer-zone-right" onClick={(event) => { event.stopPropagation(); move(1); }} aria-label="Next photo"></button><span className="ws-marketplace-viewer-hint ws-marketplace-viewer-hint-left" aria-hidden="true">‹</span><span className="ws-marketplace-viewer-hint ws-marketplace-viewer-hint-right" aria-hidden="true">›</span></>}<img src={media[activeIndex]?.public_url} alt={title} onClick={(event) => event.stopPropagation()} /><span className="ws-marketplace-viewer-count">{activeIndex + 1} / {media.length}</span>{media.length > 1 && <div className="ws-marketplace-viewer-dots" onClick={(event) => event.stopPropagation()}>{media.map((photo, index) => <button key={photo.id} type="button" className={index === activeIndex ? 'is-active' : ''} onClick={() => setActiveIndex(index)} aria-label={'Go to photo ' + (index + 1)} aria-current={index === activeIndex ? 'true' : undefined}></button>)}</div>}</div>}
+    <div className="ws-marketplace-gallery-main"><button type="button" className="ws-marketplace-gallery-open" onClick={() => setViewerOpen(true)} aria-label={t('viewPhotoOf') + ' ' + (activeIndex + 1) + ' / ' + media.length + ' · ' + title}><img className="ws-marketplace-image" src={media[activeIndex]?.public_url} alt={title} /></button>
+      {media.length > 1 && <><button type="button" className="ws-marketplace-gallery-arrow ws-marketplace-gallery-prev" onClick={() => move(-1)} aria-label={t('previousPhoto')}>‹</button><button type="button" className="ws-marketplace-gallery-arrow ws-marketplace-gallery-next" onClick={() => move(1)} aria-label={t('nextPhoto')}>›</button><span className="ws-marketplace-gallery-count">{activeIndex + 1} / {media.length}</span></>}</div>
+    {media.length > 1 && <div className="ws-marketplace-thumbnails" aria-label={t('listingPhotos')}>{media.map((photo, index) => <button type="button" key={photo.id} className={index === activeIndex ? 'is-active' : ''} onClick={() => setActiveIndex(index)} aria-label={t('showPhoto') + ' ' + (index + 1)} aria-pressed={index === activeIndex}><img src={photo.public_url} alt={title + ' photo ' + (index + 1)} /></button>)}</div>}
+    {viewerOpen && <div className="ws-marketplace-photo-viewer" role="dialog" aria-modal="true" aria-label={t('photosForListing') + ': ' + title} onClick={closeViewer}><button type="button" className="ws-marketplace-viewer-close" onClick={(event) => { event.stopPropagation(); closeViewer(); }} aria-label={t('closePhotoViewer')}>✕</button>{media.length > 1 && <><button type="button" className="ws-marketplace-viewer-zone ws-marketplace-viewer-zone-left" onClick={(event) => { event.stopPropagation(); move(-1); }} aria-label="Previous photo"></button><button type="button" className="ws-marketplace-viewer-zone ws-marketplace-viewer-zone-right" onClick={(event) => { event.stopPropagation(); move(1); }} aria-label="Next photo"></button><span className="ws-marketplace-viewer-hint ws-marketplace-viewer-hint-left" aria-hidden="true">‹</span><span className="ws-marketplace-viewer-hint ws-marketplace-viewer-hint-right" aria-hidden="true">›</span></>}<img src={media[activeIndex]?.public_url} alt={title} onClick={(event) => event.stopPropagation()} /><span className="ws-marketplace-viewer-count">{activeIndex + 1} / {media.length}</span>{media.length > 1 && <div className="ws-marketplace-viewer-dots" onClick={(event) => event.stopPropagation()}>{media.map((photo, index) => <button key={photo.id} type="button" className={index === activeIndex ? 'is-active' : ''} onClick={() => setActiveIndex(index)} aria-label={'Go to photo ' + (index + 1)} aria-current={index === activeIndex ? 'true' : undefined}></button>)}</div>}</div>}
   </div>;
 }
-function money(item: MarketplaceListing) {
-  if (item.price_amount === null) return item.kind === 'job' ? 'Salary negotiable' : 'Contact for price';
+function money(item: MarketplaceListing, t: (key: MessageKey) => string) {
+  if (item.price_amount === null) return item.kind === 'job' ? t('salaryNegotiable') : t('contactForPrice');
   return new Intl.NumberFormat('en-PK', { style: 'currency', currency: item.currency, maximumFractionDigits: 0 }).format(item.price_amount)
     + (item.price_period && item.price_period !== 'one_time' ? ` / ${item.price_period}` : '');
 }
-function dateLabel(value: string) { return new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+function dateLabel(value: string, language: 'en' | 'ur') { return new Date(value).toLocaleDateString(language === 'ur' ? 'ur-PK' : 'en-PK', { day: 'numeric', month: 'short', year: 'numeric' }); }
 
 export function MarketplacePage({ profileId }: MarketplacePageProps) {
+  const { t, language } = useLanguage();
+  const kindLabels = Object.fromEntries(Object.entries(kindLabelKeys).map(([key, messageKey]) => [key, t(messageKey)])) as Record<MarketplaceKind, string>;
+  const statusLabels = Object.fromEntries(Object.entries(statusLabelKeys).map(([key, messageKey]) => [key, t(messageKey)])) as Record<MarketplaceStatus, string>;
   const [view, setView] = useState<View>('browse');
   const [category, setCategory] = useState<MarketplaceCategory | 'all'>('all');
   const [search, setSearch] = useState('');
@@ -142,12 +150,12 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     document.getElementById('ws-marketplace-listing-' + listingId)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [loading, listings]);
 
-  const counts = useMemo(() => categories.map((item) => ({ ...item, count: item.id === 'all' ? listings.length : listings.filter((listing) => listing.category === item.id).length })), [listings]);
+  const counts = useMemo(() => categories.map((item) => ({ ...item, label: t(categoryLabelKeys[item.id]), count: item.id === 'all' ? listings.length : listings.filter((listing) => listing.category === item.id).length })), [listings, language]);
 
   async function openSellerChat(listing: MarketplaceListing) {
     setOpenListingMenuId(null); setError('');
     const { data, error: chatError } = await supabase.rpc('create_direct_conversation', { target_profile: listing.profile_id });
-    if (chatError || !data) { setError(chatError?.message ?? 'Could not open the seller chat.'); return; }
+    if (chatError || !data) { setError(chatError?.message ?? t('couldNotOpenSellerChat')); return; }
     navigate('/inbox?conversation=' + encodeURIComponent(data as string));
   }
 
@@ -156,14 +164,14 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     const { error: hideError } = await supabase.from('hidden_marketplace_listings').insert({ profile_id: profileId, listing_id: listing.id });
     if (hideError) { setError(hideError.message); return; }
     setListings((current) => current.filter((item) => item.id !== listing.id));
-    setNotice('This listing is hidden from your Marketplace feed.');
+    setNotice(t('listingHiddenNotice'));
   }
 
   async function copyListingLink(listing: MarketplaceListing) {
     setOpenListingMenuId(null);
     const url = window.location.origin + '/marketplace?listing=' + encodeURIComponent(listing.id);
-    try { await navigator.clipboard.writeText(url); setNotice('Listing link copied.'); }
-    catch { setError('Could not copy the listing link on this device.'); }
+    try { await navigator.clipboard.writeText(url); setNotice(t('listingLinkCopied')); }
+    catch { setError(t('couldNotCopyListingLink')); }
   }
   function openEditListing(listing: MarketplaceListing) {
     setEditingListing(listing); setKind(listing.kind); setNewCategory(listing.category); setTitle(listing.title);
@@ -177,13 +185,13 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     const result = await deleteMarketplaceListing(listing.id, profileId);
     setSaving(false);
     if (result.error) { setError(result.error.message); return; }
-    setConfirmDeleteListing(null); setSaleListing(null); setNotice('Listing and its photos have been deleted.'); await load();
+    setConfirmDeleteListing(null); setSaleListing(null); setNotice(t('listingAndPhotosDeleted')); await load();
   }
 
   async function submitListing() {
     setSubmitAttempted(true);
     if (title.trim().length < 4) {
-      setError('Title is required and must contain at least 4 characters.');
+      setError(t('listingTitleRequired'));
       titleInputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       titleInputRef.current?.focus({ preventScroll: true });
       return;
@@ -195,19 +203,19 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       result = editingListing ? await updateMarketplaceListing(editingListing.id, profileId, input) : await createMarketplaceListing(profileId, input);
     } catch (cause) {
       setError(cause instanceof TypeError && cause.message === 'Failed to fetch'
-        ? 'Network request failed. Check your internet connection and Supabase access, then try again. Your listing has not been confirmed as published.'
-        : cause instanceof Error ? cause.message : 'Listing could not be published. Please try again.');
+        ? t('networkRequestFailed')
+        : cause instanceof Error ? cause.message : t('listingPublishFailed'));
       setSaving(false);      return;
     }
     setSaving(false);
     if (result.error) {
       setError(result.error instanceof TypeError && result.error.message === 'Failed to fetch'
-        ? 'Network request failed. Check your internet connection and Supabase access, then try again. Your listing has not been confirmed as published.'
+        ? t('networkRequestFailed')
         : result.error.message);
       return;
     }
     setTitle(''); setDescription(''); setLocation(''); setPrice(''); setPricePeriod(''); setCondition(''); setPhone(''); setImages([]); setSubmitAttempted(false);
-    setShowComposer(false); setEditingListing(null); setView('mine'); setNotice(editingListing ? 'Your listing has been updated.' : 'Your listing is live in Work Social Marketplace.');
+    setShowComposer(false); setEditingListing(null); setView('mine'); setNotice(editingListing ? t('listingUpdated') : t('listingPublished'));
     await load();
   }
 
@@ -218,7 +226,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     const result = await respondToMarketplaceListing(responseListing.id, profileId, responseType, responseMessage);
     setSaving(false);
     if (result.error) { setError(result.error.message); return; }
-    setResponseListing(null); setResponseMessage(''); setNotice(responseType === 'application' ? 'Your job application has been sent.' : 'Your inquiry has been sent.');
+    setResponseListing(null); setResponseMessage(''); setNotice(responseType === 'application' ? t('jobApplicationSent') : t('inquirySent'));
     if (view === 'applications') await load();
   }
 
@@ -227,7 +235,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     const result = await updateMarketplaceStatus(listing.id, profileId, status, source);
     setSaving(false);
     if (result.error) { setError(result.error.message); return; }
-    setSaleListing(null); setNotice(`Listing status updated: ${statusLabels[status]}.`);
+    setSaleListing(null); setNotice(t('listingStatusUpdated') + statusLabels[status] + '.');
     await load();
   }
 
@@ -499,7 +507,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       .ws-marketplace-card{width:100%!important;max-width:100%!important;min-width:0!important}
       .ws-marketplace-card>div:first-child{display:flex!important;align-items:center!important;width:100%!important;max-width:100%!important;min-width:0!important;gap:8px!important}
       .ws-marketplace-card>div:first-child>button:first-child{flex:1 1 0!important;width:auto!important;max-width:calc(100% - 44px)!important;min-width:0!important}
-      .ws-marketplace-card>div:first-child>button[aria-label="Listing options"]{flex:0 0 36px!important;width:36px!important;max-width:36px!important}
+      .ws-marketplace-card>div:first-child>button[aria-label={t('listingOptions')}]{flex:0 0 36px!important;width:36px!important;max-width:36px!important}
       .ws-marketplace-card>div:last-child{width:100%!important;max-width:100%!important;min-width:0!important}
       .ws-marketplace-card>div:last-child>div:last-child{display:flex!important;flex-wrap:wrap!important;align-items:center!important;min-width:0!important;max-width:100%!important;gap:7px!important}
       .ws-marketplace-card>div:last-child>div:last-child>span{flex:1 1 100px!important;min-width:0!important;max-width:100%!important}
@@ -554,18 +562,18 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       @media(prefers-reduced-motion:reduce){.ws-marketplace-search-field input{transition:none!important}}
     `}</style>
     <header className="ws-marketplace-header" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '17px 18px', marginBottom: 13 }}>
-      <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>Marketplace</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>Jobs, machinery, products, rentals and business opportunities.</p></div>
-      <button type="button" style={primary} onClick={() => { setEditingListing(null); setShowComposer(true); setError(''); }}>＋ Post an Ad</button>
+      <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}>{t('marketplace')}</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>{t('marketplaceDescription')}</p></div>
+      <button type="button" style={primary} onClick={() => { setEditingListing(null); setShowComposer(true); setError(''); }}>＋ {t('postAnAd')}</button>
     </header>
     <div className="ws-marketplace-tabs">
-      {([{ id: 'browse', label: 'Explore' }, { id: 'mine', label: 'My Listings' }, { id: 'applications', label: 'My Applications' }] as const).map((tab) => <button key={tab.id} type="button" onClick={() => setView(tab.id)} aria-pressed={view === tab.id} style={{ ...secondary, borderColor: view === tab.id ? '#BFDBFE' : '#E5E7EB', background: view === tab.id ? '#EFF6FF' : '#FFFFFF', color: view === tab.id ? '#1D4ED8' : '#4B5563', whiteSpace: 'nowrap' }}>{tab.label}</button>)}
+      {([{ id: 'browse', label: t('exploreMarketplace') }, { id: 'mine', label: t('myListings') }, { id: 'applications', label: t('myApplications') }] as const).map((tab) => <button key={tab.id} type="button" onClick={() => setView(tab.id)} aria-pressed={view === tab.id} style={{ ...secondary, borderColor: view === tab.id ? '#BFDBFE' : '#E5E7EB', background: view === tab.id ? '#EFF6FF' : '#FFFFFF', color: view === tab.id ? '#1D4ED8' : '#4B5563', whiteSpace: 'nowrap' }}>{tab.label}</button>)}
     </div>
     {view === 'browse' && <>
       <div className="ws-marketplace-search-panel">
-        <div className="ws-marketplace-search-heading"><span className="ws-marketplace-search-heading-icon" aria-hidden="true">⌕</span><span><strong>Find what you need</strong><small>Search across jobs, products and services</small></span></div>
+        <div className="ws-marketplace-search-heading"><span className="ws-marketplace-search-heading-icon" aria-hidden="true">⌕</span><span><strong>{t('findWhatYouNeed')}</strong><small>{t('searchMarketplaceDescription')}</small></span></div>
         <div className="ws-marketplace-search-field">
           <span className="ws-marketplace-search-icon" aria-hidden="true">⌕</span>
-          <input aria-label="Search marketplace" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search jobs, machines, space, products or services…" style={control}/>
+          <input aria-label={t('searchMarketplace')} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('marketplaceSearchPlaceholder')} style={control}/>
         </div>
         <div className="ws-marketplace-cats" style={{ marginTop: 12 }}>
           {counts.map((item) => <button key={item.id} type="button" className="ws-marketplace-cat" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.icon} {item.label}</button>)}
@@ -574,8 +582,8 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
     </>}
     {notice && <p role="status" style={{ margin: '0 0 10px', padding: '10px 12px', border: '1px solid #A7F3D0', borderRadius: 9, background: '#ECFDF5', color: '#047857', fontSize: 12, fontWeight: 750 }}>{notice}</p>}
     {error && <p role="alert" style={{ margin: '0 0 10px', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 700 }}>{error}</p>}
-    {loading ? <div style={{ ...card, padding: 30, textAlign: 'center', color: '#6B7280', fontSize: 13 }}>Loading Marketplace…</div>
-      : view === 'applications' ? <section style={{ display: 'grid', gap: 9 }}>{applications.length ? applications.map((item) => <article key={item.id} style={{ ...card, padding: 14 }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><strong style={{ fontSize: 14 }}>{item.marketplace_listings?.title ?? 'Marketplace listing'}</strong><span style={{ color: '#1D4ED8', fontSize: 11, fontWeight: 800, textTransform: 'capitalize' }}>{item.status}</span></div><p style={{ margin: '6px 0', color: '#6B7280', fontSize: 12 }}>{item.response_type === 'application' ? 'Job application' : 'Listing inquiry'} · {dateLabel(item.created_at)}</p><p style={{ margin: 0, fontSize: 13 }}>{item.message}</p></article>) : <div style={{ ...card, padding: 28, textAlign: 'center', color: '#6B7280', fontSize: 13 }}>You have not sent any applications or inquiries yet.</div>}</section>
+    {loading ? <div style={{ ...card, padding: 30, textAlign: 'center', color: '#6B7280', fontSize: 13 }}>{t('loadingMarketplace')}</div>
+      : view === 'applications' ? <section style={{ display: 'grid', gap: 9 }}>{applications.length ? applications.map((item) => <article key={item.id} style={{ ...card, padding: 14 }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><strong style={{ fontSize: 14 }}>{item.marketplace_listings?.title ?? t('marketplaceListing')}</strong><span style={{ color: '#1D4ED8', fontSize: 11, fontWeight: 800, textTransform: 'capitalize' }}>{item.status}</span></div><p style={{ margin: '6px 0', color: '#6B7280', fontSize: 12 }}>{item.response_type === 'application' ? t('jobApplication') : t('listingInquiry')} · {dateLabel(item.created_at, language)}</p><p style={{ margin: 0, fontSize: 13 }}>{item.message}</p></article>) : <div style={{ ...card, padding: 28, textAlign: 'center', color: '#6B7280', fontSize: 13 }}>{t('noApplicationsYet')}</div>}</section>
       : listings.length ? <section className="ws-marketplace-grid">{listings.map((listing) => {
         const mine = listing.profile_id === profileId;
         const label = listing.profiles?.display_name || listing.profiles?.username || 'Work Social member';
@@ -584,16 +592,16 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" onClick={() => navigate('/profile/' + encodeURIComponent(listing.profile_id))} aria-label={'Open public profile of ' + label} style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', minWidth: 0, margin: '0 0 11px', padding: 0, border: 0, background: 'transparent', color: '#111827', textAlign: 'left', cursor: 'pointer' }}>
             {listing.profiles?.avatar_url ? <img src={listing.profiles.avatar_url} alt="" width={36} height={36} style={{ width: 36, height: 36, flex: '0 0 36px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #E5E7EB' }} /> : <span aria-hidden="true" style={{ width: 36, height: 36, flex: '0 0 36px', display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#EFF6FF', color: '#2563EB', fontSize: 15, fontWeight: 850 }}>{label.slice(0,1).toUpperCase()}</span>}
-            <span style={{ minWidth: 0, display: 'grid', gap: 2 }}><strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: 850 }}>{label}</strong><span style={{ color: '#6B7280', fontSize: 10 }}>View public profile ↗</span></span>
+            <span style={{ minWidth: 0, display: 'grid', gap: 2 }}><strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: 850 }}>{label}</strong><span style={{ color: '#6B7280', fontSize: 10 }}>{t('viewPublicProfile')} ↗</span></span>
           </button>
-          <button type="button" aria-label="Listing options" aria-haspopup="menu" aria-expanded={openListingMenuId === listing.id} onClick={() => setOpenListingMenuId(openListingMenuId === listing.id ? null : listing.id)} style={{ width: 36, height: 36, flex: '0 0 36px', border: '1px solid #E6E2F2', borderRadius: 12, background: 'linear-gradient(135deg,#FFFFFF,#F3F0FF)', color: '#62558F', fontSize: 21, fontWeight: 800, cursor: 'pointer' }}>⋯</button>
+          <button type="button" aria-label={t('listingOptions')} aria-haspopup="menu" aria-expanded={openListingMenuId === listing.id} onClick={() => setOpenListingMenuId(openListingMenuId === listing.id ? null : listing.id)} style={{ width: 36, height: 36, flex: '0 0 36px', border: '1px solid #E6E2F2', borderRadius: 12, background: 'linear-gradient(135deg,#FFFFFF,#F3F0FF)', color: '#62558F', fontSize: 21, fontWeight: 800, cursor: 'pointer' }}>⋯</button>
           </div>
-          {openListingMenuId === listing.id && <div role="menu" aria-label="Listing actions" style={{ position: 'absolute', right: 12, top: 54, zIndex: 25, width: 'min(220px, calc(100vw - 48px))', display: 'grid', gap: 4, padding: 8, border: '1px solid #E8E2F4', borderRadius: 16, background: 'rgba(255,255,255,.98)', boxShadow: '0 16px 38px rgba(48,38,90,.18)', backdropFilter: 'blur(14px)' }}>
-            {mine ? <button role="menuitem" type="button" onClick={() => { setOpenListingMenuId(null); setSaleListing(listing); }} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: '#F1F0FF', color: '#5145A5', textAlign: 'left', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>⚙ Manage listing</button> : <>
-              <button role="menuitem" type="button" onClick={() => void openSellerChat(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: '#EEF5FF', color: '#1D4ED8', textAlign: 'left', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>💬 Message seller</button>
-              <button role="menuitem" type="button" onClick={() => void hideListing(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>🙈 Hide this listing</button>
+          {openListingMenuId === listing.id && <div role="menu" aria-label={t('listingActions')} style={{ position: 'absolute', right: 12, top: 54, zIndex: 25, width: 'min(220px, calc(100vw - 48px))', display: 'grid', gap: 4, padding: 8, border: '1px solid #E8E2F4', borderRadius: 16, background: 'rgba(255,255,255,.98)', boxShadow: '0 16px 38px rgba(48,38,90,.18)', backdropFilter: 'blur(14px)' }}>
+            {mine ? <button role="menuitem" type="button" onClick={() => { setOpenListingMenuId(null); setSaleListing(listing); }} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: '#F1F0FF', color: '#5145A5', textAlign: 'left', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>⚙ {t('manageListing')}</button> : <>
+              <button role="menuitem" type="button" onClick={() => void openSellerChat(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: '#EEF5FF', color: '#1D4ED8', textAlign: 'left', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>💬 {t('messageSeller')}</button>
+              <button role="menuitem" type="button" onClick={() => void hideListing(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>🙈 {t('hideThisListing')}</button>
             </>}
-            <button role="menuitem" type="button" onClick={() => void copyListingLink(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>🔗 Copy listing link</button>
+            <button role="menuitem" type="button" onClick={() => void copyListingLink(listing)} style={{ border: 0, borderRadius: 10, padding: '10px 11px', background: 'transparent', color: '#374151', textAlign: 'left', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>🔗 {t('copyListingLink')}</button>
           </div>}
           </div>
           <MarketplacePhotoGallery media={listing.media} title={listing.title} />
@@ -602,67 +610,67 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}><span style={{ color: '#1D4ED8', fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.04em' }}>{kindLabels[listing.kind]}</span><span style={{ color: listing.status === 'availability_unconfirmed' ? '#92400E' : '#047857', background: listing.status === 'availability_unconfirmed' ? '#FEF3C7' : '#ECFDF5', borderRadius: 999, padding: '4px 7px', fontSize: 9, fontWeight: 850 }}>{statusLabels[listing.status]}</span></div>
             <h2 style={{ margin: '0 0 6px', fontSize: 15, lineHeight: 1.3, fontWeight: 850, overflowWrap: 'anywhere' }}>{listing.title}</h2>
             <p style={{ margin: '0 0 9px', minHeight: 38, color: '#6B7280', fontSize: 11.5, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{listing.description}</p>
-            <strong style={{ display: 'block', marginBottom: 7, color: '#111827', fontSize: 14 }}>{money(listing)}</strong>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, color: '#6B7280', fontSize: 10.5 }}><span>{listing.location || 'Location not specified'}</span><span>{dateLabel(listing.created_at)}</span></div>
+            <strong style={{ display: 'block', marginBottom: 7, color: '#111827', fontSize: 14 }}>{money(listing, t)}</strong>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, color: '#6B7280', fontSize: 10.5 }}><span>{listing.location || t('locationNotSpecified')}</span><span>{dateLabel(listing.created_at, language)}</span></div>
             <MarketplaceListingSocial listingId={listing.id} profileId={profileId} />
             <div style={{ marginTop: 10, paddingTop: 9, borderTop: '1px solid #F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#4B5563', fontSize: 11, fontWeight: 700 }}>{label}</span>
               {mine ? <button type="button" style={secondary} onClick={() => setSaleListing(listing)}>Manage</button> : <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}><button type="button" style={{ ...secondary, minHeight: 34, padding: '0 9px', fontSize: 10 }} onClick={() => void openSellerChat(listing)}>Chat</button><button type="button" style={{ ...primary, minHeight: 34, padding: '0 10px', fontSize: 11 }} onClick={() => { setResponseListing(listing); setResponseMessage(''); }}> {listing.kind === 'job' ? 'Apply' : 'Contact'} </button></div>}
             </div>
           </div>
         </article>;
-      })}</section> : <div style={{ ...card, padding: 32, textAlign: 'center' }}><div style={{ fontSize: 30, color: '#2563EB' }}>✦</div><h2 style={{ margin: '8px 0 5px', fontSize: 17 }}>No listings found</h2><p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 12 }}>Be the first to share an opportunity with the Work Social community.</p><button type="button" style={primary} onClick={() => { setEditingListing(null); setShowComposer(true); }}>＋ Create the first listing</button></div>}
+      })}</section> : <div style={{ ...card, padding: 32, textAlign: 'center' }}><div style={{ fontSize: 30, color: '#2563EB' }}>✦</div><h2 style={{ margin: '8px 0 5px', fontSize: 17 }}>{t('noListingsFound')}</h2><p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 12 }}>{t('firstMarketplaceListing')}</p><button type="button" style={primary} onClick={() => { setEditingListing(null); setShowComposer(true); }}>＋ {t('createFirstListing')}</button></div>}
     {showComposer && <div className="ws-marketplace-modal" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowComposer(false); }}><section className="ws-marketplace-dialog ws-marketplace-dialog--composer" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-create-title">
-      <header className="ws-marketplace-dialog-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><div><div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 6, padding: '4px 8px', border: '1px solid #E4DDF7', borderRadius: 999, background: 'linear-gradient(110deg,#F0EBFF,#EAF4FF)', color: '#6250B5', fontSize: 9, fontWeight: 900, letterSpacing: '.08em' }}>✦ WORK SOCIAL MARKETPLACE</div><h2 id="ws-marketplace-create-title" style={{ margin: 0, fontSize: 21 }}>{editingListing ? 'Edit your listing' : 'Create a post'}</h2><p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: 11 }}>{editingListing ? 'Update your details. Existing photos stay attached; new photos are added.' : 'Share a job, product, rental, service or business opportunity with the community.'}</p></div><button type="button" style={secondary} onClick={() => setShowComposer(false)} aria-label="Close">✕</button></header>
+      <header className="ws-marketplace-dialog-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><div><div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 6, padding: '4px 8px', border: '1px solid #E4DDF7', borderRadius: 999, background: 'linear-gradient(110deg,#F0EBFF,#EAF4FF)', color: '#6250B5', fontSize: 9, fontWeight: 900, letterSpacing: '.08em' }}>✦ WORK SOCIAL MARKETPLACE</div><h2 id="ws-marketplace-create-title" style={{ margin: 0, fontSize: 21 }}>{editingListing ? t('editYourListing') : t('createMarketplacePost')}</h2><p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: 11 }}>{editingListing ? t('updateListingDetails') : t('shareMarketplaceOpportunity')}</p></div><button type="button" style={secondary} onClick={() => setShowComposer(false)} aria-label={t('closeMarketplaceDialog')}>✕</button></header>
       <div className="ws-marketplace-dialog-body">
-      <div className="ws-marketplace-composer-intro"><span className="ws-marketplace-composer-mark" aria-hidden="true">✦</span><div><strong>{editingListing ? 'Keep your listing up to date' : 'Bring your opportunity to the community'}</strong><small>{editingListing ? 'Review each section and save your latest changes.' : 'Add clear details, a fair price and real photos to help people connect with you.'}</small></div></div>
-      <div className="ws-marketplace-composer-steps"><span><b>1</b> Details</span><span><b>2</b> Price & location</span><span><b>3</b> Photos</span></div>
+      <div className="ws-marketplace-composer-intro"><span className="ws-marketplace-composer-mark" aria-hidden="true">✦</span><div><strong>{editingListing ? t('keepListingUpdated') : t('bringOpportunity')}</strong><small>{editingListing ? t('reviewSaveChanges') : t('addClearListingDetails')}</small></div></div>
+      <div className="ws-marketplace-composer-steps"><span><b >1</b> {t('details')}</span><span><b >2</b> {t('priceAndLocation')}</span><span><b >3</b> {t('photos')}</span></div>
       <div className="ws-marketplace-form-grid">
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Listing type<MarketplaceDropdown label="Listing type" value={kind} onChange={(value) => setKind(value as MarketplaceKind)} options={Object.entries(kindLabels).map(([value, label]) => ({ value, label }))}/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Category<MarketplaceDropdown label="Category" value={newCategory} onChange={(value) => setNewCategory(value as MarketplaceCategory)} options={categories.filter((item) => item.id !== 'all').map((item) => ({ value: item.id, label: item.label }))}/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }} >{t('listingType')}<MarketplaceDropdown label={t('listingType')} value={kind} onChange={(value) => setKind(value as MarketplaceKind)} options={Object.entries(kindLabels).map(([value, label]) => ({ value, label }))}/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }} >{t('category')}<MarketplaceDropdown label={t('category')} value={newCategory} onChange={(value) => setNewCategory(value as MarketplaceCategory)} options={categories.filter((item) => item.id !== 'all').map((item) => ({ value: item.id, label: t(categoryLabelKeys[item.id]) }))}/></label>
       </div>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Title <span style={{ color: '#B91C1C' }}>* required</span><input ref={titleInputRef} className={submitAttempted && title.trim().length < 4 ? 'ws-marketplace-required-empty' : ''} style={control} maxLength={140} value={title} onChange={(event) => { setTitle(event.target.value); if (event.target.value.trim().length >= 4) setError(''); }} placeholder="e.g. Industrial overlock machine for sale"/><span className="ws-marketplace-field-counter">{title.length}/140 characters</span></label>
-      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>Description <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><textarea className={!description ? 'ws-marketplace-optional-empty' : ''} style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add details, requirements, capacity, skills or terms…"/><span className="ws-marketplace-field-counter">{description.length}/5,000 characters</span></label>
-      <div className="ws-marketplace-form-section"><h3 className="ws-marketplace-form-section-title"><span>⌖</span> Pricing & location <small>Optional details</small></h3><div className="ws-marketplace-form-grid">
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!location ? 'ws-marketplace-optional-empty' : ''} style={control} maxLength={200} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City / area"/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!price ? 'ws-marketplace-optional-empty' : ''} style={control} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="Leave blank for negotiable"/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price period <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><MarketplaceDropdown label="Price period" value={pricePeriod} onChange={setPricePeriod} options={[{ value: '', label: 'Not specified' }, { value: 'one_time', label: 'One-time' }, { value: 'hour', label: 'Per hour' }, { value: 'day', label: 'Per day' }, { value: 'week', label: 'Per week' }, { value: 'month', label: 'Per month' }]}/></label>
-        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input className={!condition ? 'ws-marketplace-optional-empty' : ''} style={control} value={condition} onChange={(event) => setCondition(event.target.value)} placeholder="New / used / refurbished"/></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>{t('marketplaceTitle')} <span style={{ color: '#B91C1C' }}>* {t('requiredField')}</span><input ref={titleInputRef} className={submitAttempted && title.trim().length < 4 ? 'ws-marketplace-required-empty' : ''} style={control} maxLength={140} value={title} onChange={(event) => { setTitle(event.target.value); if (event.target.value.trim().length >= 4) setError(''); }} placeholder={t('titlePlaceholder')}/><span className="ws-marketplace-field-counter">{title.length}/140 characters</span></label>
+      <label style={{ display: 'grid', gap: 5, marginTop: 10, color: '#374151', fontSize: 11, fontWeight: 800 }}>{t('marketplaceDescriptionField')} <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· {t('optionalField')}</span><textarea className={!description ? 'ws-marketplace-optional-empty' : ''} style={{ ...control, minHeight: 100, resize: 'vertical' }} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t('descriptionPlaceholder')}/><span className="ws-marketplace-field-counter">{description.length}/5,000 characters</span></label>
+      <div className="ws-marketplace-form-section"><h3 className="ws-marketplace-form-section-title"><span>⌖</span> {t('pricingAndLocation')} <small>{t('optionalDetails')}</small></h3><div className="ws-marketplace-form-grid">
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Location <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· {t('optionalField')}</span><input className={!location ? 'ws-marketplace-optional-empty' : ''} style={control} maxLength={200} value={location} onChange={(event) => setLocation(event.target.value)} placeholder={t('cityArea')}/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price / salary / rent <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· {t('optionalField')}</span><input className={!price ? 'ws-marketplace-optional-empty' : ''} style={control} type="number" min="0" value={price} onChange={(event) => setPrice(event.target.value)} placeholder={t('negotiablePrice')}/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Price period <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· {t('optionalField')}</span><MarketplaceDropdown label={t('pricePeriod')} value={pricePeriod} onChange={setPricePeriod} options={[{ value: '', label: t('notSpecified') }, { value: 'one_time', label: t('oneTime') }, { value: 'hour', label: t('perHour') }, { value: 'day', label: t('perDay') }, { value: 'week', label: t('perWeek') }, { value: 'month', label: t('perMonth') }]}/></label>
+        <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Condition (optional)<input className={!condition ? 'ws-marketplace-optional-empty' : ''} style={control} value={condition} onChange={(event) => setCondition(event.target.value)} placeholder={t('conditionPlaceholder')}/></label>
       </div></div>
-      <div className="ws-marketplace-form-section"><h3 className="ws-marketplace-form-section-title"><span>☎</span> Contact details <small>Optional</small></h3>
-      <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· optional</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone / WhatsApp number"/></label>
+      <div className="ws-marketplace-form-section"><h3 className="ws-marketplace-form-section-title"><span>☎</span> {t('contactDetails')} <small>{t('optionalField')}</small></h3>
+      <label style={{ display: 'grid', gap: 5, color: '#374151', fontSize: 11, fontWeight: 800 }}>Contact phone <span style={{ color: '#9CA3AF', fontWeight: 500 }}>· {t('optionalField')}</span><input className={!phone ? 'ws-marketplace-optional-empty' : ''} style={control} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder={t('phoneWhatsapp')}/></label>
       </div>
       <div className="ws-marketplace-form-section" style={{ marginTop: 14 }}>
-      <h3 className="ws-marketplace-form-section-title"><span>▧</span> Photos & gallery <small>Up to 10 images</small></h3>
+      <h3 className="ws-marketplace-form-section-title"><span>▧</span> {t('photosGallery')} <small>{t('upToTenImages')}</small></h3>
       <div style={{ display: 'grid', gap: 9 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ color: '#1F2937', fontSize: 12, fontWeight: 850 }}>Add listing photos <span style={{ color: '#98A2B3', fontWeight: 600 }}>· optional</span></span>
+          <span style={{ color: '#1F2937', fontSize: 12, fontWeight: 850 }}>{t('addListingPhotos')} <span style={{ color: '#98A2B3', fontWeight: 600 }}>· {t('optionalField')}</span></span>
           <span style={{ color: '#667085', fontSize: 10, fontWeight: 750 }}>{(editingListing?.media.length ?? 0) + images.length} / 10</span>
         </div>
-        <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Choose Marketplace photos" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} onChange={(event) => { const selected = Array.from(event.target.files ?? []); const remaining = 10 - (editingListing?.media.length ?? 0) - images.length; if (selected.length > remaining) setError('You can attach up to 10 photos total. ' + remaining + ' more photo(s) can be added.'); else { setError(''); setImages((current) => [...current, ...selected]); } event.target.value = ''; }} />
+        <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label={t('chooseMarketplacePhotos')} style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} onChange={(event) => { const selected = Array.from(event.target.files ?? []); const remaining = 10 - (editingListing?.media.length ?? 0) - images.length; if (selected.length > remaining) setError(t('tooManyPhotos') + remaining + t('morePhotosCanBeAdded')); else { setError(''); setImages((current) => [...current, ...selected]); } event.target.value = ''; }} />
         <button type="button" onClick={() => photoInputRef.current?.click()} disabled={(editingListing?.media.length ?? 0) + images.length >= 10} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); photoInputRef.current?.click(); } }} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', minHeight: 112, padding: '16px', border: '1.5px dashed #AFC7F5', borderRadius: 16, background: 'linear-gradient(135deg,#F8FBFF 0%,#EFF5FF 100%)', color: '#1D4ED8', textAlign: 'left', cursor: (editingListing?.media.length ?? 0) + images.length >= 10 ? 'not-allowed' : 'pointer', opacity: (editingListing?.media.length ?? 0) + images.length >= 10 ? .55 : 1 }}>
           <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', flex: '0 0 48px', width: 48, height: 48, borderRadius: 14, background: '#FFFFFF', boxShadow: '0 2px 10px rgba(37,99,235,.10)', fontSize: 25, fontWeight: 500 }}>＋</span>
-          <span style={{ display: 'grid', gap: 4 }}><strong style={{ color: '#1747A6', fontSize: 13 }}>Add photos</strong><span style={{ color: '#667085', fontSize: 11, fontWeight: 500, lineHeight: 1.45 }}>Tap to open your camera or gallery. JPG, PNG or WebP · up to 10 MB each.</span></span>
+          <span style={{ display: 'grid', gap: 4 }}><strong style={{ color: '#1747A6', fontSize: 13 }}>{t('addPhotos')}</strong><span style={{ color: '#667085', fontSize: 11, fontWeight: 500, lineHeight: 1.45 }}>{t('openCameraGallery')}</span></span>
         </button>
         {images.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>{images.map((file, index) => <MarketplaceSelectedPhoto key={file.name + file.lastModified + index} file={file} index={index} onRemove={() => setImages((current) => current.filter((_, fileIndex) => fileIndex !== index))} />)}</div>}
-        {editingListing && <p style={{ margin: 0, color: '#667085', fontSize: 10 }}>{editingListing.media.length} existing photo(s) will be kept.</p>}
+        {editingListing && <p style={{ margin: 0, color: '#667085', fontSize: 10 }}>{editingListing.media.length} {t('existingPhotosKept')}</p>}
       </div>
       </div>
       {error && <p role="alert" style={{ margin: '12px 0 0', padding: '10px 12px', border: '1px solid #FECACA', borderRadius: 9, background: '#FEF2F2', color: '#B91C1C', fontSize: 12, fontWeight: 750 }}>{error}</p>}
       </div>
-      <div className="ws-marketplace-dialog-footer"><button type="button" style={secondary} onClick={() => { setShowComposer(false); setEditingListing(null); }}>Cancel</button><button type="button" style={primary} disabled={saving} onClick={() => void submitListing()}>{saving ? (editingListing ? 'Saving…' : 'Publishing…') : (editingListing ? 'Save changes' : 'Publish listing')}</button></div>
+      <div className="ws-marketplace-dialog-footer"><button type="button" style={secondary} onClick={() => { setShowComposer(false); setEditingListing(null); }} >{t('cancel')}</button><button type="button" style={primary} disabled={saving} onClick={() => void submitListing()}>{saving ? (editingListing ? t('saving') : t('publishingListing')) : (editingListing ? t('saveMarketplaceChanges') : t('publishListing'))}</button></div>
     </section></div>}
-    {responseListing && <div className="ws-marketplace-modal"><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-response-title"><h2 id="ws-marketplace-response-title" style={{ margin: '0 0 5px', fontSize: 18 }}>{responseListing.kind === 'job' ? 'Apply for this job' : 'Contact listing owner'}</h2><p style={{ margin: '0 0 12px', color: '#6B7280', fontSize: 12 }}>{responseListing.title}</p><textarea style={{ ...control, minHeight: 110 }} value={responseMessage} onChange={(event) => setResponseMessage(event.target.value)} placeholder={responseListing.kind === 'job' ? 'Introduce yourself and share relevant experience…' : 'Write your question or offer…'}/><div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}><button type="button" style={secondary} onClick={() => setResponseListing(null)}>Cancel</button><button type="button" style={primary} disabled={saving || responseMessage.trim().length < 2} onClick={() => void submitResponse()}>{saving ? 'Sending…' : 'Send'}</button></div></section></div>}
-    {saleListing && <div className="ws-marketplace-modal"><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-manage-title"><h2 id="ws-marketplace-manage-title" style={{ margin: '0 0 5px', fontSize: 18 }}>Manage listing</h2><p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 12 }}>{saleListing.title}</p><div style={{ display: 'grid', gap: 9 }}>
-      <button type="button" style={{ ...secondary, borderColor: '#BFDBFE', color: '#1D4ED8' }} disabled={saving} onClick={() => openEditListing(saleListing)}>✎ Edit listing</button>
-      <button type="button" style={{ ...secondary, borderColor: '#FECACA', color: '#B91C1C' }} disabled={saving} onClick={() => setConfirmDeleteListing(saleListing)}>Delete listing</button>
-      {saleListing.status !== 'available' && <button type="button" style={{ ...secondary, borderColor: '#A7F3D0', color: '#047857' }} disabled={saving} onClick={() => void changeStatus(saleListing, 'available')}>✓ Available — confirm still available</button>}
-      {(saleListing.status === 'available' || saleListing.status === 'availability_unconfirmed') && saleListing.kind === 'sale' && <button type="button" style={{ ...secondary, borderColor: '#FECACA', color: '#B91C1C' }} onClick={() => setSaleListing({ ...saleListing, status: 'sold' })}>Mark as Sold</button>}
-      {saleListing.status === 'sold' && <><p style={{ margin: 0, color: '#374151', fontSize: 12, fontWeight: 800 }}>Where was it sold?</p><MarketplaceDropdown label="Sale source" value={saleSource} onChange={(value) => setSaleSource(value as SaleSource)} options={[{ value: 'work_social', label: 'Work Social' }, { value: 'local_offline', label: 'Local / Offline' }, { value: 'other_platform', label: 'Other platform' }]}/><button type="button" style={primary} disabled={saving} onClick={() => void changeStatus(saleListing, 'sold', saleSource)}>Confirm Sold</button></>}
-      {saleListing.kind === 'rental' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'rented_out')}>Mark Rented Out</button>}
-      {saleListing.kind === 'job' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'filled')}>Mark Position Filled</button>}
-      {(saleListing.kind === 'wanted' || saleListing.kind === 'service' || saleListing.kind === 'business_opportunity') && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'completed')}>Mark Completed</button>}
-      {saleListing.status !== 'closed' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'closed')}>Close listing</button>}
-    </div><div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}><button type="button" style={secondary} onClick={() => setSaleListing(null)}>Done</button></div></section></div>}
-    {confirmDeleteListing && <div className="ws-marketplace-modal" role="presentation"><section className="ws-marketplace-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ws-marketplace-delete-title" aria-describedby="ws-marketplace-delete-description"><div style={{ display:'grid',placeItems:'center',width:46,height:46,marginBottom:12,borderRadius:15,background:'linear-gradient(145deg,#FFE4E6,#FCE7F3)',color:'#BE123C',fontSize:22 }}>!</div><h2 id="ws-marketplace-delete-title" style={{ margin:'0 0 7px',fontSize:18 }}>Delete this listing?</h2><p id="ws-marketplace-delete-description" style={{ margin:'0 0 18px',color:'#667085',fontSize:13,lineHeight:1.55 }}>“{confirmDeleteListing.title}” and its uploaded photos will be permanently deleted. This action cannot be undone.</p><div style={{ display:'flex',justifyContent:'flex-end',gap:8,flexWrap:'wrap' }}><button type="button" style={secondary} disabled={saving} onClick={() => setConfirmDeleteListing(null)}>Keep listing</button><button type="button" style={{ ...primary,background:'linear-gradient(135deg,#E11D48,#BE123C)',borderColor:'#BE123C' }} disabled={saving} onClick={() => void removeListing(confirmDeleteListing)}>{saving ? 'Deleting…' : 'Delete permanently'}</button></div></section></div>}
+    {responseListing && <div className="ws-marketplace-modal"><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-response-title"><h2 id="ws-marketplace-response-title" style={{ margin: '0 0 5px', fontSize: 18 }}>{responseListing.kind === 'job' ? t('applyForJob') : t('contactListingOwner')}</h2><p style={{ margin: '0 0 12px', color: '#6B7280', fontSize: 12 }}>{responseListing.title}</p><textarea style={{ ...control, minHeight: 110 }} value={responseMessage} onChange={(event) => setResponseMessage(event.target.value)} placeholder={responseListing.kind === 'job' ? t('introduceExperience') : t('writeQuestionOffer')}/><div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}><button type="button" style={secondary} onClick={() => setResponseListing(null)} >{t('cancel')}</button><button type="button" style={primary} disabled={saving || responseMessage.trim().length < 2} onClick={() => void submitResponse()}>{saving ? t('sending') : t('send')}</button></div></section></div>}
+    {saleListing && <div className="ws-marketplace-modal"><section className="ws-marketplace-dialog" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-manage-title"><h2 id="ws-marketplace-manage-title" style={{ margin: '0 0 5px', fontSize: 18 }} >{t('manageListing')}</h2><p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 12 }}>{saleListing.title}</p><div style={{ display: 'grid', gap: 9 }}>
+      <button type="button" style={{ ...secondary, borderColor: '#BFDBFE', color: '#1D4ED8' }} disabled={saving} onClick={() => openEditListing(saleListing)}>✎ {t('editListing')}</button>
+      <button type="button" style={{ ...secondary, borderColor: '#FECACA', color: '#B91C1C' }} disabled={saving} onClick={() => setConfirmDeleteListing(saleListing)}>{t('deleteListing')}</button>
+      {saleListing.status !== 'available' && <button type="button" style={{ ...secondary, borderColor: '#A7F3D0', color: '#047857' }} disabled={saving} onClick={() => void changeStatus(saleListing, 'available')}>✓ {t('confirmStillAvailable')}</button>}
+      {(saleListing.status === 'available' || saleListing.status === 'availability_unconfirmed') && saleListing.kind === 'sale' && <button type="button" style={{ ...secondary, borderColor: '#FECACA', color: '#B91C1C' }} onClick={() => setSaleListing({ ...saleListing, status: 'sold' })}>{t('markAsSold')}</button>}
+      {saleListing.status === 'sold' && <><p style={{ margin: 0, color: '#374151', fontSize: 12, fontWeight: 800 }}>{t('whereSold')}</p><MarketplaceDropdown label={t('saleSource')} value={saleSource} onChange={(value) => setSaleSource(value as SaleSource)} options={[{ value: 'work_social', label: 'Work Social' }, { value: 'local_offline', label: t('localOffline') }, { value: 'other_platform', label: t('otherPlatform') }]}/><button type="button" style={primary} disabled={saving} onClick={() => void changeStatus(saleListing, 'sold', saleSource)}>{t('confirmSold')}</button></>}
+      {saleListing.kind === 'rental' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'rented_out')}>{t('markRentedOut')}</button>}
+      {saleListing.kind === 'job' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'filled')}>{t('markPositionFilled')}</button>}
+      {(saleListing.kind === 'wanted' || saleListing.kind === 'service' || saleListing.kind === 'business_opportunity') && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'completed')}>{t('markCompleted')}</button>}
+      {saleListing.status !== 'closed' && <button type="button" style={secondary} disabled={saving} onClick={() => void changeStatus(saleListing, 'closed')}>{t('closeListing')}</button>}
+    </div><div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}><button type="button" style={secondary} onClick={() => setSaleListing(null)}>{t('doneMarketplace')}</button></div></section></div>}
+    {confirmDeleteListing && <div className="ws-marketplace-modal" role="presentation"><section className="ws-marketplace-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ws-marketplace-delete-title" aria-describedby="ws-marketplace-delete-description"><div style={{ display:'grid',placeItems:'center',width:46,height:46,marginBottom:12,borderRadius:15,background:'linear-gradient(145deg,#FFE4E6,#FCE7F3)',color:'#BE123C',fontSize:22 }}>!</div><h2 id="ws-marketplace-delete-title" style={{ margin:'0 0 7px',fontSize:18 }}>{t('deleteListingQuestion')}</h2><p id="ws-marketplace-delete-description" style={{ margin:'0 0 18px',color:'#667085',fontSize:13,lineHeight:1.55 }}>“{confirmDeleteListing.title}”{t('deleteListingDescription')}</p><div style={{ display:'flex',justifyContent:'flex-end',gap:8,flexWrap:'wrap' }}><button type="button" style={secondary} disabled={saving} onClick={() => setConfirmDeleteListing(null)}>{t('keepListing')}</button><button type="button" style={{ ...primary,background:'linear-gradient(135deg,#E11D48,#BE123C)',borderColor:'#BE123C' }} disabled={saving} onClick={() => void removeListing(confirmDeleteListing)}>{saving ? t('deletingListing') : t('deletePermanently')}</button></div></section></div>}
   </main>;
 }
