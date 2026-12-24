@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { InboxPage } from './InboxPage';
 import { InboxGroupMaker } from '../components/InboxGroupMaker';
 import { InboxGroupMenu } from '../components/InboxGroupMenu';
@@ -15,6 +16,7 @@ const tabs: {id:Tab;label:string;icon:string}[] = [
 ];
 function readTab():Tab { const value=new URLSearchParams(window.location.search).get('tab');return value==='updates'||value==='calls'||value==='ai-chat'?value:'chats'; }
 export function ChatExperiencePage({profileId,accountMode}:{profileId:string;accountMode:'salary_person'|'contract'|'contractor'}){
+ const { t } = useLanguage();
  const [tab,setTab]=useState<Tab>(readTab);
  useEffect(()=>{
   const sync=()=>setTab(readTab());
