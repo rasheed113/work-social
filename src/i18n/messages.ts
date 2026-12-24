@@ -2,6 +2,10 @@ import type { Language } from './types';
 
 export const messages = {
   en: {
+    groupPhotoAdded: "Group photo added",
+    optionalImageRules: "Optional · JPG, PNG, WebP or GIF · max 10 MB",
+    creatingGroup: "Creating group…",
+    createGroupButton: "Create Group",
 
     groupPhotoPreview: "Group preview",
     loadingPeople: "Loading people…",
@@ -915,6 +919,10 @@ export const messages = {
     moreReactions: "More reactions",
   },
   ur: {
+    groupPhotoAdded: "گروپ کی تصویر شامل ہو گئی",
+    optionalImageRules: "اختیاری · JPG، PNG، WebP یا GIF · زیادہ سے زیادہ 10 MB",
+    creatingGroup: "گروپ بنایا جا رہا ہے…",
+    createGroupButton: "گروپ بنائیں",
 
     groupPhotoPreview: "گروپ تصویر کا پیش منظر",
     loadingPeople: "لوگ لوڈ ہو رہے ہیں…",
