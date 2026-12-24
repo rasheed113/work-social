@@ -1,6 +1,6 @@
 begin;
 
-select plan(7);
+select plan(8);
 
 select has_column(
   'public',
@@ -52,6 +52,18 @@ select ok(
       and qual like '%auth.uid()%'
   ),
   'Existing owner-only SELECT policy remains in place'
+);
+
+select ok(
+  exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'user_settings'
+      and policyname = 'settings_insert_own'
+      and cmd = 'INSERT'
+      and with_check like '%auth.uid()%'
+  ),
+  'Existing owner-only INSERT policy remains in place'
 );
 
 select ok(
