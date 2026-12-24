@@ -108,6 +108,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [showComposer, setShowComposer] = useState(false);
+  const [composerViewport, setComposerViewport] = useState<{ top: number; height: number } | null>(null);
   const [editingListing, setEditingListing] = useState<MarketplaceListing | null>(null);
   const [responseListing, setResponseListing] = useState<MarketplaceListing | null>(null);
   const [responseMessage, setResponseMessage] = useState('');
@@ -145,6 +146,32 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
   }, [profileId, view, category, search]);
 
   useEffect(() => { void load(); }, [load]);
+
+  // Track the visible viewport while the composer is open so Android's
+  // on-screen keyboard cannot cover its Cancel / Publish actions.
+  useEffect(() => {
+    if (!showComposer) {
+      setComposerViewport(null);
+      return;
+    }
+    const viewport = window.visualViewport;
+    const updateVisibleViewport = () => {
+      const next = {
+        top: Math.max(0, Math.round(viewport?.offsetTop ?? 0)),
+        height: Math.max(0, Math.round(viewport?.height ?? window.innerHeight)),
+      };
+      setComposerViewport((current) => current?.top === next.top && current.height === next.height ? current : next);
+    };
+    updateVisibleViewport();
+    viewport?.addEventListener('resize', updateVisibleViewport);
+    viewport?.addEventListener('scroll', updateVisibleViewport);
+    window.addEventListener('resize', updateVisibleViewport);
+    return () => {
+      viewport?.removeEventListener('resize', updateVisibleViewport);
+      viewport?.removeEventListener('scroll', updateVisibleViewport);
+      window.removeEventListener('resize', updateVisibleViewport);
+    };
+  }, [showComposer]);
 
   useEffect(() => {
     const listingId = new URLSearchParams(window.location.search).get('listing');
@@ -562,6 +589,14 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
       .ws-marketplace-search-panel .ws-marketplace-cats{margin-top:0!important;padding:1px 0 2px!important}
       @media(max-width:560px){.ws-marketplace-search-panel{gap:9px!important;padding:12px!important;border-radius:19px!important}.ws-marketplace-search-heading-icon{width:33px!important;height:33px!important;flex-basis:33px!important}.ws-marketplace-search-heading strong{font-size:12px!important}.ws-marketplace-search-heading small{font-size:9px!important}.ws-marketplace-search-field input{min-height:47px!important;font-size:11px!important;padding-left:40px!important}.ws-marketplace-search-icon{left:12px!important}}
       @media(prefers-reduced-motion:reduce){.ws-marketplace-search-field input{transition:none!important}}
+
+       /* Keep the composer inside the actual visible viewport when Android keyboard opens. */
+       .ws-marketplace-composer-modal{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:6px 8px!important}
+       .ws-marketplace-composer-modal .ws-marketplace-dialog--composer{height:min(calc(var(--ws-marketplace-visible-height, 100dvh) - 12px),900px)!important;max-height:calc(var(--ws-marketplace-visible-height, 100dvh) - 12px)!important;min-height:0!important;overflow:hidden!important}
+       .ws-marketplace-composer-modal .ws-marketplace-dialog--composer .ws-marketplace-dialog-header{flex:0 0 auto!important}
+       .ws-marketplace-composer-modal .ws-marketplace-dialog--composer .ws-marketplace-dialog-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;scroll-padding-bottom:24px!important}
+       .ws-marketplace-composer-modal .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer{position:static!important;inset:auto!important;flex:0 0 auto!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:8px!important;padding:10px 14px max(10px,env(safe-area-inset-bottom))!important;box-shadow:none!important}
+       .ws-marketplace-composer-modal .ws-marketplace-dialog--composer .ws-marketplace-dialog-footer button{flex:1 1 112px!important;min-width:0!important;min-height:44px!important}
     `}</style>
     <header className="ws-marketplace-header" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '17px 18px', marginBottom: 13 }}>
       <div><div style={{ color: '#2563EB', fontSize: 10, fontWeight: 900, letterSpacing: '.13em', textTransform: 'uppercase' }}>WORK SOCIAL / SOCIAL</div><h1 style={{ margin: '5px 0 3px', fontSize: 'clamp(23px,4vw,31px)', lineHeight: 1.1, fontWeight: 900, letterSpacing: '-.035em' }}    >{t('marketplace')}</h1><p style={{ margin: 0, color: '#6B7280', fontSize: 12 }}>{t('marketplaceDescription')}</p></div>
@@ -621,7 +656,7 @@ export function MarketplacePage({ profileId }: MarketplacePageProps) {
           </div>
         </article>;
       })}</section> : <div style={{ ...card, padding: 32, textAlign: 'center' }}><div style={{ fontSize: 30, color: '#2563EB' }}>✦</div><h2 style={{ margin: '8px 0 5px', fontSize: 17 }}>{t('noListingsFound')}</h2><p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 12 }}>{t('firstMarketplaceListing')}</p><button type="button" style={primary} onClick={() => { setEditingListing(null); setShowComposer(true); }}>＋ {t('createFirstListing')}</button></div>}
-    {showComposer && <div className="ws-marketplace-modal" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowComposer(false); }}><section className="ws-marketplace-dialog ws-marketplace-dialog--composer" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-create-title">
+    {showComposer && <div className="ws-marketplace-modal ws-marketplace-composer-modal" role="presentation" style={composerViewport ? { top: composerViewport.top + "px", bottom: "auto", left: 0, right: 0, height: composerViewport.height + "px", ["--ws-marketplace-visible-height" as string]: composerViewport.height + "px" } as React.CSSProperties : undefined} onMouseDown={(event) => { if (event.target === event.currentTarget) setShowComposer(false); }}><section className="ws-marketplace-dialog ws-marketplace-dialog--composer" role="dialog" aria-modal="true" aria-labelledby="ws-marketplace-create-title">
       <header className="ws-marketplace-dialog-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><div><div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 6, padding: '4px 8px', border: '1px solid #E4DDF7', borderRadius: 999, background: 'linear-gradient(110deg,#F0EBFF,#EAF4FF)', color: '#6250B5', fontSize: 9, fontWeight: 900, letterSpacing: '.08em' }}>✦ WORK SOCIAL MARKETPLACE</div><h2 id="ws-marketplace-create-title" style={{ margin: 0, fontSize: 21 }}>{editingListing ? t('editYourListing') : t('createMarketplacePost')}</h2><p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: 11 }}>{editingListing ? t('updateListingDetails') : t('shareMarketplaceOpportunity')}</p></div><button type="button" style={secondary} onClick={() => setShowComposer(false)} aria-label={t('closeMarketplaceDialog')}>✕</button></header>
       <div className="ws-marketplace-dialog-body">
       <div className="ws-marketplace-composer-intro"><span className="ws-marketplace-composer-mark" aria-hidden="true">✦</span><div><strong>{editingListing ? t('keepListingUpdated') : t('bringOpportunity')}</strong><small>{editingListing ? t('reviewSaveChanges') : t('addClearListingDetails')}</small></div></div>
