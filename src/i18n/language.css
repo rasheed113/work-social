@@ -27,3 +27,14 @@ html[dir='rtl'] .ws-guide-dialog {
 html[dir='rtl'] .ws-guide-progress {
   direction: rtl;
 }
+
+.ws-guide-language-feedback {
+  margin: 0;
+  padding: 6px 18px;
+  color: #64748B;
+  font-size: 11px;
+  text-align: center;
+}
+.ws-guide-language-feedback.is-error {
+  color: #B91C1C;
+}
