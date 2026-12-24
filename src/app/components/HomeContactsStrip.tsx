@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase/client';
 import { navigate } from '../navigationHistory';
 import { useOnlinePresence } from '../../features/presence/useOnlinePresence';
 import { formatLastSeen } from '../../features/presence/presenceTime';
+import { useLanguage } from '../../i18n/LanguageProvider';
 
 type Contact = { id: string; display_name: string | null; username: string | null; avatar_url: string | null };
 type Status = { id: string; profile_id: string; text_content: string | null; media_path: string | null; media_type: 'text' | 'image' | 'video'; created_at: string; expires_at: string };
@@ -11,6 +12,7 @@ const STATUS_BUCKET = 'work-social-status-media';
 const label = (profile: Contact) => profile.display_name || profile.username || 'Work Social member';
 
 export function HomeContactsStrip({ profileId }: { profileId: string }) {
+  const { t } = useLanguage();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [statuses, setStatuses] = useState<Status[]>([]);
   const [statusAvatarUrls, setStatusAvatarUrls] = useState<Record<string, string>>({});
@@ -52,7 +54,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
       supabase.from('work_social_statuses').select('id,profile_id,text_content,media_path,media_type,created_at,expires_at').in('profile_id', ids).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(250),
     ]);
     if (peopleError || updatesError) {
-      setError((peopleError ?? updatesError)?.message ?? 'Contacts could not be loaded.');
+      setError((peopleError ?? updatesError)?.message ?? t('contactsCouldNotLoad'));
       setLoading(false);
       return;
     }
@@ -208,7 +210,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     const video = statusVideoRef.current;
     if (!video) return;
     if (video.paused) {
-      try { await video.play(); } catch { setError('Video playback could not start. Tap play again.'); }
+      try { await video.play(); } catch { setError(t('videoPlaybackError')); }
     } else video.pause();
   };
 
@@ -218,7 +220,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else if (viewer.requestFullscreen) await viewer.requestFullscreen();
-    } catch { setError('Fullscreen is not supported by this browser.'); }
+    } catch { setError(t('fullscreenUnsupported')); }
   };
 
   const formatStatusTime = (seconds:number) => {
@@ -262,7 +264,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     try {
       const { data, error: reactionError } = await supabase.rpc('react_to_work_social_status', { p_status_id: active.id, p_reaction: emoji });
       if (reactionError) setError(reactionError.message);
-      else setInteractionNotice(data ? 'Reaction sent to Inbox.' : 'Reaction removed.');
+      else setInteractionNotice(data ? t('reactionSentToInbox') : t('reactionRemoved'));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Reaction could not be sent.');
     } finally {
@@ -277,7 +279,7 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     try {
       const { error: replyError } = await supabase.rpc('reply_to_work_social_status', { p_status_id: active.id, p_content: content });
       if (replyError) setError(replyError.message);
-      else { setReplyText(''); setInteractionNotice('Reply sent to Inbox chat.'); }
+      else { setReplyText(''); setInteractionNotice(t('replySentToInbox')); }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Reply could not be sent.');
     } finally {
@@ -293,49 +295,49 @@ export function HomeContactsStrip({ profileId }: { profileId: string }) {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [active]);
 
-  return <section className="ws-home-contacts" aria-label="Your contacts and 24-hour updates">
-    {loading ? <div className="ws-home-contacts-loading" role="status">Loading contacts…</div> : error ? <p className="ws-home-contacts-error" role="alert">{error}</p> : people.length === 0 ? <div className="ws-home-contacts-empty">Your friends will appear here when you connect.</div> : <div className="ws-home-contacts-track" aria-label="Scrollable contacts">
+  return <section className="ws-home-contacts" aria-label={t('contactsAndUpdates')}>
+    {loading ? <div className="ws-home-contacts-loading" role="status">{t('loadingContacts')}</div> : error ? <p className="ws-home-contacts-error" role="alert">{error}</p> : people.length === 0 ? <div className="ws-home-contacts-empty">{t('friendsAppearHere')}</div> : <div className="ws-home-contacts-track" aria-label={t('scrollableContacts')}>
       {people.map(person => {
         const own = person.id === profileId;
         const hasUpdate = (statusGroups.get(person.id)?.length ?? 0) > 0;
         const online = !!presence[person.id]?.online;
         const avatarUrl = statusAvatarUrls[person.id] || person.avatar_url;
         return <div key={person.id} className={`ws-home-contact-item ${own ? 'is-own' : ''}`}>
-          <button type="button" className="ws-home-contact" onClick={() => void openUpdate(person)} aria-label={hasUpdate ? `View ${own ? 'your' : label(person)} 24-hour update` : `Open ${own ? 'your profile' : label(person)} profile`} disabled={opening}>
+          <button type="button" className="ws-home-contact" onClick={() => void openUpdate(person)} aria-label={own ? (hasUpdate ? t('viewYourUpdate') : t('openYourProfile')) : (hasUpdate ? t('viewUpdate') : t('openProfile'))} disabled={opening}>
             <span className={`ws-home-contact-avatar-wrap ${hasUpdate ? 'has-update' : ''} ${online ? 'is-online' : ''}`}>
               {avatarUrl ? <img src={avatarUrl} alt="" loading="lazy"/> : <span className="ws-home-contact-fallback">{label(person).slice(0, 1).toUpperCase()}</span>}
               {online && !own && <i aria-label="Online"/>}
             </span>
           </button>
-          {own && <button type="button" className="ws-home-contact-add" onClick={() => navigate('/updates')} aria-label="Share a 24-hour update" title="Share a 24-hour update"><span className="ws-home-contact-add-mark" aria-hidden="true">＋</span></button>}
+          {own && <button type="button" className="ws-home-contact-add" onClick={() => navigate('/updates')} aria-label={t('share24HourUpdate')} title={t('share24HourUpdate')}><span className="ws-home-contact-add-mark" aria-hidden="true">＋</span></button>}
         </div>;
       })}
     </div>}
-    {active && <div className="ws-home-update-viewer" role="dialog" aria-modal="true" aria-label="Full-screen 24-hour update" onClick={closeViewer}>
+    {active && <div className="ws-home-update-viewer" role="dialog" aria-modal="true" aria-label={t('fullScreenUpdate')} onClick={closeViewer}>
       <div className="ws-home-update-viewer-card" ref={viewerCardRef} onClick={event => event.stopPropagation()}>
-        <div className="ws-home-update-progress" aria-label="Update progress">{activeSequence.map((item,index)=><span key={item.id} className={index<activeIndex?'done':index===activeIndex?'active':''}><i style={{width:index===activeIndex?(active.media_type==='video'?(videoDuration>0?String(Math.min(100,(videoCurrentTime/videoDuration)*100))+'%':'0%'):String(imageProgress)+'%'):undefined}}/></span>)}</div>
+        <div className="ws-home-update-progress" aria-label={t('updateProgress')}>{activeSequence.map((item,index)=><span key={item.id} className={index<activeIndex?'done':index===activeIndex?'active':''}><i style={{width:index===activeIndex?(active.media_type==='video'?(videoDuration>0?String(Math.min(100,(videoCurrentTime/videoDuration)*100))+'%':'0%'):String(imageProgress)+'%'):undefined}}/></span>)}</div>
         <div className="ws-home-update-viewer-top">
           <div className="ws-home-update-owner">
             {activeOwner?.avatar_url ? <img src={activeOwner.avatar_url} alt=""/> : <span>{activeOwner ? label(activeOwner).slice(0,1).toUpperCase() : 'W'}</span>}
-            <div><strong>{active.profile_id === profileId ? 'Your update' : activeOwner ? label(activeOwner) : 'Contact update'}</strong><small>{new Date(active.created_at).toLocaleString()} · {activeIndex+1}/{activeSequence.length}</small></div>
+            <div><strong>{active.profile_id === profileId ? t('yourUpdate') : activeOwner ? label(activeOwner) : t('contactUpdate')}</strong><small>{new Date(active.created_at).toLocaleString()} · {activeIndex+1}/{activeSequence.length}</small></div>
           </div>
-          <button type="button" onClick={closeViewer} aria-label="Close update viewer">×</button>
+          <button type="button" onClick={closeViewer} aria-label={t('closeUpdateViewer')}>×</button>
         </div>
         <div className="ws-home-update-stage">
-          {active.media_type === 'video' && mediaUrl ? <><video key={active.id} ref={statusVideoRef} className="ws-home-update-video" src={mediaUrl} playsInline autoPlay muted={videoMuted} onLoadedMetadata={event=>setVideoDuration(event.currentTarget.duration || 0)} onTimeUpdate={event=>setVideoCurrentTime(event.currentTarget.currentTime)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>{setVideoPlaying(false);void navigateUpdate(1);}} onClick={()=>void toggleStatusVideo()}/>{!videoPlaying && <button type="button" className="ws-home-video-center" onClick={()=>void toggleStatusVideo()} aria-label="Play video">▶</button>}<div className="ws-home-video-controls" aria-label="Video controls"><button type="button" className="ws-home-video-play-toggle" onClick={()=>void toggleStatusVideo()} aria-label={videoPlaying?'Pause video':'Play video'}><span aria-hidden="true">{videoPlaying?'Ⅱ':'▶'}</span></button><span className="ws-home-video-time">{formatStatusTime(videoCurrentTime)}</span><input type="range" min="0" max={Math.max(videoDuration,0.1)} step="0.1" value={Math.min(videoCurrentTime,videoDuration || 0)} aria-label="Seek video" onChange={event=>{const next=Number(event.target.value);if(statusVideoRef.current){statusVideoRef.current.currentTime=next;setVideoCurrentTime(next);}}}/><span className="ws-home-video-time">{formatStatusTime(videoDuration)}</span><button type="button" className="ws-home-video-utility" onClick={()=>setVideoMuted(value=>!value)} aria-label={videoMuted?'Unmute video':'Mute video'}><span aria-hidden="true">{videoMuted?'◖':'◖))'}</span></button><button type="button" className="ws-home-video-utility" onClick={()=>void toggleStatusFullscreen()} aria-label={viewerFullscreen?'Exit fullscreen':'Enter fullscreen'}><span aria-hidden="true">{viewerFullscreen?'⤢':'⛶'}</span></button></div></> : active.media_type === 'image' && mediaUrl ? <><img className="ws-home-update-backdrop" src={mediaUrl} alt="" aria-hidden="true"/><img className="ws-home-update-media" src={mediaUrl} alt="24-hour update"/></> : <div className="ws-home-update-text-only">{active.text_content}</div>}
+          {active.media_type === 'video' && mediaUrl ? <><video key={active.id} ref={statusVideoRef} className="ws-home-update-video" src={mediaUrl} playsInline autoPlay muted={videoMuted} onLoadedMetadata={event=>setVideoDuration(event.currentTarget.duration || 0)} onTimeUpdate={event=>setVideoCurrentTime(event.currentTarget.currentTime)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>{setVideoPlaying(false);void navigateUpdate(1);}} onClick={()=>void toggleStatusVideo()}/>{!videoPlaying && <button type="button" className="ws-home-video-center" onClick={()=>void toggleStatusVideo()} aria-label={t('playVideo')}>▶</button>}<div className="ws-home-video-controls" aria-label={t('videoControls')}><button type="button" className="ws-home-video-play-toggle" onClick={()=>void toggleStatusVideo()} aria-label={videoPlaying?'Pause video':'Play video'}><span aria-hidden="true">{videoPlaying?'Ⅱ':'▶'}</span></button><span className="ws-home-video-time">{formatStatusTime(videoCurrentTime)}</span><input type="range" min="0" max={Math.max(videoDuration,0.1)} step="0.1" value={Math.min(videoCurrentTime,videoDuration || 0)} aria-label={t('seekVideo')} onChange={event=>{const next=Number(event.target.value);if(statusVideoRef.current){statusVideoRef.current.currentTime=next;setVideoCurrentTime(next);}}}/><span className="ws-home-video-time">{formatStatusTime(videoDuration)}</span><button type="button" className="ws-home-video-utility" onClick={()=>setVideoMuted(value=>!value)} aria-label={videoMuted?t('unmuteVideo'):t('muteVideo')}><span aria-hidden="true">{videoMuted?'◖':'◖))'}</span></button><button type="button" className="ws-home-video-utility" onClick={()=>void toggleStatusFullscreen()} aria-label={viewerFullscreen?t('exitFullscreen'):t('enterFullscreen')}><span aria-hidden="true">{viewerFullscreen?'⤢':'⛶'}</span></button></div></> : active.media_type === 'image' && mediaUrl ? <><img className="ws-home-update-backdrop" src={mediaUrl} alt="" aria-hidden="true"/><img className="ws-home-update-media" src={mediaUrl} alt="24-hour update"/></> : <div className="ws-home-update-text-only">{active.text_content}</div>}
           {active.text_content && active.media_type !== 'text' && <p className="ws-home-update-copy">{active.text_content}</p>}
           
         </div>
         <div className="ws-home-update-footer">
-          <span className="ws-home-update-expiry">Disappears after 24 hours</span>
-          <div className="ws-home-update-navigation"><button type="button" className="ws-home-update-previous" disabled={activeIndex===0} onClick={()=>void navigateUpdate(-1)} aria-label="Previous update"><span aria-hidden="true">‹</span> Previous</button><button type="button" className="ws-home-update-next" disabled={activeIndex>=activeSequence.length-1} onClick={()=>void navigateUpdate(1)} aria-label="Next update">Next <span aria-hidden="true">›</span></button></div>
+          <span className="ws-home-update-expiry">{t('disappearsAfter24Hours')}</span>
+          <div className="ws-home-update-navigation"><button type="button" className="ws-home-update-previous" disabled={activeIndex===0} onClick={()=>void navigateUpdate(-1)} aria-label="Previous update"><span aria-hidden="true">‹</span>{t('previous')}</button><button type="button" className="ws-home-update-next" disabled={activeIndex>=activeSequence.length-1} onClick={()=>void navigateUpdate(1)} aria-label="Next update">{t('next')} <span aria-hidden="true">›</span></button></div>
         </div>
         {active.profile_id === profileId ? <div className="ws-home-status-owner-tools">
-          <button type="button" onClick={()=>setViewersOpen(value=>!value)} aria-expanded={viewersOpen}>◉ {activeViewers.length} views</button>
-          {viewersOpen && <div className="ws-home-status-viewers">{activeViewers.length ? activeViewers.map(viewer=><div key={viewer.viewer_id}>{viewer.avatar_url ? <img src={viewer.avatar_url} alt=""/> : <span>{viewer.name.slice(0,1).toUpperCase()}</span>}<strong>{viewer.name}</strong><small>{new Date(viewer.viewed_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</small></div>) : <p>No views yet.</p>}</div>}
+          <button type="button" onClick={()=>setViewersOpen(value=>!value)} aria-expanded={viewersOpen}>◉ {activeViewers.length} {t('views')}</button>
+          {viewersOpen && <div className="ws-home-status-viewers">{activeViewers.length ? activeViewers.map(viewer=><div key={viewer.viewer_id}>{viewer.avatar_url ? <img src={viewer.avatar_url} alt=""/> : <span>{viewer.name.slice(0,1).toUpperCase()}</span>}<strong>{viewer.name}</strong><small>{new Date(viewer.viewed_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</small></div>) : <p>{t('noViewsYet')}</p>}</div>}
         </div> : <div className={`ws-home-status-interactions ${active.media_type === 'video' ? 'is-video' : ''}`}>
           <div className="ws-home-status-reactions">{['❤️','😂','👍','🔥','😮'].map(emoji=><button type="button" key={emoji} disabled={interactionBusy} onClick={()=>void sendStatusReaction(emoji)} aria-label={'React '+emoji}>{emoji}</button>)}</div>
-          <form onSubmit={event=>{event.preventDefault();void sendStatusReply()}}><input value={replyText} onChange={event=>setReplyText(event.target.value)} maxLength={4000} placeholder="Reply to this update…" aria-label="Reply to update"/><button type="submit" disabled={interactionBusy||!replyText.trim()}>Send</button></form>
+          <form onSubmit={event=>{event.preventDefault();void sendStatusReply()}}><input value={replyText} onChange={event=>setReplyText(event.target.value)} maxLength={4000} placeholder={t('replyToUpdate')} aria-label="Reply to update"/><button type="submit" disabled={interactionBusy||!replyText.trim()}>{t('send')}</button></form>
           {interactionNotice && <small role="status">{interactionNotice}</small>}{error && active && <small role="alert">{error}</small>}
         </div>}
 
