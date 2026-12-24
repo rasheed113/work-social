@@ -13,5 +13,10 @@ const urduKeys = Object.keys(messages.ur).sort();
 assert.deepEqual(urduKeys, englishKeys, 'Every English message must have an Urdu translation.');
 assert.equal(translate('ur', 'profileSettings'), 'پروفائل کی ترتیبات');
 assert.equal(translate('en', 'profileSettings'), 'Profile Settings');
+assert.equal(translate('en', 'latestPosts'), 'Latest posts');
+assert.equal(translate('ur', 'latestPosts'), 'تازہ پوسٹس');
+assert.equal(translate('en', 'writeComment'), 'Write a comment...');
+assert.equal(translate('ur', 'notifications'), 'نوٹیفکیشنز');
+assert.equal(translate('ur', 'harassmentOrBullying'), 'ہراسانی یا تنگ کرنا');
 
 console.log('Language dictionary and locale contracts passed.');
