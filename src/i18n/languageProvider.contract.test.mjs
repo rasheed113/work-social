@@ -18,6 +18,7 @@ const profilePage = read('../app/pages/ProfilePage.tsx');
 const friends = read('../app/pages/FriendsPage.tsx');
 const presenceLabel = read('../features/presence/OnlineStatusLabel.tsx');
 const presenceTime = read('../features/presence/presenceTime.ts');
+const reactionModal = read('../features/posts/components/ReactionPickerModal.tsx');
 
 assert.match(provider, /\.from\('user_settings'\)[\s\S]*?\.select\('preferred_language'\)/);
 assert.match(provider, /\.eq\('profile_id', userId\)/);
@@ -60,6 +61,11 @@ assert.match(friends, /useLanguage\(\)/);
 assert.match(friends, /t\('friendRequests'\)/);
 assert.match(presenceLabel, /formatLastSeen\(status\.lastSeenAt, Date\.now\(\), language\)/);
 assert.match(presenceTime, /language: 'en' \| 'ur' = 'en'/);
+assert.match(reactionModal, /useLanguage\(\)/);
+assert.match(reactionModal, /t\('closeReactions'\)/);
+assert.match(reactionModal, /t\('availableReactions'\)/);
+assert.match(reactionModal, /t\('showLess'\)/);
+assert.match(reactionModal, /t\('moreReactions'\)/);
 
 
 const marketplace = read('../features/marketplace/pages/MarketplacePage.tsx');
