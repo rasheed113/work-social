@@ -1149,3 +1149,17 @@ Append a dated entry for each substantial task:
 - Regression contract now checks that the directory, profile, settings, editor, Page post social and Showcase social surfaces use the account-wide language provider, and that each translation reference exists in the dictionary.
 - CI and build remain unverified: the GitHub Actions run query for the exact current head has returned no workflow runs. No local checkout/build runner is available in this session, so do not report `npm test` or `npm run build` as passed. Android RTL/mobile visual QA for Pages remains pending.
 - Marketplace keyboard-safe composer fix remains user-device PASS as confirmed by the user; this is separate from CI/build evidence.
+
+
+## 2026-12-24 — Inbox and communication localization pass (PR #306)
+
+- Continued on the existing draft PR #306 branch `feat/account-language-engine`, based on `main` SHA `1f5a61e00302f21333657b589cd5fa4f677f19be`. No new PR was opened.
+- Implemented account-language-provider integration across the Inbox workspace tabs, conversation list and message view, message composer and message actions, group creation and group management dialogs, 24-hour Updates composer/list/viewer, and call history/incoming-alert settings.
+- Localized the shared chat tab labels (Chats, Updates, Calls, AI Chat). The AI Chat assistant itself remains under the later AI localization phase; its underlying assistant behavior and launcher were not changed.
+- Localized chat empty/loading states, message action labels, delete scopes and confirmation copy, media/voice accessibility labels, group creation/member-management actions, update publishing/viewer labels and call status/alert labels.
+- Preserved user-generated messages, names, group titles, Page names/categories, update text/media, call timestamps/records, message reactions, media files, RPCs, Supabase tables, storage paths, auth/session behavior, permissions and RLS. No database migration or production data change was made.
+- Updated the existing `chatExperienceRegression.test.mjs` source-contract checks to expect localized labels and added provider/dictionary-reference assertions for Inbox, tabs, group creation, group management, Updates and call history. This test is already included in the repository's `npm test` script.
+- Dictionary audit on the current working head: 914 English keys and 914 Urdu keys; no duplicate keys and no missing Urdu entries. All `t('key')` references in the six Inbox/communication source files resolve against the English dictionary.
+- The source audit is implementation evidence only. `npm test` and `npm run build` were not executed in this environment; no local repository checkout/build runner is available. Exact-head GitHub Actions status must be checked after this commit sequence; no CI pass is claimed here.
+- Pending manual QA: Android real-device Urdu RTL across 360px/390px and short-height viewports; chat list/detail Back behavior; keyboard-open composer, emoji/reaction menus, message delete dialog, group creation/member dialogs; image/video upload and voice recording permissions; Updates composer/viewer; Calls alerts. No sticky action bars or changes to the existing keyboard scroll policy were introduced.
+- PR remains draft/open/unmerged and has not been deployed.
