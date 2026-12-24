@@ -69,6 +69,8 @@ assert.match(marketplace, /useLanguage\(\)/);
 assert.match(marketplace, /t\('marketplaceSearchPlaceholder'\)/);
 assert.match(marketplace, /t\('marketplace'\)/);
 assert.match(marketplace, /t\('publishListing'\)/);
+assert.match(marketplace, /t\('photos'\)/);
+assert.match(marketplace, /t\('category'\)/);
 assert.match(marketplace, /t\('manageListing'\)/);
 assert.match(marketplace, /t\('deleteListingQuestion'\)/);
 assert.match(marketplace, /categoryLabelKeys\[item\.id\]/);
