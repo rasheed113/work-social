@@ -2,7 +2,6 @@ import type { Language } from './types';
 
 export const messages = {
   en: {
-    pageUnavailable: "This Page is unavailable or may have been removed.",
     viewCoverPhoto: "View cover photo full screen",
     editCoverPhoto: "Edit cover photo",
     uploadCoverPhoto: "Upload cover photo",
@@ -54,7 +53,6 @@ export const messages = {
     couldNotUpdateFollow: "Could not update follow status. Please try again.",
     addPostContent: "Add text or at least one photo.",
     upToFourPhotos: "You can add up to 4 photos.",
-    couldNotCreatePagePost: "Could not create the Page post.",
     pageUnavailable: "Page is unavailable.",
     validPageImage: "Choose a JPG, PNG, WebP or GIF image up to 20 MB.",
     validPrice: "Enter a valid price.",
