@@ -38,3 +38,13 @@ html[dir='rtl'] .ws-guide-progress {
 .ws-guide-language-feedback.is-error {
   color: #B91C1C;
 }
+
+/* Identifiers, numeric fields and phone/email input remain left-to-right in Urdu. */
+html[dir='rtl'] input[type='email'],
+html[dir='rtl'] input[type='url'],
+html[dir='rtl'] input[type='password'],
+html[dir='rtl'] input[type='number'],
+html[dir='rtl'] input[type='tel'] {
+  direction: ltr;
+  text-align: left;
+}
