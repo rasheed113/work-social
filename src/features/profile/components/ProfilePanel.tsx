@@ -476,7 +476,7 @@ export function ProfilePanel({profileId,viewerId}:ProfilePanelProps){
       <small style={{display:'block',marginTop:7,color:'#6B7280',fontSize:11,fontWeight:750}}>{showOnlineStatus?t('on'):t('off')}</small>
     </section>
     {privacyError&&<p role="alert" style={{color:'#B91C1C',fontSize:12}}>{privacyError}</p>}{privacySaved&&<p role="status" style={{color:'#15803D',fontSize:12}}>{t('privacySettingsSaved')}</p>}
-    <div className="edit-profile-actions"><button className="edit-save" type="button" onClick={()=>void savePrivacySettings()} disabled={privacySaving}>{privacySaving?'Saving…':'Save Privacy Settings'}</button></div>
+    <div className="edit-profile-actions"><button className="edit-save" type="button" onClick={()=>void savePrivacySettings()} disabled={privacySaving}>{privacySaving?t('saving'):t('savePrivacySettings')}</button></div>
    </>}
  </div>}
     </section>
