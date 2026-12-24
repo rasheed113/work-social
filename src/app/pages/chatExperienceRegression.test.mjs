@@ -15,7 +15,15 @@ const [inbox, chat, updates, calls, pkg, reactionMigration, router, homeContacts
   read('../../../supabase/tests/work_social_status_interactions.test.sql'),
 ]);
 const homeCss = await read('./home-premium-2027.css');
+const aiAssistant = await read('../../features/ai/components/WorkSocialAiAssistant.tsx');
 
+assert.match(aiAssistant, /useLanguage\(\)/, 'AI assistant must consume the account-wide language provider');
+assert.match(aiAssistant, /t\('aiWelcomeDescription'\)/, 'AI welcome guidance must be localized');
+assert.match(aiAssistant, /t\('aiConfirmationRequired'\)/, 'AI pending-action confirmation label must be localized');
+assert.match(aiAssistant, /confirmAiAction\(action\.id, accountMode\)/, 'AI action confirmation must retain the existing confirmation API');
+assert.match(aiAssistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mode/, 'AI message submission must retain the existing send flow');
+assert.match(aiAssistant, /t\('aiPromptPlaceholder'\)/, 'AI composer placeholder must be localized');
+assert.match(aiAssistant, /dir="auto"/, 'AI user and assistant message text must retain natural text direction in RTL');
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
 assert.match(inbox, /gridTemplateRows:replyId\?'auto minmax\(0,1fr\) auto auto':'auto minmax\(0,1fr\) auto'/, 'Composer grid must reserve a row for Reply only when it is visible');
 assert.match(inbox, /onTouchMove=\{endPress\} onTouchEnd=\{endPress\} onTouchCancel=\{endPress\}/, 'Scrolling or cancelling a touch must cancel the long-press menu');
