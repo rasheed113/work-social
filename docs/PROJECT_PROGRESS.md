@@ -1038,3 +1038,18 @@ Append a dated entry for each substantial task:
 - Current code head at verification: `47ebab1678b79c146fee699fb7349c9875722dba`. Latest Cloudflare Worker PR build check was still in progress at the time of this entry; it is a PR build/preview check, not authorization for production deployment.
 - PR #306 remains open, Draft, mergeable and unmerged. No production migration or deployment was performed.
 - Still pending: disposable-database validation of the language migration, module-wide remaining Social sub-screen audit, Pages/Inbox/Work/Contractor/Expense/Diary/Games/AI localization, 360px/390px and short-viewport RTL QA, keyboard behavior, cross-device preference persistence, and real Android device verification.
+
+
+### Profile, Friends and presence localization — 2026-12-24
+
+- Continued the same Draft PR #306 and branch `feat/account-language-engine`.
+- Added shared English/Urdu dictionary coverage and `useLanguage()` integration for the Profile route/account shell, ProfilePanel editing and privacy settings, Friends search/request screen, and shared OnlineStatusLabel.
+- Profile join date and presence Last Seen formatting now follow the selected locale; existing `formatLastSeen(value, now)` callers remain compatible because the language argument is optional and defaults to English.
+- Profile tabs, account actions, privacy controls, tag-privacy options, block/unblock prompts, friend requests, follow/friend states, search/empty states, and accessibility labels use dictionary keys.
+- Kept user-authored display names, bios, profile details, friend names, and other user data unchanged.
+- Updated the existing Profile regression contract to assert the shared translation keys while retaining checks for the existing Posts/About tabs, sign-out action and account switcher behavior.
+- A build caught a malformed FriendsPage state declaration introduced during hook insertion; it was corrected on the same branch.
+- Exact code-head CI run `51530848820` on `22dd2f22a293650f85d2299a0d5a6fe0a2144f02` completed **SUCCESS**: `npm install`, full `npm test`, `npm run build`, service-worker syntax check, all three Deno checks and all three Deno test files passed. Pages security regression was skipped by its workflow path condition and is not claimed as tested.
+- Cloudflare Workers PR preview build for this exact code head completed **SUCCESS**. This is a preview build, not a production deployment.
+- PR #306 remains open, Draft, mergeable and unmerged. No production migration or deployment was performed.
+- Remaining: Marketplace and other uncovered Social surfaces, then Pages, Inbox, Work/Contractor, Expense Manager, Personal Diary, Games and AI localization; disposable-database migration validation; 360px/390px and short-viewport RTL QA; keyboard behavior; cross-device persistence; real Android device verification.
