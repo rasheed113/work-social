@@ -975,3 +975,21 @@ Append a dated entry for each substantial task:
 - Includes Pages media migrations, scoped Page post INSERT grant, SQL regression test and disposable local Supabase CI workflow for review. The grant migration is not applied to production by this PR.
 - Personal Diary hides Work House footer destinations while retaining Timeline/Calendar and Work House return action; User Guide opens through the existing shared-guide event.
 - Verification is pending on this combined branch. No merge, production migration or deployment is performed.
+
+
+## 2026-12-24 — Account language engine foundation
+
+- Base: latest verified `main` SHA `1f5a61e00302f21333657b589cd5fa4f677f19be`.
+- Branch: `feat/account-language-engine`; current implementation head before this progress entry: `ace55dc022b3130793494251b0625bae56467467`.
+- Product contract: English remains the default; Urdu is optional and uses Urdu script. The preference is account-wide and is loaded from Supabase for each authenticated account/device.
+- Read-only production schema audit (Supabase project `ejpcgcaoqyqjionvtsdi`): `public.user_settings` exists with RLS enabled; current authenticated SELECT/INSERT/UPDATE policies scope rows to `profile_id = auth.uid()`; authenticated table grants already support SELECT/INSERT/UPDATE. `preferred_language` did not exist at audit time. No production schema/data change was applied.
+- Added central `src/i18n` language types, English/Urdu dictionaries, React provider, typed translation function and global language metadata. Provider loads/saves `user_settings.preferred_language`, defaults to English, scopes requests to the signed-in profile, and applies document `lang` plus LTR/RTL direction.
+- Added the account language selector to Profile Settings. Shared workspace navigation and the User Guide now consume the same account language preference; the Guide no longer owns a separate local language state.
+- Added Urdu RTL/system-font foundation. Email, URL, password, numeric and telephone fields remain LTR. This is a foundation only: module-specific RTL layout corrections and full translation coverage remain pending.
+- Added migration `supabase/migrations/20261224062500_add_preferred_language_to_user_settings.sql` with an English default and an `en|ur` check constraint; existing RLS policies/grants are not widened. Added schema/policy pgTAP assertions.
+- Supabase CLI is not installed in the current execution environment, so the migration file was authored using the repository's timestamp naming convention; it has not been applied to production or verified against a disposable database.
+- Added dictionary/normalization and source integration regression tests and wired them into `npm test`. Local `npm test` / `npm run build` were not run because this environment has no repository checkout or GitHub network access. Exact-head CI is pending after PR creation.
+- Current translated surfaces: Profile Settings, shared workspace menu, and User Guide shell/slides (existing guide translations now follow the account preference). Remaining translation phases: Social, Pages, Inbox, Work/Contractor, Expense Manager, Personal Diary, Games and AI interface.
+- Protected: no changes to posts/messages/names/user-generated content, amounts/currency/calculations, auth/session logic, work/finance business rules, Pages permissions/RLS, storage contracts or AI launcher behavior.
+- Manual verification pending: 360px/390px, short viewport, language switch persistence after refresh and second-device/account switch, RTL nested menus/forms/dialogs, and real Android device QA. No visual/device PASS is claimed.
+- Next action: open a Draft PR, run exact-head CI, fix failures on this branch, then continue module-by-module translation and RTL verification. No merge, production migration or deployment is authorized/performed by this task.
