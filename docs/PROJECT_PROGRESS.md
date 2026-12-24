@@ -1163,3 +1163,18 @@ Append a dated entry for each substantial task:
 - The source audit is implementation evidence only. `npm test` and `npm run build` were not executed in this environment; no local repository checkout/build runner is available. Exact-head GitHub Actions status must be checked after this commit sequence; no CI pass is claimed here.
 - Pending manual QA: Android real-device Urdu RTL across 360px/390px and short-height viewports; chat list/detail Back behavior; keyboard-open composer, emoji/reaction menus, message delete dialog, group creation/member dialogs; image/video upload and voice recording permissions; Updates composer/viewer; Calls alerts. No sticky action bars or changes to the existing keyboard scroll policy were introduced.
 - PR remains draft/open/unmerged and has not been deployed.
+
+
+### 2026-12-24 — Inbox, Updates, Calls and AI Chat localization completion pass (PR #306)
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new PR or branch.
+- Integrated `WorkSocialAiAssistant` with the account-wide `useLanguage()` provider. Localized assistant history labels, welcome guidance, privacy description, prompt placeholder, send/close/read-aloud controls, voice states and permission/fallback messages, loading feedback, provenance mode labels, and pending-action confirmation labels.
+- Kept AI user prompts, assistant response content, conversation titles, pending-action summaries, provider names and backend error details as content/data. Added `dir="auto"` to user and assistant message bubbles so mixed English/Urdu conversation text reads naturally without translating it.
+- Preserved `sendAiMessage`, `confirmAiAction`, pending-action state, voice confirmation/cancellation, conversation history loading, account-mode isolation, streaming, and the existing AI launcher behavior. No AI API, runtime, confirmation semantics, or data contract changed.
+- Inbox follow-up localizes the remaining voice/deleted-message reply-preview labels and Page-opening accessible label. Updates follow-up localizes the Seen-by heading and delete-confirmation dialog accessible name. Calls timestamps now use `ur-PK` or `en-PK` based on the selected account language; existing call records/statuses and push-alert behavior remain unchanged.
+- Added AI source-contract assertions to `chatExperienceRegression.test.mjs` for provider use, translated welcome/confirmation/composer labels, retained send/confirm API calls, and automatic text direction.
+- Dictionary source audit: 958 English / 958 Urdu keys, zero duplicate keys, zero missing translations. All static `t('key')` references in WorkSocialAiAssistant, InboxPage, WorkSocialCallsPage and WorkSocialUpdatesPage resolve.
+- Latest commit recorded for this pass: `69e86e1dac4db9f6bf97e9c45aacecb860ee858a`. The branch remains based on `main` SHA `1f5a61e00302f21333657b589cd5fa4f677f19be`.
+- Exact-head GitHub Actions workflow-run lookup returned no runs for this commit (both pull-request and push event queries). No `npm test` or `npm run build` pass is claimed. No local checkout/build runner was available in this session.
+- Manual verification remains pending: English/Urdu live app pass, 360px/390px and short viewport, RTL AI panel and history, keyboard-open composer, voice permissions and recognition, conversation list/detail navigation, Updates viewer and Calls alerts on Android.
+- No database, auth, RLS, messaging, calls, media-storage, AI backend, confirmation behavior, finance or business-rule changes. PR #306 remains Draft/open/unmerged; no deployment.
