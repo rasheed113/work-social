@@ -7,11 +7,11 @@ import { enableCallPush, getCallPushStatus } from '../services/callPush';
 type CallRow = { id:string; call_id:string; conversation_id:string; caller_id:string; recipient_id:string; kind:'audio'|'video'; status:'ringing'|'connected'|'missed'|'rejected'|'ended'|'failed'; started_at:string; connected_at:string|null; ended_at:string|null; duration_seconds:number|null };
 type Person = { id:string; display_name:string|null; username:string|null; avatar_url:string|null };
 
-function callTime(value:string){return new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(value))}
+function callTime(value:string,language:'en'|'ur'){return new Intl.DateTimeFormat(language==='ur'?'ur-PK':'en-PK',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(value))}
 function callDuration(row:CallRow,t:(key:MessageKey)=>string){if(row.duration_seconds!==null)return `${Math.floor(row.duration_seconds/60)}:${String(row.duration_seconds%60).padStart(2,'0')}`;if(row.status==='connected')return t('inProgress');if(row.status==='ringing')return t('ringing');return t('notConnected')}
 
 export function WorkSocialCallsPage({profileId}:{profileId:string}){
- const { t } = useLanguage();
+ const { t, language } = useLanguage();
  const [calls,setCalls]=useState<CallRow[]>([]);
  const [people,setPeople]=useState<Record<string,Person>>({});
  const [loading,setLoading]=useState(true);
@@ -42,6 +42,6 @@ export function WorkSocialCallsPage({profileId}:{profileId:string}){
   {pushError&&<p role="alert" style={{width:'100%',margin:0,color:'#B91C1C',fontSize:12}}>{pushError}</p>}
  </section>
  {error&&<p role="alert" style={{color:'#B91C1C'}}>{error}</p>}
- {loading?<p>{t('loadingCallHistory')}</p>:!calls.length?<div className="ws-call-empty"><strong style={{display:'block',color:'#111827',fontSize:16,marginBottom:6}}>{t('noCallRecords')}</strong>{t('callRecordsHelp')}</div>:calls.map(row=>{const otherId=row.caller_id===profileId?row.recipient_id:row.caller_id,person=people[otherId];return <article className="ws-call-row" key={row.id}><img className="ws-call-avatar" src={person?.avatar_url||''} alt=""/><div style={{flex:1,minWidth:0}}><div className="ws-call-name">{person?.display_name||person?.username||t('workSocialMember')}</div><div className="ws-call-meta">{row.caller_id===profileId?t('outgoing'):t('incoming')} · {row.kind==='video'?t('videoCall'):t('voiceCall')} · {callTime(row.started_at)}</div><div className="ws-call-meta">{label(row)} · {callDuration(row,t)}</div></div><span className="ws-call-status" aria-label={label(row)}>{row.kind==='video'?'▣':'☎'}</span></article>})}
+ {loading?<p>{t('loadingCallHistory')}</p>:!calls.length?<div className="ws-call-empty"><strong style={{display:'block',color:'#111827',fontSize:16,marginBottom:6}}>{t('noCallRecords')}</strong>{t('callRecordsHelp')}</div>:calls.map(row=>{const otherId=row.caller_id===profileId?row.recipient_id:row.caller_id,person=people[otherId];return <article className="ws-call-row" key={row.id}><img className="ws-call-avatar" src={person?.avatar_url||''} alt=""/><div style={{flex:1,minWidth:0}}><div className="ws-call-name">{person?.display_name||person?.username||t('workSocialMember')}</div><div className="ws-call-meta">{row.caller_id===profileId?t('outgoing'):t('incoming')} · {row.kind==='video'?t('videoCall'):t('voiceCall')} · {callTime(row.started_at,language)}</div><div className="ws-call-meta">{label(row)} · {callDuration(row,t)}</div></div><span className="ws-call-status" aria-label={label(row)}>{row.kind==='video'?'▣':'☎'}</span></article>})}
  </main>
 }
