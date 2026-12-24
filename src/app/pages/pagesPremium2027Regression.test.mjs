@@ -66,14 +66,14 @@ assert.match(social, /supabase\.from\('page_post_comments'\)/, 'Page comments an
 console.log('Pages Soft Colorful Premium 2027 regression checks passed.');
 
 // Account-language integration: Pages surfaces consume the shared preference provider.
-for (const [name, source] of [['directory', directory], ['profile', profile], ['settings', settings], ['post social', social], ['showcase social', showcaseSocial]]) {
+for (const [name, source] of [['directory', directory], ['profile', profile], ['settings', settings], ['post editor', read('./PagePostEditorPage.tsx')], ['post social', social], ['showcase social', showcaseSocial]]) {
   assert.match(source, /useLanguage\(\)/, name + ' must use the account-wide language provider');
 }
 
 const pageMessages = read('../../i18n/messages.ts');
-const pageDictionaryKeys = new Set([...pageMessages.matchAll(/^\\s{4}([A-Za-z0-9_]+):/gm)].map(match => match[1]));
+const pageDictionaryKeys = new Set([...pageMessages.matchAll(/^\s{4}([A-Za-z0-9_]+):/gm)].map(match => match[1]));
 for (const [name, source] of [['directory', directory], ['profile', profile], ['settings', settings], ['post editor', read('./PagePostEditorPage.tsx')], ['post social', social], ['showcase social', showcaseSocial]]) {
-  for (const match of source.matchAll(/\\bt\\('([^']+)'\\)/g)) {
+  for (const match of source.matchAll(/\bt\('([^']+)'\)/g)) {
     assert.ok(pageDictionaryKeys.has(match[1]), name + ' references a missing translation key: ' + match[1]);
   }
 }
