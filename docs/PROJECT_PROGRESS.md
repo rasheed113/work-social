@@ -1067,3 +1067,15 @@ Append a dated entry for each substantial task:
 - Verification for this increment: automated tests/build/CI not yet run after these commits. No browser/device visual verification performed yet.
 - Database/auth/RLS/business rules/finance calculations unchanged. No migration applied, no merge, and no deployment.
 - Next action: run focused language contract tests, full `npm test`, and `npm run build`; inspect the final diff and exact-head CI before claiming verification.
+
+
+### Production language preference migration and RTL menu correction — 2026-12-24
+
+- Boss explicitly approved applying the account-language preference migration to production Supabase project `ejpcgcaoqyqjionvtsdi`.
+- Applied the exact PR #306 migration `20261224062500_add_preferred_language_to_user_settings.sql` as migration `add_preferred_language_to_user_settings`; Supabase returned success.
+- Read-only post-migration verification confirmed `public.user_settings.preferred_language` exists as `text NOT NULL DEFAULT 'en'`, with check constraint allowing only `en` and `ur`.
+- Re-read existing policies: SELECT/UPDATE remain scoped to `profile_id = auth.uid()`; INSERT WITH CHECK remains scoped to `profile_id = auth.uid()`. Authenticated SELECT/INSERT/UPDATE grants remain; no anon grants were added. No user preference rows were manually changed.
+- Reported RTL defect: in Urdu, the hamburger trigger moves to the left but the workspace dropdown remained anchored with `right: 0`, causing the panel to open off-screen. Added `html[dir='rtl'] .ws-workspace-panel { right: auto; left: 0; }` so it opens inward from the left edge. English positioning is unchanged.
+- Added a regression contract asserting the RTL workspace panel's inward anchor.
+- Changes are on the existing `feat/account-language-engine` branch / Draft PR #306; no new PR. No merge or production application deployment performed.
+- Exact-head CI and browser/device visual verification for this RTL correction are pending. Do not claim the menu has been visually verified until tested at mobile viewport widths.
