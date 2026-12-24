@@ -16,6 +16,7 @@ const [inbox, chat, updates, calls, pkg, reactionMigration, router, homeContacts
 ]);
 const homeCss = await read('./home-premium-2027.css');
 const aiAssistant = await read('../../features/ai/components/WorkSocialAiAssistant.tsx');
+const callsPage = await read('./WorkSocialCallsPage.tsx');
 
 assert.match(aiAssistant, /useLanguage\(\)/, 'AI assistant must consume the account-wide language provider');
 assert.match(aiAssistant, /t\('aiWelcomeDescription'\)/, 'AI welcome guidance must be localized');
@@ -24,6 +25,14 @@ assert.match(aiAssistant, /confirmAiAction\(action\.id, accountMode\)/, 'AI acti
 assert.match(aiAssistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mode/, 'AI message submission must retain the existing send flow');
 assert.match(aiAssistant, /t\('aiPromptPlaceholder'\)/, 'AI composer placeholder must be localized');
 assert.match(aiAssistant, /dir="auto"/, 'AI user and assistant message text must retain natural text direction in RTL');
+assert.match(chat, /aria-label=\{t\('chatNavigation'\)\}/, 'Chat tab navigation accessible name must be localized');
+assert.match(inbox, /t\('onlyImageVideo'\)/, 'Inbox media validation must use localized copy');
+assert.match(inbox, /t\('deleteMessageForMeFailed'\)/, 'Delete-for-me fallback must be localized');
+assert.match(inbox, /t\('deleteMessageForEveryoneFailed'\)/, 'Delete-for-everyone fallback must be localized');
+assert.match(updates, /t\('openSharedPage'\)/, 'Shared Page link label must be localized');
+assert.match(updates, /t\('updateProgressLabel'\)/, 'Update viewer progress accessibility label must be localized');
+assert.match(updates, /t\('updateUploadPathFailed'\)/, 'Update upload-path fallback must be localized');
+assert.match(callsPage, /language==='ur'\?'ur-PK':'en-PK'/, 'Call timestamps must follow the selected language locale');
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
 assert.match(inbox, /gridTemplateRows:replyId\?'auto minmax\(0,1fr\) auto auto':'auto minmax\(0,1fr\) auto'/, 'Composer grid must reserve a row for Reply only when it is visible');
 assert.match(inbox, /onTouchMove=\{endPress\} onTouchEnd=\{endPress\} onTouchCancel=\{endPress\}/, 'Scrolling or cancelling a touch must cancel the long-press menu');
