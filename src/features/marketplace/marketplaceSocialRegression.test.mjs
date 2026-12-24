@@ -50,7 +50,7 @@ assert.match(social, /marketplace_listing_comment_reactions/, 'Marketplace comme
 assert.match(social, /commentOptions/, 'Marketplace comments and replies must expose the six comment reactions');
 assert.match(social, /reactToComment/, 'each Marketplace comment and reply must react independently');
 assert.match(social, /visibleReactionTypes = showMoreCommentReactions/, 'Marketplace comment reaction summaries must be limited with a More control');
-assert.match(social, /title=\"React to comment\"/, 'Marketplace comment reactions must use a dedicated modal');
+assert.match(social, /title=\{t\('reactToComment'\)\}/, 'Marketplace comment reactions must use a translated dedicated modal title');
 assert.match(social, /t\('viewComments'\)/, 'Marketplace listing social footer must expose a translated View comments action');
 assert.match(home, /showMoreCommentReactions/, 'Home comment reaction summaries must be limited with a More control');
 assert.match(home, /ReactionPickerModal/, 'Home post and comment reactions must use dedicated modals');
