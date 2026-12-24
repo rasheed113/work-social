@@ -72,6 +72,8 @@ assert.match(marketplace, /t\('publishListing'\)/);
 assert.match(marketplace, /t\('photos'\)/);
 assert.match(marketplace, /t\('category'\)/);
 assert.match(marketplace, /t\('priceSalaryRent'\)/);
+assert.match(marketplace, /t\('marketplaceLocation'\)/);
+assert.match(marketplace, /t\('characters'\)/);
 assert.match(marketplace, /t\('conditionOptional'\)/);
 assert.match(marketplace, /pricePeriodLabelKeys/);
 assert.match(marketplace, /t\('manageListing'\)/);
