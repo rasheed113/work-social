@@ -17,16 +17,18 @@ function LightSelect({ value, options, onChange, ariaLabel, className = 'ws-sett
   value: string; options: LightSelectOption[]; onChange: (value: string) => void;
   ariaLabel: string; className?: string; style?: CSSProperties;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
+  const labelFor = (option: LightSelectOption) => ({ Contractor: t('contractorCategory'), Shop: t('shopCategory'), Job: t('jobCategory'), Community: t('communityCategory'), admin: t('adminRole'), editor: t('editorRole') }[option.value] ?? option.label);
   const selected = options.find(option => option.value === value) ?? options[0];
   return <div className="ws-light-select" style={style}>
     <button type="button" className={className + ' ws-light-select-trigger' + (open ? ' is-open' : '')} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(current => !current)}>
-      <span>{selected?.label ?? value}</span><span className="ws-light-select-chevron" aria-hidden="true"/>
+      <span>{selected ? labelFor(selected) : value}</span><span className="ws-light-select-chevron" aria-hidden="true"/>
     </button>
-    {open && <><button type="button" className="ws-light-select-dismiss" aria-label="Close options" onClick={() => setOpen(false)}/>
+    {open && <><button type="button" className="ws-light-select-dismiss" aria-label={t('closeOptions')} onClick={() => setOpen(false)}/>
       <div className="ws-light-select-menu" role="listbox" aria-label={ariaLabel}>
         {options.map(option => <button type="button" role="option" aria-selected={option.value === value} className={'ws-light-select-option' + (option.value === value ? ' is-selected' : '')} key={option.value} onClick={() => { onChange(option.value); setOpen(false); }}>
-          <span>{option.label}</span>{option.value === value && <span aria-hidden="true">✓</span>}
+          <span>{labelFor(option)}</span>{option.value === value && <span aria-hidden="true">✓</span>}
         </button>)}
       </div></>}
   </div>;
