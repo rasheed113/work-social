@@ -53,8 +53,8 @@ assert.match(panel, /getProfile\(profileId\)/, 'Profile must load from the exist
 assert.match(panel, /updateProfile\(profileId,normalized\)/, 'Profile edits must use the existing validated update API');
 assert.match(panel, /supabase\.from\('user_settings'\)/, 'Privacy settings must retain their real persistence path');
 assert.match(panel, /className="[^"]*profile-settings-accordion[^"]*"/, 'Owner settings must use the compact two-section accordion');
-assert.match(panel, /Profile Settings/, 'Profile editing must have its own accordion section');
-assert.match(panel, /Privacy Settings/, 'Privacy controls must have their own accordion section');
+assert.match(panel, /t\('profileSettings'\)/, 'Profile editing must have its own localized accordion section');
+assert.match(panel, /t\('privacySettings'\)/, 'Privacy controls must have their own localized accordion section');
 assert.match(panel, /aria-controls="profile-settings-content"/, 'Profile settings accordion must expose its controlled panel');
 assert.match(panel, /aria-controls="privacy-settings-content"/, 'Privacy settings accordion must expose its controlled panel');
 assert.match(panel, /const \[settingsPanelOpen,setSettingsPanelOpen\]=useState\(false\)/, 'Owner settings panel must start with both accordion sections collapsed');
