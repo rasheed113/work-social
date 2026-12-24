@@ -159,7 +159,7 @@ assert.match(homeContacts, /onEnded=\{\(\)=>\{setVideoPlaying\(false\);void navi
 assert.match(homeContacts, /videoCurrentTime\/videoDuration/, 'Video progress segment must follow actual playback duration');
 assert.match(homeContacts, /else if \(direction === 1\) closeViewer\(\)/, 'Viewer must close after the final update in the queue');
 
-assert.match(homeContacts, /className="ws-home-video-controls" aria-label="Video controls"/, 'Video toolbar must be a dedicated accessible control rail');
+assert.match(homeContacts, /className="ws-home-video-controls" aria-label=\{t\('videoControls'\)\}/, 'Video toolbar must be a dedicated accessible control rail with the selected language');
 assert.match(homeContacts, /className="ws-home-video-play-toggle"/, 'Video toolbar must expose one premium play/pause control');
 assert.match(homeContacts, /className="ws-home-update-navigation"/, 'Previous and Next must live in a dedicated footer navigation row');
 assert.doesNotMatch(homeContacts, /className="ws-home-update-nav (?:prev|next)"/, 'Invisible side navigation overlays must not cover video controls');
