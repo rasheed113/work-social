@@ -59,7 +59,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
   const toggleVideoPlayback = async () => {
     const video = videoRef.current;
     if (!video) return;
-    if (video.paused) { try { await video.play(); } catch { setError('Video playback start nahi ho saka. Play dobara tap karein.'); } }
+    if (video.paused) { try { await video.play(); } catch { setError(t('videoPlaybackFailed')); } }
     else video.pause();
   };
   const toggleViewerFullscreen = async () => {
@@ -68,7 +68,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else if (viewer.requestFullscreen) await viewer.requestFullscreen();
-    } catch { setError('Fullscreen mode is not supported by this browser.'); }
+    } catch { setError(t('fullscreenUnsupported')); }
   };
   const formatMediaTime = (seconds: number) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -156,7 +156,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
           xhr.upload.onprogress = event => { if (event.lengthComputable) setUploadProgress(Math.round(event.loaded / event.total * 100)); };
           xhr.onload = () => { if (xhr.status >= 200 && xhr.status < 300) resolve(); else { let message = `Upload failed (${xhr.status})`; try { const payload = JSON.parse(xhr.responseText); message = payload.message || payload.error || message; } catch {} reject(new Error(message)); } };
           xhr.onerror = () => reject(new Error('Network error while uploading update.'));
-          xhr.onabort = () => reject(new Error('Upload cancelled.'));
+          xhr.onabort = () => reject(new Error(t('uploadCancelled')));
           xhr.send(file);
         });
       }
@@ -483,11 +483,11 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     `}</style>
     <header className="ws-updates-hero">
       <div className="ws-updates-heading"><span className="ws-updates-mark" aria-hidden="true">24</span><div><h1 className="ws-updates-title">{t('updatesTab')}</h1><p className="ws-updates-sub">{t('updatesDescription')}</p></div></div>
-      <button type="button" className="ws-updates-share-trigger" onClick={()=>setComposerOpen(true)}><span aria-hidden="true">＋</span> Share update</button>
+      <button type="button" className="ws-updates-share-trigger" onClick={()=>setComposerOpen(true)}><span aria-hidden="true">＋</span> {t('shareUpdate')}</button>
     </header>
-    <section className="ws-status-card ws-my-day-summary" aria-label="My Day summary">
+    <section className="ws-status-card ws-my-day-summary" aria-label={t('myDaySummary')}>
       <div className="ws-my-day-avatar">{profiles[profileId]?.avatar_url ? <img src={profiles[profileId].avatar_url} alt=""/> : <span>{(profiles[profileId]?.display_name || 'M').slice(0,1).toUpperCase()}</span>}</div>
-      <div className="ws-my-day-copy"><strong>{t('myDay')}</strong><span>{ownStatuses.length ? ownStatuses.length+' active update'+(ownStatuses.length===1?'':'s') : 'What’s happening today?'}</span></div>
+      <div className="ws-my-day-copy"><strong>{t('myDay')}</strong><span>{ownStatuses.length ? ownStatuses.length+' '+t('activeUpdates') : t('updatePlaceholder')}</span></div>
       <span className="ws-my-day-expiry"><span aria-hidden="true">◷</span> 24h</span>
     </section>
     {composerOpen && <div className="ws-update-composer-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!saving)setComposerOpen(false);}}>
@@ -502,47 +502,47 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
           {saving && file && <div className="ws-update-upload" role="status" aria-live="polite"><div><span>{t('uploadingMedia')}</span><strong>{uploadProgress}%</strong></div><div className="ws-update-upload-track"><i style={{width:uploadProgress+'%'}}/></div></div>}
           {error && <div className="ws-status-error" role="alert">{error}</div>}
         </div>
-        <footer className="ws-update-composer-actions"><button type="button" className="ws-update-cancel" onClick={()=>setComposerOpen(false)} disabled={saving}>{t('cancel')}</button><button type="button" className="ws-update-publish" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}><span aria-hidden="true">↗</span> {saving?(file?'Uploading '+uploadProgress+'%':'Publishing…'):'Publish update'}</button></footer>
+        <footer className="ws-update-composer-actions"><button type="button" className="ws-update-cancel" onClick={()=>setComposerOpen(false)} disabled={saving}>{t('cancel')}</button><button type="button" className="ws-update-publish" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}><span aria-hidden="true">↗</span> {saving?t('publishing')+' '+(file?uploadProgress+'%':''):t('publishUpdate')}</button></footer>
       </section>
     </div>}
     {error && <div className="ws-status-error" role="alert">{error}</div>}
     <section className="ws-updates-recent" aria-label={t('recentUpdates')}>
       <div className="ws-updates-section-head">
         <div><h2>{t('recentUpdates')}</h2><p>{t('freshMoments')}</p></div>
-        <span className="ws-updates-people-count">{statusGroups.length} {statusGroups.length===1?'person':'people'}</span>
+        <span className="ws-updates-people-count">{statusGroups.length} {statusGroups.length===1?t('person'):t('people')}</span>
       </div>
-      {loading ? <div className="ws-updates-state is-loading" role="status">{t('loadingUpdates')}</div> : !statusGroups.length ? <div className="ws-updates-state ws-updates-empty"><span className="ws-updates-empty-mark" aria-hidden="true">✦</span><strong>{t('noRecentUpdates')}</strong><p>{t('noUpdatesHelp')}</p></div> : <div className="ws-status-list" aria-label="Updates by people">
-        {statusGroups.map(group => <button key={group.ownerId} type="button" className={`ws-status-row${group.ownerId===profileId?' is-my-day':''}`} onClick={()=>void openStatus(group.latest)} aria-label={`Open ${group.ownerId===profileId?'My Day':displayName(group.ownerId)}, ${group.updates.length} updates`}>
+      {loading ? <div className="ws-updates-state is-loading" role="status">{t('loadingUpdates')}</div> : !statusGroups.length ? <div className="ws-updates-state ws-updates-empty"><span className="ws-updates-empty-mark" aria-hidden="true">✦</span><strong>{t('noRecentUpdates')}</strong><p>{t('noUpdatesHelp')}</p></div> : <div className="ws-status-list" aria-label={t('updatesByPeople')}>
+        {statusGroups.map(group => <button key={group.ownerId} type="button" className={`ws-status-row${group.ownerId===profileId?' is-my-day':''}`} onClick={()=>void openStatus(group.latest)} aria-label={`${t('openUpdate')} ${group.ownerId===profileId?t('myDay'):displayName(group.ownerId)}, ${group.updates.length} ${t('updatesTab')}`}>
           <span className="ws-status-ring">
             {profiles[group.ownerId]?.avatar_url ? <img src={profiles[group.ownerId].avatar_url || undefined} alt=""/> : <span className="ws-status-avatar-fallback">{(displayName(group.ownerId).slice(0,1)||'W').toUpperCase()}</span>}
           </span>
           <span className="ws-status-row-copy">
-            <span className="ws-status-name">{group.ownerId===profileId?'My Day':displayName(group.ownerId)}</span>
-            <span className="ws-status-row-meta"><span className="ws-status-kind"><span aria-hidden="true">{group.latest.media_type==='video'?'▶':group.latest.media_type==='image'?'▧':'✎'}</span>{group.latest.media_type==='video'?'Video':group.latest.media_type==='image'?'Photo':'Text'}</span><span className="ws-status-time">{group.updates.length} update{group.updates.length===1?'':'s'} · {timeLabel(group.latest.created_at)}</span></span>
+            <span className="ws-status-name">{group.ownerId===profileId?t('myDay'):displayName(group.ownerId)}</span>
+            <span className="ws-status-row-meta"><span className="ws-status-kind"><span aria-hidden="true">{group.latest.media_type==='video'?'▶':group.latest.media_type==='image'?'▧':'✎'}</span>{group.latest.media_type==='video'?t('videoCall'):group.latest.media_type==='image'?t('photo'):t('textType')}</span><span className="ws-status-time">{group.updates.length} {t('updatesTab')} · {timeLabel(group.latest.created_at)}</span></span>
           </span>
           <span className="ws-status-count">{group.updates.length}</span><span className="ws-status-row-arrow" aria-hidden="true">›</span>
         </button>)}
       </div>}
     </section>
-    {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label="Full-screen 24-hour update" onTouchStart={event=>{swipeStartX.current=event.changedTouches[0]?.clientX??null}} onTouchEnd={event=>{const start=swipeStartX.current;swipeStartX.current=null;if(start===null)return;const delta=event.changedTouches[0]?.clientX-start;if(Math.abs(delta)>55)void navigateStatus(delta<0?1:-1)}}>
+    {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label={t('fullScreenUpdate')} onTouchStart={event=>{swipeStartX.current=event.changedTouches[0]?.clientX??null}} onTouchEnd={event=>{const start=swipeStartX.current;swipeStartX.current=null;if(start===null)return;const delta=event.changedTouches[0]?.clientX-start;if(Math.abs(delta)>55)void navigateStatus(delta<0?1:-1)}}>
       <div className="ws-status-viewer-card" ref={viewerCardRef}>
         <div className="ws-status-progress" aria-label={`Update ${statusSequence.findIndex(row=>row.id===active.id)+1} of ${statusSequence.length}`}>
           {statusSequence.map((row,index)=><span className="ws-status-progress-track" key={row.id}><span style={{width:index===statusSequence.findIndex(item=>item.id===active.id)?'100%':index<statusSequence.findIndex(item=>item.id===active.id)?'100%':'0%',background:index<=statusSequence.findIndex(item=>item.id===active.id)?'#A78BFA':'rgba(255,255,255,.18)'}}/></span>)}
         </div>
         <header className="ws-status-viewer-head">
           <img className="ws-status-viewer-avatar" src={profiles[active.profile_id]?.avatar_url || ''} alt=""/>
-          <div className="ws-status-viewer-identity"><strong className="ws-status-viewer-name">{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span className="ws-status-viewer-time">{timeLabel(active.created_at)} · {statusSequence.findIndex(row=>row.id===active.id)+1} of {statusSequence.length}</span></div>
+          <div className="ws-status-viewer-identity"><strong className="ws-status-viewer-name">{active.profile_id===profileId?t('myDay'):displayName(active.profile_id)}</strong><span className="ws-status-viewer-time">{timeLabel(active.created_at)} · {statusSequence.findIndex(row=>row.id===active.id)+1} {t('of')} {statusSequence.length}</span></div>
           <button className="ws-status-viewer-close" type="button" onClick={()=>setActive(null)} aria-label={t('closeUpdateViewer')}>×</button>
         </header>
         <div className="ws-status-viewer-stage" ref={viewerStageRef}>
-          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <><video key={active.id} ref={videoRef} className="ws-status-video" src={urls[active.media_path]} playsInline autoPlay muted={videoMuted} onLoadedMetadata={event=>setVideoDuration(event.currentTarget.duration || 0)} onTimeUpdate={event=>setVideoTime(event.currentTarget.currentTime)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>setVideoPlaying(false)} onClick={()=>void toggleVideoPlayback()}/>{!videoPlaying && <button type="button" className="ws-status-video-center" onClick={()=>void toggleVideoPlayback()} aria-label={t('playVideo')}>▶</button>}<div className="ws-status-video-controls"><button type="button" className="ws-status-video-control" onClick={()=>void toggleVideoPlayback()} aria-label={videoPlaying?'Pause video':'Play video'}>{videoPlaying?'Ⅱ':'▶'}</button><span className="ws-status-video-clock">{formatMediaTime(videoTime)}</span><input className="ws-status-video-seek" type="range" min="0" max={Math.max(videoDuration,0.1)} step="0.1" value={Math.min(videoTime,videoDuration || 0)} aria-label="Seek video" onChange={event=>{const next=Number(event.target.value);if(videoRef.current){videoRef.current.currentTime=next;setVideoTime(next);}}}/><span className="ws-status-video-clock">{formatMediaTime(videoDuration)}</span><button type="button" className="ws-status-video-control" onClick={()=>setVideoMuted(current=>!current)} aria-label={videoMuted?'Unmute video':'Mute video'}>{videoMuted?'◖':'◖))'}</button><button type="button" className="ws-status-video-control" onClick={()=>void toggleViewerFullscreen()} aria-label={viewerFullscreen?'Exit fullscreen':'Enter fullscreen'}>{viewerFullscreen?'⤢':'⛶'}</button></div></> : <><img className="ws-status-viewer-backdrop" src={urls[active.media_path]} alt="" aria-hidden="true"/><img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/></>)}
+          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <><video key={active.id} ref={videoRef} className="ws-status-video" src={urls[active.media_path]} playsInline autoPlay muted={videoMuted} onLoadedMetadata={event=>setVideoDuration(event.currentTarget.duration || 0)} onTimeUpdate={event=>setVideoTime(event.currentTarget.currentTime)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>setVideoPlaying(false)} onClick={()=>void toggleVideoPlayback()}/>{!videoPlaying && <button type="button" className="ws-status-video-center" onClick={()=>void toggleVideoPlayback()} aria-label={t('playVideo')}>▶</button>}<div className="ws-status-video-controls"><button type="button" className="ws-status-video-control" onClick={()=>void toggleVideoPlayback()} aria-label={videoPlaying?'Pause video':'Play video'}>{videoPlaying?'Ⅱ':'▶'}</button><span className="ws-status-video-clock">{formatMediaTime(videoTime)}</span><input className="ws-status-video-seek" type="range" min="0" max={Math.max(videoDuration,0.1)} step="0.1" value={Math.min(videoTime,videoDuration || 0)} aria-label={t('seekVideo')} onChange={event=>{const next=Number(event.target.value);if(videoRef.current){videoRef.current.currentTime=next;setVideoTime(next);}}}/><span className="ws-status-video-clock">{formatMediaTime(videoDuration)}</span><button type="button" className="ws-status-video-control" onClick={()=>setVideoMuted(current=>!current)} aria-label={videoMuted?'Unmute video':'Mute video'}>{videoMuted?'◖':'◖))'}</button><button type="button" className="ws-status-video-control" onClick={()=>void toggleViewerFullscreen()} aria-label={viewerFullscreen?'Exit fullscreen':'Enter fullscreen'}>{viewerFullscreen?'⤢':'⛶'}</button></div></> : <><img className="ws-status-viewer-backdrop" src={urls[active.media_path]} alt="" aria-hidden="true"/><img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/></>)}
           {!active.media_path && active.text_content && <div className="ws-status-viewer-text" style={{position:'static',maxHeight:'80%',margin:'auto',fontSize:22,textAlign:'center',background:'transparent',border:0,backdropFilter:'none'}}>{renderUpdateText(active.text_content)}</div>}
           {active.media_path && active.text_content && <p className="ws-status-viewer-text">{renderUpdateText(active.text_content)}</p>}
           <button className="ws-status-viewer-nav prev" type="button" aria-label={t('previousUpdate')} disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}/>
           <button className="ws-status-viewer-nav next" type="button" aria-label={t('nextUpdate')} disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}/>
         </div>
         <footer className="ws-status-viewer-foot">
-          <div className="ws-status-viewer-meta"><span>Posted {timeLabel(active.created_at)}</span><span>Expires {expiryLabel(active.expires_at)}</span></div>
+          <div className="ws-status-viewer-meta"><span>{t('posted')} {timeLabel(active.created_at)}</span><span>{t('expires')} {expiryLabel(active.expires_at)}</span></div>
           {active.profile_id===profileId && <section className="ws-status-viewer-seen" aria-label={t('seenList')}>
             <strong>Seen by · {seenBy(active.id).length}</strong>
             {seenBy(active.id).length ? seenBy(active.id).map(view=><div className="ws-status-viewer-seen-row" key={view.viewer_id}>{displayName(view.viewer_id)} <small>{timeLabel(view.viewed_at)}</small></div>) : <p style={{margin:'5px 0 0',fontSize:11,color:'rgba(255,255,255,.65)'}}>{t('noOneSeenUpdate')}</p>}
