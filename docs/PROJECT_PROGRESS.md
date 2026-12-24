@@ -1079,3 +1079,14 @@ Append a dated entry for each substantial task:
 - Added a regression contract asserting the RTL workspace panel's inward anchor.
 - Changes are on the existing `feat/account-language-engine` branch / Draft PR #306; no new PR. No merge or production application deployment performed.
 - Exact-head CI and browser/device visual verification for this RTL correction are pending. Do not claim the menu has been visually verified until tested at mobile viewport widths.
+
+### Marketplace account-language localization — 2026-12-24
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new branch or PR.
+- Added paired English/Urdu dictionary entries for Marketplace navigation, search/categories, listing types/statuses, listing cards, create/edit form labels and placeholders, photo selection, applications/inquiries, listing management/status actions, delete confirmation, success/error feedback, gallery accessibility labels, and comment/reaction controls.
+- Integrated the shared `useLanguage()` provider into MarketplacePage, its custom dropdown/photo helper components, and MarketplaceListingSocial. Date labels follow the selected locale; amount/currency formatting remains unchanged.
+- Added RTL inward anchoring for Marketplace custom dropdowns and listing menus, mirrored search field/icon placement, and gallery navigation arrows.
+- Added source-contract assertions for Marketplace provider integration, translated flows, dictionary parity, and preservation of user-authored listing titles/descriptions/location and comment text.
+- Explicitly preserved listing titles/descriptions, seller names, user comments/replies, locations, prices/currency, and business data. Marketplace API/service, storage, auth, RLS, listing lifecycle, response submission, and business rules were not changed.
+- Automated tests/build and exact-head CI are not yet verified for this increment. Mobile browser/device QA (360px/390px, short viewport, keyboard, RTL dialogs/dropdowns, Android Back) remains pending. No merge or deployment.
+- Next action: inspect exact-head CI, fix any test/type/build issues on this same branch, and complete any uncovered Marketplace strings/states.
