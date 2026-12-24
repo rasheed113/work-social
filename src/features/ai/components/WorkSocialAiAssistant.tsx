@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../../../i18n/LanguageProvider';
 import {
   confirmAiAction,
   listAiConversations,
@@ -28,10 +29,10 @@ declare global { interface Window { SpeechRecognition?: SpeechRecognitionConstru
 
 const VOICE_SILENCE_DELAY_MS = 5000;
 
-function formatDate(value: string) {
+function formatDate(value: string, language: 'en' | 'ur') {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(date);
+  return new Intl.DateTimeFormat(language === 'ur' ? 'ur-PK' : 'en-PK', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(date);
 }
 
 function speechLocale(text: string) { return /[\u0600-\u06ff]/.test(text) ? 'ur-PK' : 'en-US'; }
@@ -43,6 +44,7 @@ function isVoiceCancellation(text: string) {
 }
 
 export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode, embedded = false, active = true }: Props) {
+  const { t, language } = useLanguage();
   const [open, setOpen] = useState(embedded && active);
   useEffect(() => { if (embedded) setOpen(active); }, [embedded, active]);
   const [conversations, setConversations] = useState<AiConversation[]>([]);
@@ -106,7 +108,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
     let active = true;
     setLoadingHistory(true); setError(null);
     void listAiConversations(accountMode).then((items) => { if (active) setConversations(items); }).catch((reason) => {
-      if (active) setError(reason instanceof Error ? reason.message : 'Could not load AI history.');
+      if (active) setError(reason instanceof Error ? reason.message : t('aiHistoryLoadFailed'));
     }).finally(() => { if (active) setLoadingHistory(false); });
     return () => { active = false; };
   }, [open, _profileId, accountMode]);
@@ -185,21 +187,21 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
       if (recognitionRef.current === recognition) recognitionRef.current = null;
       if (!voiceActiveRef.current || sessionId !== voiceSessionRef.current) return;
       if (event.error === 'aborted') return;
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') { voiceActiveRef.current = false; clearVoiceSilenceTimer(); setVoice('IDLE'); setError('Microphone permission is required.'); return; }
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') { voiceActiveRef.current = false; clearVoiceSilenceTimer(); setVoice('IDLE'); setError(t('aiMicrophonePermission')); return; }
       if (event.error === 'no-speech') { stopVoiceMode(); return; }
-      setError('Voice input could not be heard. Voice Chat will retry.'); scheduleListening(sessionId, 500);
+      setError(t('aiVoiceRetry')); scheduleListening(sessionId, 500);
     };
     recognition.onend = () => { if (recognitionRef.current === recognition) recognitionRef.current = null; if (!voiceActiveRef.current || sessionId !== voiceSessionRef.current) return; if (voiceTranscriptRef.current.trim()) armVoiceSilenceTimer(sessionId); else stopVoiceMode(); };
     try { recognition.start(); } catch { if (recognitionRef.current === recognition) recognitionRef.current = null; if (voiceActiveRef.current && sessionId === voiceSessionRef.current) scheduleListening(sessionId, 300); }
   };
 
   const stopVoiceMode = () => { voiceActiveRef.current = false; voiceSessionRef.current += 1; setVoice('STOPPING'); clearRestartTimer(); clearVoiceSilenceTimer(); stopRecognition(); voiceTranscriptRef.current = ''; speechTokenRef.current += 1; window.speechSynthesis?.cancel(); speechRef.current = null; setSpeakingId(null); setDraft(''); setVoice('IDLE'); };
-  const startVoiceMode = () => { if (!voiceAvailable || !recognitionCtorRef.current) { setError('Voice input is not supported by this browser.'); return; } if (voiceActiveRef.current) return; setError(null); voiceTranscriptRef.current = ''; clearVoiceSilenceTimer(); voiceActiveRef.current = true; const sessionId = ++voiceSessionRef.current; setVoice('LISTENING'); scheduleListening(sessionId, 0); };
+  const startVoiceMode = () => { if (!voiceAvailable || !recognitionCtorRef.current) { setError(t('aiVoiceUnsupported')); return; } if (voiceActiveRef.current) return; setError(null); voiceTranscriptRef.current = ''; clearVoiceSilenceTimer(); voiceActiveRef.current = true; const sessionId = ++voiceSessionRef.current; setVoice('LISTENING'); scheduleListening(sessionId, 0); };
 
   async function selectConversation(id: string) {
     if (sending || id === conversationId) return; setError(null);
     try { const items = await listAiMessages(id); setConversationId(id); conversationIdRef.current = id; setMessages(items.filter((item) => item.role === 'user' || item.role === 'assistant').map((item) => ({ id: item.id, role: item.role, content: item.content, ...readMessageProvenance(item) }))); setPendingActions([]); pendingActionsRef.current = []; }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not load that conversation.'); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : t('aiConversationLoadFailed')); }
   }
   function newConversation() { if (sending) return; setConversationId(null); conversationIdRef.current = null; setMessages([]); setPendingActions([]); pendingActionsRef.current = []; setError(null); setDraft(''); }
 
@@ -229,7 +231,7 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
       const reply = await sendAiMessage(trimmed, conversationIdRef.current, mode, undefined, onOfflineToken, accountMode);
       if (requestId !== requestRef.current) return;
       if (streamFrameRef.current !== null) { window.cancelAnimationFrame(streamFrameRef.current); streamFrameRef.current = null; }
-      if (typeof reply.message !== 'string' || !reply.message.trim()) throw new Error('Work Social AI returned an empty reply. Please try again.');
+      if (typeof reply.message !== 'string' || !reply.message.trim()) throw new Error(t('aiEmptyReply'));
       if (reply.provider !== (reply.mode === 'offline' ? 'local' : 'gemini')) throw new Error(`AI response provenance mismatch: provider=${reply.provider}, mode=${reply.mode}`);
       if (mode === 'offline' && (reply.provider !== 'local' || reply.mode !== 'offline')) throw new Error(`OFFLINE_ROUTE_VIOLATION: provider=${reply.provider}, mode=${reply.mode}`);
       setConversationId(reply.conversation_id); conversationIdRef.current = reply.conversation_id;
@@ -248,8 +250,8 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
     if (isVoiceCancellation(text)) { await submitText(text, sessionId, true); return; }
     if (isVoiceConfirmation(text)) {
       setVoice('PROCESSING');
-      try { setConfirming(action.id); const result = await confirmAiAction(action.id, accountMode); if (!result.success) throw new Error('The action was not completed.'); setPendingActions((current) => current.filter((item) => item.id !== action.id)); pendingActionsRef.current = pendingActionsRef.current.filter((item) => item.id !== action.id); const message = 'Done — the confirmed Work Social action was completed successfully.'; const messageId = `confirmed-${action.id}`; setMessages((current) => [...current, { id: messageId, role: 'assistant', content: message }]); speakVoiceResponse(message, sessionId, messageId); }
-      catch (reason) { setError(getUserFacingErrorMessage(reason, 'The action could not be confirmed.')); scheduleListening(sessionId, 400); } finally { setConfirming(null); }
+      try { setConfirming(action.id); const result = await confirmAiAction(action.id, accountMode); if (!result.success) throw new Error(t('aiActionNotCompleted')); setPendingActions((current) => current.filter((item) => item.id !== action.id)); pendingActionsRef.current = pendingActionsRef.current.filter((item) => item.id !== action.id); const message = t('aiActionCompleted'); const messageId = `confirmed-${action.id}`; setMessages((current) => [...current, { id: messageId, role: 'assistant', content: message }]); speakVoiceResponse(message, sessionId, messageId); }
+      catch (reason) { setError(getUserFacingErrorMessage(reason, t('aiActionConfirmFailed'))); scheduleListening(sessionId, 400); } finally { setConfirming(null); }
       return;
     }
     await submitText(text, sessionId, true);
@@ -261,12 +263,12 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
   }
   function toggleVoiceMode() { if (voiceActiveRef.current) stopVoiceMode(); else startVoiceMode(); }
   function toggleSpeak(message: UiMessage) {
-    if (!('speechSynthesis' in window)) { setError('Speaker playback is not supported by this browser.'); return; }
+    if (!('speechSynthesis' in window)) { setError(t('aiSpeakerUnsupported')); return; }
     if (speakingId === message.id) { speechTokenRef.current += 1; window.speechSynthesis.cancel(); setSpeakingId(null); return; }
     speechTokenRef.current += 1; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(message.content); utterance.lang = speechLocale(message.content); utterance.rate = 0.96; utterance.pitch = 1; utterance.onstart = () => setSpeakingId(message.id); utterance.onend = () => setSpeakingId(null); utterance.onerror = () => setSpeakingId(null); setSpeakingId(message.id); window.speechSynthesis.speak(utterance);
   }
 
-  const voiceLabel = voiceState === 'LISTENING' ? 'Listening…' : voiceState === 'PROCESSING' ? 'Thinking…' : voiceState === 'SPEAKING' ? 'Speaking…' : voiceState === 'STOPPING' ? 'Stopping…' : 'Voice Chat';
+  const voiceLabel = voiceState === 'LISTENING' ? t('aiListening') : voiceState === 'PROCESSING' ? t('aiThinking') : voiceState === 'SPEAKING' ? t('aiSpeaking') : voiceState === 'STOPPING' ? t('aiStopping') : t('aiVoiceChat');
   const voiceIcon = voiceState === 'SPEAKING' ? '🔊' : voiceState === 'PROCESSING' ? '⏳' : voiceState === 'LISTENING' ? '●' : '🎙️';
 
   return (
@@ -339,21 +341,21 @@ export function WorkSocialAiAssistant({ profileId: _profileId, mode, accountMode
 @media(max-width:380px){.ws-ai-header{gap:7px;padding:10px}.ws-ai-header-sub{font-size:10px}.ws-ai-messages{padding:12px 9px}.ws-ai-bubble,.ws-ai-bubble-text{font-size:13px}.ws-ai-composer{gap:6px;padding:8px}.ws-ai-voice{width:34px;flex-basis:34px}}
 @media(prefers-reduced-motion:reduce){.ws-ai-panel *,.ws-ai-panel *::before,.ws-ai-panel *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 `}</style>
-      {!embedded && <button className="ws-ai-launcher" type="button" aria-label={open ? 'Close Work Social AI' : 'Open Work Social AI'} onClick={() => setOpen((value) => !value)}>{open ? '×' : '✦'}</button>}
-      {open && <section className={`ws-ai-panel${embedded ? ' embedded' : ''}`} aria-label="Work Social AI Assistant">
-        <aside className="ws-ai-history"><div className="ws-ai-history-title">Conversations</div><button className="ws-ai-new" type="button" onClick={newConversation}>＋ New conversation</button>{loadingHistory ? <div style={{ fontSize: 11, color: '#64748b', padding: 8 }}>Loading history…</div> : null}{conversations.map((item) => <button key={item.id} className={`ws-ai-conversation${item.id === conversationId ? ' active' : ''}`} type="button" onClick={() => void selectConversation(item.id)}><span className="ws-ai-conversation-title">{item.title || 'Untitled conversation'}</span><span className="ws-ai-conversation-date">{formatDate(item.updated_at)}</span></button>)}</aside>
-        <div className="ws-ai-main"><header className="ws-ai-header"><div className="ws-ai-orb">✦</div><div className="ws-ai-header-copy"><div className="ws-ai-header-title">Work Social AI</div><div className="ws-ai-header-sub">Authenticated · private to your Work Social account</div></div>{!embedded && <button className="ws-ai-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>×</button>}</header>
+      {!embedded && <button className="ws-ai-launcher" type="button" aria-label={open ? t('aiCloseAssistant') : t('aiOpenAssistant')} onClick={() => setOpen((value) => !value)}>{open ? '×' : '✦'}</button>}
+      {open && <section className={`ws-ai-panel${embedded ? ' embedded' : ''}`} aria-label={t('aiAssistantLabel')}>
+        <aside className="ws-ai-history"><div className="ws-ai-history-title">{t('aiConversations')}</div><button className="ws-ai-new" type="button" onClick={newConversation}>＋ {t('aiNewConversation')}</button>{loadingHistory ? <div style={{ fontSize: 11, color: '#64748b', padding: 8 }}>{t('aiLoadingHistory')}</div> : null}{conversations.map((item) => <button key={item.id} className={`ws-ai-conversation${item.id === conversationId ? ' active' : ''}`} type="button" onClick={() => void selectConversation(item.id)}><span className="ws-ai-conversation-title">{item.title || t('aiUntitledConversation')}</span><span className="ws-ai-conversation-date">{formatDate(item.updated_at, language)}</span></button>)}</aside>
+        <div className="ws-ai-main"><header className="ws-ai-header"><div className="ws-ai-orb">✦</div><div className="ws-ai-header-copy"><div className="ws-ai-header-title">Work Social AI</div><div className="ws-ai-header-sub">{t('aiPrivateAccount')}</div></div>{!embedded && <button className="ws-ai-close" type="button" aria-label={t('close')} onClick={() => setOpen(false)}>×</button>}</header>
           <div className="ws-ai-messages">
-            {!messages.length && !sending ? <div className="ws-ai-welcome"><h2>Your work companion.</h2><p>Ask about your profile, posts, notifications, or Work Identity entries. AI can prepare consequential actions for your confirmation before anything is written.</p></div> : null}
-            {messages.map((message) => message.role === 'assistant' ? <div className="ws-ai-message-row" key={message.id}><div className="ws-ai-bubble assistant" aria-label="Work Social AI reply"><span className="ws-ai-bubble-text">{message.content}</span></div>{message.provider && message.mode ? <span className="ws-ai-provenance" aria-label={`Generated by ${message.provider === 'local' ? 'Local Wllama' : 'WS AI'} in ${message.mode} mode`}>{message.provider === 'local' ? 'Local Wllama' : 'WS AI'} · {message.mode === 'offline' ? 'Offline' : 'Online'}</span> : null}<button className={`ws-ai-speaker${speakingId === message.id ? ' playing' : ''}`} type="button" onClick={() => toggleSpeak(message)} aria-label={speakingId === message.id ? 'Stop reading this reply' : 'Read this reply aloud'}>{speakingId === message.id ? '■' : '🔊'} <span>{speakingId === message.id ? 'Stop' : 'Listen'}</span></button></div> : <div key={message.id} className="ws-ai-bubble user">{message.content}</div>)}
-            {pendingActions.map((action) => <div className="ws-ai-action" key={action.id}><div className="ws-ai-action-title">Confirmation required</div><div className="ws-ai-action-summary">{action.display_summary}</div><button className="ws-ai-confirm" type="button" disabled={confirming !== null || sending} onClick={() => void confirm(action)}>{confirming === action.id ? 'Confirming…' : 'Confirm action'}</button></div>)}
-            {sending ? <div className="ws-ai-loading">Work Social AI is thinking <span className="ws-ai-dot">·</span><span className="ws-ai-dot">·</span><span className="ws-ai-dot">·</span></div> : null}<div ref={endRef} />
+            {!messages.length && !sending ? <div className="ws-ai-welcome"><h2>{t('aiWelcomeTitle')}</h2><p>{t('aiWelcomeDescription')}</p></div> : null}
+            {messages.map((message) => message.role === 'assistant' ? <div className="ws-ai-message-row" key={message.id}><div className="ws-ai-bubble assistant" dir="auto" aria-label={t('aiAssistantReply')}><span className="ws-ai-bubble-text">{message.content}</span></div>{message.provider && message.mode ? <span className="ws-ai-provenance" aria-label={`${t('aiGeneratedBy')} ${message.provider === 'local' ? 'Local Wllama' : 'WS AI'} ${t('aiInMode')} ${message.mode === 'offline' ? t('aiOffline') : t('aiOnline')}`}>{message.provider === 'local' ? 'Local Wllama' : 'WS AI'} · {message.mode === 'offline' ? 'Offline' : 'Online'}</span> : null}<button className={`ws-ai-speaker${speakingId === message.id ? ' playing' : ''}`} type="button" onClick={() => toggleSpeak(message)} aria-label={speakingId === message.id ? t('aiStopReading') : t('aiReadAloud')}>{speakingId === message.id ? '■' : '🔊'} <span>{speakingId === message.id ? t('aiStop') : t('aiListen')}</span></button></div> : <div key={message.id} className="ws-ai-bubble user" dir="auto">{message.content}</div>)}
+            {pendingActions.map((action) => <div className="ws-ai-action" key={action.id}><div className="ws-ai-action-title">{t('aiConfirmationRequired')}</div><div className="ws-ai-action-summary">{action.display_summary}</div><button className="ws-ai-confirm" type="button" disabled={confirming !== null || sending} onClick={() => void confirm(action)}>{confirming === action.id ? t('aiConfirming') : t('aiConfirmAction')}</button></div>)}
+            {sending ? <div className="ws-ai-loading">{t('aiThinking')} <span className="ws-ai-dot">·</span><span className="ws-ai-dot">·</span><span className="ws-ai-dot">·</span></div> : null}<div ref={endRef} />
           </div>
           {error ? <div className="ws-ai-error" role="alert">{error}</div> : null}
           <form className="ws-ai-composer" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-            <div className="ws-ai-input-wrap"><textarea className="ws-ai-input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask Work Social AI…" maxLength={12000} rows={1} disabled={sending} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void submit(); } }} /><button className={`ws-ai-voice${voiceState === 'LISTENING' ? ' listening' : voiceState === 'PROCESSING' ? ' processing' : voiceState === 'SPEAKING' ? ' speaking' : ''}`} type="button" disabled={!voiceAvailable || voiceState === 'STOPPING'} onClick={toggleVoiceMode} aria-pressed={voiceState !== 'IDLE'} aria-label={voiceActiveRef.current ? `Voice Chat ${voiceLabel}` : 'Start Voice Chat'} title={voiceAvailable ? voiceLabel : 'Voice input is not supported'}>{voiceIcon}</button></div>
-            <button className="ws-ai-send" type="submit" disabled={sending || !draft.trim()} aria-label="Send">➤</button>
-            {voiceState !== 'IDLE' ? <div className="ws-ai-voice-status" role="status">Voice Chat · {voiceLabel}</div> : null}
+            <div className="ws-ai-input-wrap"><textarea className="ws-ai-input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={t('aiPromptPlaceholder')} maxLength={12000} rows={1} disabled={sending} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void submit(); } }} /><button className={`ws-ai-voice${voiceState === 'LISTENING' ? ' listening' : voiceState === 'PROCESSING' ? ' processing' : voiceState === 'SPEAKING' ? ' speaking' : ''}`} type="button" disabled={!voiceAvailable || voiceState === 'STOPPING'} onClick={toggleVoiceMode} aria-pressed={voiceState !== 'IDLE'} aria-label={voiceActiveRef.current ? `${t('aiVoiceChat')} ${voiceLabel}` : t('aiStartVoiceChat')} title={voiceAvailable ? voiceLabel : t('aiVoiceUnsupported')}>{voiceIcon}</button></div>
+            <button className="ws-ai-send" type="submit" disabled={sending || !draft.trim()} aria-label={t('sendMessage')}>➤</button>
+            {voiceState !== 'IDLE' ? <div className="ws-ai-voice-status" role="status">{t('aiVoiceChat')} · {voiceLabel}</div> : null}
           </form>
         </div>
       </section>}
