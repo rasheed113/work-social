@@ -172,7 +172,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       // keeping the publish button stuck behind profile/viewer hydration.
       setSaving(false);
       void load();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Update publish nahi ho saka.'); }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : t('updatePublishFailed')); }
     finally { setSaving(false); setUploadProgress(0); }
   };
 
@@ -182,9 +182,9 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     if (row.media_path) {
       // A signed media URL must expire no later than its Status row.
       const remainingSeconds = Math.floor((new Date(row.expires_at).getTime() - Date.now()) / 1000) - 10;
-      if (remainingSeconds <= 0) { setError('This update has expired.'); await load(); return; }
+      if (remainingSeconds <= 0) { setError(t('expiredUpdate')); await load(); return; }
       const { data, error: mediaError } = await supabase.storage.from(BUCKET).createSignedUrl(row.media_path, remainingSeconds);
-      if (mediaError || !data?.signedUrl) { setError(mediaError?.message ?? 'Status media could not be opened.'); return; }
+      if (mediaError || !data?.signedUrl) { setError(mediaError?.message ?? t('statusMediaUnavailable')); return; }
       setUrls(current => ({ ...current, [row.media_path as string]: data.signedUrl }));
     }
     setActive(row);
@@ -231,7 +231,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       if (storageError) { setError(storageError.message); return; }
     }
     const { error: deleteError } = await supabase.from('work_social_statuses').delete().eq('id', row.id).eq('profile_id', profileId);
-    if (deleteError) { setError(`Media removed, but the status row could not be deleted: ${deleteError.message}`); await load(); return; }
+    if (deleteError) { setError(t('deleteUpdateFailed')+' '+deleteError.message); await load(); return; }
     setActive(null); setDeleteConfirm(null); await load();
   };
 
