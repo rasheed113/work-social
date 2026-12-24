@@ -18,7 +18,7 @@ assert.match(page, /MarketplaceListingSocial listingId=\{listing\.id\}/, 'listin
 assert.match(page, /create_direct_conversation/, 'Marketplace Chat must use the existing direct-conversation RPC');
 assert.match(page, /navigate\('\/inbox\?conversation='/, 'seller chat must open the matching Inbox conversation');
 assert.match(page, /hidden_marketplace_listings/, 'the listing options menu must persist hide actions');
-assert.match(page, /Copy listing link/, 'the listing options menu must expose link sharing');
+assert.match(page, /t\('copyListingLink'\)/, 'the listing options menu must expose translated link sharing');
 assert.match(social, /marketplace_listing_reactions/, 'reactions must read/write the Marketplace reaction table');
 assert.match(social, /marketplace_listing_comments/, 'comments must read/write the Marketplace comment table');
 assert.match(social, /onConflict: 'listing_id,profile_id'/, 'a profile must have one reaction per listing');
@@ -31,10 +31,10 @@ assert.match(api, /profiles!marketplace_listings_profile_id_fkey\(/, 'listing pr
 assert.match(social, /profiles!marketplace_listing_comments_profile_id_fkey\(/, 'comment profile embeds must name the exact foreign-key relationship');
 
 assert.match(social, /parent_comment_id/, 'Marketplace comments must load and submit threaded replies');
-assert.ok(social.includes('See ${children.length - 2} more replies'), 'reply threads must collapse after the first two replies');
+assert.match(social, /t\('seeMoreRepliesCount'\)/, 'reply threads must expose a translated More replies action after the first two replies');
 assert.match(social, /replyMention/, 'reply composer must support the automatic author mention');
 assert.match(social, /replyMentionLabel/, 'reply mention chip must display the author profile name instead of their username/email');
-assert.match(social, /author\.display_name\?\.trim\(\) \|\| 'Member'/, 'reply mention display label must prefer the profile display name and never fall back to email-like username');
+assert.match(social, /author\.display_name\?\.trim\(\) \|\| t\('member'\)/, 'reply mention display label must prefer the profile display name and use the translated Member fallback');
 assert.match(social, /setReplyAnchorId\(row\.id\)/, 'reply composer must anchor to the exact comment selected, including an existing reply');
 assert.match(social, /replyAnchorId === row\.id && replyToId/, 'reply composer must render below the selected comment instead of only the root comment');
 assert.match(social, /submitComment\(replyToId\)/, 'reply to an existing reply must persist against the top-level root comment');
@@ -51,7 +51,7 @@ assert.match(social, /commentOptions/, 'Marketplace comments and replies must ex
 assert.match(social, /reactToComment/, 'each Marketplace comment and reply must react independently');
 assert.match(social, /visibleReactionTypes = showMoreCommentReactions/, 'Marketplace comment reaction summaries must be limited with a More control');
 assert.match(social, /title=\"React to comment\"/, 'Marketplace comment reactions must use a dedicated modal');
-assert.match(social, /View comments/, 'Marketplace listing social footer must expose a View comments action');
+assert.match(social, /t\('viewComments'\)/, 'Marketplace listing social footer must expose a translated View comments action');
 assert.match(home, /showMoreCommentReactions/, 'Home comment reaction summaries must be limited with a More control');
 assert.match(home, /ReactionPickerModal/, 'Home post and comment reactions must use dedicated modals');
 assert.match(home, /commentReactionOptions/, 'Home comments and replies must use the dedicated six-reaction set');
