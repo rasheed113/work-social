@@ -8,15 +8,15 @@ import { WorkSocialCallsPage } from './WorkSocialCallsPage';
 import { WorkSocialAiAssistant } from '../../features/ai/components/WorkSocialAiAssistantWithMode';
 
 type Tab = 'chats'|'updates'|'calls'|'ai-chat';
-const tabs: {id:Tab;label:string;icon:string}[] = [
- {id:'chats',label:t('chatsTab'),icon:'▤'},
- {id:'updates',label:t('updatesTab'),icon:'◉'},
- {id:'calls',label:t('callsTab'),icon:'☎'},
- {id:'ai-chat',label:t('aiChatTab'),icon:'✦'},
-];
 function readTab():Tab { const value=new URLSearchParams(window.location.search).get('tab');return value==='updates'||value==='calls'||value==='ai-chat'?value:'chats'; }
 export function ChatExperiencePage({profileId,accountMode}:{profileId:string;accountMode:'salary_person'|'contract'|'contractor'}){
  const { t } = useLanguage();
+ const tabs: {id:Tab;label:string;icon:string}[] = [
+  {id:'chats',label:t('chatsTab'),icon:'▤'},
+  {id:'updates',label:t('updatesTab'),icon:'◉'},
+  {id:'calls',label:t('callsTab'),icon:'☎'},
+  {id:'ai-chat',label:t('aiChatTab'),icon:'✦'},
+ ];
  const [tab,setTab]=useState<Tab>(readTab);
  useEffect(()=>{
   const sync=()=>setTab(readTab());
