@@ -190,7 +190,7 @@ export function MarketplaceListingSocial({ listingId, profileId }: { listingId: 
     setReplyAnchorId(row.id);
     const isOtherAuthor = author?.id !== profileId;
     setReplyMention(isOtherAuthor && author?.username ? author.username : null);
-    setReplyMentionLabel(isOtherAuthor && author ? (author.display_name?.trim() || t('member')') : null);
+    setReplyMentionLabel(isOtherAuthor && author ? (author.display_name?.trim() || t('member')) : null);
     setReplyText('');
     setExpanded(true);
   };
