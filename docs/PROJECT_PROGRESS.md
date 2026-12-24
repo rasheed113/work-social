@@ -1136,3 +1136,16 @@ Append a dated entry for each substantial task:
 - Dictionary parity and duplicate-key verification is being rechecked on the exact current head. Exact-head GitHub Actions has not yet produced a run; local `npm test` / `npm run build` and full Android Pages RTL visual QA are not claimed as passed.
 - User confirmed the Marketplace Android keyboard action-footer fix passed on their device. That is user-reported device QA, not a CI/build result.
 - Remaining Pages localization audit: deeper nested Page profile forms/dialogs, role-management feedback, share/follower controls and any untranslated accessible labels. Do not mark the whole Pages module complete until this audit and exact-head verification are closed.
+
+
+## 2026-12-24 — Pages localization completion pass (PR #306)
+
+- Continued only on the existing draft branch `feat/account-language-engine`; no new PR, merge, or deployment.
+- Expanded Pages account-language coverage across directory, profile, settings, post editor, Page post social and Showcase social surfaces.
+- Added bilingual coverage for nested Page actions and feedback: follow/unfollow, share menu, followers modal, profile/cover photo upload, Showcase add/edit/remove and upload progress, reviews/rating feedback, privacy limitations, role management, Page settings save/delete confirmations, post editor validation and publishing states.
+- Localized the Page visibility dropdown, profile tabs, directory section headings, Page categories, settings category/role options, and accessibility labels/placeholders. Category values and all user-owned Page names, descriptions, comments, locations, rates, phone numbers and other business content remain data, not translated.
+- Fixed JSX accessibility attributes to use valid translated expressions; kept `signPageMediaUrls` error text passed in from the provider-aware caller rather than referencing translation state from a module-scope helper.
+- Dictionary exact-head audit: 750 English keys / 750 Urdu keys, no duplicate keys, no missing Urdu keys. All `t('key')` references in the six Pages source surfaces resolve.
+- Regression contract now checks that the directory, profile, settings, editor, Page post social and Showcase social surfaces use the account-wide language provider, and that each translation reference exists in the dictionary.
+- CI and build remain unverified: the GitHub Actions run query for the exact current head has returned no workflow runs. No local checkout/build runner is available in this session, so do not report `npm test` or `npm run build` as passed. Android RTL/mobile visual QA for Pages remains pending.
+- Marketplace keyboard-safe composer fix remains user-device PASS as confirmed by the user; this is separate from CI/build evidence.
