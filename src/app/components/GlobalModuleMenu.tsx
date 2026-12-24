@@ -181,7 +181,7 @@ export function GlobalModuleMenu({ onNavigate }: GlobalModuleMenuProps) {
 .ws-email{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7B8495;font-size:11px;line-height:1.35}
 .ws-arrow{color:#6D28D9;font-size:22px;line-height:1}
 .ws-language-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 9px 10px 58px}
-.ws-language-choice{min-height:40px;border:1px solid #E4DDF2;border-radius:11px;background:#FFFFFF;color:#43356A;font:750 12px inherit;cursor:pointer}
+.ws-language-choice{min-height:40px;border:1px solid #E4DDF2;border-radius:11px;background:#FFFFFF;color:#43356A;font-family:inherit;font-size:12px;font-weight:750;cursor:pointer}
 .ws-language-choice[aria-pressed=true]{border-color:#9B83E8;background:linear-gradient(135deg,#EDE9FE,#DBEAFE);color:#4C1D95;box-shadow:0 2px 8px rgba(109,40,217,.10)}
 .ws-language-choice:disabled{opacity:.6;cursor:wait}
 .ws-language-feedback{padding:0 10px 8px 58px;color:#64748B;font-size:11px;line-height:1.4}
