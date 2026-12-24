@@ -130,7 +130,7 @@ assert.match(inbox, /t\('deleteForMe'\) <span[^>]*>\{t\('removeOnlyYourChat'\)\}
 assert.match(inbox, /t\('deleteForEveryone'\) <span[^>]*>\{t\('removeAllParticipants'\)\}/, 'Delete for everyone must clearly explain its scope using localized labels');
 assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions must stack vertically without overlapping on mobile');
 
-assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\\(\\)\\}/, 'Picker mouse-down callbacks must remain reachable');
+assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\(\)\\}/, 'Picker mouse-down callbacks must remain reachable');
 
 assert.match(router, /route==='inbox'\?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick=\{\(\)=>navigate\('\/'\)\}>[\s\S]*?<span className="ws-header-action-label">Home<\/span><\/button>/, 'Inbox must expose a visible icon-and-label Home exit navigation instead of trapping users on the chat route');
 
@@ -182,7 +182,7 @@ for (const [name, source] of inboxSurfaces) {
 }
 const dictionaryKeys = new Set([...languageMessages.matchAll(/^\s{4}([A-Za-z0-9_]+):/gm)].map(match => match[1]));
 for (const [name, source] of inboxSurfaces) {
-  for (const match of source.matchAll(/\bt\\('([^']+)'\\)/g)) {
+  for (const match of source.matchAll(/\bt\('([^']+)'\)/g)) {
     assert.ok(dictionaryKeys.has(match[1]), name + ' references a missing language dictionary key: ' + match[1]);
   }
 }
