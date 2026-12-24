@@ -13,7 +13,7 @@ assert.match(provider, /\.eq\('profile_id', userId\)/);
 assert.match(provider, /preferred_language: nextLanguage/);
 assert.match(provider, /root\.lang = language/);
 assert.match(provider, /root\.dir = language === 'ur' \? 'rtl' : 'ltr'/);
-assert.match(app, /<LanguageProvider userId=\{session\.user\.id\}>[\s\S]*?<Router profileId=\{session\.user\.id\}/);
+assert.match(app, /<LanguageProvider[^>]*userId=\{session\.user\.id\}>[\s\S]*?<Router profileId=\{session\.user\.id\}/);
 assert.match(app, /<WorkSocialUserGuide userId=\{session\.user\.id\}/);
 assert.match(settings, /setLanguage\('ur'\)/);
 assert.match(settings, /setLanguage\('en'\)/);
