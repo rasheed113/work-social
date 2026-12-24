@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { InboxPage } from './InboxPage';
 import { InboxGroupMaker } from '../components/InboxGroupMaker';
 import { InboxGroupMenu } from '../components/InboxGroupMenu';
@@ -8,13 +9,14 @@ import { WorkSocialAiAssistant } from '../../features/ai/components/WorkSocialAi
 
 type Tab = 'chats'|'updates'|'calls'|'ai-chat';
 const tabs: {id:Tab;label:string;icon:string}[] = [
- {id:'chats',label:'Chats',icon:'▤'},
- {id:'updates',label:'Updates',icon:'◉'},
- {id:'calls',label:'Calls',icon:'☎'},
- {id:'ai-chat',label:'AI Chat',icon:'✦'},
+ {id:'chats',label:t('chatsTab'),icon:'▤'},
+ {id:'updates',label:t('updatesTab'),icon:'◉'},
+ {id:'calls',label:t('callsTab'),icon:'☎'},
+ {id:'ai-chat',label:t('aiChatTab'),icon:'✦'},
 ];
 function readTab():Tab { const value=new URLSearchParams(window.location.search).get('tab');return value==='updates'||value==='calls'||value==='ai-chat'?value:'chats'; }
 export function ChatExperiencePage({profileId,accountMode}:{profileId:string;accountMode:'salary_person'|'contract'|'contractor'}){
+ const { t } = useLanguage();
  const [tab,setTab]=useState<Tab>(readTab);
  useEffect(()=>{
   const sync=()=>setTab(readTab());
