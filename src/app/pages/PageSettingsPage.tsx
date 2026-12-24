@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { navigate } from '../navigationHistory';
@@ -38,6 +39,7 @@ const defaults: PageSettings = {
 };
 
 export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewerId: string }) {
+  const { t } = useLanguage();
   const [pageId, setPageId] = useState('');
   const [pageName, setPageName] = useState('');
   const [profileCategory, setProfileCategory] = useState('Contractor');
@@ -241,54 +243,54 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
 `}</style>
     <header className="ws-settings-head">
       <button className="ws-settings-back" type="button" aria-label="Back to Page" onClick={() => navigate('/pages/' + encodeURIComponent(pageKey))}>‹</button>
-      <div style={{flex:1,minWidth:0}}><h1 className="ws-settings-title">Page Settings</h1><p className="ws-settings-sub">{pageName || 'Manage your Page'}</p></div>
+      <div style={{flex:1,minWidth:0}}><h1 className="ws-settings-title">{t('pageSettings')}</h1><p className="ws-settings-sub">{pageName || 'Manage your Page'}</p></div>
       <button className="ws-settings-primary" style={{width:'auto',minWidth:68,padding:'0 13px'}} type="button" disabled={!pageId || saving} onClick={() => void saveSettings()}>{saving ? 'Saving…' : 'Save'}</button>
     </header>
-    {loading ? <p role="status">Loading Page settings…</p> : error && !pageId ? <section className="ws-settings-section"><p className="ws-settings-error">{error}</p></section> : <>
+    {loading ? <p role="status">{t('loadingPageSettings')}</p> : error && !pageId ? <section className="ws-settings-section"><p className="ws-settings-error">{error}</p></section> : <>
       <section className="ws-settings-section">
-        <h2>Profile</h2>
-        <label className="ws-settings-label" htmlFor="ws-page-name">Page Name</label>
+        <h2>{t('profile')}</h2>
+        <label className="ws-settings-label" htmlFor="ws-page-name">{t('pageName')}</label>
         <input className="ws-settings-input" id="ws-page-name" value={pageName} onChange={event=>setPageName(event.target.value)} maxLength={80}/>
-        <label className="ws-settings-label" htmlFor="ws-page-category" style={{display:'block',marginTop:12,marginBottom:7}}>Category</label>
+        <label className="ws-settings-label" htmlFor="ws-page-category" style={{display:'block',marginTop:12,marginBottom:7}}>{t('category')}</label>
         <LightSelect ariaLabel="Page category" value={profileCategory} onChange={setProfileCategory} options={[{value:'Contractor',label:'Contractor'},{value:'Shop',label:'Shop'},{value:'Job',label:'Job'},{value:'Community',label:'Community'}]}/>
-        <label className="ws-settings-label" htmlFor="ws-page-bio" style={{display:'block',marginTop:12,marginBottom:7}}>About</label>
+        <label className="ws-settings-label" htmlFor="ws-page-bio" style={{display:'block',marginTop:12,marginBottom:7}}>{t('about')}</label>
         <textarea className="ws-settings-textarea" id="ws-page-bio" value={profileBio} onChange={event=>setProfileBio(event.target.value)} maxLength={500} placeholder="Write a short introduction about your Page..."/>
-        <label className="ws-settings-label" htmlFor="ws-page-city" style={{display:'block',marginTop:12,marginBottom:7}}>City / Area</label>
+        <label className="ws-settings-label" htmlFor="ws-page-city" style={{display:'block',marginTop:12,marginBottom:7}}>{t('cityArea')}</label>
         <input className="ws-settings-input" id="ws-page-city" value={profileLocation} onChange={event=>setProfileLocation(event.target.value)} maxLength={120}/>
-        <label className="ws-settings-label" htmlFor="ws-page-whatsapp" style={{display:'block',marginTop:12,marginBottom:7}}>WhatsApp</label>
+        <label className="ws-settings-label" htmlFor="ws-page-whatsapp" style={{display:'block',marginTop:12,marginBottom:7}}>{t('whatsapp')}</label>
         <input className="ws-settings-input" id="ws-page-whatsapp" value={profileWhatsapp} onChange={event=>setProfileWhatsapp(event.target.value)} inputMode="tel" maxLength={30}/>
-        <label className="ws-settings-label" htmlFor="ws-page-rate" style={{display:'block',marginTop:12,marginBottom:7}}>Rate</label>
+        <label className="ws-settings-label" htmlFor="ws-page-rate" style={{display:'block',marginTop:12,marginBottom:7}}>{t('rate')}</label>
         <input className="ws-settings-input" id="ws-page-rate" value={profileRate} onChange={event=>setProfileRate(event.target.value)} inputMode="decimal" placeholder="Enter rate"/>
       </section>
       <section className="ws-settings-section">
-        <h2>Post Settings</h2>
-        <div className="ws-settings-row"><div><div className="ws-settings-label">Comments</div><p className="ws-settings-hint">Not active yet. Page comments require a database feature that is outside this no-migration change.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} disabled aria-label="Comments setting unavailable"><span/></button></div>
-        <div className="ws-settings-row"><div><div className="ws-settings-label">Reviews</div><p className="ws-settings-hint">Allow visitors to review this Page.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
+        <h2>{t('postSettings')}</h2>
+        <div className="ws-settings-row"><div><div className="ws-settings-label">{t('comments')}</div><p className="ws-settings-hint">{t('notActiveYet')}</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} disabled aria-label="Comments setting unavailable"><span/></button></div>
+        <div className="ws-settings-row"><div><div className="ws-settings-label">{t('reviews')}</div><p className="ws-settings-hint">{t('allowReviews')}</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
       </section>
       <section className="ws-settings-section">
-        <h2>Page Roles</h2>
+        <h2>{t('pageRoles')}</h2>
         <p className="ws-settings-hint">Only the Page owner can change or remove existing Admin and Editor roles. Share your Page link to let people discover and follow it.</p>
         <div style={{marginTop:12}}>
           {members.map(member=><div className="ws-settings-member" key={member.id}>
             <span className="ws-settings-member-id">{member.display_name?.trim() || member.username?.trim() || (member.role === 'owner' ? 'Page Owner' : 'Work Social Member')}</span>
-            {member.role==='owner' ? <strong style={{fontSize:12}}>Owner</strong> : <>
+            {member.role==='owner' ? <strong style={{fontSize:12}}>{t('owner')}</strong> : <>
               <LightSelect ariaLabel={'Role for '+(member.display_name || member.username || 'member')} className="ws-settings-select ws-settings-member-role" style={{width:116}} value={member.role} onChange={value=>void changeRole(member,value as 'admin'|'editor')} options={[{value:'admin',label:'Admin'},{value:'editor',label:'Editor'}]}/>
-              <button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>Remove</button>
+              <button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>{t('remove')}</button>
             </>}
           </div>)}
-          {!members.length && <p className="ws-settings-hint">No Page roles found.</p>}
+          {!members.length && <p className="ws-settings-hint">{t('noPageRoles')}</p>}
         </div>
       </section>
       <section className="ws-settings-section">
-        <h2>Privacy</h2>
+        <h2>{t('privacy')}</h2>
         <p className="ws-settings-hint">Public access rules for contact details, follower lists and Page discovery require matching database security policies. Those policies are intentionally unchanged in this PR, so privacy controls are not shown as active settings.</p>
       </section>
       {error && <p className="ws-settings-error" role="alert">{error}</p>}
       {notice && <p className="ws-settings-notice" role="status">{notice}</p>}
       <section className="ws-settings-section" style={{borderColor:'#FECACA',marginTop:20}}>
-        <h2 style={{color:'#B91C1C'}}>Danger Zone</h2>
-        <p className="ws-settings-hint" style={{marginBottom:12}}>Permanently delete this Page and its associated content.</p>
-        <button className="ws-settings-danger" type="button" disabled={saving} onClick={() => void deletePage()}>Delete Page</button>
+        <h2 style={{color:'#B91C1C'}}>{t('dangerZone')}</h2>
+        <p className="ws-settings-hint" style={{marginBottom:12}}>{t('deletePageWarning')}</p>
+        <button className="ws-settings-danger" type="button" disabled={saving} onClick={() => void deletePage()}>{t('deletePage')}</button>
       </section>
     </>}
   </main>;
