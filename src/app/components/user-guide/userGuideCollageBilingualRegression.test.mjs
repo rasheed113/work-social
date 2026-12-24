@@ -7,7 +7,8 @@ const screenshot = read('src/app/components/user-guide/GuideScreenshot.tsx');
 const guide = read('src/app/components/user-guide/WorkSocialUserGuide.tsx');
 const css = read('src/app/components/user-guide/user-guide.css');
 
-assert.match(guide, /useState<GuideLanguage>\('ur'\)/);
+assert.match(guide, /useLanguage\(\)/);
+assert.doesNotMatch(guide, /useState<GuideLanguage>/);
 assert.match(guide, /setLanguage\('ur'\)/);
 assert.match(guide, /setLanguage\('en'\)/);
 assert.match(guide, /dir=\{urdu \? 'rtl' : 'ltr'\}/);
