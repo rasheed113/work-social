@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, supabaseStorageConfig } from '../../lib/supabase/client';
 import { navigate } from '../navigationHistory';
@@ -22,6 +23,7 @@ function renderUpdateText(value: string) {
 }
 
 export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
+ const { t } = useLanguage();
   const [statuses, setStatuses] = useState<StatusRow[]>([]);
   const [profiles, setProfiles] = useState<Record<string, ProfileRow>>({});
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -480,36 +482,36 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
 
     `}</style>
     <header className="ws-updates-hero">
-      <div className="ws-updates-heading"><span className="ws-updates-mark" aria-hidden="true">24</span><div><h1 className="ws-updates-title">Updates</h1><p className="ws-updates-sub">My Day stays visible for 24 hours, then expires automatically.</p></div></div>
+      <div className="ws-updates-heading"><span className="ws-updates-mark" aria-hidden="true">24</span><div><h1 className="ws-updates-title">{t('updatesTab')}</h1><p className="ws-updates-sub">{t('updatesDescription')}</p></div></div>
       <button type="button" className="ws-updates-share-trigger" onClick={()=>setComposerOpen(true)}><span aria-hidden="true">＋</span> Share update</button>
     </header>
     <section className="ws-status-card ws-my-day-summary" aria-label="My Day summary">
       <div className="ws-my-day-avatar">{profiles[profileId]?.avatar_url ? <img src={profiles[profileId].avatar_url} alt=""/> : <span>{(profiles[profileId]?.display_name || 'M').slice(0,1).toUpperCase()}</span>}</div>
-      <div className="ws-my-day-copy"><strong>My Day</strong><span>{ownStatuses.length ? ownStatuses.length+' active update'+(ownStatuses.length===1?'':'s') : 'What’s happening today?'}</span></div>
+      <div className="ws-my-day-copy"><strong>{t('myDay')}</strong><span>{ownStatuses.length ? ownStatuses.length+' active update'+(ownStatuses.length===1?'':'s') : 'What’s happening today?'}</span></div>
       <span className="ws-my-day-expiry"><span aria-hidden="true">◷</span> 24h</span>
     </section>
     {composerOpen && <div className="ws-update-composer-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!saving)setComposerOpen(false);}}>
       <section className="ws-update-composer" role="dialog" aria-modal="true" aria-labelledby="ws-update-composer-title">
-        <header className="ws-update-composer-head"><div><span className="ws-update-composer-kicker">YOUR MOMENT · 24 HOURS</span><h2 id="ws-update-composer-title">Create an update</h2><p>Share a photo, video or a thought with your people.</p></div><button type="button" className="ws-update-composer-close" onClick={()=>!saving&&setComposerOpen(false)} disabled={saving} aria-label="Close composer">×</button></header>
+        <header className="ws-update-composer-head"><div><span className="ws-update-composer-kicker">{t('yourMoment')}</span><h2 id="ws-update-composer-title">{t('createUpdate')}</h2><p>{t('updateIntro')}</p></div><button type="button" className="ws-update-composer-close" onClick={()=>!saving&&setComposerOpen(false)} disabled={saving} aria-label={t('closeComposer')}>×</button></header>
         <div className="ws-update-composer-body">
-          <label className="ws-update-field-label" htmlFor="ws-update-message">What’s happening today?</label>
-          <textarea id="ws-update-message" className="ws-status-input ws-update-composer-input" value={draft} onChange={event=>setDraft(event.target.value)} placeholder="Write something worth sharing…" maxLength={700}/>
+          <label className="ws-update-field-label" htmlFor="ws-update-message">{t('updatePlaceholder')}</label>
+          <textarea id="ws-update-message" className="ws-status-input ws-update-composer-input" value={draft} onChange={event=>setDraft(event.target.value)} placeholder={t('updatePlaceholder')} maxLength={700}/>
           <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={event=>setFile(event.target.files?.[0]??null)}/>
-          <button type="button" className="ws-update-media-picker" onClick={()=>fileRef.current?.click()} disabled={saving}><span className="ws-update-media-icon">＋</span><span><strong>Photo / Video</strong><small>Add a moment from your gallery</small></span><span className="ws-update-media-arrow">›</span></button>
-          {file && <div className="ws-update-selected-file"><span className="ws-update-file-icon">{file.type.startsWith('video/')?'▶':'▧'}</span><span><strong>{file.name}</strong><small>{(file.size/1024/1024).toFixed(1)} MB</small></span><button type="button" onClick={()=>{setFile(null);if(fileRef.current)fileRef.current.value='';}} disabled={saving}>Remove</button></div>}
-          {saving && file && <div className="ws-update-upload" role="status" aria-live="polite"><div><span>Uploading your media</span><strong>{uploadProgress}%</strong></div><div className="ws-update-upload-track"><i style={{width:uploadProgress+'%'}}/></div></div>}
+          <button type="button" className="ws-update-media-picker" onClick={()=>fileRef.current?.click()} disabled={saving}><span className="ws-update-media-icon">＋</span><span><strong>{t('photoVideo')}</strong><small>{t('addFromGallery')}</small></span><span className="ws-update-media-arrow">›</span></button>
+          {file && <div className="ws-update-selected-file"><span className="ws-update-file-icon">{file.type.startsWith('video/')?'▶':'▧'}</span><span><strong>{file.name}</strong><small>{(file.size/1024/1024).toFixed(1)} MB</small></span><button type="button" onClick={()=>{setFile(null);if(fileRef.current)fileRef.current.value='';}} disabled={saving}>{t('removePhoto')}</button></div>}
+          {saving && file && <div className="ws-update-upload" role="status" aria-live="polite"><div><span>{t('uploadingMedia')}</span><strong>{uploadProgress}%</strong></div><div className="ws-update-upload-track"><i style={{width:uploadProgress+'%'}}/></div></div>}
           {error && <div className="ws-status-error" role="alert">{error}</div>}
         </div>
-        <footer className="ws-update-composer-actions"><button type="button" className="ws-update-cancel" onClick={()=>setComposerOpen(false)} disabled={saving}>Cancel</button><button type="button" className="ws-update-publish" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}><span aria-hidden="true">↗</span> {saving?(file?'Uploading '+uploadProgress+'%':'Publishing…'):'Publish update'}</button></footer>
+        <footer className="ws-update-composer-actions"><button type="button" className="ws-update-cancel" onClick={()=>setComposerOpen(false)} disabled={saving}>{t('cancel')}</button><button type="button" className="ws-update-publish" disabled={saving||(!draft.trim()&&!file)} onClick={()=>void createStatus()}><span aria-hidden="true">↗</span> {saving?(file?'Uploading '+uploadProgress+'%':'Publishing…'):'Publish update'}</button></footer>
       </section>
     </div>}
     {error && <div className="ws-status-error" role="alert">{error}</div>}
-    <section className="ws-updates-recent" aria-label="Recent updates">
+    <section className="ws-updates-recent" aria-label={t('recentUpdates')}>
       <div className="ws-updates-section-head">
-        <div><h2>Recent updates</h2><p>Fresh moments from your people</p></div>
+        <div><h2>{t('recentUpdates')}</h2><p>{t('freshMoments')}</p></div>
         <span className="ws-updates-people-count">{statusGroups.length} {statusGroups.length===1?'person':'people'}</span>
       </div>
-      {loading ? <div className="ws-updates-state is-loading" role="status">Loading recent updates…</div> : !statusGroups.length ? <div className="ws-updates-state ws-updates-empty"><span className="ws-updates-empty-mark" aria-hidden="true">✦</span><strong>No recent updates</strong><p>When you or your contacts share a moment, it will appear here.</p></div> : <div className="ws-status-list" aria-label="Updates by people">
+      {loading ? <div className="ws-updates-state is-loading" role="status">{t('loadingUpdates')}</div> : !statusGroups.length ? <div className="ws-updates-state ws-updates-empty"><span className="ws-updates-empty-mark" aria-hidden="true">✦</span><strong>{t('noRecentUpdates')}</strong><p>{t('noUpdatesHelp')}</p></div> : <div className="ws-status-list" aria-label="Updates by people">
         {statusGroups.map(group => <button key={group.ownerId} type="button" className={`ws-status-row${group.ownerId===profileId?' is-my-day':''}`} onClick={()=>void openStatus(group.latest)} aria-label={`Open ${group.ownerId===profileId?'My Day':displayName(group.ownerId)}, ${group.updates.length} updates`}>
           <span className="ws-status-ring">
             {profiles[group.ownerId]?.avatar_url ? <img src={profiles[group.ownerId].avatar_url || undefined} alt=""/> : <span className="ws-status-avatar-fallback">{(displayName(group.ownerId).slice(0,1)||'W').toUpperCase()}</span>}
@@ -530,29 +532,29 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
         <header className="ws-status-viewer-head">
           <img className="ws-status-viewer-avatar" src={profiles[active.profile_id]?.avatar_url || ''} alt=""/>
           <div className="ws-status-viewer-identity"><strong className="ws-status-viewer-name">{active.profile_id===profileId?'My Day':displayName(active.profile_id)}</strong><span className="ws-status-viewer-time">{timeLabel(active.created_at)} · {statusSequence.findIndex(row=>row.id===active.id)+1} of {statusSequence.length}</span></div>
-          <button className="ws-status-viewer-close" type="button" onClick={()=>setActive(null)} aria-label="Close update viewer">×</button>
+          <button className="ws-status-viewer-close" type="button" onClick={()=>setActive(null)} aria-label={t('closeUpdateViewer')}>×</button>
         </header>
         <div className="ws-status-viewer-stage" ref={viewerStageRef}>
-          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <><video key={active.id} ref={videoRef} className="ws-status-video" src={urls[active.media_path]} playsInline autoPlay muted={videoMuted} onLoadedMetadata={event=>setVideoDuration(event.currentTarget.duration || 0)} onTimeUpdate={event=>setVideoTime(event.currentTarget.currentTime)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>setVideoPlaying(false)} onClick={()=>void toggleVideoPlayback()}/>{!videoPlaying && <button type="button" className="ws-status-video-center" onClick={()=>void toggleVideoPlayback()} aria-label="Play video">▶</button>}<div className="ws-status-video-controls"><button type="button" className="ws-status-video-control" onClick={()=>void toggleVideoPlayback()} aria-label={videoPlaying?'Pause video':'Play video'}>{videoPlaying?'Ⅱ':'▶'}</button><span className="ws-status-video-clock">{formatMediaTime(videoTime)}</span><input className="ws-status-video-seek" type="range" min="0" max={Math.max(videoDuration,0.1)} step="0.1" value={Math.min(videoTime,videoDuration || 0)} aria-label="Seek video" onChange={event=>{const next=Number(event.target.value);if(videoRef.current){videoRef.current.currentTime=next;setVideoTime(next);}}}/><span className="ws-status-video-clock">{formatMediaTime(videoDuration)}</span><button type="button" className="ws-status-video-control" onClick={()=>setVideoMuted(current=>!current)} aria-label={videoMuted?'Unmute video':'Mute video'}>{videoMuted?'◖':'◖))'}</button><button type="button" className="ws-status-video-control" onClick={()=>void toggleViewerFullscreen()} aria-label={viewerFullscreen?'Exit fullscreen':'Enter fullscreen'}>{viewerFullscreen?'⤢':'⛶'}</button></div></> : <><img className="ws-status-viewer-backdrop" src={urls[active.media_path]} alt="" aria-hidden="true"/><img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/></>)}
+          {active.media_path && urls[active.media_path] && (active.media_type==='video' ? <><video key={active.id} ref={videoRef} className="ws-status-video" src={urls[active.media_path]} playsInline autoPlay muted={videoMuted} onLoadedMetadata={event=>setVideoDuration(event.currentTarget.duration || 0)} onTimeUpdate={event=>setVideoTime(event.currentTarget.currentTime)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>setVideoPlaying(false)} onClick={()=>void toggleVideoPlayback()}/>{!videoPlaying && <button type="button" className="ws-status-video-center" onClick={()=>void toggleVideoPlayback()} aria-label={t('playVideo')}>▶</button>}<div className="ws-status-video-controls"><button type="button" className="ws-status-video-control" onClick={()=>void toggleVideoPlayback()} aria-label={videoPlaying?'Pause video':'Play video'}>{videoPlaying?'Ⅱ':'▶'}</button><span className="ws-status-video-clock">{formatMediaTime(videoTime)}</span><input className="ws-status-video-seek" type="range" min="0" max={Math.max(videoDuration,0.1)} step="0.1" value={Math.min(videoTime,videoDuration || 0)} aria-label="Seek video" onChange={event=>{const next=Number(event.target.value);if(videoRef.current){videoRef.current.currentTime=next;setVideoTime(next);}}}/><span className="ws-status-video-clock">{formatMediaTime(videoDuration)}</span><button type="button" className="ws-status-video-control" onClick={()=>setVideoMuted(current=>!current)} aria-label={videoMuted?'Unmute video':'Mute video'}>{videoMuted?'◖':'◖))'}</button><button type="button" className="ws-status-video-control" onClick={()=>void toggleViewerFullscreen()} aria-label={viewerFullscreen?'Exit fullscreen':'Enter fullscreen'}>{viewerFullscreen?'⤢':'⛶'}</button></div></> : <><img className="ws-status-viewer-backdrop" src={urls[active.media_path]} alt="" aria-hidden="true"/><img className="ws-status-viewer-media" src={urls[active.media_path]} alt="Status media"/></>)}
           {!active.media_path && active.text_content && <div className="ws-status-viewer-text" style={{position:'static',maxHeight:'80%',margin:'auto',fontSize:22,textAlign:'center',background:'transparent',border:0,backdropFilter:'none'}}>{renderUpdateText(active.text_content)}</div>}
           {active.media_path && active.text_content && <p className="ws-status-viewer-text">{renderUpdateText(active.text_content)}</p>}
-          <button className="ws-status-viewer-nav prev" type="button" aria-label="Previous update" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}/>
-          <button className="ws-status-viewer-nav next" type="button" aria-label="Next update" disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}/>
+          <button className="ws-status-viewer-nav prev" type="button" aria-label={t('previousUpdate')} disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}/>
+          <button className="ws-status-viewer-nav next" type="button" aria-label={t('nextUpdate')} disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}/>
         </div>
         <footer className="ws-status-viewer-foot">
           <div className="ws-status-viewer-meta"><span>Posted {timeLabel(active.created_at)}</span><span>Expires {expiryLabel(active.expires_at)}</span></div>
-          {active.profile_id===profileId && <section className="ws-status-viewer-seen" aria-label="Seen list for this update">
+          {active.profile_id===profileId && <section className="ws-status-viewer-seen" aria-label={t('seenList')}>
             <strong>Seen by · {seenBy(active.id).length}</strong>
-            {seenBy(active.id).length ? seenBy(active.id).map(view=><div className="ws-status-viewer-seen-row" key={view.viewer_id}>{displayName(view.viewer_id)} <small>{timeLabel(view.viewed_at)}</small></div>) : <p style={{margin:'5px 0 0',fontSize:11,color:'rgba(255,255,255,.65)'}}>No one has seen this update yet.</p>}
+            {seenBy(active.id).length ? seenBy(active.id).map(view=><div className="ws-status-viewer-seen-row" key={view.viewer_id}>{displayName(view.viewer_id)} <small>{timeLabel(view.viewed_at)}</small></div>) : <p style={{margin:'5px 0 0',fontSize:11,color:'rgba(255,255,255,.65)'}}>{t('noOneSeenUpdate')}</p>}
           </section>}
           <div className="ws-status-viewer-actions">
-            <button className="ws-status-viewer-action" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}>Previous</button>
-            {active.profile_id===profileId && <button className="ws-status-viewer-action delete" type="button" onClick={()=>setDeleteConfirm(active)}>Delete</button>}
-            <button className="ws-status-viewer-action" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}>Next</button>
+            <button className="ws-status-viewer-action" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)<=0} onClick={()=>void navigateStatus(-1)}>{t('previous')}</button>
+            {active.profile_id===profileId && <button className="ws-status-viewer-action delete" type="button" onClick={()=>setDeleteConfirm(active)}>{t('delete')}</button>}
+            <button className="ws-status-viewer-action" type="button" disabled={statusSequence.findIndex(row=>row.id===active.id)>=statusSequence.length-1} onClick={()=>void navigateStatus(1)}>{t('next')}</button>
           </div>
         </footer>
       </div>
     </div>}
-    {deleteConfirm && <div role="dialog" aria-modal="true" aria-label="Confirm delete update" style={{position:'fixed',inset:0,zIndex:9500,display:'grid',placeItems:'center',padding:18,background:'rgba(0,0,0,.55)'}}><div style={{width:'min(360px,100%)',padding:20,borderRadius:18,background:'#fff',color:'#111827',boxShadow:'0 20px 60px rgba(0,0,0,.25)'}}><strong style={{fontSize:18}}>Delete this update?</strong><p style={{fontSize:14,color:'#6B7280',lineHeight:1.5}}>Are you sure you want to delete this My Day update? This cannot be undone.</p><div style={{display:'flex',justifyContent:'flex-end',gap:9,marginTop:18}}><button type="button" className="ws-status-btn" onClick={()=>setDeleteConfirm(null)}>No</button><button type="button" className="ws-status-btn" style={{background:'#DC2626',color:'#fff',borderColor:'#DC2626'}} onClick={()=>void deleteStatus(deleteConfirm)}>Yes, delete</button></div></div></div>}
+    {deleteConfirm && <div role="dialog" aria-modal="true" aria-label="Confirm delete update" style={{position:'fixed',inset:0,zIndex:9500,display:'grid',placeItems:'center',padding:18,background:'rgba(0,0,0,.55)'}}><div style={{width:'min(360px,100%)',padding:20,borderRadius:18,background:'#fff',color:'#111827',boxShadow:'0 20px 60px rgba(0,0,0,.25)'}}><strong style={{fontSize:18}}>{t('deleteUpdate')}</strong><p style={{fontSize:14,color:'#6B7280',lineHeight:1.5}}>{t('confirmDeleteUpdate')}</p><div style={{display:'flex',justifyContent:'flex-end',gap:9,marginTop:18}}><button type="button" className="ws-status-btn" onClick={()=>setDeleteConfirm(null)}>{t('no')}</button><button type="button" className="ws-status-btn" style={{background:'#DC2626',color:'#fff',borderColor:'#DC2626'}} onClick={()=>void deleteStatus(deleteConfirm)}>{t('yesDelete')}</button></div></div></div>}
   </main>;
 }
