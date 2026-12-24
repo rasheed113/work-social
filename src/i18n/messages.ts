@@ -517,8 +517,17 @@ export const messages = {
     contactForPrice: "Contact for price",
     selectPricePeriod: "Select price period",
     openListingPhoto: "Open listing photo",
+    closeReactions: "Close reactions",
+    availableReactions: "Available reactions",
+    showLess: "Show less",
+    moreReactions: "More reactions",
   },
   ur: {
+    closeReactions: "ری ایکشنز بند کریں",
+    availableReactions: "دستیاب ری ایکشنز",
+    showLess: "کم دکھائیں",
+    moreReactions: "مزید ری ایکشنز",
+
     appLanguage: 'ایپ کی زبان',
     appLanguageDescription: 'اپنے ورک سوشل اکاؤنٹ میں استعمال ہونے والی زبان منتخب کریں۔',
     english: 'English',
