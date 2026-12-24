@@ -61,7 +61,7 @@ function PageUploadProgress({ files, previews, current, label }: { files: File[]
     <div className="ws-page-upload-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t('photoUploadProgress')}><span style={{width: percent + '%'}} /></div>
     <div className="ws-page-upload-progress-current">
       {activePreview ? <img src={activePreview} alt="" /> : <span className="ws-page-upload-progress-placeholder" aria-hidden="true">▧</span>}
-      <div><strong>Uploading photo {current} of {total}</strong><span>{activeFile?.name || 'Selected photo'} · {activeFile ? (activeFile.size / (1024 * 1024)).toFixed(1) + ' MB' : ''}</span></div>
+      <div><strong>{t('uploadingPhoto')} {current} / {total}</strong><span>{activeFile?.name || t('selectedPhoto')} · {activeFile ? (activeFile.size / (1024 * 1024)).toFixed(1) + ' MB' : ''}</span></div>
       <span className="ws-page-upload-spinner" aria-hidden="true" />
     </div>
     <p>{t('keepScreenOpenDuringUpload')}</p>
@@ -69,7 +69,7 @@ function PageUploadProgress({ files, previews, current, label }: { files: File[]
 }
 
 
-const visibilityOptions: Array<{value: ContentVisibility; labelKey: string}> = [
+const visibilityOptions: Array<{value: ContentVisibility; labelKey: 'public' | 'onlyFollowers' | 'onlyMe'}> = [
   { value: 'public', labelKey: 'public' },
   { value: 'followers', labelKey: 'onlyFollowers' },
   { value: 'private', labelKey: 'onlyMe' },
