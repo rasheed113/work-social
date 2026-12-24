@@ -16,7 +16,7 @@ function renderUpdateText(value: string) {
     try {
       const url = new URL(part);
       const match = url.origin === window.location.origin ? url.pathname.match(/^\/pages\/([^/]+)\/?$/) : null;
-      if (match) return <button key={index} type="button" onClick={() => navigate('/pages/'+encodeURIComponent(decodeURIComponent(match[1])))} style={{display:'inline',padding:0,border:0,background:'transparent',color:'#93C5FD',textDecoration:'underline',overflowWrap:'anywhere',font:'inherit',cursor:'pointer'}}>Open shared Page</button>;
+      if (match) return <button key={index} type="button" onClick={() => navigate('/pages/'+encodeURIComponent(decodeURIComponent(match[1])))} style={{display:'inline',padding:0,border:0,background:'transparent',color:'#93C5FD',textDecoration:'underline',overflowWrap:'anywhere',font:'inherit',cursor:'pointer'}}>{t('openSharedPage')}</button>;
       return <a key={index} href={url.toString()} target="_blank" rel="noopener noreferrer" style={{color:'#93C5FD',overflowWrap:'anywhere'}}>{part}</a>;
     } catch { return part; }
   });
@@ -135,15 +135,15 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
       let path: string | null = null;
       let mediaType: 'text'|'image'|'video' = 'text';
       if (file) {
-        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) throw new Error('Sirf photo ya video upload karein.');
-        if (file.size > 50 * 1024 * 1024) throw new Error('Photo/video 50 MB se chhoti honi chahiye.');
+        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) throw new Error(t('onlyPhotoVideo'));
+        if (file.size > 50 * 1024 * 1024) throw new Error(t('photoVideoLimit'));
         mediaType = file.type.startsWith('video/') ? 'video' : 'image';
         const extension = file.name.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '') || (mediaType === 'video' ? 'mp4' : 'jpg');
         path = `${profileId}/${crypto.randomUUID()}.${extension}`;
         const uploadPath = path;
-        if (!uploadPath) throw new Error('Could not create upload path.');
+        if (!uploadPath) throw new Error(t('updateUploadPathFailed'));
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError || !sessionData.session?.access_token) throw new Error('Login session expire ho gayi. Dobara sign in karein.');
+        if (sessionError || !sessionData.session?.access_token) throw new Error(t('sessionExpired'));
         await new Promise<void>((resolve, reject) => {
           const xhr = new XMLHttpRequest();
           const encodedPath = uploadPath.split('/').map(encodeURIComponent).join('/');
@@ -526,7 +526,7 @@ export function WorkSocialUpdatesPage({ profileId }: { profileId: string }) {
     </section>
     {active && <div className="ws-status-viewer" role="dialog" aria-modal="true" aria-label={t('fullScreenUpdate')} onTouchStart={event=>{swipeStartX.current=event.changedTouches[0]?.clientX??null}} onTouchEnd={event=>{const start=swipeStartX.current;swipeStartX.current=null;if(start===null)return;const delta=event.changedTouches[0]?.clientX-start;if(Math.abs(delta)>55)void navigateStatus(delta<0?1:-1)}}>
       <div className="ws-status-viewer-card" ref={viewerCardRef}>
-        <div className="ws-status-progress" aria-label={`Update ${statusSequence.findIndex(row=>row.id===active.id)+1} of ${statusSequence.length}`}>
+        <div className="ws-status-progress" aria-label={t('updateProgressLabel').replace('{current}',String(statusSequence.findIndex(row=>row.id===active.id)+1)).replace('{total}',String(statusSequence.length))}>
           {statusSequence.map((row,index)=><span className="ws-status-progress-track" key={row.id}><span style={{width:index===statusSequence.findIndex(item=>item.id===active.id)?'100%':index<statusSequence.findIndex(item=>item.id===active.id)?'100%':'0%',background:index<=statusSequence.findIndex(item=>item.id===active.id)?'#A78BFA':'rgba(255,255,255,.18)'}}/></span>)}
         </div>
         <header className="ws-status-viewer-head">
