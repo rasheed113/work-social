@@ -30,21 +30,27 @@ export function LanguageProvider({ userId, children }: LanguageProviderProps) {
     setStatus('loading');
 
     const loadPreference = async () => {
-      const { data, error } = await supabase
-        .from('user_settings')
-        .select('preferred_language')
-        .eq('profile_id', userId)
-        .maybeSingle();
+      try {
+        const { data, error } = await supabase
+          .from('user_settings')
+          .select('preferred_language')
+          .eq('profile_id', userId)
+          .maybeSingle();
 
-      if (!active) return;
-      if (error) {
+        if (!active) return;
+        if (error) {
+          setLanguageState(DEFAULT_LANGUAGE);
+          setStatus('load-error');
+          return;
+        }
+
+        setLanguageState(normalizeLanguage(data?.preferred_language));
+        setStatus('idle');
+      } catch {
+        if (!active) return;
         setLanguageState(DEFAULT_LANGUAGE);
         setStatus('load-error');
-        return;
       }
-
-      setLanguageState(normalizeLanguage(data?.preferred_language));
-      setStatus('idle');
     };
 
     if (userId) void loadPreference();
@@ -71,21 +77,26 @@ export function LanguageProvider({ userId, children }: LanguageProviderProps) {
     if (nextLanguage === language) return true;
 
     setStatus('saving');
-    const { error } = await supabase
-      .from('user_settings')
-      .upsert(
-        { profile_id: userId, preferred_language: nextLanguage },
-        { onConflict: 'profile_id' },
-      );
+    try {
+      const { error } = await supabase
+        .from('user_settings')
+        .upsert(
+          { profile_id: userId, preferred_language: nextLanguage },
+          { onConflict: 'profile_id' },
+        );
 
-    if (error) {
+      if (error) {
+        setStatus('save-error');
+        return false;
+      }
+
+      setLanguageState(nextLanguage);
+      setStatus('saved');
+      return true;
+    } catch {
       setStatus('save-error');
       return false;
     }
-
-    setLanguageState(nextLanguage);
-    setStatus('saved');
-    return true;
   }, [language, status, userId]);
 
   const t = useCallback((key: MessageKey) => translate(language, key), [language]);
