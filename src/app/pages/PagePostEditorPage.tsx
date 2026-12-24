@@ -84,14 +84,14 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         const pageResult = await supabase.from('pages').select('id,name,slug,owner_id,profile_photo_url').eq('slug', pageKey).maybeSingle<PageInfo>();
         const resolved = pageResult.data ?? (await supabase.from('pages').select('id,name,slug,owner_id,profile_photo_url').eq('id', pageKey).maybeSingle<PageInfo>()).data;
         if (pageResult.error && !resolved) throw pageResult.error;
-        if (!resolved) throw new Error('Page not found.');
+        if (!resolved) throw new Error(t('pageNotFound'));
         const [{ data: member }, postResult] = await Promise.all([
           supabase.from('page_members').select('role').eq('page_id', resolved.id).eq('user_id', viewerId).maybeSingle(),
           postId ? supabase.from('page_posts').select('id,content,media_urls,visibility').eq('id', postId).eq('page_id', resolved.id).maybeSingle<ExistingPost>() : Promise.resolve({ data: null, error: null })
         ]);
         const allowed = resolved.owner_id === viewerId || ['owner', 'admin', 'editor'].includes(member?.role ?? '');
-        if (!allowed) throw new Error('You do not have permission to publish on this Page.');
-        if (postId && (postResult.error || !postResult.data)) throw postResult.error ?? new Error('Page post not found.');
+        if (!allowed) throw new Error(t('permissionPublishPage'));
+        if (postId && (postResult.error || !postResult.data)) throw postResult.error ?? new Error(t('postNotFound'));
         if (!active) return;
         setPage(resolved);
         if (postResult.data) {
@@ -105,7 +105,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
           setExistingUrls((postResult.data.media_urls ?? []).map(value => { const path = pagePath(value); return path ? signedMap.get(path) ?? value : value; }));
         }
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : 'Could not load the Page post editor.');
+        if (active) setError(cause instanceof Error ? cause.message : t('couldNotLoadPostEditor'));
       } finally { if (active) setLoading(false); }
     };
     void load();
@@ -122,9 +122,9 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
     const remaining = MAX_PHOTOS - existingMediaUrls.length - files.length;
     const accepted = selected.filter(validPhoto).slice(0, Math.max(0, remaining));
     const issues = [];
-    if (selected.some(file => !TYPES.has(file.type))) issues.push('Only JPG, PNG, WebP and GIF are supported.');
-    if (selected.some(file => file.size > MAX_BYTES)) issues.push('Each photo must be 20 MiB or smaller.');
-    if (selected.filter(validPhoto).length > remaining) issues.push('A Page post can contain up to 10 photos.');
+    if (selected.some(file => !TYPES.has(file.type))) issues.push(t('onlyJpgPngWebpGif'));
+    if (selected.some(file => file.size > MAX_BYTES)) issues.push(t('photoSizeLimit'));
+    if (selected.filter(validPhoto).length > remaining) issues.push(t('pagePostPhotoLimit'));
     setError(issues.join(' '));
     setFiles(current => [...current, ...accepted]);
     setPreviews(current => [...current, ...accepted.map(file => URL.createObjectURL(file))]);
@@ -132,8 +132,8 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!page || busy) return;
-    if (!content.trim() && !files.length && !existingMediaUrls.length) { setError('Add text or at least one photo.'); return; }
-    if (files.some(file => !validPhoto(file))) { setError('Each photo must be JPG, PNG, WebP or GIF and 20 MiB or smaller.'); return; }
+    if (!content.trim() && !files.length && !existingMediaUrls.length) { setError(t('addPostContent')); return; }
+    if (files.some(file => !validPhoto(file))) { setError(t('validPostPhoto')); return; }
     setBusy(true); setError('');
     const uploaded: string[] = [];
     try {
@@ -159,7 +159,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
       }
       back();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : (existing ? 'Could not update the Page post.' : 'Could not create the Page post.'));
+      setError(cause instanceof Error ? cause.message : (existing ? t('couldNotUpdatePagePost') : t('couldNotCreatePagePost')));
       if (uploaded.length) await supabase.storage.from('page-media').remove(uploaded);
     } finally { setBusy(false); setUploadingPhoto(0); }
   };
@@ -193,10 +193,10 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
       @media(max-width:420px){.ws-page-post-editor{padding:12px 10px 24px}.ws-page-post-editor__surface{padding:14px}.ws-page-post-editor__heading h1{font-size:20px}}
     `}</style>
     <div className="ws-page-post-editor__shell">
-      <header className="ws-page-post-editor__top"><button type="button" className="ws-page-post-editor__back" onClick={requestClose} aria-label="Back to Page">‹</button><div className="ws-page-post-editor__heading"><h1 id="ws-post-editor-title">{existing ? 'Edit Post' : 'Create a Post'}</h1><p>{existing ? 'Update your Page post' : 'Share an update with your followers'}</p></div></header>
+      <header className="ws-page-post-editor__top"><button type="button" className="ws-page-post-editor__back" onClick={requestClose} aria-label=t('backToPageLabel')>‹</button><div className="ws-page-post-editor__heading"><h1 id="ws-post-editor-title">{existing ? t('editPost') : t('createPost')}</h1><p>{existing ? t('updatePagePost') : t('shareUpdateWithFollowers')}</p></div></header>
       {loading ? <div className="ws-page-post-editor__surface" role="status">{t('loadingPageEditor')}</div> : error && !page ? <div className="ws-page-post-editor__error" role="alert">{error}</div> : page && <form className="ws-page-post-editor__surface" onSubmit={submit}>
-        <div className="ws-page-post-editor__identity">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : <span className="ws-page-post-editor__avatar">{page.name.slice(0,1).toUpperCase()}</span>}<span><strong>{page.name}</strong><small>{existing ? 'Editing as Page' : 'Posting as Page'}</small></span></div>
-        <textarea aria-label="Post text" placeholder="Share an update about your work or business…" value={content} onChange={event=>setContent(event.target.value)} maxLength={3000} autoFocus />
+        <div className="ws-page-post-editor__identity">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : <span className="ws-page-post-editor__avatar">{page.name.slice(0,1).toUpperCase()}</span>}<span><strong>{page.name}</strong><small>{existing ? t('editingAsPage') : t('postingAsPage')}</small></span></div>
+        <textarea aria-label=t('postTextLabel') placeholder=t('postPlaceholder') value={content} onChange={event=>setContent(event.target.value)} maxLength={3000} autoFocus />
         <div className="ws-page-post-editor__controls"><label>Who can see this? <select value={visibility} onChange={event=>setVisibility(event.target.value as Visibility)}><option value="public">{t('public')}</option><option value="followers">{t('onlyFollowers')}</option><option value="private">{t('onlyMe')}</option></select></label><button type="button" className="ws-page-post-editor__add" disabled={busy || existingMediaUrls.length + files.length >= MAX_PHOTOS} onClick={()=>inputRef.current?.click()}>{t('addPhotos')}</button></div>
         <input ref={inputRef} hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={event=>{addFiles(Array.from(event.target.files ?? []));event.target.value='';}} />
         <div className="ws-page-post-editor__grid">{existingUrls.map((url,index)=><div className="ws-page-post-editor__photo" key={'old-'+index}><img src={url} alt={'Existing post photo '+(index+1)} /><button type="button" className="ws-page-post-editor__remove" aria-label={'Remove existing photo '+(index+1)} disabled={busy} onClick={()=>{setExistingUrls(current=>current.filter((_,i)=>i!==index));setExistingMediaUrls(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}{previews.map((url,index)=><div className="ws-page-post-editor__photo" key={url}><img src={url} alt={'Selected photo '+(index+1)} /><button type="button" className="ws-page-post-editor__remove" aria-label={'Remove photo '+(index+1)} disabled={busy} onClick={()=>{URL.revokeObjectURL(url);setFiles(current=>current.filter((_,i)=>i!==index));setPreviews(current=>current.filter((_,i)=>i!==index));}}>×</button></div>)}</div>
@@ -205,7 +205,7 @@ export function PagePostEditorPage({ pageKey, viewerId, postId }: { pageKey: str
         {error && <p className="ws-page-post-editor__error" role="alert">{error}</p>}
       </form>}
     </div>
-    {page && !loading && <div className="ws-page-post-editor__action-dock"><button type="button" className="ws-page-post-editor__cancel" disabled={busy} onClick={requestClose}>Cancel</button><button type="button" className="ws-page-post-editor__publish" disabled={busy} onClick={()=>{document.querySelector<HTMLFormElement>(".ws-page-post-editor form")?.requestSubmit();}}>{busy ? 'Saving…' : existing ? 'Save Changes' : 'Publish Post'}</button></div>}
+    {page && !loading && <div className="ws-page-post-editor__action-dock"><button type="button" className="ws-page-post-editor__cancel" disabled={busy} onClick={requestClose}>Cancel</button><button type="button" className="ws-page-post-editor__publish" disabled={busy} onClick={()=>{document.querySelector<HTMLFormElement>(".ws-page-post-editor form")?.requestSubmit();}}>{busy ? t('savingChanges') : existing ? t('saveChanges') : t('publishPost')}</button></div>}
     {confirmDiscard && <div className="ws-page-post-editor__dialog" role="presentation"><section role="alertdialog" aria-modal="true" aria-labelledby="ws-page-post-discard-title"><h2 id="ws-page-post-discard-title">{t('discardPostQuestion')}</h2><p>{t('unsavedPostWarning')}</p><div className="ws-page-post-editor__footer"><button type="button" className="ws-page-post-editor__cancel" onClick={()=>setConfirmDiscard(false)}>{t('keepEditing')}</button><button type="button" className="ws-page-post-editor__publish" onClick={back}>{t('discard')}</button></div></section></div>}
   </main>;
 }
