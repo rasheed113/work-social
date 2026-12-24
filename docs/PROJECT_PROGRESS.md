@@ -1021,3 +1021,20 @@ Append a dated entry for each substantial task:
 - Manual verification remains pending: 360px/390px, short viewport, RTL mirroring of menus/dialogs, keyboard states, account persistence after refresh/device change, and real Android device QA.
 - Database migration remains unvalidated against a disposable database and unapplied to production. No merge or production deployment was performed or authorized.
 - Next action: inspect exact-head CI and fix any failures on this same PR branch, then complete remaining Social translations before moving to the next module.
+
+
+### Social language rollout — verification and recovery — 2026-12-24
+
+- Expanded the same Draft PR #306 / `feat/account-language-engine`; no new PR or branch was created.
+- Additional PostFeed localization now covers post menus, privacy labels, reactions, comments/replies, tag selection, report reason choices, delete/report dialogs, copy-link feedback and media accessibility labels.
+- Notifications now localizes common notification descriptions, friend/tag/timeline requests, team invitations, report fallbacks, marketplace availability prompts/outcomes, action labels, fixed validation messages and date/time locale formatting.
+- User-generated post/comment/status text, display names, profile data, uploaded media, listing titles, contractor report notes, location values, amounts, currency and calculations remain untouched.
+- Fixed a CSS regression introduced while localizing accessible labels: selectors now target stable menu-trigger classes instead of embedding translated aria-label expressions in CSS. Verified no translation function calls remain inside authored CSS template strings.
+- CI recovery findings:
+  - Run `51528017374` exposed an existing regression test that required the literal English video-toolbar aria label. Updated that test to assert the shared `t('videoControls')` key; no video-control behavior changed.
+  - Run `51529129279` passed `npm test` but the TypeScript build exposed a stale `pronoun()` reference in the invitation notification branch. Replaced that remaining English-only path with the shared invitation dictionary.
+  - Run `51529312677` on `53df293629874afb974b979b0146a8d19507d215` completed **SUCCESS**: `npm install`, `npm test`, `npm run build`, service-worker syntax check, all three Deno checks and all three Deno test files passed.
+  - Final exact code-head run `51529408848` on `47ebab1678b79c146fee699fb7349c9875722dba` completed **SUCCESS** for the same steps. Pages security regression was skipped by its workflow path condition and is not claimed as tested.
+- Current code head at verification: `47ebab1678b79c146fee699fb7349c9875722dba`. Latest Cloudflare Worker PR build check was still in progress at the time of this entry; it is a PR build/preview check, not authorization for production deployment.
+- PR #306 remains open, Draft, mergeable and unmerged. No production migration or deployment was performed.
+- Still pending: disposable-database validation of the language migration, module-wide remaining Social sub-screen audit, Pages/Inbox/Work/Contractor/Expense/Diary/Games/AI localization, 360px/390px and short-viewport RTL QA, keyboard behavior, cross-device preference persistence, and real Android device verification.
