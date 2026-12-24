@@ -2,6 +2,10 @@ import type { Language } from './types';
 
 export const messages = {
   en: {
+    unreadMessages: "unread messages",
+    shareMaxFive: "Select up to 5 conversations.",
+    couldNotSharePage: "Could not share Page.",
+    reactionSaveFailed: "Reaction could not be saved.",
     shareLimit: "Long-press started. Select 2 to 5 conversations.",
     saveMessage: "Save message",
     sendMessage: "Send message",
@@ -903,6 +907,10 @@ export const messages = {
     moreReactions: "More reactions",
   },
   ur: {
+    unreadMessages: "غیر پڑھے پیغامات",
+    shareMaxFive: "زیادہ سے زیادہ 5 گفتگوئیں منتخب کریں۔",
+    couldNotSharePage: "پیج شیئر نہیں ہو سکا۔",
+    reactionSaveFailed: "ری ایکشن محفوظ نہیں ہو سکا۔",
     shareLimit: "دیر تک دبانے کا انتخاب شروع ہو گیا۔ 2 سے 5 گفتگوئیں منتخب کریں۔",
     saveMessage: "پیغام محفوظ کریں",
     sendMessage: "پیغام بھیجیں",
