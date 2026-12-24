@@ -373,7 +373,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
 </style>
     <header className="ws-pages-head">
       <button className="ws-pages-back" type="button" aria-label="Back to Social Home" onClick={() => onNavigate('/')}><ChevronLeftIcon /></button>
-      <div className="ws-pages-hero-copy"><span className="ws-pages-eyebrow">{t('WORK SOCIAL · COMMUNITY')}</span><h1 className="ws-pages-title">{t('pages')}</h1><p className="ws-pages-sub">{t('pagesDescription')}</p></div>
+      <div className="ws-pages-hero-copy"><span className="ws-pages-eyebrow">WORK SOCIAL · COMMUNITY</span><h1 className="ws-pages-title">{t('pages')}</h1><p className="ws-pages-sub">{t('pagesDescription')}</p></div>
     </header>
     <button className="ws-pages-create" type="button" onClick={() => { setShowCreate(true); setCategoryOpen(false); setError(''); }}>
       {<><PlusIcon />{t('createPage')}</>}
@@ -389,7 +389,7 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       <form className="ws-pages-create-form" onSubmit={createPage}>
         <header className="ws-pages-modal-head">
           <span className="ws-pages-modal-icon" aria-hidden="true"><FlagIcon /></span>
-          <div className="ws-pages-modal-copy"><span className="ws-pages-modal-eyebrow">{t('WORK SOCIAL · YOUR BUSINESS')}</span><h2 className="ws-pages-form-title" id="ws-page-create-title">{t('createNewPage')}</h2><p className="ws-pages-modal-subtitle">{t('createPageDescription')}</p></div>
+          <div className="ws-pages-modal-copy"><span className="ws-pages-modal-eyebrow">WORK SOCIAL · YOUR BUSINESS</span><h2 className="ws-pages-form-title" id="ws-page-create-title">{t('createNewPage')}</h2><p className="ws-pages-modal-subtitle">{t('createPageDescription')}</p></div>
           <button className="ws-pages-modal-close" type="button" aria-label="Close Create New Page" onClick={() => { setShowCreate(false); setCategoryOpen(false); setError(''); }}>×</button>
         </header>
         <div className="ws-pages-modal-body">
