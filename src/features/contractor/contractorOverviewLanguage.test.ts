@@ -94,7 +94,7 @@ assert.match(ticker, /unicode-bidi:isolate/, 'Mixed Urdu, Latin currency and num
 assert.match(ticker, /className="codpr-cycle"/, 'Ticker content must be repeated as measured full cycles');
 assert.match(ticker, /Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2/, 'Ticker must render enough copies to cover the viewport without empty gaps');
 assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be recalculated when the viewport or translated content width changes');
-assert.match(ticker, /translate3d\(\$\{-offsetRef\.current\}/, 'Ticker animation direction and offset behavior must remain intact');
+assert.match(ticker, /track\.style\.transform = 'translate3d\\(' \+ \(-offsetRef\.current\) \+ 'px,0,0\\)'/, 'Ticker animation direction and offset behavior must remain intact');
 assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
 assert.match(ticker, /setChannel\(current === 'work' \? 'finance' : current === 'finance' \? 'health' : 'work'\);[\s\S]*?frameRef\.current = requestAnimationFrame\(tick\);/, 'Ticker must continue scheduling animation frames after switching channels');
 assert.match(ticker, /\}, \[repeatCount\]\);/, 'Channel changes must not restart the ticker animation from its initial position');
