@@ -377,6 +377,12 @@ const contractorUrdu: Record<string, string> = {
   "The existing team payment-distribution panel nested in Team Finance.": "ٹیم فنانس کے اندر موجود ادائیگیوں کی تقسیم کا پینل۔",
   "Legacy Team Workspace Route": "پرانا ٹیم ورک اسپیس راستہ",
   "The existing legacy team route alias, retained here to identify duplicate navigation wiring.": "موجودہ پرانا ٹیم روٹ، جسے نیویگیشن کی ممکنہ تکرار کی شناخت کے لیے برقرار رکھا گیا ہے۔",
+  "Contractor Overview": "کنٹریکٹر کا جائزہ",
+  "Contractor Personal Dashboard": "کنٹریکٹر کا ذاتی ڈیش بورڈ",
+  "Contractor Account Settings": "کنٹریکٹر اکاؤنٹ کی ترتیبات",
+  "Contractor Trash": "کنٹریکٹر ٹریش",
+  "Add Team workflow": "ٹیم شامل کرنے کا عمل",
+  "Add Entry workflow": "اندراج شامل کرنے کا عمل",
 };
 
 function translateContractorUrdu(source: string): string | undefined {
