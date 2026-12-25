@@ -181,6 +181,7 @@ assert.doesNotMatch(contractorExplore, /Team Worker Overview|Legacy Team Workspa
 assert.match(contractorExplore, /<ContractorTeamPage profileId=\{profileId\} teamNumber=\{teamNumber\}/, 'Team Workers Dashboard must reuse its real existing page.');
 assert.match(contractorExplore, /<ContractorTeamSettingsPage profileId=\{profileId\} teamNumber=\{teamNumber\}/, 'Team Settings must reuse its real existing page.');
 assert.match(contractorExplore, /get_contractor_team_context_by_number/, 'Inline Team Finance must resolve the selected team through the existing authorized context RPC.');
+for (const title of ['Contractor Team Dashboard','Team Workers Dashboard','Team Finance','Team Payment Distribution','Team Members','Team Settings']) assert.notEqual(contractorCopy('ur', title), title, `Missing Urdu page label: ${title}`);
 assert.match(contractorExplore, /initialSection="payment-distribution"/, 'Payment Distribution must open directly as its own expanded page.');
 assert.doesNotMatch(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must not navigate through the retired nested workflow rows.');
 assert.doesNotMatch(contractorExplore, /Contractor Account Settings|Contractor Account Setup|item\('Contractor Account Settings'|item\('Contractor Account Setup'/, 'Account Settings and Account Setup must not appear in the Explore directory inventory.');
