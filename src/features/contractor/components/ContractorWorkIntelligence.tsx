@@ -47,8 +47,6 @@ function Signal({ label, value, tone = 'neutral' }: { label: string; value: stri
 export function ContractorWorkIntelligence({ remainingPieces }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
-  const { language } = useLanguage();
-  const c = (source: string) => contractorCopy(language, source);
   const [range, setRange] = useState<RangeKey>('7d');
   const [payload, setPayload] = useState<IntelligencePayload | null>(null);
   const [loading, setLoading] = useState(true);
