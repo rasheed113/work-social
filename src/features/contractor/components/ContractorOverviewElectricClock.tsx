@@ -95,7 +95,10 @@ export function ContractorOverviewElectricClock() {
         return;
       }
       const measuredWidth = firstCycle.getBoundingClientRect().width;
-      if (measuredWidth > 0) cycleWidth = measuredWidth;
+      if (measuredWidth > 0 && measuredWidth !== cycleWidth) {
+        if (cycleWidth > 0) offset = (offset / cycleWidth) * measuredWidth;
+        cycleWidth = measuredWidth;
+      }
       const elapsed = Math.min(32, Math.max(0, timestamp - last));
       last = timestamp;
       if (cycleWidth > 0) {
