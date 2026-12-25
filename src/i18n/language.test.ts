@@ -25,5 +25,7 @@ assert.equal(translate('ur', 'harassmentOrBullying'), 'ہراسانی یا تن�
 assert.equal(translate('ur', 'profilePrivacySettings'), 'پروفائل اور پرائیویسی سیٹنگز');
 assert.equal(translate('ur', 'friendRequests'), 'دوستی کی درخواستیں');
 assert.equal(translate('ur', 'lastSeen'), 'آخری بار دیکھا');
+assert.equal(translate('ur', 'updateProgressLabel', { current: 2, total: 5 }), 'اپ ڈیٹ 2 از 5');
+assert.equal(translate('en', 'updateProgressLabel', { current: 2, total: 5 }), 'Update 2 of 5');
 
 console.log('Language dictionary and locale contracts passed.');
