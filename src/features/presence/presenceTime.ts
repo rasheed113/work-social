@@ -1,16 +1,19 @@
 const MAX_FUTURE_CLOCK_SKEW_MS = 120_000;
 
-export function formatLastSeen(value: string, now = Date.now()): string {
+export function formatLastSeen(value: string, now = Date.now(), language: 'en' | 'ur' = 'en'): string {
   const timestamp = new Date(value).getTime();
-  if (!Number.isFinite(timestamp)) return 'recently';
+  const labels = language === 'ur'
+    ? { recently: 'حال ہی میں', justNow: 'ابھی ابھی', minute: 'منٹ', minutes: 'منٹ', hour: 'گھنٹہ', hours: 'گھنٹے', day: 'دن', days: 'دن', ago: 'پہلے' }
+    : { recently: 'recently', justNow: 'just now', minute: 'minute', minutes: 'minutes', hour: 'hour', hours: 'hours', day: 'day', days: 'days', ago: 'ago' };
+  if (!Number.isFinite(timestamp)) return labels.recently;
   const seconds = Math.max(0, Math.floor((now - timestamp) / 1000));
-  if (seconds < 60) return 'just now';
+  if (seconds < 60) return labels.justNow;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? labels.minute : labels.minutes} ${labels.ago}`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+  if (hours < 24) return `${hours} ${hours === 1 ? labels.hour : labels.hours} ${labels.ago}`;
   const days = Math.floor(hours / 24);
-  return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  return `${days} ${days === 1 ? labels.day : labels.days} ${labels.ago}`;
 }
 
 export function isPresenceOnline(value: string | null, now = Date.now()): boolean {

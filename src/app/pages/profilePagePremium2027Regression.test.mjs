@@ -11,7 +11,9 @@ const terms = readFileSync(new URL('./TermsAndConditionsPage.tsx', import.meta.u
 
 // Profile presentation contract.
 assert.match(panel, /profile-cover/, 'Profile must include its new cover treatment');
-assert.match(panel, /role="tablist" aria-label="Profile sections"/, 'Profile must expose accessible Posts and About tabs');
+assert.match(panel, /role="tablist" aria-label=\{t\('profileSections'\)\}/, 'Profile tablist must expose its localized accessible label');
+assert.match(panel, /\{t\('posts'\)\}/, 'Posts tab label must use the shared language dictionary');
+assert.match(panel, /\{t\('about'\)\}/, 'About tab label must use the shared language dictionary');
 assert.match(panel, /aria-selected=\{activeTab==='posts'\}/, 'Posts tab must expose its selected state');
 assert.match(panel, /aria-selected=\{activeTab==='about'\}/, 'About tab must expose its selected state');
 assert.match(panel, /ArrowRight/, 'Profile tabs must support right-arrow keyboard navigation');
@@ -24,7 +26,7 @@ assert.match(panel, /role="tabpanel" id="profile-about-panel"/, 'About tab must 
 assert.match(panel, /profile\.bio/, 'About must show the profile bio when provided');
 assert.match(panel, /profile\.location/, 'About must show the profile location when provided');
 assert.match(panel, /profile\.website/, 'About must show the profile website when provided');
-assert.match(panel, /formatJoinedDate\(profile\.created_at\)/, 'About must show the real account join date');
+assert.match(panel, /formatJoinedDate\(profile\.created_at,language\)/, 'About must show the real account join date using the selected locale');
 assert.match(panel, /profile-social-counts/, 'Profile must display its compact social statistics');
 assert.match(panel, /count:'exact',head:true/, 'Follower and following totals must come from live Supabase counts');
 assert.match(panel, /eq\('following_id',profileId\)/, 'Follower count must target the viewed profile');
@@ -51,8 +53,8 @@ assert.match(panel, /getProfile\(profileId\)/, 'Profile must load from the exist
 assert.match(panel, /updateProfile\(profileId,normalized\)/, 'Profile edits must use the existing validated update API');
 assert.match(panel, /supabase\.from\('user_settings'\)/, 'Privacy settings must retain their real persistence path');
 assert.match(panel, /className="[^"]*profile-settings-accordion[^"]*"/, 'Owner settings must use the compact two-section accordion');
-assert.match(panel, /Profile Settings/, 'Profile editing must have its own accordion section');
-assert.match(panel, /Privacy Settings/, 'Privacy controls must have their own accordion section');
+assert.match(panel, /t\('profileSettings'\)/, 'Profile editing must have its own localized accordion section');
+assert.match(panel, /t\('privacySettings'\)/, 'Privacy controls must have their own localized accordion section');
 assert.match(panel, /aria-controls="profile-settings-content"/, 'Profile settings accordion must expose its controlled panel');
 assert.match(panel, /aria-controls="privacy-settings-content"/, 'Privacy settings accordion must expose its controlled panel');
 assert.match(panel, /const \[settingsPanelOpen,setSettingsPanelOpen\]=useState\(false\)/, 'Owner settings panel must start with both accordion sections collapsed');
@@ -76,8 +78,8 @@ assert.match(panel, /get_block_status/, 'Block visibility checks must remain con
 assert.match(panel, /block_user/, 'Block action must retain its RPC');
 assert.match(panel, /unblock_user/, 'Unblock action must retain its RPC');
 assert.match(page, /<ProfilePanel profileId=\{profileId\} viewerId=\{viewerId\} \/>/, 'Profile page must keep its shared owner/public profile panel');
-assert.match(page, /className="account-signout-button" onClick=\{\(\) => void signOut\(\)\}>↪ Sign out<\/button>/, 'Sign out must remain the only Profile action that ends the active session');
-assert.match(page, /className="account-switch-button" onClick=\{\(\) => window\.dispatchEvent\(new Event\('work-social:open-account-switcher'\)\)\}>⇄ Switch account<\/button>/, 'Profile Switch account must open the existing global account switcher without signing out');
+assert.match(page, /className="account-signout-button" onClick=\{\(\) => void signOut\(\)\}>↪ \{t\('signOut'\)\}<\/button>/, 'Sign out must remain the only Profile action that ends the active session');
+assert.match(page, /className="account-switch-button" onClick=\{\(\) => window\.dispatchEvent\(new Event\('work-social:open-account-switcher'\)\)\}>⇄ \{t\('switchAccount'\)\}<\/button>/, 'Profile Switch account must open the existing global account switcher without signing out');
 const globalMenu = readFileSync(new URL('../components/GlobalModuleMenu.tsx', import.meta.url), 'utf8');
 assert.match(globalMenu, /work-social:open-account-switcher/, 'The global menu must expose its existing account switcher to the Profile action');
 assert.match(globalMenu, /getRegisteredAccounts\(\)/, 'The existing account switcher must list registered signed-in accounts');

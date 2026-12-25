@@ -32,6 +32,8 @@ import { ContractorAccountPage } from '../features/contractor/pages/ContractorAc
 import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseManagerPage';
 import { consumeKeyboardBack, consumeOverlayBack, goBack, navigate, rememberCurrentHistoryEntry, watchKeyboardVisibility } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
+import { useLanguage } from '../i18n/LanguageProvider';
+import { contractorCopy } from '../i18n/contractorMessages';
 export { navigate };
 
 type Route = 'home' | 'createPost' | 'updates' | 'pages' | 'pageSettings' | 'pagePostEditor' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager' | 'terms';
@@ -126,6 +128,8 @@ function persistLastVisitedRoute(): void {
 }
 
 export function Router({ profileId, accountMode }: RouterProps) {
+  const { t, language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
   useMyOnlinePresence(profileId);
   const [route, setRoute] = useState<Route>(() => { restoreLastVisitedRoute(); return routeFromPath(window.location.pathname); });
   const [, setLocationVersion] = useState(() => `${window.location.pathname}${window.location.search}${window.location.hash}`);
@@ -288,7 +292,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
     expenseManager:<ExpenseManagerPage pathname={pathname} onNavigate={navigate}/>,
     terms:<TermsAndConditionsPage/>,
   };
-  const navItems=[{route:'home' as Route,path:'/',icon:'home',label:'Home'},{route:'marketplace' as Route,path:'/marketplace',icon:'marketplace',label:'Marketplace'},{route:'friends' as Route,path:'/friends',icon:'friends',label:'Friends'},{route:'notifications' as Route,path:'/notifications',icon:'activity',label:'Activity',count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'profile',label:'Profile'}];
+  const navItems=[{route:'home' as Route,path:'/',icon:'home',label:t('home')},{route:'marketplace' as Route,path:'/marketplace',icon:'marketplace',label:t('marketplace')},{route:'friends' as Route,path:'/friends',icon:'friends',label:t('friends')},{route:'notifications' as Route,path:'/notifications',icon:'activity',label:t('activity'),count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'profile',label:t('profile')}];
   const renderNavIcon=(name:string)=>{const paths:Record<string,ReactNode>={home:<><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></>,marketplace:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10m6-10v10"/></>,friends:<><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,activity:<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,profile:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>};return <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]??paths.home}</svg>;};
 
   return <>
@@ -334,23 +338,23 @@ export function Router({ profileId, accountMode }: RouterProps) {
       @media (max-width:340px){.ws-invite-trigger{width:40px;height:44px;min-height:44px;padding:0}.ws-invite-label{display:none}.ws-main-header{gap:4px}.ws-main-header__brand{gap:5px;padding-left:0;padding-right:0}.ws-main-header__logo{width:34px;height:34px;flex-basis:34px;font-size:15px}.ws-main-header__title{font-size:13px}.ws-main-header__tagline{font-size:5px;letter-spacing:.065em}.ws-main-header__chat{min-width:0;padding:0 7px;font-size:11px;gap:4px}.ws-header-action-icon{width:16px;height:16px;flex-basis:16px}.ws-header-action-label{font-size:10px}}\
     `}</style>
     {route !== 'pageSettings' && route !== 'createPost' && route !== 'pagePostEditor' && <header className="ws-main-header">
-      <button type="button" className="ws-main-header__brand" onClick={()=>navigate('/')} aria-label="Work Social home"><img className="ws-main-header__logo" src="/icons/work-social.png" alt="" aria-hidden="true"/><span className="ws-main-header__brand-copy"><strong className="ws-main-header__title">Work Social</strong><span className="ws-main-header__tagline">Connect · Work · Grow</span></span></button>
+      <button type="button" className="ws-main-header__brand" onClick={()=>navigate('/')} aria-label={c("Work Social")}><img className="ws-main-header__logo" src="/icons/work-social.png" alt="" aria-hidden="true"/><span className="ws-main-header__brand-copy"><strong className="ws-main-header__title">Work Social</strong><span className="ws-main-header__tagline">{c("Connect · Work · Grow")}</span></span></button>
       <div className="ws-invite-control">
-        <button type="button" className="ws-invite-trigger" aria-haspopup="menu" aria-expanded={inviteMenuOpen} aria-label="Invite friends" onClick={()=>setInviteMenuOpen(open=>!open)}>
-          <svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span className="ws-header-action-label ws-invite-label">Invite</span>
+        <button type="button" className="ws-invite-trigger" aria-haspopup="menu" aria-expanded={inviteMenuOpen} aria-label={c("Invite friends")} onClick={()=>setInviteMenuOpen(open=>!open)}>
+          <svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span className="ws-header-action-label ws-invite-label">{c("Invite")}</span>
         </button>
-        {inviteMenuOpen&&<div className="ws-invite-menu" role="menu" aria-label="Invite friends">
-          <button type="button" role="menuitem" onClick={()=>void copyInviteLink()}>▣ <span>Copy Invite Link</span></button>
+        {inviteMenuOpen&&<div className="ws-invite-menu" role="menu" aria-label={c("Invite friends")}>
+          <button type="button" role="menuitem" onClick={()=>void copyInviteLink()}>▣ <span>{c("Copy Invite Link")}</span></button>
           <button type="button" role="menuitem" onClick={shareOnWhatsApp}>◉ <span>WhatsApp</span></button>
-          <button type="button" role="menuitem" onClick={()=>void shareInvite()}>↗ <span>More Sharing Options</span></button>
+          <button type="button" role="menuitem" onClick={()=>void shareInvite()}>↗ <span>{c("More Sharing Options")}</span></button>
         </div>}
         {inviteFeedback&&<span className="ws-invite-feedback" role="status">{inviteFeedback}</span>}
       </div>
-      {route==='inbox'?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick={()=>navigate('/')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span className="ws-header-action-label">Home</span></button>:<button type="button" className="ws-main-header__chat" aria-label="Open Chat" onClick={()=>navigate('/inbox')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span className="ws-header-action-label">Chat</span>{chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>}
+      {route==='inbox'?<button type="button" className="ws-main-header__chat" aria-label={c("Exit Inbox and return Home")} onClick={()=>navigate('/')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span className="ws-header-action-label">{c("Home")}</span></button>:<button type="button" className="ws-main-header__chat" aria-label={c("Open Chat")} onClick={()=>navigate('/inbox')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span className="ws-header-action-label">{c("Chat")}</span>{chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>}
       <GlobalModuleMenu onNavigate={navigate}/>
     </header>}
     <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'||route==='createPost'||route==='pagePostEditor'?0:route==='home'?'calc(168px + env(safe-area-inset-bottom, 0px))':'calc(84px + env(safe-area-inset-bottom, 0px))',overflowX:'clip'}}>{pages[route]}</div>
     <StableInboxCallControls key={profileId} profileId={profileId}/>
-    {route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation homeOnly={pathname.replace(/\/$/, '')==='/work/diary'}/>:null):route==='expenseManager'||route==='inbox'||route==='pageSettings'||route==='createPost'||route==='pagePostEditor'?null:<nav className="ws-global-bottom-nav" aria-label="Main navigation">{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" data-active={active} key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined}><span className="ws-global-bottom-nav__icon">{renderNavIcon(item.icon)}</span><span className="ws-global-bottom-nav__label">{item.label}</span>{!!item.count&&<b className="ws-global-bottom-nav__badge">{badge(item.count)}</b>}</button>})}</nav>}
+    {route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation homeOnly={pathname.replace(/\/$/, '')==='/work/diary'}/>:null):route==='expenseManager'||route==='inbox'||route==='pageSettings'||route==='createPost'||route==='pagePostEditor'?null:<nav className="ws-global-bottom-nav" aria-label={t('mainNavigation')}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" data-active={active} key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined}><span className="ws-global-bottom-nav__icon">{renderNavIcon(item.icon)}</span><span className="ws-global-bottom-nav__label">{item.label}</span>{!!item.count&&<b className="ws-global-bottom-nav__badge">{badge(item.count)}</b>}</button>})}</nav>}
   </>;
 }

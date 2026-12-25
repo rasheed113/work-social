@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '../../../i18n/LanguageProvider';
+import { contractorCopy } from '../../../i18n/contractorMessages';
 import { supabase } from '../../../lib/supabase/client';
 
 type WorkProps = {
@@ -32,6 +34,9 @@ const money = (value: unknown) => `PKR ${num(value).toLocaleString('en-PK', { ma
 const percent = (value: unknown) => `${Math.max(0, Math.min(100, num(value))).toFixed(2)}%`;
 
 export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
+
   const [channel, setChannel] = useState<Channel>('work');
   const [finance, setFinance] = useState<Finance | null>(null);
   const [healthFinance, setHealthFinance] = useState<HealthFinance | null>(null);
@@ -138,12 +143,12 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   return (
     <section className={`codpr codpr-${channel}`} aria-label={`${label.replace(/^[^ ]+ /, '')} live ticker`}>
       <div className="codpr-glow" aria-hidden="true" />
-      <div className="codpr-label"><i />{label}</div>
+      <div className="codpr-label"><i />{c(label)}</div>
       <div className="codpr-window">
         <div ref={trackRef} className="codpr-track">
           {[...content, ...content].map((item, index) => (
             <span className={`codpr-item codpr-${item.tone}`} key={`${channel}-${index}`}>
-              {item.value}<b>·</b>
+              {c(item.value)}<b>·</b>
             </span>
           ))}
         </div>

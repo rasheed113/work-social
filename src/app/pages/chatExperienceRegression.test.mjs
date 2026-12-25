@@ -15,7 +15,24 @@ const [inbox, chat, updates, calls, pkg, reactionMigration, router, homeContacts
   read('../../../supabase/tests/work_social_status_interactions.test.sql'),
 ]);
 const homeCss = await read('./home-premium-2027.css');
+const aiAssistant = await read('../../features/ai/components/WorkSocialAiAssistant.tsx');
+const callsPage = await read('./WorkSocialCallsPage.tsx');
 
+assert.match(aiAssistant, /useLanguage\(\)/, 'AI assistant must consume the account-wide language provider');
+assert.match(aiAssistant, /t\('aiWelcomeDescription'\)/, 'AI welcome guidance must be localized');
+assert.match(aiAssistant, /t\('aiConfirmationRequired'\)/, 'AI pending-action confirmation label must be localized');
+assert.match(aiAssistant, /confirmAiAction\(action\.id, accountMode\)/, 'AI action confirmation must retain the existing confirmation API');
+assert.match(aiAssistant, /sendAiMessage\(trimmed, conversationIdRef\.current, mode/, 'AI message submission must retain the existing send flow');
+assert.match(aiAssistant, /t\('aiPromptPlaceholder'\)/, 'AI composer placeholder must be localized');
+assert.match(aiAssistant, /dir="auto"/, 'AI user and assistant message text must retain natural text direction in RTL');
+assert.match(chat, /aria-label=\{t\('chatNavigation'\)\}/, 'Chat tab navigation accessible name must be localized');
+assert.match(inbox, /t\('onlyImageVideo'\)/, 'Inbox media validation must use localized copy');
+assert.match(inbox, /t\('deleteMessageForMeFailed'\)/, 'Delete-for-me fallback must be localized');
+assert.match(inbox, /t\('deleteMessageForEveryoneFailed'\)/, 'Delete-for-everyone fallback must be localized');
+assert.match(updates, /t\('openSharedPage'\)/, 'Shared Page link label must be localized');
+assert.match(updates, /t\('updateProgressLabel'\)/, 'Update viewer progress accessibility label must be localized');
+assert.match(updates, /t\('updateUploadPathFailed'\)/, 'Update upload-path fallback must be localized');
+assert.match(callsPage, /language==='ur'\?'ur-PK':'en-PK'/, 'Call timestamps must follow the selected language locale');
 assert.match(inbox, /data-ws-chat-composer="true"/, 'Chat composer must remain mounted and addressable');
 assert.match(inbox, /gridTemplateRows:replyId\?'auto minmax\(0,1fr\) auto auto':'auto minmax\(0,1fr\) auto'/, 'Composer grid must reserve a row for Reply only when it is visible');
 assert.match(inbox, /onTouchMove=\{endPress\} onTouchEnd=\{endPress\} onTouchCancel=\{endPress\}/, 'Scrolling or cancelling a touch must cancel the long-press menu');
@@ -38,9 +55,9 @@ assert.match(inbox, /rpc\('edit_message',\{p_message_id:targetId,p_content:text\
 assert.match(inbox, /setMessages\(current=>current\.map\(message=>message\.id===targetId\?\{\.\.\.message,\.\.\.updated\}:message\)\)/, 'Edited message must update from the RPC result immediately');
 assert.match(inbox, /rpc\('delete_message_for_me',\{p_message_id:id\}\)/, 'Delete for me must call its database RPC');
 assert.match(inbox, /rpc\('delete_message_for_everyone',\{p_message_id:id\}\)/, 'Delete for everyone must call its database RPC');
-assert.match(inbox, /<h2 id="delete-message-title"[^>]*>Delete message\?<\/h2>/, 'Message deletion must show a clearly titled confirmation dialog');
-assert.match(inbox, /Choose where you want this message deleted/, 'Message deletion dialog must explain the choice before destructive actions');
-assert.match(inbox, /<small>Edited<\/small>/, 'Edited messages must display the Edited label');
+assert.match(inbox, /<h2 id="delete-message-title"[^>]*>\{t\('deleteMessageQuestion'\)\}<\/h2>/, 'Message deletion must show a clearly titled localized confirmation dialog');
+assert.match(inbox, /t\('deleteMessageChoice'\)/, 'Message deletion dialog must explain the choice before destructive actions');
+assert.match(inbox, /t\('edited'\)/, 'Edited messages must display a localized Edited label');
 assert.match(inbox, /ws-message-selection-guard/,'Message text selection must be disabled on long press surfaces');
 assert.match(inbox, /maxHeight:'min\(70dvh,520px\)'/,'Message action popup must stay within the viewport');
 
@@ -65,12 +82,12 @@ assert.match(updates, /statusGroups\.map\(group => <button/, 'Each user must hav
 assert.match(updates, /const statusSequence = useMemo\(\(\) => statusGroups\.flatMap/, 'Viewer navigation must keep each user\'s updates together');
 assert.match(updates, /onTouchStart=\{event=>\{swipeStartX\.current/, 'Status viewer must capture swipe start position');
 assert.match(updates, /Math\.abs\(delta\)>55\)void navigateStatus/, 'Left/right swipe must navigate between updates without closing viewer');
-assert.match(updates, /Seen list for this update/, 'Seen list must appear inside the individual status viewer');
+assert.match(updates, /t\('seenList'\)/, 'Seen list must appear inside the individual status viewer with localized label');
 assert.match(updates, /seenBy\(active\.id\)/, 'Viewer must show only the active update\'s viewers');
 assert.doesNotMatch(updates, /seenOpen && ownStatuses/, 'Global combined Seen List panel must not render');
 assert.match(updates, /setDeleteConfirm\(active\)/,'Delete must ask for confirmation before removing a status');
 assert.equal((updates.match(/className="ws-update-media-picker"/g) ?? []).length, 1,'Updates page must render one media picker action');
-assert.match(updates, /className="ws-update-media-icon">＋[\s\S]*?<strong>Photo \/ Video<\/strong>/, 'Media picker must retain its premium plus icon and Photo / Video label');
+assert.match(updates, /className="ws-update-media-icon">＋[\s\S]*?<strong>\{t\('photoVideo'\)\}<\/strong>/, 'Media picker must retain its premium plus icon and localized Photo / Video label');
 assert.match(updates, /ws-updates-share-trigger/, 'Updates page must expose one premium Share update entry point');
 assert.match(updates, /role="dialog" aria-modal="true" aria-labelledby="ws-update-composer-title"/, 'Share update must open a dedicated accessible composer window');
 assert.match(updates, /ws-update-publish/, 'Dedicated composer must provide a premium Publish action');
@@ -89,7 +106,8 @@ assert.match(updates, /\.ws-updates-page \.ws-updates-title\{color:#28365D/, 'Up
 assert.match(updates, /\.ws-updates-page \.ws-updates-sub\{max-width:270px;color:#7180A0/, 'Updates supporting copy must use readable muted blue text');
 assert.match(updates, /@media\(max-width:360px\)/, 'Updates cards must have a narrow 360px responsive layout');
 
-assert.equal((updates.match(/Share update/g) ?? []).length, 1,'Updates page must render one publish action');
+assert.equal((updates.match(/className="ws-updates-share-trigger"/g) ?? []).length, 1,'Updates page must render one Share update entry point');
+assert.equal((updates.match(/className="ws-update-publish"/g) ?? []).length, 1,'Updates composer must render one Publish action');
 assert.equal((chat.match(/<WorkSocialUpdatesPage profileId=\{profileId\}\/>/g) ?? []).length, 1,'Chat experience must mount one Updates page');
 
 assert.match(pkg, /chatExperienceRegression\.test\.mjs/,'Regression checks must run in npm test');
@@ -121,16 +139,16 @@ assert.match(inbox, /onEmojiClick=\{\(emojiData,event\)=>\{event\.stopPropagatio
 assert.match(inbox, /className="action-button" onPointerDown=\{e=>e\.stopPropagation\(\)\} onClick=\{e=>\{e\.stopPropagation\(\);setReplyId\(m\.id\)/, 'Reply action must stop pointer and click propagation');
 assert.match(inbox, /className="action-button" onPointerDown=\{e=>e\.stopPropagation\(\)\} onClick=\{e=>\{e\.stopPropagation\(\);setEditingId\(m\.id\)/, 'Edit action must stop pointer and click propagation');
 assert.match(inbox, /className="action-button delete-button" onPointerDown=\{e=>e\.stopPropagation\(\)\} onClick=\{e=>\{e\.stopPropagation\(\);setDeleteId\(m\.id\)/, 'Delete action must stop pointer and click propagation');
-assert.match(inbox, /placeholder=\{editingId\?'Edit message…':'Write a message'\} style=\{\{flex:'1 1 140px'.*minWidth:110/s, 'Composer must reserve enough width to show the complete Write a message placeholder');
+assert.match(inbox, /placeholder=\{editingId\?t\('editMessagePlaceholder'\):t\('writeMessage'\)\} style=\{\{flex:'1 1 140px'.*minWidth:110/s, 'Composer must reserve enough width to show the localized message placeholder');
 assert.doesNotMatch(inbox, /onClickCapture=\{e=>e\.stopPropagation\(\)\}/, 'Popup must not suppress child button click handlers during capture');
 assert.match(inbox, /className="premium-message-actions"[\s\S]*?onMouseDown=\{e=>e\.stopPropagation\(\)\}[\s\S]*?onClick=\{e=>e\.stopPropagation\(\)\}/, 'Portal mouse and click events must stop bubbling to the message-row long-press handlers after child callbacks run');
 assert.match(inbox, /deleteId&&createPortal\(/, 'Delete confirmation must render in a document-level portal to escape clipped chat containers');
 assert.match(inbox, /role="alertdialog" aria-modal="true"/, 'Delete confirmation must be an accessible modal dialog');
-assert.match(inbox, /Delete for me <span[^>]*>Remove only from your chat/, 'Delete for me must clearly explain its scope');
-assert.match(inbox, /Delete for everyone <span[^>]*>Remove for all chat participants/, 'Delete for everyone must clearly explain its scope');
+assert.match(inbox, /t\('deleteForMe'\) <span[^>]*>\{t\('removeOnlyYourChat'\)\}/, 'Delete for me must clearly explain its scope using localized labels');
+assert.match(inbox, /t\('deleteForEveryone'\) <span[^>]*>\{t\('removeAllParticipants'\)\}/, 'Delete for everyone must clearly explain its scope using localized labels');
 assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions must stack vertically without overlapping on mobile');
 
-assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\\(\\)\\}/, 'Picker mouse-down callbacks must remain reachable');
+assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\(\)\\}/, 'Picker mouse-down callbacks must remain reachable');
 
 assert.match(router, /route==='inbox'\?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick=\{\(\)=>navigate\('\/'\)\}>[\s\S]*?<span className="ws-header-action-label">Home<\/span><\/button>/, 'Inbox must expose a visible icon-and-label Home exit navigation instead of trapping users on the chat route');
 
@@ -159,7 +177,7 @@ assert.match(homeContacts, /onEnded=\{\(\)=>\{setVideoPlaying\(false\);void navi
 assert.match(homeContacts, /videoCurrentTime\/videoDuration/, 'Video progress segment must follow actual playback duration');
 assert.match(homeContacts, /else if \(direction === 1\) closeViewer\(\)/, 'Viewer must close after the final update in the queue');
 
-assert.match(homeContacts, /className="ws-home-video-controls" aria-label="Video controls"/, 'Video toolbar must be a dedicated accessible control rail');
+assert.match(homeContacts, /className="ws-home-video-controls" aria-label=\{t\('videoControls'\)\}/, 'Video toolbar must be a dedicated accessible control rail with the selected language');
 assert.match(homeContacts, /className="ws-home-video-play-toggle"/, 'Video toolbar must expose one premium play/pause control');
 assert.match(homeContacts, /className="ws-home-update-navigation"/, 'Previous and Next must live in a dedicated footer navigation row');
 assert.doesNotMatch(homeContacts, /className="ws-home-update-nav (?:prev|next)"/, 'Invisible side navigation overlays must not cover video controls');
@@ -167,3 +185,33 @@ assert.match(homeCss, /\.ws-home-video-controls\{position:absolute;z-index:11;le
 assert.match(homeCss, /\.ws-home-update-navigation\{display:flex;align-items:center;gap:8px/, 'Footer navigation must use a compact aligned control row');
 assert.match(homeCss, /\.ws-home-video-center::before/, 'Status video play affordance must use a custom premium play glyph');
 assert.match(homeCss, /linear-gradient\(145deg,#4389ff 0%,#315ee8 48%,#7048d8 100%\)/, 'Status video play affordance must use the premium blue-violet gradient instead of a flat white disc');
+
+
+// Account-wide English/Urdu coverage for Inbox, Updates, Calls and group flows.
+const [groupMaker, groupMenu, callHistory, languageMessages] = await Promise.all([
+  read('../components/InboxGroupMaker.tsx'),
+  read('../components/InboxGroupMenu.tsx'),
+  read('./WorkSocialCallsPage.tsx'),
+  read('../../i18n/messages.ts'),
+]);
+const inboxSurfaces = [['Inbox', inbox], ['chat tabs', chat], ['group creation', groupMaker], ['group management', groupMenu], ['Updates', updates], ['call history', callHistory]];
+for (const [name, source] of inboxSurfaces) {
+  assert.match(source, /useLanguage\(\)/, name + ' must consume the account-wide language preference');
+}
+const dictionaryKeys = new Set([...languageMessages.matchAll(/^\s{4}([A-Za-z0-9_]+):/gm)].map(match => match[1]));
+for (const [name, source] of inboxSurfaces) {
+  for (const match of source.matchAll(/\bt\('([^']+)'\)/g)) {
+    assert.ok(dictionaryKeys.has(match[1]), name + ' references a missing language dictionary key: ' + match[1]);
+  }
+}
+// Voice recording is a draft until the user explicitly sends it.
+assert.match(inbox, /getByteTimeDomainData/, 'Chat voice composer must render a live microphone-level waveform');
+assert.match(inbox, /recorder\.pause\(\)/, 'Chat voice recording must support pause');
+assert.match(inbox, /recorder\.resume\(\)/, 'Chat voice recording must support resume');
+assert.match(inbox, /discardVoiceMessage/, 'Chat voice recording must be discardable before upload');
+assert.match(inbox, /sendVoiceMessage/, 'Chat voice recording must have an explicit send action');
+assert.match(inbox, /setPendingVoice\(blob\)/, 'Stopping a recording must keep it as a draft instead of auto-sending');
+assert.doesNotMatch(inbox, /r\.onstop=async/, 'Stopping a recording must not automatically upload and send it');
+assert.ok(dictionaryKeys.has('resumeVoiceRecording'), 'Resume recording must have English and Urdu dictionary entries');
+
+console.log('Inbox account-language regression checks passed.');

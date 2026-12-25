@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLanguage } from '../../../i18n/LanguageProvider';
 
 export type ReactionPickerOption = { value: string; emoji: string; label: string };
 
@@ -22,6 +23,7 @@ export function ReactionPickerModal({
   initialCount?: number;
   disabled?: boolean;
 }) {
+  const { t } = useLanguage();
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export function ReactionPickerModal({
             }}>✦</span>
             <strong style={{ color: '#25314B', fontSize: 13, fontWeight: 850, letterSpacing: '-.2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</strong>
           </div>
-          <button type="button" aria-label="Close reactions" onClick={onClose}
+          <button type="button" aria-label={t('closeReactions')} onClick={onClose}
             style={{
               width: 28, height: 28, flex: '0 0 28px', display: 'grid', placeItems: 'center',
               border: '1px solid #E7EAF2', borderRadius: 9, background: '#FFFFFF',
@@ -80,7 +82,7 @@ export function ReactionPickerModal({
             }}>×</button>
         </header>
 
-        <div role="group" aria-label="Available reactions"
+        <div role="group" aria-label={t('availableReactions')}
           style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 7 }}>
           {visibleOptions.map((item) => {
             const active = selected === item.value;
@@ -109,7 +111,7 @@ export function ReactionPickerModal({
             borderRadius: 10, background: 'rgba(239,242,255,.78)', color: '#5965A9',
             fontSize: 10, fontWeight: 850, letterSpacing: '.1px', cursor: 'pointer',
           }}>
-          {showAll ? 'Show less' : 'More reactions'} <span aria-hidden="true">{showAll ? '⌃' : '＋'}</span>
+          {showAll ? t('showLess') : t('moreReactions')} <span aria-hidden="true">{showAll ? '⌃' : '＋'}</span>
         </button>}
       </section>
     </div>,

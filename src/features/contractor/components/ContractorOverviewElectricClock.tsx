@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '../../../i18n/LanguageProvider';
+import { contractorCopy } from '../../../i18n/contractorMessages';
 
 type Weather = { temperature: number; code: number; wind: number; zone: string };
 
@@ -13,6 +15,9 @@ function weatherText(code: number) {
 }
 
 export function ContractorOverviewElectricClock() {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
+
   const [now, setNow] = useState(() => new Date());
   const [weather, setWeather] = useState<Weather | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -44,12 +49,12 @@ export function ContractorOverviewElectricClock() {
     return () => { cancelled = true; };
   }, []);
 
-  const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-  const date = now.toLocaleDateString('en-PK', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+  const time = now.toLocaleTimeString(language === 'ur' ? 'ur-PK' : 'en-PK', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  const date = now.toLocaleDateString(language === 'ur' ? 'ur-PK' : 'en-PK', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
   const weatherLine = weather
-    ? `☀ ${weather.zone} · ${weather.temperature.toFixed(0)}°C · ${weatherText(weather.code)} · WIND ${weather.wind.toFixed(0)} KM/H`
-    : '☁ WEATHER · ALLOW LOCATION FOR LIVE CONDITIONS';
-  const items = useMemo(() => [`📅 ${date}`, weatherLine, '⚡ WORK SOCIAL · LIVE COMMAND CENTER'], [date, weatherLine]);
+    ? `☀ ${weather.zone} · ${weather.temperature.toFixed(0)}°C · ${c(weatherText(weather.code))} · ${c('WIND')} ${weather.wind.toFixed(0)} KM/H`
+    : c('☁ WEATHER · ALLOW LOCATION FOR LIVE CONDITIONS');
+  const items = useMemo(() => [`📅 ${date}`, weatherLine, c('⚡ WORK SOCIAL · LIVE COMMAND CENTER')], [date, weatherLine]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -73,9 +78,9 @@ export function ContractorOverviewElectricClock() {
     return () => window.cancelAnimationFrame(frame);
   }, [items]);
 
-  return <section className="coec" aria-label="Live digital clock and weather">
+  return <section className="coec" aria-label={c('Live digital clock and weather')}>
     <div className="coec-glow" aria-hidden="true" />
-    <div className="coec-label"><i />LIVE</div>
+    <div className="coec-label"><i />{c("LIVE")}</div>
     <time className="coec-time" dateTime={now.toISOString()}>{time}</time>
     <div className="coec-window"><div ref={trackRef} className="coec-track">{[...items, ...items].map((item, index) => <span key={`${item}-${index}`}>{item}<b>·</b></span>)}</div></div>
   </section>;

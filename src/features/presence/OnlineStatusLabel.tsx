@@ -1,13 +1,15 @@
 import type { OnlinePresence } from './useOnlinePresence';
 import { formatLastSeen } from './presenceTime';
+import { useLanguage } from '../../i18n/LanguageProvider';
 
 export function OnlineStatusLabel({ status }: { status?: OnlinePresence }) {
+  const { t, language } = useLanguage();
   if (!status) return null;
   const label = status.online
-    ? 'Online'
+    ? t('online')
     : status.lastSeenAt
-      ? `Last seen ${formatLastSeen(status.lastSeenAt)}`
-      : 'Offline';
+      ? `${t('lastSeen')} ${formatLastSeen(status.lastSeenAt, Date.now(), language)}`
+      : t('offline');
   return (
     <span
       role="status"

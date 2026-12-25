@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { navigate } from '../navigationHistory';
@@ -16,16 +17,18 @@ function LightSelect({ value, options, onChange, ariaLabel, className = 'ws-sett
   value: string; options: LightSelectOption[]; onChange: (value: string) => void;
   ariaLabel: string; className?: string; style?: CSSProperties;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
+  const labelFor = (option: LightSelectOption) => ({ Contractor: t('contractorCategory'), Shop: t('shopCategory'), Job: t('jobCategory'), Community: t('communityCategory'), admin: t('adminRole'), editor: t('editorRole') }[option.value] ?? option.label);
   const selected = options.find(option => option.value === value) ?? options[0];
   return <div className="ws-light-select" style={style}>
     <button type="button" className={className + ' ws-light-select-trigger' + (open ? ' is-open' : '')} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(current => !current)}>
-      <span>{selected?.label ?? value}</span><span className="ws-light-select-chevron" aria-hidden="true"/>
+      <span>{selected ? labelFor(selected) : value}</span><span className="ws-light-select-chevron" aria-hidden="true"/>
     </button>
-    {open && <><button type="button" className="ws-light-select-dismiss" aria-label="Close options" onClick={() => setOpen(false)}/>
+    {open && <><button type="button" className="ws-light-select-dismiss" aria-label={t('closeOptions')} onClick={() => setOpen(false)}/>
       <div className="ws-light-select-menu" role="listbox" aria-label={ariaLabel}>
         {options.map(option => <button type="button" role="option" aria-selected={option.value === value} className={'ws-light-select-option' + (option.value === value ? ' is-selected' : '')} key={option.value} onClick={() => { onChange(option.value); setOpen(false); }}>
-          <span>{option.label}</span>{option.value === value && <span aria-hidden="true">✓</span>}
+          <span>{labelFor(option)}</span>{option.value === value && <span aria-hidden="true">✓</span>}
         </button>)}
       </div></>}
   </div>;
@@ -38,6 +41,7 @@ const defaults: PageSettings = {
 };
 
 export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewerId: string }) {
+  const { t } = useLanguage();
   const [pageId, setPageId] = useState('');
   const [pageName, setPageName] = useState('');
   const [profileCategory, setProfileCategory] = useState('Contractor');
@@ -59,12 +63,12 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     const bySlug = await supabase.from('pages').select('id,owner_id,name,category,bio,location,whatsapp,rate,settings').eq('slug', pageKey).maybeSingle();
     const result = bySlug.data || bySlug.error ? bySlug : await supabase.from('pages').select('id,owner_id,name,category,bio,location,whatsapp,rate,settings').eq('id', pageKey).maybeSingle();
     if (result.error || !result.data) {
-      setError('Page not found or unavailable.');
+      setError(t('pageNotFoundUnavailable'));
       setLoading(false);
       return;
     }
     if (result.data.owner_id !== viewerId) {
-      setError('Only the Page owner can manage settings.');
+      setError(t('ownerOnlySettings'));
       setLoading(false);
       return;
     }
@@ -79,14 +83,14 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     delete loadedSettings.post_approval;
     setSettings(loadedSettings);
     const memberResult = await supabase.from('page_members').select('id,user_id,role').eq('page_id', result.data.id).order('created_at', { ascending: true });
-    if (memberResult.error) setError('Could not load Page roles. Please try again.');
+    if (memberResult.error) setError(t('couldNotLoadPageRoles'));
     else {
       const rows = (memberResult.data ?? []) as Array<{ id: string; user_id: string; role: 'owner' | 'admin' | 'editor' }>;
       const profileIds = [...new Set(rows.map(member => member.user_id))];
       const profileResult = profileIds.length
         ? await supabase.from('profiles').select('id,display_name,username').in('id', profileIds)
         : { data: [], error: null };
-      if (profileResult.error) setError('Could not load Page member names. Please try again.');
+      if (profileResult.error) setError(t('couldNotLoadMemberNames'));
       const profileMap = new Map((profileResult.data ?? []).map(profile => [profile.id, profile]));
       setMembers(rows.map(member => ({
         ...member,
@@ -106,15 +110,15 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     setNotice('');
     const parsedRate = profileRate.trim() ? Number(profileRate) : null;
     if (parsedRate !== null && (!Number.isFinite(parsedRate) || parsedRate < 0)) {
-      setError('Enter a valid rate of zero or more.'); setSaving(false); return;
+      setError(t('validRate')); setSaving(false); return;
     }
     const { error: saveError } = await supabase.from('pages').update({
       name: pageName.trim(), category: profileCategory, bio: profileBio.trim() || null,
       location: profileLocation.trim() || null, whatsapp: profileWhatsapp.trim() || null,
       rate: parsedRate, settings: { ...settings, who_can_publish: 'admin_editor' },
     }).eq('id', pageId).eq('owner_id', viewerId);
-    if (saveError) setError('Could not save Page settings. Please try again.');
-    else setNotice('Settings saved.');
+    if (saveError) setError(t('couldNotSavePageSettings'));
+    else setNotice(t('settingsSaved'));
     setSaving(false);
   };
 
@@ -122,27 +126,27 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
     if (member.role === 'owner' || memberBusy) return;
     setMemberBusy(true);
     const { error: updateError } = await supabase.from('page_members').update({ role }).eq('id', member.id).eq('page_id', pageId);
-    if (updateError) setError('Could not update this Page role.');
+    if (updateError) setError(t('couldNotUpdatePageRole'));
     else await load();
     setMemberBusy(false);
   };
 
   const removeMember = async (member: PageMember) => {
     if (member.role === 'owner' || memberBusy) return;
-    if (!window.confirm('Remove this person from the Page?')) return;
+    if (!window.confirm(t('removePageMemberQuestion'))) return;
     setMemberBusy(true);
     const { error: deleteError } = await supabase.from('page_members').delete().eq('id', member.id).eq('page_id', pageId);
-    if (deleteError) setError('Could not remove this Page member.');
+    if (deleteError) setError(t('couldNotRemovePageMember'));
     else await load();
     setMemberBusy(false);
   };
 
   const deletePage = async () => {
-    if (!pageId || !window.confirm('Delete this Page permanently? Its posts, showcase items, followers, reviews and Page roles will also be deleted. This cannot be undone.')) return;
+    if (!pageId || !window.confirm(t('deletePageConfirm'))) return;
     setSaving(true);
     const { error: deleteError } = await supabase.from('pages').delete().eq('id', pageId).eq('owner_id', viewerId);
     if (deleteError) {
-      setError('Could not delete this Page. Please try again.');
+      setError(t('couldNotDeletePage'));
       setSaving(false);
       return;
     }
@@ -240,55 +244,55 @@ export function PageSettingsPage({ pageKey, viewerId }: { pageKey: string; viewe
       @media(prefers-reduced-motion:reduce){.ws-page-settings *{transition:none!important}}
 `}</style>
     <header className="ws-settings-head">
-      <button className="ws-settings-back" type="button" aria-label="Back to Page" onClick={() => navigate('/pages/' + encodeURIComponent(pageKey))}>‹</button>
-      <div style={{flex:1,minWidth:0}}><h1 className="ws-settings-title">Page Settings</h1><p className="ws-settings-sub">{pageName || 'Manage your Page'}</p></div>
-      <button className="ws-settings-primary" style={{width:'auto',minWidth:68,padding:'0 13px'}} type="button" disabled={!pageId || saving} onClick={() => void saveSettings()}>{saving ? 'Saving…' : 'Save'}</button>
+      <button className="ws-settings-back" type="button" aria-label={t('backToPage')} onClick={() => navigate('/pages/' + encodeURIComponent(pageKey))}>‹</button>
+      <div style={{flex:1,minWidth:0}}><h1 className="ws-settings-title">{t('pageSettings')}</h1><p className="ws-settings-sub">{pageName || t('manageYourPage')}</p></div>
+      <button className="ws-settings-primary" style={{width:'auto',minWidth:68,padding:'0 13px'}} type="button" disabled={!pageId || saving} onClick={() => void saveSettings()}>{saving ? t('saving') : 'Save'}</button>
     </header>
-    {loading ? <p role="status">Loading Page settings…</p> : error && !pageId ? <section className="ws-settings-section"><p className="ws-settings-error">{error}</p></section> : <>
+    {loading ? <p role="status">{t('loadingPageSettings')}</p> : error && !pageId ? <section className="ws-settings-section"><p className="ws-settings-error">{error}</p></section> : <>
       <section className="ws-settings-section">
-        <h2>Profile</h2>
-        <label className="ws-settings-label" htmlFor="ws-page-name">Page Name</label>
+        <h2>{t('profile')}</h2>
+        <label className="ws-settings-label" htmlFor="ws-page-name">{t('pageName')}</label>
         <input className="ws-settings-input" id="ws-page-name" value={pageName} onChange={event=>setPageName(event.target.value)} maxLength={80}/>
-        <label className="ws-settings-label" htmlFor="ws-page-category" style={{display:'block',marginTop:12,marginBottom:7}}>Category</label>
-        <LightSelect ariaLabel="Page category" value={profileCategory} onChange={setProfileCategory} options={[{value:'Contractor',label:'Contractor'},{value:'Shop',label:'Shop'},{value:'Job',label:'Job'},{value:'Community',label:'Community'}]}/>
-        <label className="ws-settings-label" htmlFor="ws-page-bio" style={{display:'block',marginTop:12,marginBottom:7}}>About</label>
-        <textarea className="ws-settings-textarea" id="ws-page-bio" value={profileBio} onChange={event=>setProfileBio(event.target.value)} maxLength={500} placeholder="Write a short introduction about your Page..."/>
-        <label className="ws-settings-label" htmlFor="ws-page-city" style={{display:'block',marginTop:12,marginBottom:7}}>City / Area</label>
+        <label className="ws-settings-label" htmlFor="ws-page-category" style={{display:'block',marginTop:12,marginBottom:7}}>{t('category')}</label>
+        <LightSelect ariaLabel={t('pageCategoryLabel')} value={profileCategory} onChange={setProfileCategory} options={[{value:'Contractor',label:'Contractor'},{value:'Shop',label:'Shop'},{value:'Job',label:'Job'},{value:'Community',label:'Community'}]}/>
+        <label className="ws-settings-label" htmlFor="ws-page-bio" style={{display:'block',marginTop:12,marginBottom:7}}>{t('about')}</label>
+        <textarea className="ws-settings-textarea" id="ws-page-bio" value={profileBio} onChange={event=>setProfileBio(event.target.value)} maxLength={500} placeholder={t('pageIntroPlaceholder')}/>
+        <label className="ws-settings-label" htmlFor="ws-page-city" style={{display:'block',marginTop:12,marginBottom:7}}>{t('cityArea')}</label>
         <input className="ws-settings-input" id="ws-page-city" value={profileLocation} onChange={event=>setProfileLocation(event.target.value)} maxLength={120}/>
-        <label className="ws-settings-label" htmlFor="ws-page-whatsapp" style={{display:'block',marginTop:12,marginBottom:7}}>WhatsApp</label>
+        <label className="ws-settings-label" htmlFor="ws-page-whatsapp" style={{display:'block',marginTop:12,marginBottom:7}}>{t('whatsappNumber')}</label>
         <input className="ws-settings-input" id="ws-page-whatsapp" value={profileWhatsapp} onChange={event=>setProfileWhatsapp(event.target.value)} inputMode="tel" maxLength={30}/>
-        <label className="ws-settings-label" htmlFor="ws-page-rate" style={{display:'block',marginTop:12,marginBottom:7}}>Rate</label>
-        <input className="ws-settings-input" id="ws-page-rate" value={profileRate} onChange={event=>setProfileRate(event.target.value)} inputMode="decimal" placeholder="Enter rate"/>
+        <label className="ws-settings-label" htmlFor="ws-page-rate" style={{display:'block',marginTop:12,marginBottom:7}}>{t('rate')}</label>
+        <input className="ws-settings-input" id="ws-page-rate" value={profileRate} onChange={event=>setProfileRate(event.target.value)} inputMode="decimal" placeholder={t('enterRate')}/>
       </section>
       <section className="ws-settings-section">
-        <h2>Post Settings</h2>
-        <div className="ws-settings-row"><div><div className="ws-settings-label">Comments</div><p className="ws-settings-hint">Not active yet. Page comments require a database feature that is outside this no-migration change.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} disabled aria-label="Comments setting unavailable"><span/></button></div>
-        <div className="ws-settings-row"><div><div className="ws-settings-label">Reviews</div><p className="ws-settings-hint">Allow visitors to review this Page.</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
+        <h2>{t('postSettings')}</h2>
+        <div className="ws-settings-row"><div><div className="ws-settings-label">{t('comments')}</div><p className="ws-settings-hint">{t('notActiveYet')}</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.comments_enabled} disabled aria-label={t('commentsUnavailable')}><span/></button></div>
+        <div className="ws-settings-row"><div><div className="ws-settings-label">{t('reviews')}</div><p className="ws-settings-hint">{t('allowReviews')}</p></div><button className="ws-settings-switch" type="button" role="switch" aria-checked={settings.reviews_enabled} onClick={() => toggle('reviews_enabled')}><span/></button></div>
       </section>
       <section className="ws-settings-section">
-        <h2>Page Roles</h2>
-        <p className="ws-settings-hint">Only the Page owner can change or remove existing Admin and Editor roles. Share your Page link to let people discover and follow it.</p>
+        <h2>{t('pageRoles')}</h2>
+        <p className="ws-settings-hint">{t('onlyPageOwnerRoles')}</p>
         <div style={{marginTop:12}}>
           {members.map(member=><div className="ws-settings-member" key={member.id}>
-            <span className="ws-settings-member-id">{member.display_name?.trim() || member.username?.trim() || (member.role === 'owner' ? 'Page Owner' : 'Work Social Member')}</span>
-            {member.role==='owner' ? <strong style={{fontSize:12}}>Owner</strong> : <>
-              <LightSelect ariaLabel={'Role for '+(member.display_name || member.username || 'member')} className="ws-settings-select ws-settings-member-role" style={{width:116}} value={member.role} onChange={value=>void changeRole(member,value as 'admin'|'editor')} options={[{value:'admin',label:'Admin'},{value:'editor',label:'Editor'}]}/>
-              <button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>Remove</button>
+            <span className="ws-settings-member-id">{member.display_name?.trim() || member.username?.trim() || (member.role === 'owner' ? t('pageOwner') : t('workSocialMember'))}</span>
+            {member.role==='owner' ? <strong style={{fontSize:12}}>{t('owner')}</strong> : <>
+              <LightSelect ariaLabel={t('roleForMember')+' '+(member.display_name || member.username || t('workSocialMember'))} className="ws-settings-select ws-settings-member-role" style={{width:116}} value={member.role} onChange={value=>void changeRole(member,value as 'admin'|'editor')} options={[{value:'admin',label:'Admin'},{value:'editor',label:'Editor'}]}/>
+              <button type="button" className="ws-settings-danger" style={{width:76,minHeight:38,fontSize:12}} disabled={memberBusy} onClick={()=>void removeMember(member)}>{t('remove')}</button>
             </>}
           </div>)}
-          {!members.length && <p className="ws-settings-hint">No Page roles found.</p>}
+          {!members.length && <p className="ws-settings-hint">{t('noPageRoles')}</p>}
         </div>
       </section>
       <section className="ws-settings-section">
-        <h2>Privacy</h2>
-        <p className="ws-settings-hint">Public access rules for contact details, follower lists and Page discovery require matching database security policies. Those policies are intentionally unchanged in this PR, so privacy controls are not shown as active settings.</p>
+        <h2>{t('privacy')}</h2>
+        <p className="ws-settings-hint">{t('privacyPoliciesInfo')}</p>
       </section>
       {error && <p className="ws-settings-error" role="alert">{error}</p>}
       {notice && <p className="ws-settings-notice" role="status">{notice}</p>}
       <section className="ws-settings-section" style={{borderColor:'#FECACA',marginTop:20}}>
-        <h2 style={{color:'#B91C1C'}}>Danger Zone</h2>
-        <p className="ws-settings-hint" style={{marginBottom:12}}>Permanently delete this Page and its associated content.</p>
-        <button className="ws-settings-danger" type="button" disabled={saving} onClick={() => void deletePage()}>Delete Page</button>
+        <h2 style={{color:'#B91C1C'}}>{t('dangerZone')}</h2>
+        <p className="ws-settings-hint" style={{marginBottom:12}}>{t('deletePageWarning')}</p>
+        <button className="ws-settings-danger" type="button" disabled={saving} onClick={() => void deletePage()}>{t('deletePage')}</button>
       </section>
     </>}
   </main>;
