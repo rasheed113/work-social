@@ -85,15 +85,19 @@ assert.match(overview, /\{c\(error\)\}/, 'Overview load errors must use Urdu cop
 assert.match(overview, /\{deletedTeamName\} \{c\('has been permanently removed\.'\)\}/, 'User-entered team names must remain intact while the surrounding status is translated');
 
 const ticker = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewDiscoPulseRibbon.tsx'), 'utf8');
-assert.match(ticker, /className="codpr-track" dir="ltr"/, 'Ticker track must keep a stable physical LTR animation coordinate system under an RTL document');
+assert.match(ticker, /className="codpr-track" dir=\{direction\}/, 'Ticker track direction must follow the active locale');
+assert.match(ticker, /dir=\{direction\}/, 'Ticker container must anchor its label and content according to locale direction');
+assert.match(ticker, /getLocaleDefinition\(language\)\.direction/, 'Ticker direction must come from shared locale metadata');
 assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker message must resolve its own Urdu/English text direction');
-assert.match(ticker, /unicode-bidi:plaintext/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
+assert.match(ticker, /unicode-bidi:isolate/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
 assert.match(ticker, /translate3d\(\$\{-offsetRef\.current\}/, 'Ticker animation direction and offset behavior must remain intact');
 
 const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewElectricClock.tsx'), 'utf8');
-assert.match(clock, /className="coec-track" dir="ltr"/, 'Clock ticker track must keep stable physical animation direction in RTL');
+assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker track direction must follow the active locale');
+assert.match(clock, /dir=\{direction\}/, 'Clock container must anchor the LIVE label and clock according to locale direction');
+assert.match(clock, /const translateX = direction === 'rtl' \? -offset : offset - halfWidth/, 'Urdu clock ticker must enter from the right and move right-to-left while English motion stays unchanged');
 assert.match(clock, /className="coec-item-text" dir="auto"/, 'Clock ticker messages must resolve Urdu/English direction independently');
-assert.match(clock, /unicode-bidi:plaintext/, 'Clock ticker must isolate mixed date, time, weather and Latin units');
+assert.match(clock, /unicode-bidi:isolate/, 'Clock ticker must isolate mixed date, time, weather and Latin units');
 
 const createTeam = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
 assert.match(createTeam, /\}, \[language\]\);/, 'Create Team trigger must refresh when account language changes');
