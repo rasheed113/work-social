@@ -104,7 +104,7 @@ export function ContractorOverviewElectricClock() {
       if (cycleWidth > 0) {
         offset += (speed * elapsed) / 1000;
         if (offset >= cycleWidth) offset %= cycleWidth;
-        const translateX = direction === 'rtl' ? -offset : offset - cycleWidth;
+        const translateX = offset - cycleWidth;
         track.style.transform = `translate3d(${translateX}px,0,0)`;
       }
       frame = window.requestAnimationFrame(tick);
