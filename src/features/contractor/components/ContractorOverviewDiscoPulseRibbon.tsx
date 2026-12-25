@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageProvider';
 import { contractorCopy } from '../../../i18n/contractorMessages';
+import { getLocaleDefinition } from '../../../i18n/types';
 import { supabase } from '../../../lib/supabase/client';
 
 type WorkProps = {
@@ -36,6 +37,7 @@ const percent = (value: unknown) => `${Math.max(0, Math.min(100, num(value))).to
 export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
+  const direction = getLocaleDefinition(language).direction;
 
   const [channel, setChannel] = useState<Channel>('work');
   const [finance, setFinance] = useState<Finance | null>(null);
@@ -141,11 +143,11 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const label = channel === 'work' ? '⚡ WORK' : channel === 'finance' ? '◈ FINANCE' : '♥ HEALTH';
 
   return (
-    <section className={`codpr codpr-${channel}`} aria-label={c('Live ticker')}>
+    <section className={`codpr codpr-${channel}`} dir={direction} aria-label={c('Live ticker')}>
       <div className="codpr-glow" aria-hidden="true" />
       <div className="codpr-label"><i />{c(label)}</div>
       <div className="codpr-window">
-        <div ref={trackRef} className="codpr-track" dir="ltr">
+        <div ref={trackRef} className="codpr-track" dir={direction}>
           {[...content, ...content].map((item, index) => (
             <span className={`codpr-item codpr-${item.tone}`} key={`${channel}-${index}`}>
               <span className="codpr-item-text" dir="auto" lang={language === 'ur' ? 'ur' : 'en'}>{c(item.value)}</span><b aria-hidden="true">·</b>
@@ -161,14 +163,14 @@ const styles = `
 .codpr{position:relative;display:flex;align-items:center;gap:0;min-height:31px;margin:11px 0 2px;overflow:hidden;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:linear-gradient(105deg,rgba(5,12,27,.98),rgba(17,24,48,.94) 52%,rgba(10,15,32,.98));box-shadow:0 11px 25px rgba(2,6,23,.18),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -7px 15px rgba(0,0,0,.25)}
 .codpr:before,.codpr:after{content:"";position:absolute;z-index:4;top:0;bottom:0;width:28px;pointer-events:none}.codpr:before{left:0;background:linear-gradient(90deg,#07101f,transparent)}.codpr:after{right:0;background:linear-gradient(270deg,#07101f,transparent)}
 .codpr-glow{position:absolute;inset:-20px;pointer-events:none;background:radial-gradient(circle at 18% 50%,rgba(34,211,238,.12),transparent 24%),radial-gradient(circle at 75% 50%,rgba(139,92,246,.1),transparent 27%);filter:blur(9px)}
-.codpr-label{position:relative;z-index:5;display:flex;align-items:center;gap:6px;flex:0 0 auto;height:25px;margin-left:3px;padding:0 10px;border-radius:9px;background:linear-gradient(135deg,rgba(30,41,72,.98),rgba(49,46,129,.9));border:1px solid rgba(255,255,255,.11);box-shadow:0 5px 13px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.13);color:#f8fbff;font-size:7px;font-weight:950;letter-spacing:.13em;white-space:nowrap;text-shadow:0 0 10px rgba(103,232,249,.25)}
+.codpr-label{position:relative;z-index:5;display:flex;align-items:center;gap:6px;flex:0 0 auto;height:25px;margin-inline-start:3px;padding:0 10px;border-radius:9px;background:linear-gradient(135deg,rgba(30,41,72,.98),rgba(49,46,129,.9));border:1px solid rgba(255,255,255,.11);box-shadow:0 5px 13px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.13);color:#f8fbff;font-size:7px;font-weight:950;letter-spacing:.13em;white-space:nowrap;text-shadow:0 0 10px rgba(103,232,249,.25)}
 .codpr-label i{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#67e8f9;box-shadow:0 0 8px #67e8f9;animation:codpr-live 1.8s ease-in-out infinite}
 .codpr-finance .codpr-label{background:linear-gradient(135deg,rgba(49,46,129,.98),rgba(88,28,135,.9))}.codpr-finance .codpr-label i{background:#c4b5fd;box-shadow:0 0 8px #c4b5fd}.codpr-health .codpr-label{background:linear-gradient(135deg,rgba(6,78,59,.98),rgba(22,78,99,.9))}.codpr-health .codpr-label i{background:#6ee7b7;box-shadow:0 0 8px #6ee7b7}
 .codpr-window{position:relative;z-index:2;min-width:0;flex:1;overflow:hidden;height:29px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
-.codpr-track{display:flex;width:max-content;align-items:center;direction:ltr;will-change:transform}
-.codpr-item{display:inline-flex;direction:ltr;align-items:center;gap:9px;padding-left:17px;font-size:7px;line-height:1;letter-spacing:.055em;font-weight:900;white-space:nowrap;text-shadow:0 0 12px currentColor}.codpr-item-text{display:inline-block;white-space:nowrap;unicode-bidi:plaintext}.codpr-item b{font-size:10px;opacity:.45;color:#cbd5e1;text-shadow:none}.codpr-cyan{color:#67e8f9}.codpr-violet{color:#c4b5fd}.codpr-pink{color:#f9a8d4}.codpr-blue{color:#93c5fd}.codpr-mint{color:#6ee7b7}.codpr-amber{color:#fcd34d}
+.codpr-track{display:flex;width:max-content;align-items:center;direction:inherit;will-change:transform}
+.codpr-item{display:inline-flex;direction:ltr;align-items:center;gap:9px;padding-inline-start:17px;font-size:7px;line-height:1;letter-spacing:.055em;font-weight:900;white-space:nowrap;text-shadow:0 0 12px currentColor}.codpr-item-text{display:inline-block;white-space:nowrap;unicode-bidi:isolate}.codpr-item b{font-size:10px;opacity:.45;color:#cbd5e1;text-shadow:none}.codpr-cyan{color:#67e8f9}.codpr-violet{color:#c4b5fd}.codpr-pink{color:#f9a8d4}.codpr-blue{color:#93c5fd}.codpr-mint{color:#6ee7b7}.codpr-amber{color:#fcd34d}
 @keyframes codpr-live{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.18)}}
-@media(max-width:620px){.codpr{min-height:29px;margin-top:9px}.codpr-label{height:23px;padding:0 8px;font-size:6px}.codpr-item{font-size:6.5px;padding-left:14px;gap:7px}}
+@media(max-width:620px){.codpr{min-height:29px;margin-top:9px}.codpr-label{height:23px;padding:0 8px;font-size:6px}.codpr-item{font-size:6.5px;padding-inline-start:14px;gap:7px}}
 @media(prefers-reduced-motion:reduce){.codpr-label i{animation:none!important}}
 `;
 
