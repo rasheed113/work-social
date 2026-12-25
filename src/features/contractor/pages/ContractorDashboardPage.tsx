@@ -48,7 +48,7 @@ export function ContractorDashboardPage() {
     setError('');
     const result = await supabase.rpc('get_contractor_overview_phase4');
     if (result.error) {
-      setError(result.error.message || 'Contractor dashboard could not be loaded.');
+      setError(result.error.message || c('Contractor dashboard could not be loaded.'));
       setLoading(false);
       return;
     }
@@ -82,7 +82,7 @@ export function ContractorDashboardPage() {
         <header style={{ ...panel, padding: 18 }}>
           <div style={{ color: '#2563EB', fontSize: 10, fontWeight: 950, letterSpacing: '.16em' }}>{c('CONTRACTOR · DASHBOARD')}</div>
           <h1 style={{ margin: '5px 0 0', fontSize: 'clamp(25px,6vw,34px)', lineHeight: 1.1, letterSpacing: '-.04em' }}>{c('Operational Dashboard')}</h1>
-          <p style={{ margin: '7px 0 0', color: '#4B5563', fontSize: 12, lineHeight: 1.5 }}>{c('A quick operational snapshot of your {c('owned teams')}, production and outstanding work.')}</p>
+          <p style={{ margin: '7px 0 0', color: '#4B5563', fontSize: 12, lineHeight: 1.5 }}>{c('A quick operational snapshot of your owned teams, production and outstanding work.')}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
             <button type="button" onClick={() => navigate('/work/contractor?view=overview')} style={primaryAction}>{c('Open detailed Overview')}</button>
             <button type="button" onClick={() => navigate('/work/contractor?view=finance')} style={secondaryAction}>{c('Open Finance')}</button>
@@ -100,10 +100,10 @@ export function ContractorDashboardPage() {
         ) : (
           <>
             <section style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 9 }}>
-              <Metric label="{c('{c('TAKEN')} PIECES')}" value={pieces(overall?.taken_pieces)} detail={`PKR ${amount(overall?.taken_amount)}`} />
-              <Metric label="{c('{c('COMPLETE')}D PIECES')}" value={pieces(overall?.completed_pieces)} detail={`PKR ${amount(overall?.completed_amount)}`} />
-              <Metric label="{c('REMAINING PIECES')}" value={pieces(remaining)} detail="{c('Across your teams')}" />
-              <Metric label="{c('ACTIVE WORKERS')}" value={pieces(overall?.active_workers)} detail={`${payload?.teams.length ?? 0} {c('owned teams')}`} />
+              <Metric label={c('TAKEN PIECES')} value={pieces(overall?.taken_pieces)} detail={`PKR ${amount(overall?.taken_amount)}`} />
+              <Metric label={c('COMPLETED PIECES')} value={pieces(overall?.completed_pieces)} detail={`PKR ${amount(overall?.completed_amount)}`} />
+              <Metric label={c('REMAINING PIECES')} value={pieces(remaining)} detail={c('Across your teams')} />
+              <Metric label={c('ACTIVE WORKERS')} value={pieces(overall?.active_workers)} detail={`${payload?.teams.length ?? 0} ${c('owned teams')}`} />
             </section>
 
             <section style={{ ...panel, padding: 16 }}>
@@ -127,21 +127,21 @@ export function ContractorDashboardPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
                     <div>
                       <strong style={{ fontSize: 13 }}>{team.team_name}</strong>
-                      <div style={{ marginTop: 3, color: '#6B7280', fontSize: 11 }}>Team {team.team_number} · {pieces(team.active_workers)} {c('active workers')}</div>
+                      <div style={{ marginTop: 3, color: '#6B7280', fontSize: 11 }}>{c('Team')} {team.team_number} · {pieces(team.active_workers)} {c('active workers')}</div>
                     </div>
                     <span style={{ padding: '4px 7px', borderRadius: 99, background: Number(team.remaining_pieces) > 0 ? '#FEF3C7' : '#ECFDF5', color: Number(team.remaining_pieces) > 0 ? '#92400E' : '#047857', fontSize: 10, fontWeight: 900 }}>
-                      {Number(team.remaining_pieces) > 0 ? '{c('IN PROGRESS')}' : '{c('COMPLETE')}'}
+                      {Number(team.remaining_pieces) > 0 ? c('IN PROGRESS') : c('COMPLETE')}
                     </span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 7, marginTop: 12 }}>
-                    <Mini label="{c('TAKEN')}" value={pieces(team.taken_pieces)} />
-                    <Mini label="{c('DONE')}" value={pieces(team.completed_pieces)} />
-                    <Mini label="{c('LEFT')}" value={pieces(team.remaining_pieces)} />
+                    <Mini label={c('TAKEN')} value={pieces(team.taken_pieces)} />
+                    <Mini label={c('DONE')} value={pieces(team.completed_pieces)} />
+                    <Mini label={c('LEFT')} value={pieces(team.remaining_pieces)} />
                   </div>
                   <button type="button" onClick={() => navigate(`/work/contractor?view=team-dashboard&team=${team.team_number}`)} style={{ ...secondaryAction, width: '100%', marginTop: 10 }}>{c('Open Team Dashboard')}</button>
                 </article>
               )) : (
-                <div style={{ ...panel, padding: 20, color: '#4B5563', fontSize: 11 }}>No {c('owned teams')} are available yet. Create a team from the detailed Overview page.</div>
+                <div style={{ ...panel, padding: 20, color: '#4B5563', fontSize: 11 }}>{c('No owned teams are available yet. Create a team from the detailed Overview page.')}</div>
               )}
             </section>
           </>
