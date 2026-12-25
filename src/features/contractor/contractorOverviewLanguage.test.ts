@@ -6,6 +6,7 @@ import { contractorCopy, hasContractorTranslation } from '../../i18n/contractorM
 const sourcePaths = [
   'src/features/contractor/pages/ContractorOverviewPage.tsx',
   'src/features/contractor/pages/ContractorFinancePage.tsx',
+  'src/features/contractor/pages/ContractorDashboardPage.tsx',
   'src/features/contractor/components/ContractorOverviewSmartAttention.tsx',
   'src/features/contractor/components/ContractorWorkIntelligence.tsx',
   'src/features/contractor/components/ContractorTeamWorkerIntelligence.tsx',
@@ -81,6 +82,11 @@ assert.equal(contractorCopy('en', 'CONTRACTOR OVERVIEW'), 'CONTRACTOR OVERVIEW')
 assert.equal(contractorCopy('ur', 'pcs'), 'عدد');
 assert.equal(contractorCopy('ur', 'Payment Position'), 'ادائیگی کی صورتحال');
 assert.equal(contractorCopy('ur', 'Add Received Amount'), 'وصول شدہ رقم شامل کریں');
+assert.equal(contractorCopy('ur', 'Operational Dashboard'), 'آپریشنل ڈیش بورڈ');
+assert.equal(contractorCopy('ur', 'TAKEN PIECES'), 'لیے گئے عدد');
+assert.equal(contractorCopy('ur', 'COMPLETED PIECES'), 'مکمل عدد');
+assert.equal(contractorCopy('ur', 'REMAINING PIECES'), 'باقی عدد');
+assert.equal(contractorCopy('ur', 'Open Team Dashboard'), 'ٹیم ڈیش بورڈ کھولیں');
 assert.equal(contractorCopy('ur', 'Unassigned'), 'غیر مختص');
 assert.equal(contractorCopy('ur', 'Company → Contractor'), 'کمپنی → کنٹریکٹر');
 assert.notEqual(contractorCopy('ur', 'The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.'), 'The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.');
