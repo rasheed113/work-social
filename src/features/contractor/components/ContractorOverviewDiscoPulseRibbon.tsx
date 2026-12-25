@@ -82,7 +82,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
         if (offset >= cycleWidth) {
           offset %= cycleWidth;
         }
-        const translateX = direction === 'rtl' ? -offset : offset - cycleWidth;
+        const translateX = -offset;
         track.style.transform = 'translate3d(' + translateX + 'px,0,0)';
       }
       frame = requestAnimationFrame(tick);
