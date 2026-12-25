@@ -27,8 +27,6 @@ type HealthFinance = {
   payment_coverage: number | string;
 };
 
-type Channel = 'work' | 'finance' | 'health';
-
 const num = (value: unknown) => Math.max(0, Number(value) || 0);
 const pieces = (value: unknown) => num(value).toLocaleString('en-PK', { maximumFractionDigits: 0 });
 const money = (value: unknown) => `PKR ${num(value).toLocaleString('en-PK', { maximumFractionDigits: 0 })}`;
@@ -38,7 +36,6 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
   const direction = getLocaleDefinition(language).direction;
-  const [channel, setChannel] = useState<Channel>('work');
   const [finance, setFinance] = useState<Finance | null>(null);
   const [healthFinance, setHealthFinance] = useState<HealthFinance | null>(null);
   const [repeatCount, setRepeatCount] = useState(4);
@@ -81,7 +78,6 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
         offset += (24 * delta) / 1000;
         if (offset >= cycleWidth) {
           offset %= cycleWidth;
-          setChannel(current => current === 'work' ? 'finance' : current === 'finance' ? 'health' : 'work');
         }
         const translateX = direction === 'rtl' ? -offset : offset - cycleWidth;
         track.style.transform = 'translate3d(' + translateX + 'px,0,0)';
@@ -104,28 +100,22 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   }, [healthFinance, props.remaining, props.inProgressTeams]);
 
   const content = useMemo(() => {
-    if (channel === 'work') {
-      return [
-        { value: `${pieces(props.taken)} TAKEN`, tone: 'cyan' },
-        { value: `${pieces(props.completed)} COMPLETED`, tone: 'violet' },
-        { value: `${pieces(props.remaining)} REMAINING`, tone: 'pink' },
-        { value: `${props.inProgressTeams}/${props.totalTeams} TEAMS IN PROGRESS`, tone: 'blue' },
-        { value: `${props.activeWorkers} ACTIVE WORKERS`, tone: 'mint' },
-      ];
-    }
-
-    if (channel === 'finance') {
-      return [
-        { value: `${money(finance?.receivable_due)} RECEIVABLE DUE`, tone: 'pink' },
-        { value: `${percent(finance?.receivable_coverage)} COLLECTION COVERAGE`, tone: 'cyan' },
-        { value: `${money(finance?.cash_in)} CASH IN`, tone: 'mint' },
-        { value: `${money(finance?.cash_out)} CASH OUT`, tone: 'violet' },
-        { value: `${money(finance?.net_cash_flow)} NET CASH FLOW`, tone: 'blue' },
-        { value: `${money(finance?.worker_due)} WORKER DUE`, tone: 'amber' },
-      ];
-    }
-
-    return [
+    const workItems = [
+      { value: `${pieces(props.taken)} TAKEN`, tone: 'cyan' },
+      { value: `${pieces(props.completed)} COMPLETED`, tone: 'violet' },
+      { value: `${pieces(props.remaining)} REMAINING`, tone: 'pink' },
+      { value: `${props.inProgressTeams}/${props.totalTeams} TEAMS IN PROGRESS`, tone: 'blue' },
+      { value: `${props.activeWorkers} ACTIVE WORKERS`, tone: 'mint' },
+    ];
+    const financeItems = [
+      { value: `${money(finance?.receivable_due)} RECEIVABLE DUE`, tone: 'pink' },
+      { value: `${percent(finance?.receivable_coverage)} COLLECTION COVERAGE`, tone: 'cyan' },
+      { value: `${money(finance?.cash_in)} CASH IN`, tone: 'mint' },
+      { value: `${money(finance?.cash_out)} CASH OUT`, tone: 'violet' },
+      { value: `${money(finance?.net_cash_flow)} NET CASH FLOW`, tone: 'blue' },
+      { value: `${money(finance?.worker_due)} WORKER DUE`, tone: 'amber' },
+    ];
+    const healthItems = [
       { value: `${health.attentionCount} LIVE SIGNALS`, tone: health.attentionCount > 0 ? 'pink' : 'mint' },
       { value: `${pieces(props.remaining)} PCS OPEN`, tone: 'cyan' },
       { value: `${props.inProgressTeams}/${props.totalTeams} TEAMS IN PROGRESS`, tone: 'violet' },
@@ -133,7 +123,8 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
       { value: health.due > 0 ? `${money(health.due)} COLLECTION PRESSURE` : 'RECEIVABLES COVERED', tone: health.due > 0 ? 'amber' : 'mint' },
       { value: `${percent(health.coverage)} PAYMENT COVERAGE`, tone: 'blue' },
     ];
-  }, [channel, finance, health, props]);
+    return [...workItems, ...financeItems, ...healthItems];
+  }, [finance, health, props]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -155,18 +146,18 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
     return () => observer.disconnect();
   }, [channel, content, direction]);
 
-  const label = channel === 'work' ? '⚡ WORK' : channel === 'finance' ? '◈ FINANCE' : '♥ HEALTH';
+  const label = '⚡ LIVE INTELLIGENCE';
 
   return (
-    <section className={`codpr codpr-${channel}`} dir={direction} aria-label={c('Live ticker')}>
+    <section className="codpr" dir={direction} aria-label={c('Live ticker')}>
       <div className="codpr-glow" aria-hidden="true" />
       <div className="codpr-label"><i />{c(label)}</div>
       <div className="codpr-window">
         <div ref={trackRef} className="codpr-track" dir={direction}>
           {Array.from({ length: repeatCount }, (_, copy) => (
-            <div className="codpr-cycle" dir={direction} key={`${channel}-cycle-${copy}`} aria-hidden={copy > 0}>
+            <div className="codpr-cycle" dir={direction} key={`live-cycle-${copy}`} aria-hidden={copy > 0}>
               {content.map((item, index) => (
-                <span className={`codpr-item codpr-${item.tone}`} key={`${channel}-${copy}-${index}`}>
+                <span className={`codpr-item codpr-${item.tone}`} key={`live-${copy}-${index}`}>
                   <span className="codpr-item-text" dir="auto" lang={language === 'ur' ? 'ur' : 'en'}>{c(item.value)}</span><b aria-hidden="true">·</b>
                 </span>
               ))}
