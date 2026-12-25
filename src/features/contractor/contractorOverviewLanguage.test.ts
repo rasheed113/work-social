@@ -92,7 +92,7 @@ assert.match(ticker, /getLocaleDefinition\(language\)\.direction/, 'Ticker direc
 assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker message must resolve its own Urdu/English text direction');
 assert.match(ticker, /unicode-bidi:isolate/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
 assert.match(ticker, /className="codpr-cycle"/, 'Ticker content must be repeated as measured full cycles');
-assert.match(ticker, /Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2/, 'Ticker must render enough copies to cover the viewport without empty gaps');
+assert.match(ticker, /Math\\.max\\(8, Math\\.ceil\\(viewportWidth \/ cycleWidth\\) \\+ 2\\)/, 'Ticker must keep a minimum eight-cycle buffer while measuring enough copies to cover the viewport');
 assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be recalculated when the viewport or translated content width changes');
 assert.ok(ticker.includes("track.style.transform = 'translate3d(' + (-offsetRef.current) + 'px,0,0)'"), 'Ticker animation direction and offset behavior must remain intact');
 assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
