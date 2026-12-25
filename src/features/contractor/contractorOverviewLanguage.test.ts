@@ -172,7 +172,7 @@ assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore mu
 assert.doesNotMatch(contractorExplore, /Contractor Account Settings|Contractor Account Setup|item\('Contractor Account Settings'|item\('Contractor Account Setup'/, 'Account Settings and Account Setup must not appear in the Explore directory inventory.');
 assert.match(contractorAccount, /view==='settings'\|\|view==='setup'/, 'Removing account routes from Explore must preserve their direct account-level screens.');
 assert.doesNotMatch(contractorExplore, /'create-team'/, 'Create Team must remain available through the Overview route, not the Explore directory inventory.');
-for (const route of ["'overview'", "'settings'", "'setup'", "'trash'", "'team-dashboard'", "'team-work'", "'team-finance'"]) {
+for (const route of ["'overview'", "'trash'", "'team-dashboard'", "'team-work'", "'team-finance'"]) {
   assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
 }
 assert.doesNotMatch(contractorExplore, /'team-settings'/, 'Team Settings must be accessed through the Teams Settings accordion, not the Explore directory.');
