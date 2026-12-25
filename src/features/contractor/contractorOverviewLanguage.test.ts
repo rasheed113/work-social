@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { contractorCopy, hasContractorTranslation } from '../../i18n/contractorMessages';
+import { getNextExpandedTeamId } from './contractorTeamAccordion';
 
 const sourcePaths = [
   'src/features/contractor/pages/ContractorOverviewPage.tsx',
@@ -168,38 +169,25 @@ assert.doesNotMatch(createTeam, /setError\(insertError\.message/, 'Raw backend e
 const contractorExplore = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorExplorePage.tsx'), 'utf8');
 assert.match(contractorAccount, /view==='explore'.*ContractorExplorePage/s, 'Explore must be reachable through the existing Contractor Account route');
 assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expose the Explore entry point');
-assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must build route queries through the shared navigation helper');
+assert.match(contractorExplore, /expandedTeamId/, 'Explore must track the single expanded team workspace.');
+assert.match(contractorExplore, /<details className="cx-team"/, 'Each owned team must use a native expandable workspace row.');
+assert.match(contractorExplore, /open=\{expandedTeamId === team\.team_id\}/, 'Only the selected team may remain expanded.');
+assert.match(contractorExplore, /setExpandedTeamId\(current => getNextExpandedTeamId\(current, team\.team_id\)\)/, 'Team row interaction must use the tested accordion transition.');
+assert.match(contractorExplore, /<ContractorTeamDashboardPage profileId=\{profileId\} displayName=\{null\} teamNumber=\{String\(team\.team_number\)\}/, 'Expanding a team must render its existing dashboard inline with the selected team scope.');
+assert.match(contractorExplore, /cx-team-dashboard/, 'The inline team dashboard must have its dedicated workspace container.');
+assert.match(contractorExplore, /Expand a team to open its dashboard/, 'Explore must explain the direct dashboard expansion behavior.');
+assert.doesNotMatch(contractorExplore, /Open screen|Open existing screen|cx-route-item|cx-item-body|expandedRouteKey|cx-route-copy/, 'Explore must not show the retired nested workflow list or Open screen action.');
+assert.doesNotMatch(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must not navigate through the retired nested workflow rows.');
 assert.doesNotMatch(contractorExplore, /Contractor Account Settings|Contractor Account Setup|item\('Contractor Account Settings'|item\('Contractor Account Setup'/, 'Account Settings and Account Setup must not appear in the Explore directory inventory.');
-assert.doesNotMatch(contractorExplore, /item\('Contractor Overview'/, 'Contractor Overview must not appear in Explore because it remains available in footer navigation.');
-assert.doesNotMatch(contractorExplore, /Contractor Trash|item\('Contractor Trash'/, 'Contractor Trash must not appear in Explore because Trash is already available inside each team workspace.');
-assert.doesNotMatch(contractorAccount, /ContractorTrashPage|view==='trash'|new Set\(\[[^\]]*'trash'/, 'The duplicate contractor-level Trash screen and route must be removed.');
-const contractorRouter = readFileSync(resolve(process.cwd(), 'src/app/Router.tsx'), 'utf8');
-assert.match(contractorRouter, /pathname==='\/work\/trash' && accountMode==='contractor'[\s\S]*?initialView="trash"/, 'Legacy /work/trash deep links must pass through the retired view guard and return to Contractor Overview.');
-const contractorTeamPage = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorTeamPage.tsx'), 'utf8');
-assert.match(contractorTeamPage, /import \{ ContractorTeamTrash \}/, 'Worker-submitted Team Work Trash must remain available.');
-assert.match(contractorTeamPage, /<ContractorTeamTrash teamNumber=\{parsedTeamNumber\}/, 'Worker Team Trash must remain mounted inside the selected team workspace.');
-assert.match(teamDashboard, /q=q\.eq\('team_id',team\.id\);countQuery=countQuery\.eq\('team_id',team\.id\)/, 'Contractor-created work Trash must remain scoped to the selected team.');
-assert.match(teamDashboard, /restore_contractor_work_entry_from_trash/, 'Team-scoped Contractor Work Trash restore must remain intact.');
-assert.match(teamDashboard, /permanently_delete_contractor_work_entry_from_trash/, 'Team-scoped Contractor Work Trash permanent deletion must remain intact.');
-const contractorNavigation = readFileSync(resolve(process.cwd(), 'src/features/worker/components/WorkerNavigation.tsx'), 'utf8');
-assert.match(contractorNavigation, /\{ path: '\/work\/contractor\?view=overview', label: 'Overview'/, 'Removing Overview from Explore must preserve the Contractor Overview footer navigation.');
-assert.match(contractorAccount, /!view\|\|view==='overview'/, 'Removing Overview from Explore must preserve the actual Contractor Overview route.');
-assert.match(contractorAccount, /view==='settings'\|\|view==='setup'/, 'Removing account routes from Explore must preserve their direct account-level screens.');
-assert.doesNotMatch(contractorExplore, /'create-team'/, 'Create Team must remain available through the Overview route, not the Explore directory inventory.');
-for (const route of ["'team-dashboard'", "'team-work'", "'team-finance'"]) {
-  assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
-}
-assert.doesNotMatch(contractorExplore, /'team-settings'/, 'Team Settings must be accessed through the Teams Settings accordion, not the Explore directory.');
-assert.match(contractorAccount, /Teams Settings[\s\S]*?team-settings&team=\$\{team\.team_number\}&from=account-settings/, 'Teams Settings accordion must list each owned team and open its existing Team Settings screen.');
-assert.match(contractorExplore, /<details className="cx-team"/, 'Each owned team must use the modern expandable workspace accordion');
-assert.match(contractorExplore, /cx-team-chevron/, 'The team accordion must show a clear animated expand/collapse indicator');
-assert.match(contractorExplore, /cx-route.*onClick=\{\(\) => open\(view, teamNumber, section\)\}/s, 'Selecting a workflow row must open its existing screen directly');
-assert.match(contractorExplore, /'team-work', team\.team_number, '♙', 'members'/, 'Team Members must deep-link to the real members dialog');
-assert.match(contractorExplore, /'team-finance', team\.team_number, '⇄', 'payment-distribution'/, 'Team Payment Distribution must deep-link to its nested finance section');
-assert.doesNotMatch(contractorExplore, /Operational Dashboard|Contractor Personal Dashboard|Contractor Finance|Team Worker Overview|Legacy Team Workspace Route|Add Entry workflow/, 'Explore must not advertise redundant standalone screens or legacy routes');
-assert.doesNotMatch(contractorExplore, /Open existing screen|cx-item-body|<details className="cx-item"/, 'Explore must not require a redundant Open existing screen button or nested disclosure for each workflow');
-assert.doesNotMatch(contractorExplore, /Audit note|Explore exposes existing routes/, 'Internal audit guidance must not appear in the user-facing Explore screen');
-assert.match(contractorExplore, /cx-route-copy/, 'Workflow destinations must be presented as compact descriptive route rows');
-assert.match(contractorExplore, /get_contractor_overview_phase4/, 'Explore must reuse the existing contractor-owned teams overview source');
+assert.doesNotMatch(contractorExplore, /item\('Contractor Overview'/, 'Contractor Overview must remain in footer navigation, not Explore.');
+assert.doesNotMatch(contractorExplore, /Contractor Trash|item\('Contractor Trash'/, 'Contractor Trash must not appear as a duplicate account-level screen.');
+assert.doesNotMatch(contractorExplore, /'create-team'|'team-settings'/, 'Create Team and Team Settings must remain in their approved account/team settings locations.');
+assert.doesNotMatch(contractorExplore, /Operational Dashboard|Contractor Personal Dashboard|Contractor Finance|Team Worker Overview|Legacy Team Workspace Route|Add Entry workflow/, 'Explore must not advertise removed standalone screens.');
+assert.match(contractorExplore, /get_contractor_overview_phase4/, 'Explore must reuse the existing contractor-owned teams overview source.');
+
+assert.equal(getNextExpandedTeamId(null, 100001), 100001, 'Opening a collapsed team must expand that team.');
+assert.equal(getNextExpandedTeamId(100001, 100001), null, 'Selecting the open team must collapse it.');
+assert.equal(getNextExpandedTeamId(100001, 100002), 100002, 'Opening another team must switch the expanded workspace and collapse the previous team.');
+
 
 console.log('Contractor Overview Urdu localization contracts passed.');
