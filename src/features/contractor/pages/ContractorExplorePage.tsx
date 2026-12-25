@@ -53,13 +53,7 @@ function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { scre
   </>;
   if (screen === 'finance') return <TeamFinanceWorkspace teamNumber={teamNumber} onBack={onCollapse} />;
   if (screen === 'distribution') return <TeamFinanceWorkspace teamNumber={teamNumber} initialSection="payment-distribution" onBack={onCollapse} />;
-  if (screen === 'members') return <>
-    <div className="cx-member-actions">
-      <button type="button" onClick={() => setMembersOpen(true)}>{c('Team Members')}</button>
-      <button type="button" onClick={() => setAddMembersOpen(true)}>{c('Add')}</button>
-    </div>
-    <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} initialAddOpen={addMembersOpen} initialMembersOpen={membersOpen} onCloseAddMembers={() => setAddMembersOpen(false)} onCloseMembers={() => setMembersOpen(false)} />
-  </>;
+  if (screen === 'members') return <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} inlineMembers />;
   return null;
 }
 
