@@ -7,6 +7,8 @@ const contractorUrdu: Record<string, string> = {
   "CONTRACTOR · DASHBOARD": "کنٹریکٹر · ڈیش بورڈ",
   "Operational Dashboard": "آپریشنل ڈیش بورڈ",
   "A quick operational snapshot of your owned teams, production and outstanding work.": "آپ کی اپنی ٹیموں، پیداوار اور باقی کام کی مختصر صورتحال۔",
+  "Add Team": "ٹیم شامل کریں",
+  "Add Entry": "اندراج شامل کریں",
   "Open detailed Overview": "تفصیلی جائزہ کھولیں",
   "Open Finance": "مالیات کھولیں",
   "Loading live Contractor metrics…": "کنٹریکٹر کے تازہ اعداد و شمار لوڈ ہو رہے ہیں…",
