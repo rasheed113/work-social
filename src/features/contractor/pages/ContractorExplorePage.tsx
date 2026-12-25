@@ -45,44 +45,53 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
     navigate(`/work/contractor?${query.toString()}`);
   };
 
-  const item = (title: string, description: string, view: string, teamNumber?: number, section?: string) => (
-    <details className="cx-item">
-      <summary><span>{c(title)}</span><span className="cx-chevron" aria-hidden="true">⌄</span></summary>
-      <div className="cx-item-body">
-        <p>{c(description)}</p>
-        <button type="button" onClick={() => open(view, teamNumber, section)}>{c('Open existing screen')}</button>
-      </div>
-    </details>
+  const item = (title: string, description: string, view: string, teamNumber: number, icon: string, section?: string) => (
+    <button className="cx-route" type="button" key={`${teamNumber}-${view}-${section ?? 'main'}`} onClick={() => open(view, teamNumber, section)}>
+      <span className="cx-route-icon" aria-hidden="true">{icon}</span>
+      <span className="cx-route-copy"><strong>{c(title)}</strong><small>{c(description)}</small></span>
+      <span className="cx-route-arrow" aria-hidden="true">↗</span>
+    </button>
   );
 
   return (
     <main className="cx-page">
       <style>{`
-        .cx-page{min-height:100dvh;box-sizing:border-box;padding:14px 12px 34px;background:#F8F9FA;color:#111827;font-family:'Poppins',sans-serif}
-        .cx-shell{width:min(820px,100%);margin:0 auto;display:grid;gap:12px}
-        .cx-header{padding:16px;border:1px solid #DBEAFE;border-radius:14px;background:linear-gradient(125deg,#EFF6FF,#FFFFFF 70%)}
-        .cx-eyebrow{font-size:10px;font-weight:900;letter-spacing:.12em;color:#2563EB}
-        .cx-header h1{margin:5px 0;font-size:clamp(23px,6vw,30px);line-height:1.1;letter-spacing:-.04em}
-        .cx-header p{margin:5px 0 0;color:#4B5563;font-size:12px;line-height:1.5}
-        .cx-item-body button{min-height:38px;padding:0 12px;border:1px solid #2563EB;border-radius:9px;background:#2563EB;color:#fff;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
-        .cx-section{padding:12px;display:grid;gap:9px}
-        .cx-section h2{margin:0;font-size:13px;font-weight:900}
-        .cx-section-note{margin:-4px 0 2px;color:#6B7280;font-size:10px;line-height:1.5}
-        .cx-item{overflow:hidden;border:1px solid #E5E7EB;border-radius:10px;background:#fff}
-        .cx-item summary{min-height:45px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;font-size:12px;font-weight:850}
-        .cx-item summary::-webkit-details-marker{display:none}
-        .cx-item summary:focus-visible{outline:3px solid #BFDBFE;outline-offset:-3px}
-        .cx-chevron{font-size:18px;color:#6B7280;transition:transform .18s ease}
-        .cx-item[open] .cx-chevron{transform:rotate(180deg)}
-        .cx-item-body{padding:0 12px 12px;border-top:1px solid #F3F4F6}
-        .cx-item-body p{margin:9px 0;color:#4B5563;font-size:11px;line-height:1.5}
-        .cx-team{padding:11px;display:grid;gap:8px}
-        .cx-team-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-        .cx-team-head strong{font-size:13px}
-        .cx-team-head small{color:#6B7280;font-size:10px}
-        .cx-empty,.cx-error{padding:14px;color:#4B5563;font-size:11px;line-height:1.5}
+        .cx-page{min-height:100dvh;box-sizing:border-box;padding:14px 11px 34px;background:linear-gradient(180deg,#F5F8FF 0%,#F8FAFC 38%,#F8F9FA 100%);color:#111827;font-family:'Poppins',sans-serif}
+        .cx-shell{width:min(820px,100%);margin:0 auto;display:grid;gap:13px}
+        .cx-header{position:relative;overflow:hidden;padding:18px 16px;border:1px solid #DCE8FF;border-radius:18px;background:radial-gradient(circle at 92% 8%,rgba(37,99,235,.12),transparent 34%),linear-gradient(135deg,#EFF6FF 0%,#FFFFFF 72%);box-shadow:0 8px 24px rgba(37,99,235,.055)}
+        .cx-eyebrow{font-size:9px;font-weight:950;letter-spacing:.16em;color:#2563EB}
+        .cx-header h1{margin:6px 0;font-size:clamp(23px,6vw,29px);line-height:1.08;letter-spacing:-.045em}
+        .cx-header p{max-width:580px;margin:6px 0 0;color:#526078;font-size:11px;line-height:1.55}
+        .cx-section{padding:13px;display:grid;gap:10px;border:1px solid #E3E8F0;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 8px 22px rgba(15,23,42,.045)}
+        .cx-section h2{margin:0;font-size:14px;font-weight:950;letter-spacing:-.02em}
+        .cx-section-note{margin:3px 0 0;color:#718096;font-size:10px;line-height:1.5}
+        .cx-team{overflow:hidden;border:1px solid #E2E8F0;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 7px rgba(15,23,42,.035);transition:border-color .18s ease,box-shadow .18s ease}
+        .cx-team[open]{border-color:#B9D0FF;box-shadow:0 7px 18px rgba(37,99,235,.075)}
+        .cx-team-head{min-height:64px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer}
+        .cx-team-head::-webkit-details-marker{display:none}
+        .cx-team-head:focus-visible{outline:3px solid #BFDBFE;outline-offset:-3px}
+        .cx-team-identity{display:flex;align-items:center;gap:10px;min-width:0}
+        .cx-team-mark{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #DCE8FF;border-radius:12px;background:linear-gradient(145deg,#EFF6FF,#F8FAFF);color:#2563EB;font-size:14px;font-weight:950}
+        .cx-team-name{display:block;overflow:hidden;color:#172033;font-size:12px;font-weight:950;text-overflow:ellipsis;white-space:nowrap}
+        .cx-team-meta{display:block;margin-top:3px;color:#738096;font-size:9px;font-weight:650}
+        .cx-team-chevron{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid #E5EAF2;border-radius:9px;background:#F8FAFC;color:#526078;font-size:14px;transition:transform .2s ease,background .2s ease}
+        .cx-team[open] .cx-team-chevron{transform:rotate(180deg);background:#EFF6FF;color:#2563EB;border-color:#D5E4FF}
+        .cx-team-routes{display:grid;gap:7px;padding:0 9px 10px;border-top:1px solid #EEF2F7}
+        .cx-route{width:100%;min-height:57px;padding:8px 10px;display:flex;align-items:center;gap:10px;border:1px solid #E8EDF4;border-radius:11px;background:#FFFFFF;color:#172033;text-align:left;font:inherit;cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+        .cx-route:first-child{margin-top:9px}
+        .cx-route:hover{transform:translateY(-1px);border-color:#C6D8FF;background:#F9FBFF;box-shadow:0 4px 12px rgba(37,99,235,.055)}
+        .cx-route:active{transform:scale(.99)}
+        .cx-route:focus-visible{outline:3px solid #BFDBFE;outline-offset:1px}
+        .cx-route-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#F1F5F9;color:#315A9D;font-size:13px;font-weight:950}
+        .cx-route-copy{min-width:0;flex:1}
+        .cx-route-copy strong{display:block;font-size:11px;font-weight:900;line-height:1.35}
+        .cx-route-copy small{display:block;margin-top:3px;color:#778397;font-size:9px;line-height:1.4}
+        .cx-route-arrow{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:8px;background:#F3F6FB;color:#64748B;font-size:13px}
+        .cx-empty,.cx-error{padding:14px;color:#526078;font-size:11px;line-height:1.5}
         .cx-error{border-color:#FECACA;background:#FEF2F2;color:#991B1B}
-        @media(prefers-reduced-motion:reduce){.cx-chevron{transition:none}}
+        .cx-error button{min-height:35px;margin-top:8px;padding:0 12px;border:0;border-radius:9px;background:#2563EB;color:#fff;font:inherit;font-size:10px;font-weight:900}
+        @media(max-width:420px){.cx-section{padding:10px}.cx-team-head{min-height:60px;padding:9px}.cx-route{min-height:54px;padding:7px}.cx-route-copy small{font-size:8px}}
+        @media(prefers-reduced-motion:reduce){.cx-team,.cx-team-chevron,.cx-route{transition:none}}
       `}</style>
 
       <div className="cx-shell">
@@ -92,7 +101,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
           <p>{c('A discoverability inventory of existing Contractor screens and workflows. Expand any item to inspect it or open its current screen.')}</p>
         </header>
 
-        <section className="cx-section" style={panel}>
+        <section className="cx-section">
           <div>
             <h2>{c('Team workspaces')}</h2>
             <p className="cx-section-note">{c('Each owned team exposes its existing dashboard, worker monitor, finance and member routes.')}</p>
@@ -100,24 +109,28 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
           {loading ? <div className="cx-empty" role="status">{c('Loading your teams…')}</div> : error ? (
             <div className="cx-error" role="alert"><strong>{c('Team inventory unavailable')}</strong><p>{error}</p><button type="button" onClick={() => void load()}>{c('Retry')}</button></div>
           ) : teams.length ? teams.map(team => (
-            <details className="cx-item cx-team" key={team.team_id}>
+            <details className="cx-team" key={team.team_id}>
               <summary className="cx-team-head">
-                <strong>{team.team_name}</strong>
-                <small>{c('Team')} {team.team_number} · {team.active_workers} {c('active workers')} <span className="cx-chevron" aria-hidden="true">⌄</span></small>
+                <span className="cx-team-identity">
+                  <span className="cx-team-mark" aria-hidden="true">⌂</span>
+                  <span style={{minWidth:0}}>
+                    <strong className="cx-team-name">{team.team_name}</strong>
+                    <small className="cx-team-meta">{c('Team')} {team.team_number} · {team.active_workers} {c('active workers')}</small>
+                  </span>
+                </span>
+                <span className="cx-team-chevron" aria-hidden="true">⌄</span>
               </summary>
-              {item('Contractor Team Dashboard', 'Contractor-side team work, entry management and existing team history.', 'team-dashboard', team.team_number)}
-              {item('Team Workers Dashboard', 'Worker work monitor, entry reports and currently permitted work actions.', 'team-work', team.team_number)}
-                            {item('Team Finance', 'The existing team finance screen for worker earnings and payment records.', 'team-finance', team.team_number)}
-              {item('Team Payment Distribution', 'The existing team payment-distribution panel nested in Team Finance.', 'team-finance', team.team_number, 'payment-distribution')}
-              {item('Team Members', 'The existing team workspace and add-members workflow.', 'team-work', team.team_number, 'members')}
+              <div className="cx-team-routes">
+                {item('Contractor Team Dashboard', 'Contractor-side team work, entry management and existing team history.', 'team-dashboard', team.team_number, '▦')}
+                {item('Team Workers Dashboard', 'Worker work monitor, entry reports and currently permitted work actions.', 'team-work', team.team_number, '◉')}
+                {item('Team Finance', 'The existing team finance screen for worker earnings and payment records.', 'team-finance', team.team_number, '◈')}
+                {item('Team Payment Distribution', 'The existing team payment-distribution panel nested in Team Finance.', 'team-finance', team.team_number, '⇄', 'payment-distribution')}
+                {item('Team Members', 'The existing team workspace and add-members workflow.', 'team-work', team.team_number, '♙', 'members')}
+              </div>
             </details>
           )) : <div className="cx-empty">{c('No owned teams are available yet. Create a team to see its existing workspace routes here.')}</div>}
         </section>
 
-        <section className="cx-section" style={panel}>
-          <h2>{c('Audit note')}</h2>
-          <p className="cx-section-note">{c('Explore exposes existing routes; it does not merge, delete, rewrite, or change permissions for the underlying modules. A route that fails to open will be recorded as a wiring issue for the next audit pass.')}</p>
-        </section>
       </div>
     </main>
   );
