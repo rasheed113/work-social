@@ -11,14 +11,21 @@ const router = read('../../app/Router.tsx');
 const migration = read('../../../supabase/migrations/20261215160000_contractor_trash_complete_lifecycle.sql');
 
 assert.match(personal, /restore_contractor_work_entry_from_trash/);
-assert.match(personal, /permanently_delete_contractor_work_entry_from_trash/);\nassert.doesNotMatch(personal, /initialTrashOpen/);\nassert.match(accountTrash, /restore_contractor_work_entry_from_trash/);\nassert.match(accountTrash, /permanently_delete_contractor_work_entry_from_trash/);\nassert.match(accountTrash, /\\.eq\\('profile_id', profileId\\)/);\nassert.match(accountTrash, /role=\\"alertdialog\\"/);\nassert.match(accountTrash, /Trash is empty/);
-assert.match(personal, /if\(initialTrashOpen\)navigate\('\/work\/contractor\?view=dashboard'\)/);
+assert.match(personal, /permanently_delete_contractor_work_entry_from_trash/);
+assert.doesNotMatch(personal, /initialTrashOpen/);
 assert.match(personal, /trashTotal/);
 assert.match(personal, /Remove permanently/);
 assert.match(personal, /role="alertdialog"/);
 assert.match(personal, /Trash is empty/);
 assert.match(personal, /Showing the latest/);
-assert.match(account, /view==='trash'\\)return <ContractorTrashPage profileId=\\{profile.id\\}\\/>/);
+
+assert.match(accountTrash, /restore_contractor_work_entry_from_trash/);
+assert.match(accountTrash, /permanently_delete_contractor_work_entry_from_trash/);
+assert.match(accountTrash, /\.eq\('profile_id', profileId\)/);
+assert.match(accountTrash, /role="alertdialog"/);
+assert.match(accountTrash, /Trash is empty/);
+assert.match(accountTrash, /Showing the latest/);
+assert.match(account, /view==='trash'\)return <ContractorTrashPage profileId=\{profile.id\}\/?>/);
 assert.match(account, /initialView\?\?query\.get\('view'\)/);
 assert.match(router, /pathname==='\/work\/trash' && accountMode==='contractor'/);
 assert.match(router, /<ContractorAccountPage initialView="trash"\/>/);
