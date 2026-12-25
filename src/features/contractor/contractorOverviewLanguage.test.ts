@@ -92,7 +92,7 @@ const personalDashboardActions = readFileSync(resolve(process.cwd(), 'src/featur
 assert.match(personalDashboardActions, /navigate\('\/work\/contractor\?view=create-team'\)\}>＋ Add Team/, 'Add Team must be available from the Contractor Personal Dashboard');
 assert.match(personalDashboardActions, /onClick=\{\(\)=>setNewOpen\(true\)\}>＋ New Entry/, 'New Entry must remain available from the Contractor Personal Dashboard');
 const operationalOverview = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorOverviewPage.tsx'), 'utf8');
-const operationalHeader = operationalOverview.match(/<header className="co5-top">[\\s\\S]*?<\\/header>/)?.[0] ?? '';
+const operationalHeader = operationalOverview.match(/<header className="co5-top">[\s\S]*?<\/header>/)?.[0] ?? '';
 assert.doesNotMatch(operationalHeader, /co5-create-team|work-social:create-team|Create Team/, 'Operational Overview must not expose a Create Team action');
 const contractorAccount = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorAccountPage.tsx'), 'utf8');
 assert.match(contractorAccount, /view==='create-team'.*initialCreateTeamOpen/s, 'Create Team route must mount the existing overview workflow with its modal open');
