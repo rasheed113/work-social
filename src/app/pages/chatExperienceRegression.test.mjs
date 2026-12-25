@@ -204,4 +204,14 @@ for (const [name, source] of inboxSurfaces) {
     assert.ok(dictionaryKeys.has(match[1]), name + ' references a missing language dictionary key: ' + match[1]);
   }
 }
+// Voice recording is a draft until the user explicitly sends it.
+assert.match(inbox, /getByteTimeDomainData/, 'Chat voice composer must render a live microphone-level waveform');
+assert.match(inbox, /recorder\.pause\(\)/, 'Chat voice recording must support pause');
+assert.match(inbox, /recorder\.resume\(\)/, 'Chat voice recording must support resume');
+assert.match(inbox, /discardVoiceMessage/, 'Chat voice recording must be discardable before upload');
+assert.match(inbox, /sendVoiceMessage/, 'Chat voice recording must have an explicit send action');
+assert.match(inbox, /setPendingVoice\(blob\)/, 'Stopping a recording must keep it as a draft instead of auto-sending');
+assert.doesNotMatch(inbox, /r\.onstop=async/, 'Stopping a recording must not automatically upload and send it');
+assert.ok(dictionaryKeys.has('resumeVoiceRecording'), 'Resume recording must have English and Urdu dictionary entries');
+
 console.log('Inbox account-language regression checks passed.');
