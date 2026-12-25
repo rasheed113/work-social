@@ -45,7 +45,6 @@ function TeamFinanceWorkspace({ teamNumber, initialSection, onBack }: { teamNumb
 
 function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { screen: TeamScreen; profileId: string; teamNumber: string; onCollapse: () => void }) {
   const [addMembersOpen, setAddMembersOpen] = useState(false);
-  const [membersOpen, setMembersOpen] = useState(false);
   if (screen === 'dashboard') return <ContractorTeamDashboardPage profileId={profileId} displayName={null} teamNumber={teamNumber} />;
   if (screen === 'workers') return <>
     <ContractorTeamPage profileId={profileId} teamNumber={teamNumber} onOpenAddMembers={() => setAddMembersOpen(true)} onOpenMembers={() => setMembersOpen(true)} />
@@ -53,7 +52,7 @@ function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { scre
   </>;
   if (screen === 'finance') return <TeamFinanceWorkspace teamNumber={teamNumber} onBack={onCollapse} />;
   if (screen === 'distribution') return <TeamFinanceWorkspace teamNumber={teamNumber} initialSection="payment-distribution" onBack={onCollapse} />;
-  if (screen === 'members') return <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} initialMembersOpen={membersOpen || true} onCloseMembers={() => setMembersOpen(false)} />;
+  if (screen === 'members') return <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} initialMembersOpen />;
   return <ContractorTeamSettingsPage profileId={profileId} teamNumber={teamNumber} />;
 }
 
@@ -84,11 +83,8 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
   useEffect(() => { void load(); }, [profileId]);
 
   const toggleTeam = (teamId: number) => {
-    setExpandedTeamId(current => {
-      const next = getNextExpandedTeamId(current, teamId);
-      setExpandedScreenKey(null);
-      return next;
-    });
+    setExpandedTeamId(getNextExpandedTeamId(expandedTeamId, teamId));
+    setExpandedScreenKey(null);
   };
 
   return (
