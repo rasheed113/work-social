@@ -6,13 +6,6 @@ import { contractorCopy } from '../../../i18n/contractorMessages';
 
 type Team = { team_id: number; team_number: number; team_name: string; active_workers: number };
 
-const panel: CSSProperties = {
-  border: '1px solid #E5E7EB',
-  borderRadius: 12,
-  background: '#FFFFFF',
-  boxShadow: '0 2px 8px rgba(17,24,39,.045)',
-};
-
 export function ContractorExplorePage({ profileId }: { profileId: string }) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
