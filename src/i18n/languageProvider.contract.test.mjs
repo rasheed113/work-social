@@ -25,7 +25,7 @@ assert.match(provider, /\.from\('user_settings'\)[\s\S]*?\.select\('preferred_la
 assert.match(provider, /\.eq\('profile_id', userId\)/);
 assert.match(provider, /preferred_language: nextLanguage/);
 assert.match(provider, /root\.lang = language/);
-assert.match(provider, /root\.dir = language === 'ur' \? 'rtl' : 'ltr'/);
+assert.match(provider, /root\.dir = getLocaleDefinition\(language\)\.direction/);
 assert.match(app, /<LanguageProvider[^>]*userId=\{session\.user\.id\}>[\s\S]*?<Router profileId=\{session\.user\.id\}/);
 assert.match(router, /useLanguage\(\)/);
 assert.match(router, /label:t\('home'\)/);
@@ -36,14 +36,14 @@ assert.match(router, /label:t\('profile'\)/);
 assert.match(router, /aria-label=\{t\('mainNavigation'\)\}/);
 assert.doesNotMatch(router, /label:'(?:Home|Marketplace|Friends|Activity|Profile)'/);
 assert.match(app, /<WorkSocialUserGuide userId=\{session\.user\.id\}/);
-assert.match(settings, /setLanguage\('ur'\)/);
-assert.match(settings, /setLanguage\('en'\)/);
+assert.match(settings, /SUPPORTED_LANGUAGES\.map\(code =>/);
+
 assert.match(globalMenu, /language, setLanguage, status: languageStatus/);
 assert.match(globalMenu, /aria-expanded=\{languageOpen\}/);
 assert.match(globalMenu, /ws-global-language-options/);
-assert.match(globalMenu, /setLanguage\('en'\)/);
-assert.match(globalMenu, /setLanguage\('ur'\)/);
-assert.match(globalMenu, /aria-pressed=\{language === 'ur'\}/);
+assert.match(globalMenu, /SUPPORTED_LANGUAGES\.map\(code =>/);
+
+assert.match(globalMenu, /aria-pressed=\{language === code\}/);
 assert.match(guide, /useLanguage\(\)/);
 assert.doesNotMatch(guide, /useState<.*GuideLanguage/);
 assert.match(rtl, /html\[dir='rtl'\]/);
@@ -69,7 +69,7 @@ assert.match(profilePage, /t\('publicProfile'\)/);
 assert.match(friends, /useLanguage\(\)/);
 assert.match(friends, /t\('friendRequests'\)/);
 assert.match(presenceLabel, /formatLastSeen\(status\.lastSeenAt, Date\.now\(\), language\)/);
-assert.match(presenceTime, /language: 'en' \| 'ur' = 'en'/);
+assert.match(presenceTime, /relativeTimeLabels: Record<Language/);
 assert.match(reactionModal, /useLanguage\(\)/);
 assert.match(reactionModal, /t\('closeReactions'\)/);
 assert.match(reactionModal, /t\('availableReactions'\)/);
