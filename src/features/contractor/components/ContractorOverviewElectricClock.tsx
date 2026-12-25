@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageProvider';
 import { contractorCopy } from '../../../i18n/contractorMessages';
+import { getLocaleDefinition } from '../../../i18n/types';
 
 type Weather = { temperature: number; code: number; wind: number; zone: string };
 
@@ -49,8 +50,8 @@ export function ContractorOverviewElectricClock() {
     return () => { cancelled = true; };
   }, []);
 
-  const time = now.toLocaleTimeString(language === 'ur' ? 'ur-PK' : 'en-PK', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-  const date = now.toLocaleDateString(language === 'ur' ? 'ur-PK' : 'en-PK', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+  const time = now.toLocaleTimeString(getLocaleDefinition(language).intlLocale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  const date = now.toLocaleDateString(getLocaleDefinition(language).intlLocale, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
   const weatherLine = weather
     ? `☀ ${weather.zone} · ${weather.temperature.toFixed(0)}°C · ${c(weatherText(weather.code))} · ${c('WIND')} ${weather.wind.toFixed(0)} KM/H`
     : c('☁ WEATHER · ALLOW LOCATION FOR LIVE CONDITIONS');
