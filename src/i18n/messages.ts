@@ -1957,7 +1957,7 @@ export type MessageParams = Readonly<Record<string, string | number>>;
 export function translate(language: Language, key: MessageKey, params?: MessageParams): string {
   const template = messages[language][key] ?? messages.en[key];
   if (!params) return template;
-  return template.replace(/\\{([a-zA-Z][a-zA-Z0-9_]*)\\}/g, (placeholder, name: string) => {
+  return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (placeholder, name: string) => {
     const value = params[name];
     return value === undefined ? placeholder : String(value);
   });
