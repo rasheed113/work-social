@@ -6,10 +6,9 @@ import { supabase } from '../../../lib/supabase/client';
 
 interface Props { profileId: string; }
 
-export function ContractorCreateTeamWorkflow({
+export function ContractorCreateTeamWorkflow({ profileId }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
- profileId }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
   const [open, setOpen] = useState(false);
