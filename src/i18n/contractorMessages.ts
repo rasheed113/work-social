@@ -191,6 +191,8 @@ const contractorUrdu: Record<string, string> = {
   "Live digital clock and weather": "براہِ راست گھڑی اور موسم",
   "Team": "ٹیم",
   "active": "فعال",
+  "Taken": "لیا گیا",
+  "Completed": "مکمل",
 };
 
 export function contractorCopy(language: Language, source: string): string {
