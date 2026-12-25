@@ -58,6 +58,8 @@ const dynamicCases = [
   'PKR 2,000 WORKER DUE',
   '4 LIVE SIGNALS',
   '300 PCS OPEN',
+  '50 pcs open',
+  '50 pcs remain',
   'PKR 12,500 COLLECTION PRESSURE',
   'RECEIVABLES COVERED',
   '1 TEAM WITH REMAINING WORK',
@@ -75,6 +77,12 @@ for (const source of dynamicCases) {
 }
 
 assert.equal(contractorCopy('en', 'CONTRACTOR OVERVIEW'), 'CONTRACTOR OVERVIEW');
+assert.equal(contractorCopy('ur', 'pcs'), 'عدد');
+for (const source of ['50 pcs open', '50 pcs remain', '300 PCS OPEN']) {
+  const translated = contractorCopy('ur', source);
+  assert.match(translated, /عدد/, `Piece counts must use Urdu عدد: ${source}`);
+  assert.doesNotMatch(translated, /ٹکڑے|حصے/, `Legacy or ambiguous piece unit remains: ${source}`);
+}
 assert.equal(contractorCopy('ur', 'A team name entered by a user'), 'A team name entered by a user');
 assert.equal(hasContractorTranslation('ur', 'CONTRACTOR OVERVIEW'), true);
 assert.equal(hasContractorTranslation('ur', 'A team name entered by a user'), false);
