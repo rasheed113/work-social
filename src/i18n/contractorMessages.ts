@@ -118,7 +118,30 @@ const contractorUrdu: Record<string, string> = {
   "RAIN": "بارش",
   "STORM": "طوفان",
   "WEATHER": "موسم",
-  "LOCAL": "مقامی"
+  "LOCAL": "مقامی",
+  "OPEN": "باقی",
+  "EXPOSURE": "مالی دباؤ",
+  "WITH REMAINING WORK": "کا کام باقی ہے",
+  "WORK PRESSURE": "کام کا دباؤ",
+  "OPERATING CLEAR": "آپریشن معمول کے مطابق",
+  "MOVING UP": "بہتری کی طرف",
+  "SLOWING DOWN": "رفتار میں کمی",
+  "STEADY": "مستحکم",
+  "No completed-output distribution yet.": "مکمل پیداوار کی تقسیم کا ریکارڈ ابھی موجود نہیں۔",
+  "Open team workload is still present.": "ٹیموں کا کچھ کام ابھی باقی ہے۔",
+  "Current real records do not identify an outstanding command-center condition.": "موجودہ حقیقی ریکارڈ میں کمانڈ سینٹر کے لیے کوئی زیرِ توجہ مسئلہ سامنے نہیں آیا۔",
+  "Server-authoritative finance signal": "سرور سے تصدیق شدہ مالی اشارہ",
+  "Financial intelligence is not available yet.": "مالی صورتحال کا ریکارڈ ابھی دستیاب نہیں۔",
+  "No financial baseline is available yet.": "مالی حساب کا بنیادی ریکارڈ ابھی موجود نہیں۔",
+  "Receivables are covered and current cash flow is positive.": "تمام وصولیاں پوری ہیں اور موجودہ نقد بہاؤ مثبت ہے۔",
+  "Current receivables and worker obligations are covered.": "موجودہ وصولیاں اور کارکنوں کی واجبات پوری ہیں۔",
+  "Cash generation is ahead of worker outflow": "نقد آمد، کارکنوں کو کی گئی ادائیگی سے زیادہ ہے۔",
+  "Completion comparison baseline state": "تکمیل کے موازنے کی بنیادی حالت",
+  "Work momentum comparison": "کام کی رفتار کا موازنہ",
+  "Live ticker": "براہِ راست معلومات کی پٹی",
+  "COLLECTION": "وصولی",
+  "WORKER": "کارکن",
+  "We could not load the current financial intelligence. Please try again.": "موجودہ مالی صورتحال لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
   "See what remains, where it sits, how work is moving, and which teams are producing real output.": "دیکھیں کتنا کام باقی ہے، کہاں موجود ہے، کام کس رفتار سے آگے بڑھ رہا ہے اور کون سی ٹیم حقیقی پیداوار دے رہی ہے۔",
   "All teams with a taken-work baseline are complete, or there is no remaining team work to prioritize.": "بنیادی ریکارڈ والی تمام ٹیموں کا کام مکمل ہے، یا ترجیح دینے کے لیے کوئی کام باقی نہیں۔",
   "No contractor-side taken baseline for this team.": "اس ٹیم کے لیے کنٹریکٹر کی جانب سے لیے گئے کام کا بنیادی ریکارڈ موجود نہیں۔",
@@ -217,13 +240,13 @@ export function contractorCopy(language: Language, source: string): string {
   if (contractorUrdu[source]) return contractorUrdu[source];
   const priority = source.match(/^Largest open workload: Team (\d+) · (.+)\.$/);
   if (priority) return 'سب سے زیادہ باقی کام: ٹیم ' + priority[1] + ' · ' + priority[2];
-  const due = source.match(/^(PKR [\d,]+) remains due$/);
+  const due = source.match(/^(PKR [\d,.]+) remains due$/);
   if (due) return `${due[1]} ابھی واجب الادا ہے`;
   const events = source.match(/^(\d[\d,]*) real events · 7d$/);
   if (events) return `${events[1]} حقیقی سرگرمیاں · 7 دن`;
   const coverage = source.match(/^(\d+(?:\.\d+)?%) payment coverage across all teams\.$/);
   if (coverage) return coverage[1] + ' تمام ٹیموں میں ادائیگی کی شرح';
-  const dueAndWorker = source.match(/^(PKR [\d,]+) receivable remains due and (PKR [\d,]+) worker obligations remain open\.$/);
+  const dueAndWorker = source.match(/^(PKR [\d,.]+) receivable remains due and (PKR [\d,.]+) worker obligations remain open\.$/);
   if (dueAndWorker) return dueAndWorker[1] + ' وصولی اور ' + dueAndWorker[2] + ' کارکنوں کی واجبات باقی ہیں';
   const openPieces = source.match(/^(\d[\d,]*) pcs open$/);
   if (openPieces) return openPieces[1] + ' ٹکڑے کھلے ہیں';
@@ -235,9 +258,20 @@ export function contractorCopy(language: Language, source: string): string {
   if (workers) return workers[1] + ' فعال کارکن';
   const contribution = source.match(/^(\d+(?:\.\d+)?)% of completed output across your teams\.$/);
   if (contribution) return 'آپ کی تمام ٹیموں کی مکمل پیداوار کا ' + contribution[1] + '%';
+  const receivableDue = source.match(/^(PKR [\d,.]+) remains due on contractor receivables\.$/);
+  if (receivableDue) return receivableDue[1] + ' کنٹریکٹر کی وصولیوں میں ابھی واجب الادا ہے';
+  const workerDue = source.match(/^(PKR [\d,.]+) remains due across team worker payables\.$/);
+  if (workerDue) return workerDue[1] + ' ٹیم کے کارکنوں کی ادائیگیوں میں واجب الادا ہے';
+  const collection = source.match(/^(\d+(?:\.\d+)?%) collection coverage$/);
+  if (collection) return collection[1] + ' وصولی کی شرح';
+  const payment = source.match(/^(\d+(?:\.\d+)?%) payment coverage$/);
+  if (payment) return payment[1] + ' ادائیگی کی شرح';
   const progress = source.match(/^(\d+) \/ (\d+) in progress$/);
   if (progress) return progress[1] + ' / ' + progress[2] + ' جاری';
   const ticker = source
+    .replace(/(\d[\d,]*) TAKEN/g, '$1 لیا گیا')
+    .replace(/(\d[\d,]*) COMPLETED/g, '$1 مکمل')
+    .replace(/(\d[\d,]*) REMAINING/g, '$1 باقی')
     .replace(/(\d+\/\d+) TEAMS IN PROGRESS/g, '$1 ٹیمیں جاری')
     .replace(/(\d+) ACTIVE WORKERS/g, '$1 فعال کارکن')
     .replace(/(PKR [\d,]+) RECEIVABLE DUE/g, '$1 وصولی باقی')
@@ -248,7 +282,15 @@ export function contractorCopy(language: Language, source: string): string {
     .replace(/(PKR [\d,]+) CASH OUT/g, '$1 نقد ادائیگی')
     .replace(/(PKR [\d,]+) NET CASH FLOW/g, '$1 خالص نقد بہاؤ')
     .replace(/(\d[\d,]*) REMAINING/g, '$1 باقی')
-    .replace(/(\d[\d,]*) pcs COMPLETED/g, '$1 ٹکڑے مکمل');
+    .replace(/(\d[\d,]*) pcs COMPLETED/g, '$1 ٹکڑے مکمل')
+    .replace(/(\d[\d,]*) pcs open/g, '$1 ٹکڑے باقی')
+    .replace(/(\d[\d,]*) pcs remain/g, '$1 ٹکڑے باقی')
+    .replace(/(\d[\d,]*) PCS OPEN/g, '$1 ٹکڑے باقی')
+    .replace(/(\d[\d,]*) LIVE SIGNALS/g, '$1 براہِ راست اشارے')
+    .replace(/(PKR [\d,.]+) COLLECTION PRESSURE/g, '$1 وصولی کا دباؤ')
+    .replace(/RECEIVABLES COVERED/g, 'وصولیاں پوری ہیں')
+    .replace(/(\d[\d,]*) real events/g, '$1 حقیقی سرگرمیاں')
+    .replace(/(\d[\d,]*) pcs/g, '$1 ٹکڑے');
   if (ticker !== source) return ticker;
   return source;
 }
