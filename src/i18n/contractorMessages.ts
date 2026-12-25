@@ -371,6 +371,12 @@ const contractorUrdu: Record<string, string> = {
   "Audit note": "آڈٹ نوٹ",
   "Explore exposes existing routes; it does not merge, delete, rewrite, or change permissions for the underlying modules. A route that fails to open will be recorded as a wiring issue for the next audit pass.": "Explore موجودہ راستے سامنے لاتا ہے؛ یہ ماڈیولز کو ضم، حذف یا دوبارہ نہیں لکھتا اور نہ ہی اجازتیں تبدیل کرتا ہے۔ جو راستہ نہ کھلے اسے اگلے آڈٹ میں نیویگیشن کا مسئلہ درج کیا جائے گا۔",
   "Open existing screen": "موجودہ اسکرین کھولیں",
+  "Contractor Account Setup": "کنٹریکٹر اکاؤنٹ سیٹ اپ",
+  "The existing contractor account setup and edit flow.": "کنٹریکٹر اکاؤنٹ کا موجودہ سیٹ اپ اور ترمیم کا عمل۔",
+  "Team Payment Distribution": "ٹیم ادائیگیوں کی تقسیم",
+  "The existing team payment-distribution panel nested in Team Finance.": "ٹیم فنانس کے اندر موجود ادائیگیوں کی تقسیم کا پینل۔",
+  "Legacy Team Workspace Route": "پرانا ٹیم ورک اسپیس راستہ",
+  "The existing legacy team route alias, retained here to identify duplicate navigation wiring.": "موجودہ پرانا ٹیم روٹ، جسے نیویگیشن کی ممکنہ تکرار کی شناخت کے لیے برقرار رکھا گیا ہے۔",
 };
 
 function translateContractorUrdu(source: string): string | undefined {
