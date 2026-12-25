@@ -13,8 +13,6 @@ interface Props {
 export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
-  const { language } = useLanguage();
-  const c = (source: string) => contractorCopy(language, source);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
@@ -94,20 +92,20 @@ export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Prop
             <div className="co5-delete-modal-top">
               <div className="co5-delete-modal-icon">×</div>
               <div>
-                <span className="co5-delete-modal-kicker">{c("PERMANENT ACTION")}</span>
-                <strong className="co5-delete-modal-title" id="co5-delete-title">Delete {teamName}?</strong>
+                <span className="co5-delete-modal-kicker">{c("{c('PERMANENT ACTION')}")}</span>
+                <strong className="co5-delete-modal-title" id="co5-delete-title">{c('Delete')} {teamName}?</strong>
               </div>
             </div>
             <p className="co5-delete-modal-copy" id="co5-delete-copy">
-              This permanently removes the empty team. <strong>No worker membership or taken work is attached to it.</strong>
+              This permanently removes the empty team. <strong>{c('No worker membership or taken work is attached to it.')}</strong>
             </p>
             <div className="co5-delete-modal-actions">
-              <button className="co5-delete-cancel" type="button" onClick={() => setConfirming(false)} disabled={deleting}>{c("Keep Team")}</button>
+              <button className="co5-delete-cancel" type="button" onClick={() => setConfirming(false)} disabled={deleting}>{c("{c('Keep Team')}")}</button>
               <button className="co5-delete-confirm-btn" type="button" onClick={() => void deleteTeam()} disabled={deleting}>
-                {deleting ? 'Deleting…' : 'Delete Permanently'}
+                {deleting ? '{c('Deleting…')}' : '{c('Delete Permanently')}'}
               </button>
             </div>
-            {error ? <div className="co5-delete-error" role="alert">{error}</div> : null}
+            {error ? <div className="co5-delete-error" role="alert">{c(error)}</div> : null}
           </div>
         </div>
       ) : null}
