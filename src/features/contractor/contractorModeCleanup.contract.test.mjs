@@ -12,8 +12,6 @@ const createTeam = read('./components/ContractorCreateTeamWorkflow.tsx');
 const teamFinance = read('./pages/ContractorTeamFinancePage.tsx');
 const teamSettings = read('./pages/ContractorTeamSettingsPage.tsx');
 
-assert.match(account, /import \{ ContractorTrashPage \} from '\.\/ContractorTrashPage'/);
-assert.match(account, /view==='trash'\)return <ContractorTrashPage profileId=\{profile\.id\}\/>/);
 assert.doesNotMatch(account, /document\.querySelectorAll<HTMLElement>\('\.co-team'\)/);
 
 assert.match(overview, /onClick=\{event=>\{if\(\(event\.target as HTMLElement\)\.closest/);
@@ -53,17 +51,19 @@ assert.match(teamDashboard, /restore_contractor_work_entry_from_trash/);
 assert.match(teamDashboard, /permanently_delete_contractor_work_entry_from_trash/);
 assert.match(teamDashboard, /q=q\\.eq\\('team_id',team\\.id\\)/);
 assert.match(teamDashboard, /countQuery=countQuery\\.eq\\('team_id',team\\.id\\)/);
+assert.doesNotMatch(account, /ContractorTrashPage|view==='trash'/, 'Contractor account must not expose a duplicate Trash page.');
+assert.doesNotMatch(overview, /view=trash/, 'Contractor Overview must not link to a contractor-wide Trash screen.');
+assert.match(teamDashboard, /contractor_work_entry_trash/, 'Team Dashboard must retain its team-scoped Trash data source.');
+assert.match(teamDashboard, /restore_contractor_work_entry_from_trash/);
+assert.match(teamDashboard, /permanently_delete_contractor_work_entry_from_trash/);
+assert.match(teamDashboard, /q=q\\.eq\\('team_id',team\\.id\\)/);
+assert.match(teamDashboard, /countQuery=countQuery\\.eq\\('team_id',team\\.id\\)/);
 assert.match(teamDashboard, /useOverlayBack\\(Boolean\\(trashConfirmId\\)/);
 assert.match(teamDashboard, /useOverlayBack\\(trashOpen/);
 assert.doesNotMatch(teamDashboard, /initialTrashOpen/);
 assert.match(teamDashboard, /teamNumber: string/);
 assert.doesNotMatch(teamDashboard, /teamNumber\?:/);
 assert.match(teamDashboard, /eq\('team_id',resolved\.id\)/);
-assert.match(trash, /\.eq\('profile_id', profileId\)/);
-assert.match(trash, /restore_contractor_work_entry_from_trash/);
-assert.match(trash, /permanently_delete_contractor_work_entry_from_trash/);
-assert.match(trash, /role="alertdialog"/);
-assert.match(trash, /useOverlayBack\(Boolean\(confirmId\)/);
 assert.match(teamDashboard, /useOverlayBack\(Boolean\(trashConfirmId\)/);
 assert.match(teamDashboard, /useOverlayBack\(trashOpen/);
 
