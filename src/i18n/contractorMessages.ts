@@ -6,6 +6,7 @@ const contractorUrdu: Record<string, string> = {
   "Personal Dashboard": "ذاتی ڈیش بورڈ",
   "CONTRACTOR · DASHBOARD": "کنٹریکٹر · ڈیش بورڈ",
   "Operational Dashboard": "آپریشنل ڈیش بورڈ",
+  "Expand a team to open its existing Contractor Team Dashboard. Only one team stays open at a time.": "کسی ٹیم کو کھولنے سے اس کا موجودہ کنٹریکٹر ٹیم ڈیش بورڈ سامنے آتا ہے۔ ایک وقت میں صرف ایک ٹیم کھلی رہتی ہے۔",
   "A quick operational snapshot of your owned teams, production and outstanding work.": "آپ کی اپنی ٹیموں، پیداوار اور باقی کام کی مختصر صورتحال۔",
   "Add Team": "ٹیم شامل کریں",
   "Add Entry": "اندراج شامل کریں",
