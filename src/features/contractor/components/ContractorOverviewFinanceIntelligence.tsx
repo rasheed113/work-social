@@ -66,8 +66,8 @@ export function ContractorOverviewFinanceIntelligence() {
   useEffect(() => { void load(); }, []);
   const state = useMemo(() => position(finance), [finance]);
 
-  if (loading) return <section className="cofi cofi-loading" aria-label="Loading Finance Intelligence"><style>{styles}</style><div className="cofi-loader"/><div><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE")}</span><strong>Reading all financial layers…</strong></div></section>;
-  if (error) return <section className="cofi cofi-error" role="alert"><style>{styles}</style><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE")}</span><strong>Financial intelligence unavailable</strong><p>{error}</p><button type="button" onClick={() => void load()}>{c("Retry")}</button></section>;
+  if (loading) return <section className="cofi cofi-loading" aria-label={c('Loading Finance Intelligence')}><style>{styles}</style><div className="cofi-loader"/><div><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE")}</span><strong>{c('Reading all financial layers…')}</strong></div></section>;
+  if (error) return <section className="cofi cofi-error" role="alert"><style>{styles}</style><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE")}</span><strong>{c('Financial intelligence unavailable')}</strong><p>{c(error)}</p><button type="button" onClick={() => void load()}>{c("Retry")}</button></section>;
   if (!finance) return null;
 
   const f = finance;
@@ -79,8 +79,8 @@ export function ContractorOverviewFinanceIntelligence() {
     <style>{styles}</style>
     <div className="cofi-atmosphere" aria-hidden="true"><i/><b/><em/></div>
     <header className="cofi-head">
-      <div><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE · ALL TEAMS")}</span><h2>{c("Financial health")}</h2><p>{state.message}</p></div>
-      <span className={`cofi-state ${state.tone}`}><i/>{state.label}</span>
+      <div><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE · ALL TEAMS")}</span><h2>{c("Financial health")}</h2><p>{c(state.message)}</p></div>
+      <span className={`cofi-state ${state.tone}`}><i/>{c(state.label)}</span>
     </header>
 
     <div className="cofi-command">
