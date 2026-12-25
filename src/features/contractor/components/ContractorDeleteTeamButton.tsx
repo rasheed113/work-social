@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useLanguage } from '../../../i18n/LanguageProvider';
+import { contractorCopy } from '../../../i18n/contractorMessages';
 import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 
@@ -8,7 +10,10 @@ interface Props {
   onDeleted: () => void;
 }
 
-export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Props) {
+export function ContractorDeleteTeamButton({
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
+ teamId, teamName, onDeleted }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
@@ -88,7 +93,7 @@ export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Prop
             <div className="co5-delete-modal-top">
               <div className="co5-delete-modal-icon">×</div>
               <div>
-                <span className="co5-delete-modal-kicker">PERMANENT ACTION</span>
+                <span className="co5-delete-modal-kicker">{c("PERMANENT ACTION")}</span>
                 <strong className="co5-delete-modal-title" id="co5-delete-title">Delete {teamName}?</strong>
               </div>
             </div>
@@ -96,7 +101,7 @@ export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Prop
               This permanently removes the empty team. <strong>No worker membership or taken work is attached to it.</strong>
             </p>
             <div className="co5-delete-modal-actions">
-              <button className="co5-delete-cancel" type="button" onClick={() => setConfirming(false)} disabled={deleting}>Keep Team</button>
+              <button className="co5-delete-cancel" type="button" onClick={() => setConfirming(false)} disabled={deleting}>{c("Keep Team")}</button>
               <button className="co5-delete-confirm-btn" type="button" onClick={() => void deleteTeam()} disabled={deleting}>
                 {deleting ? 'Deleting…' : 'Delete Permanently'}
               </button>
