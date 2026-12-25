@@ -76,7 +76,7 @@ export function ContractorAccountPage({initialView}:{initialView?:string}={}){
    <button type="button" aria-expanded={teamSettingsExpanded} aria-controls="contractor-team-settings-panel"
     onClick={()=>navigate(teamSettingsExpanded?'/work/contractor?view=settings':'/work/contractor?view=settings&section=team-settings')}
     style={{width:'100%',marginTop:12,minHeight:48,padding:'0 14px',display:'flex',alignItems:'center',justifyContent:'space-between',borderRadius:12,border:'1px solid #BFDBFE',background:'#EFF6FF',color:'#1D4ED8',fontWeight:900}}>
-    <span>Team Settings</span>
+    <span>Teams Settings</span>
     <span aria-hidden="true" style={{display:'inline-block',transition:'transform 180ms ease',transform:teamSettingsExpanded?'rotate(180deg)':'rotate(0deg)'}}>⌄</span>
    </button>
    <div id="contractor-team-settings-panel" hidden={!teamSettingsExpanded} style={{marginTop:10,display:teamSettingsExpanded?'grid':'none',gap:8}}>
