@@ -172,7 +172,7 @@ assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expo
 assert.match(contractorExplore, /expandedTeamId/, 'Explore must track the single expanded team workspace.');
 assert.match(contractorExplore, /<details className="cx-team"/, 'Each owned team must use a native expandable workspace row.');
 assert.match(contractorExplore, /open=\{expandedTeamId === team\.team_id\}/, 'Only the selected team may remain expanded.');
-assert.match(contractorExplore, /setExpandedTeamId\(current => getNextExpandedTeamId\(current, team\.team_id\)\)/, 'Team row interaction must use the tested accordion transition.');
+assert.match(contractorExplore, /setExpandedTeamId\(getNextExpandedTeamId\(expandedTeamId, teamId\)\)/, 'Team row interaction must use the tested accordion transition.');
 assert.match(contractorExplore, /expandedScreenKey/, 'Explore must track the expanded page independently from the team accordion.');
 assert.match(contractorExplore, /teamScreens\.map\(screen/, 'Every retained team page must be listed under its team.');
 for (const title of ['Contractor Team Dashboard','Team Workers Dashboard','Team Finance','Team Payment Distribution','Team Members','Team Settings']) assert.ok(contractorExplore.includes(title), `Explore must expose ${title} as an expandable page.`);
