@@ -104,7 +104,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         <section className="cx-section" style={panel}>
           <div>
             <h2>{c('Team workspaces')}</h2>
-            <p className="cx-section-note">{c('Each owned team exposes its existing dashboard, worker monitor, finance, member and settings routes.')}</p>
+            <p className="cx-section-note">{c('Each owned team exposes its existing dashboard, worker monitor, finance and member routes.')}</p>
           </div>
           {loading ? <div className="cx-empty" role="status">{c('Loading your teams…')}</div> : error ? (
             <div className="cx-error" role="alert"><strong>{c('Team inventory unavailable')}</strong><p>{error}</p><button type="button" onClick={() => void load()}>{c('Retry')}</button></div>
@@ -119,7 +119,6 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
                             {item('Team Finance', 'The existing team finance screen for worker earnings and payment records.', 'team-finance', team.team_number)}
               {item('Team Payment Distribution', 'The existing team payment-distribution panel nested in Team Finance.', 'team-finance', team.team_number, 'payment-distribution')}
               {item('Team Members', 'The existing team workspace and add-members workflow.', 'team-work', team.team_number, 'members')}
-              {item('Team Settings', 'The existing team settings and management screen.', 'team-settings', team.team_number)}
             </details>
           )) : <div className="cx-empty">{c('No owned teams are available yet. Create a team to see its existing workspace routes here.')}</div>}
         </section>
