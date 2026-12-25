@@ -38,6 +38,8 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
   const direction = getLocaleDefinition(language).direction;
+  const directionRef = useRef(direction);
+  directionRef.current = direction;
 
   const [channel, setChannel] = useState<Channel>('work');
   const channelRef = useRef<Channel>('work');
@@ -92,7 +94,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
           const current = channelRef.current;
           setChannel(current === 'work' ? 'finance' : current === 'finance' ? 'health' : 'work');
         }
-        const translateX = direction === 'rtl' ? -offsetRef.current : offsetRef.current - cycleWidth;
+        const translateX = directionRef.current === 'rtl' ? -offsetRef.current : offsetRef.current - cycleWidth;
         track.style.transform = 'translate3d(' + translateX + 'px,0,0)';
       }
 
