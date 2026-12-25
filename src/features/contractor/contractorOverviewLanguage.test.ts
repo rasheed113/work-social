@@ -90,12 +90,20 @@ assert.match(ticker, /dir=\{direction\}/, 'Ticker container must anchor its labe
 assert.match(ticker, /getLocaleDefinition\(language\)\.direction/, 'Ticker direction must come from shared locale metadata');
 assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker message must resolve its own Urdu/English text direction');
 assert.match(ticker, /unicode-bidi:isolate/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
+assert.match(ticker, /className="codpr-cycle"/, 'Ticker content must be repeated as measured full cycles');
+assert.match(ticker, /Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2/, 'Ticker must render enough copies to cover the viewport without empty gaps');
+assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be recalculated when the viewport or translated content width changes');
 assert.match(ticker, /translate3d\(\$\{-offsetRef\.current\}/, 'Ticker animation direction and offset behavior must remain intact');
+assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
 
 const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewElectricClock.tsx'), 'utf8');
 assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker track direction must follow the active locale');
 assert.match(clock, /dir=\{direction\}/, 'Clock container must anchor the LIVE label and clock according to locale direction');
-assert.match(clock, /const translateX = direction === 'rtl' \? -offset : offset - halfWidth/, 'Urdu clock ticker must enter from the right and move right-to-left while English motion stays unchanged');
+assert.match(clock, /const translateX = direction === 'rtl' \? -offset : offset - cycleWidth/, 'Urdu clock ticker must enter from the right and move right-to-left while English motion stays unchanged');
+assert.match(clock, /className="coec-cycle"/, 'Clock ticker must repeat measured content cycles');
+assert.match(clock, /Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2/, 'Clock ticker must fill the viewport regardless of Urdu text width');
+assert.match(clock, /new ResizeObserver\(measure\)/, 'Clock ticker must recalculate repetitions after resize');
+assert.match(clock, /Math\.min\(32, Math\.max\(0, timestamp - last\)\)/, 'Clock animation must cap frame deltas to avoid dropped-frame jumps');
 assert.match(clock, /className="coec-item-text" dir="auto"/, 'Clock ticker messages must resolve Urdu/English direction independently');
 assert.match(clock, /unicode-bidi:isolate/, 'Clock ticker must isolate mixed date, time, weather and Latin units');
 
