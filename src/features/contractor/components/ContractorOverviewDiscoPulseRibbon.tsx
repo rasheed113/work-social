@@ -38,17 +38,11 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
   const direction = getLocaleDefinition(language).direction;
-  const directionRef = useRef(direction);
-  directionRef.current = direction;
-
   const [channel, setChannel] = useState<Channel>('work');
-  const channelRef = useRef<Channel>('work');
   const [finance, setFinance] = useState<Finance | null>(null);
   const [healthFinance, setHealthFinance] = useState<HealthFinance | null>(null);
   const [repeatCount, setRepeatCount] = useState(4);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const frameRef = useRef<number | null>(null);
-  const offsetRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,48 +60,38 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   }, []);
 
   useEffect(() => {
-    channelRef.current = channel;
-  }, [channel]);
-
-  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    let frame = 0;
     let last = performance.now();
+    let offset = 0;
     let cycleWidth = 0;
 
     const tick = (now: number) => {
-      const track = trackRef.current;
-      const firstCycle = track?.firstElementChild as HTMLElement | null;
-      if (!track || !firstCycle) {
-        frameRef.current = requestAnimationFrame(tick);
+      const firstCycle = track.firstElementChild as HTMLElement | null;
+      if (!firstCycle) {
+        frame = requestAnimationFrame(tick);
         return;
       }
-
       const measuredWidth = firstCycle.getBoundingClientRect().width;
-      if (measuredWidth > 0 && measuredWidth !== cycleWidth) {
-        cycleWidth = measuredWidth;
-        offsetRef.current %= cycleWidth;
-      }
+      if (measuredWidth > 0) cycleWidth = measuredWidth;
+      const delta = Math.min(32, Math.max(0, now - last));
+      last = now;
       if (cycleWidth > 0) {
-        const delta = Math.min(32, Math.max(0, now - last));
-        offsetRef.current += (24 * delta) / 1000;
-        if (offsetRef.current >= cycleWidth) {
-          offsetRef.current %= cycleWidth;
-          const current = channelRef.current;
-          setChannel(current === 'work' ? 'finance' : current === 'finance' ? 'health' : 'work');
+        offset += (24 * delta) / 1000;
+        if (offset >= cycleWidth) {
+          offset %= cycleWidth;
+          setChannel(current => current === 'work' ? 'finance' : current === 'finance' ? 'health' : 'work');
         }
-        const translateX = directionRef.current === 'rtl' ? -offsetRef.current : offsetRef.current - cycleWidth;
+        const translateX = direction === 'rtl' ? -offset : offset - cycleWidth;
         track.style.transform = 'translate3d(' + translateX + 'px,0,0)';
       }
-
-      last = now;
-      frameRef.current = requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     };
 
-    frameRef.current = requestAnimationFrame(tick);
-    return () => {
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-      frameRef.current = null;
-    };
-  }, []);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [channel, content, direction, repeatCount]);
 
   const health = useMemo(() => {
     const due = num(healthFinance?.due);
