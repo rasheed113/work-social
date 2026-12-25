@@ -301,6 +301,21 @@ const contractorUrdu: Record<string, string> = {
   "Unable to update payment.": "ادائیگی اپ ڈیٹ نہیں ہو سکی۔",
   "Unable to delete payment.": "ادائیگی حذف نہیں ہو سکی۔",
   "optional": "اختیاری",
+  "Add": "شامل کریں",
+  "Team": "ٹیم",
+  "TEAM": "ٹیم",
+  "FINANCE": "مالیات",
+  "CONTRACTOR FINANCE": "کنٹریکٹر کے مالیات",
+  "Open": "کھولیں",
+  "history": "تاریخ",
+  "Real contractor work entries contributing to the selected team payable.": "منتخب ٹیم کی قابلِ ادائیگی رقم میں شامل حقیقی کنٹریکٹر کام کا ریکارڈ۔",
+  "Real company-to-contractor payments recorded for this team.": "اس ٹیم کے لیے کمپنی سے کنٹریکٹر کو کی گئی حقیقی ادائیگیوں کا ریکارڈ۔",
+  "Current payable less payments received against payable.": "موجودہ قابلِ ادائیگی رقم میں سے موصول شدہ ادائیگی منہا کرنے کے بعد باقی رقم۔",
+  "Real payment activity represented as advance/excess position.": "ایڈوانس یا اضافی رقم کی صورت میں ظاہر ہونے والی حقیقی ادائیگیوں کی صورتحال۔",
+  "Commission is an earning metric, not a payment transaction.": "کمیشن آمدنی کا پیمانہ ہے، ادائیگی کی ٹرانزیکشن نہیں۔",
+  "How much of the selected team payable has been covered by received payments.": "منتخب ٹیم کی قابلِ ادائیگی رقم کا کتنا حصہ موصول شدہ ادائیگیوں سے پورا ہوا۔",
+  "No work history available.": "کام کی تاریخ دستیاب نہیں۔",
+  "This removes the payment from the active Stage 2 finance history for the selected team. The accounting record is voided, not physically destroyed.": "اس سے منتخب ٹیم کی فعال مرحلہ 2 مالی تاریخ سے ادائیگی ہٹا دی جائے گی۔ حسابی ریکارڈ منسوخ ہوگا، جسمانی طور پر حذف نہیں ہوگا۔",
 };
 
 function translateContractorUrdu(source: string): string | undefined {
