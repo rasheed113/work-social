@@ -7,7 +7,10 @@ const account = read('./pages/ContractorAccountPage.tsx');
 const explore = read('./pages/ContractorExplorePage.tsx');
 assert.match(explore, /expandedTeamId/);
 assert.match(explore, /open=\{expandedTeamId === team\.team_id\}/);
-assert.match(explore, /setExpandedTeamId\(current => current === team\.team_id \? null : team\.team_id\)/);
+assert.match(explore, /setExpandedTeamId\(current => getNextExpandedTeamId\(current, team\.team_id\)\)/, 'The Explore accordion must use the tested one-team-at-a-time state transition.');
+const accordionHelper = read('./contractorTeamAccordion.ts');
+assert.match(accordionHelper, /return currentTeamId === selectedTeamId \? null : selectedTeamId/);
+
 assert.match(explore, /import \{ ContractorTeamDashboardPage \} from '\.\/ContractorTeamDashboardPage'/);
 assert.match(explore, /<ContractorTeamDashboardPage profileId=\{profileId\} displayName=\{null\} teamNumber=\{String\(team\.team_number\)\}/);
 assert.doesNotMatch(explore, /cx-route-item|Open screen|expandedRouteKey/);
