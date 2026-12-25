@@ -93,14 +93,14 @@ assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker mess
 assert.match(ticker, /unicode-bidi:isolate/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
 assert.match(ticker, /className="codpr-cycle"/, 'Ticker content must be repeated as measured full cycles');
 assert.match(ticker, /Math\.max\(2, Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2\)/, 'Ticker must use the same viewport-measured repeat strategy as the working English clock ticker');
-assert.match(ticker, /const directionRef = useRef\(direction\);[\s\S]*?directionRef\.current = direction;/, 'Ticker animation must observe account-language changes after the initial render');
-assert.match(ticker, /const translateX = directionRef\.current === 'rtl' \? -offsetRef\.current : offsetRef\.current - cycleWidth/, 'Contractor ticker must use the live locale direction with the working English clock motion in LTR and mirrored motion in RTL');
+assert.match(ticker, /const translateX = direction === 'rtl' \? -offset : offset - cycleWidth/, 'Contractor ticker must use the same direction-aware movement formula as the working English clock');
+assert.match(ticker, /\}, \[channel, content, direction, repeatCount\]\);/, 'Ticker animation must restart its measured animation lifecycle when channel content, language direction or repeat count changes');
 assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be recalculated when the viewport or translated content width changes');
 assert.ok(ticker.includes("track.style.transform = 'translate3d(' + translateX + 'px,0,0)'"), 'Ticker must apply the direction-aware translateX value to the track');
 assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
 assert.match(ticker, /setChannel\(current === 'work' \? 'finance' : current === 'finance' \? 'health' : 'work'\);[\s\S]*?frameRef\.current = requestAnimationFrame\(tick\);/, 'Ticker must continue scheduling animation frames after switching channels');
-assert.doesNotMatch(ticker, /offsetRef\.current = 0;/, 'Ticker offset must not reset when translated content or repeat count changes');
-assert.match(ticker, /useEffect\(\(\) => \{\s*let last = performance\.now\(\);[\s\S]*?\}, \[\]\);/, 'Ticker animation loop must remain mounted across content and repeat-count changes');
+assert.match(ticker, /let offset = 0;[\s\S]*?let cycleWidth = 0;/, 'Ticker must keep animation offset and measured width inside the active animation lifecycle');
+assert.match(ticker, /return \(\) => cancelAnimationFrame\(frame\);/, 'Ticker must cancel the previous animation frame before starting a new content or direction lifecycle');
 
 const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewElectricClock.tsx'), 'utf8');
 assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker text locale must follow the active locale');
