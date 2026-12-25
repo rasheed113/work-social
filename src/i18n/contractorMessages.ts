@@ -193,6 +193,16 @@ const contractorUrdu: Record<string, string> = {
   "active": "فعال",
   "Taken": "لیا گیا",
   "Completed": "مکمل",
+  "Connect · Work · Grow": "جڑیں · کام کریں · ترقی کریں",
+  "Invite": "دعوت دیں",
+  "Invite friends": "دوستوں کو دعوت دیں",
+  "Copy Invite Link": "دعوتی لنک کاپی کریں",
+  "More Sharing Options": "مزید شیئرنگ کے اختیارات",
+  "Exit Inbox and return Home": "ان باکس سے نکل کر ہوم پر جائیں",
+  "Open Chat": "چیٹ کھولیں",
+  "Chat": "چیٹ",
+  "Home": "ہوم",
+  "Work Social": "ورک سوشل",
 };
 
 export function contractorCopy(language: Language, source: string): string {
