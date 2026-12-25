@@ -49,12 +49,12 @@ export function ContractorOverviewElectricClock() {
     return () => { cancelled = true; };
   }, []);
 
-  const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-  const date = now.toLocaleDateString('en-PK', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+  const time = now.toLocaleTimeString(language === 'ur' ? 'ur-PK' : 'en-PK', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  const date = now.toLocaleDateString(language === 'ur' ? 'ur-PK' : 'en-PK', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
   const weatherLine = weather
-    ? `☀ ${weather.zone} · ${weather.temperature.toFixed(0)}°C · ${weatherText(weather.code)} · WIND ${weather.wind.toFixed(0)} KM/H`
-    : '☁ WEATHER · ALLOW LOCATION FOR LIVE CONDITIONS';
-  const items = useMemo(() => [`📅 ${date}`, weatherLine, '⚡ WORK SOCIAL · LIVE COMMAND CENTER'], [date, weatherLine]);
+    ? `☀ ${weather.zone} · ${weather.temperature.toFixed(0)}°C · ${c(weatherText(weather.code))} · ${c('WIND')} ${weather.wind.toFixed(0)} KM/H`
+    : c('☁ WEATHER · ALLOW LOCATION FOR LIVE CONDITIONS');
+  const items = useMemo(() => [`📅 ${date}`, weatherLine, c('⚡ WORK SOCIAL · LIVE COMMAND CENTER')], [date, weatherLine]);
 
   useEffect(() => {
     const track = trackRef.current;
