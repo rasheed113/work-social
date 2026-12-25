@@ -105,6 +105,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
           {item('Contractor Personal Dashboard', 'The existing contractor personal work-entry screen and its history.', 'entry')}
           {item('Contractor Finance', 'The existing contractor-level finance screen and its payment history.', 'finance')}
           {item('Contractor Account Settings', 'The existing contractor account identity and setup settings.', 'settings')}
+          {item('Contractor Account Setup', 'The existing contractor account setup and edit flow.', 'setup')}
           {item('Contractor Trash', 'The existing contractor work and finance trash entry point.', 'trash')}
           {item('Add Team workflow', 'The existing Create Team workflow, opened from its current route.', 'create-team')}
           {item('Add Entry workflow', 'The existing New Entry workflow, opened from its current route.', 'entry')}
@@ -127,8 +128,10 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
               {item('Team Workers Dashboard', 'Worker work monitor, entry reports and currently permitted work actions.', 'team-work', team.team_number)}
               {item('Team Worker Overview', 'The existing team-level worker and production detail screen.', 'team-detail', team.team_number)}
               {item('Team Finance', 'The existing team finance screen for worker earnings and payment records.', 'team-finance', team.team_number)}
+              {item('Team Payment Distribution', 'The existing team payment-distribution panel nested in Team Finance.', 'team-finance', team.team_number)}
               {item('Team Members', 'The existing team workspace and add-members workflow.', 'team-work', team.team_number)}
               {item('Team Settings', 'The existing team settings and management screen.', 'team-settings', team.team_number)}
+              {item('Legacy Team Workspace Route', 'The existing legacy team route alias, retained here to identify duplicate navigation wiring.', 'team', team.team_number)}
             </details>
           )) : <div className="cx-empty">{c('No owned teams are available yet. Create a team to see its existing workspace routes here.')}</div>}
         </section>
