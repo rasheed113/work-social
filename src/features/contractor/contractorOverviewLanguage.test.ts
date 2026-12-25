@@ -170,9 +170,11 @@ assert.match(contractorAccount, /view==='explore'.*ContractorExplorePage/s, 'Exp
 assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expose the Explore entry point');
 assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must build route queries through the shared navigation helper');
 assert.doesNotMatch(contractorExplore, /'create-team'/, 'Create Team must remain available through the Overview route, not the Explore directory inventory.');
-for (const route of ["'overview'", "'settings'", "'setup'", "'trash'", "'team-dashboard'", "'team-work'", "'team-finance'", "'team-settings'"]) {
+for (const route of ["'overview'", "'settings'", "'setup'", "'trash'", "'team-dashboard'", "'team-work'", "'team-finance'"]) {
   assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
 }
+assert.doesNotMatch(contractorExplore, /'team-settings'/, 'Team Settings must be accessed through the Teams Settings accordion, not the Explore directory.');
+assert.match(contractorAccount, /Teams Settings[\s\S]*?team-settings&team=\$\{team\.team_number\}&from=account-settings/, 'Teams Settings accordion must list each owned team and open its existing Team Settings screen.');
 assert.match(contractorExplore, /<details className="cx-item cx-team"/, 'Each owned team must be expandable in Explore');
 assert.match(contractorExplore, /'team-work', team\.team_number, 'members'/, 'Team Members must deep-link to the real members dialog');
 assert.match(contractorExplore, /'team-finance', team\.team_number, 'payment-distribution'/, 'Team Payment Distribution must deep-link to its nested finance section');
