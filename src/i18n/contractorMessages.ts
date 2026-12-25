@@ -268,7 +268,7 @@ export function contractorCopy(language: Language, source: string): string {
   if (collection) return collection[1] + ' وصولی کی شرح';
   const payment = source.match(/^(\d+(?:\.\d+)?%) payment coverage$/);
   if (payment) return payment[1] + ' ادائیگی کی شرح';
-  const remainingTeams = source.match(/^(\\d+) (TEAM|TEAMS) WITH REMAINING WORK$/);
+  const remainingTeams = source.match(/^(\d+) (TEAM|TEAMS) WITH REMAINING WORK$/);
   if (remainingTeams) return remainingTeams[1] + (remainingTeams[1] === '1' ? ' ٹیم کا کام باقی ہے' : ' ٹیموں کا کام باقی ہے');
   const progress = source.match(/^(\d+) \/ (\d+) in progress$/);
   if (progress) return progress[1] + ' / ' + progress[2] + ' جاری';
