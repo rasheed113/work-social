@@ -169,6 +169,8 @@ const contractorExplore = readFileSync(resolve(process.cwd(), 'src/features/cont
 assert.match(contractorAccount, /view==='explore'.*ContractorExplorePage/s, 'Explore must be reachable through the existing Contractor Account route');
 assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expose the Explore entry point');
 assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must build route queries through the shared navigation helper');
+assert.doesNotMatch(contractorExplore, /Contractor Account Settings|Contractor Account Setup|item\('Contractor Account Settings'|item\('Contractor Account Setup'/, 'Account Settings and Account Setup must not appear in the Explore directory inventory.');
+assert.match(contractorAccount, /view==='settings'\|\|view==='setup'/, 'Removing account routes from Explore must preserve their direct account-level screens.');
 assert.doesNotMatch(contractorExplore, /'create-team'/, 'Create Team must remain available through the Overview route, not the Explore directory inventory.');
 for (const route of ["'overview'", "'settings'", "'setup'", "'trash'", "'team-dashboard'", "'team-work'", "'team-finance'"]) {
   assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
