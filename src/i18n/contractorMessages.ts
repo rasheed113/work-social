@@ -121,6 +121,8 @@ const contractorUrdu: Record<string, string> = {
   "NET CASH FLOW": "خالص نقد بہاؤ",
   "CONTRACTOR WORKSPACE": "کنٹریکٹر ورک اسپیس",
   "A focused workspace directory. Expand a team, then tap any screen to open it directly.": "ٹیم کو کھولیں، پھر مطلوبہ اسکرین پر ٹیپ کرکے اسے براہِ راست کھولیں۔",
+  "A focused workspace directory. Expand one team, then expand one screen at a time. Opening another section collapses the previous one.": "ایک منظم ورک اسپیس ڈائریکٹری۔ ایک وقت میں ایک ٹیم اور اس کے اندر ایک اسکرین کھولیں۔ دوسری اسکرین کھولنے سے پچھلی اسکرین بند ہو جائے گی۔",
+  "Open screen": "اسکرین کھولیں",
   "Create a Team": "ٹیم بنائیں",
   "Build a dedicated team for your work operations.": "اپنے کام کے انتظام کے لیے ایک مخصوص ٹیم بنائیں۔",
   "Close": "بند کریں",
