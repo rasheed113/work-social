@@ -12,6 +12,8 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [expandedTeamId, setExpandedTeamId] = useState<number | null>(null);
+  const [expandedRouteKey, setExpandedRouteKey] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -37,13 +39,26 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
     navigate(`/work/contractor?${query.toString()}`);
   };
 
-  const item = (title: string, description: string, view: string, teamNumber: number, icon: string, section?: string) => (
-    <button className="cx-route" type="button" key={`${teamNumber}-${view}-${section ?? 'main'}`} onClick={() => open(view, teamNumber, section)}>
-      <span className="cx-route-icon" aria-hidden="true">{icon}</span>
-      <span className="cx-route-copy"><strong>{c(title)}</strong><small>{c(description)}</small></span>
-      <span className="cx-route-arrow" aria-hidden="true">↗</span>
-    </button>
-  );
+  const item = (title: string, description: string, view: string, teamNumber: number, icon: string, section?: string) => {
+    const key = `${teamNumber}-${view}-${section ?? 'main'}`;
+    const expanded = expandedRouteKey === key;
+    return (
+      <details className="cx-route-item" key={key} open={expanded}>
+        <summary className="cx-route-head" onClick={event => {
+          event.preventDefault();
+          setExpandedRouteKey(current => current === key ? null : key);
+        }}>
+          <span className="cx-route-icon" aria-hidden="true">{icon}</span>
+          <span className="cx-route-copy"><strong>{c(title)}</strong></span>
+          <span className="cx-route-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div className="cx-route-expanded">
+          <p>{c(description)}</p>
+          <button className="cx-route-open" type="button" onClick={() => open(view, teamNumber, section)}>{c('Open screen')} <span aria-hidden="true">↗</span></button>
+        </div>
+      </details>
+    );
+  };
 
   return (
     <main className="cx-page">
@@ -82,15 +97,15 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         .cx-empty,.cx-error{padding:14px;color:#526078;font-size:11px;line-height:1.5}
         .cx-error{border-color:#FECACA;background:#FEF2F2;color:#991B1B}
         .cx-error button{min-height:35px;margin-top:8px;padding:0 12px;border:0;border-radius:9px;background:#2563EB;color:#fff;font:inherit;font-size:10px;font-weight:900}
-        @media(max-width:420px){.cx-section{padding:10px}.cx-team-head{min-height:60px;padding:9px}.cx-route{min-height:54px;padding:7px}.cx-route-copy small{font-size:8px}}
-        @media(prefers-reduced-motion:reduce){.cx-team,.cx-team-chevron,.cx-route{transition:none}}
+        @media(max-width:420px){.cx-section{padding:10px}.cx-team-head{min-height:60px;padding:9px}.cx-route-head{min-height:51px;padding:6px 8px}.cx-route-expanded{padding-left:51px}}
+        @media(prefers-reduced-motion:reduce){.cx-team,.cx-team-chevron,.cx-route-item,.cx-route-chevron{transition:none}}
       `}</style>
 
       <div className="cx-shell">
         <header className="cx-header">
           <div className="cx-eyebrow">{c('CONTRACTOR WORKSPACE')}</div>
           <h1>{c('Explore Contractor Mode')}</h1>
-          <p>{c('A focused workspace directory. Expand a team, then tap any screen to open it directly.')}</p>
+          <p>{c('A focused workspace directory. Expand one team, then expand one screen at a time. Opening another section collapses the previous one.')}</p>
         </header>
 
         <section className="cx-section">
