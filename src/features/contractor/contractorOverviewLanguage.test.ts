@@ -169,10 +169,13 @@ const contractorExplore = readFileSync(resolve(process.cwd(), 'src/features/cont
 assert.match(contractorAccount, /view==='explore'.*ContractorExplorePage/s, 'Explore must be reachable through the existing Contractor Account route');
 assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expose the Explore entry point');
 assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must build route queries through the shared navigation helper');
-for (const route of ["'dashboard'", "'overview'", "'entry'", "'finance'", "'settings'", "'setup'", "'trash'", "'create-team'", "'team-dashboard'", "'team-work'", "'team-detail'", "'team-finance'", "'team-settings'", "'team'"]) {
+for (const route of ["'overview'", "'settings'", "'setup'", "'trash'", "'create-team'", "'team-dashboard'", "'team-work'", "'team-finance'", "'team-settings'"]) {
   assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
 }
 assert.match(contractorExplore, /<details className="cx-item cx-team"/, 'Each owned team must be expandable in Explore');
+assert.match(contractorExplore, /'team-work', team\.team_number, 'members'/, 'Team Members must deep-link to the real members dialog');
+assert.match(contractorExplore, /'team-finance', team\.team_number, 'payment-distribution'/, 'Team Payment Distribution must deep-link to its nested finance section');
+assert.doesNotMatch(contractorExplore, /Operational Dashboard|Contractor Personal Dashboard|Contractor Finance|Team Worker Overview|Legacy Team Workspace Route|Add Entry workflow/, 'Explore must not advertise redundant standalone screens or legacy routes');
 assert.match(contractorExplore, /<details className="cx-item">/, 'Each discovered workflow must be expandable in Explore');
 assert.match(contractorExplore, /get_contractor_overview_phase4/, 'Explore must reuse the existing contractor-owned teams overview source');
 
