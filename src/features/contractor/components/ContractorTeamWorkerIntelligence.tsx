@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLanguage } from '../../../i18n/LanguageProvider';
+import { contractorCopy } from '../../../i18n/contractorMessages';
 import { supabase } from '../../../lib/supabase/client';
 
 type Movement = 'increasing' | 'decreasing' | 'stable' | 'insufficient';
@@ -26,6 +28,9 @@ const movementLabel = (movement: Movement) => movement === 'increasing' ? 'MOVIN
 const movementTone = (movement: Movement) => movement === 'increasing' ? 'up' : movement === 'decreasing' ? 'down' : movement === 'stable' ? 'steady' : 'neutral';
 
 export function ContractorTeamWorkerIntelligence() {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
+
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -59,19 +64,19 @@ export function ContractorTeamWorkerIntelligence() {
     return { ordered, mostActive, maxCompleted, totalCompleted };
   }, [teams]);
 
-  if (loading) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-orb"/><div><div className="ctwi-kicker">TEAM INTELLIGENCE</div><h2 id="ctwi-title" className="ctwi-title">Reading team movement…</h2><p className="ctwi-copy">Loading real team and output records.</p></div></div></section>;
-  if (error) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">TEAM INTELLIGENCE</div><h2 id="ctwi-title" className="ctwi-title">Intelligence unavailable</h2><p className="ctwi-copy">{error}</p></div></section>;
-  if (!model.ordered.length) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">TEAM INTELLIGENCE</div><h2 id="ctwi-title" className="ctwi-title">No teams yet</h2><p className="ctwi-copy">There are no contractor-owned teams available for business-wide intelligence.</p></div></section>;
+  if (loading) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-orb"/><div><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">Reading team movement…</h2><p className="ctwi-copy">Loading real team and output records.</p></div></div></section>;
+  if (error) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">Intelligence unavailable</h2><p className="ctwi-copy">{error}</p></div></section>;
+  if (!model.ordered.length) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">{c("No teams yet")}</h2><p className="ctwi-copy">There are no contractor-owned teams available for business-wide intelligence.</p></div></section>;
 
   return <section className="ctwi" aria-labelledby="ctwi-title">
     <style>{styles}</style>
     <header className="ctwi-head">
       <div>
-        <div className="ctwi-kicker">TEAM INTELLIGENCE</div>
-        <h2 id="ctwi-title" className="ctwi-title">Where the business is moving.</h2>
+        <div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div>
+        <h2 id="ctwi-title" className="ctwi-title">{c("Where the business is moving.")}</h2>
         <p className="ctwi-copy">Teams are ordered by completed output, then real taken volume, then recent activity. Individual worker details stay inside each Team Dashboard.</p>
       </div>
-      {model.mostActive && <div className="ctwi-lead"><span>MOST ACTIVE</span><strong>Team {model.mostActive.team_number}</strong><small>{pcs(model.mostActive.activity_events_7d)} real events · 7d</small></div>}
+      {model.mostActive && <div className="ctwi-lead"><span>{c("MOST ACTIVE")}</span><strong>Team {model.mostActive.team_number}</strong><small>{pcs(model.mostActive.activity_events_7d)} real events · 7d</small></div>}
     </header>
 
     <div className="ctwi-grid" aria-label="Team intelligence">
@@ -87,18 +92,18 @@ export function ContractorTeamWorkerIntelligence() {
 
           <div className="ctwi-output">
             <div className="ctwi-output-value">{pcs(team.completed_pieces)}</div>
-            <div className="ctwi-output-label">completed pieces</div>
+            <div className="ctwi-output-label">{c("completed pieces")}</div>
             <div className="ctwi-output-track"><span style={{ width: `${outputWidth}%` }}/></div>
           </div>
 
           <div className="ctwi-metrics">
-            <div><span>TAKEN</span><strong>{pcs(team.taken_pieces)}</strong></div>
-            <div><span>REMAINING</span><strong>{pcs(team.remaining_pieces)}</strong></div>
-            <div><span>7D ACTIVITY</span><strong>{pcs(team.activity_events_7d)}</strong></div>
-            <div><span>WORKERS</span><strong>{pcs(team.worker_count)}</strong></div>
+            <div><span>{c("TAKEN")}</span><strong>{pcs(team.taken_pieces)}</strong></div>
+            <div><span>{c("REMAINING")}</span><strong>{pcs(team.remaining_pieces)}</strong></div>
+            <div><span>{c("7D ACTIVITY")}</span><strong>{pcs(team.activity_events_7d)}</strong></div>
+            <div><span>{c("WORKERS")}</span><strong>{pcs(team.worker_count)}</strong></div>
           </div>
 
-          <div className="ctwi-progress-line"><span>Progress</span><strong>{team.progress_pct === null ? 'NO BASELINE' : `${num(team.progress_pct).toFixed(0)}%`}</strong><i><b style={{ width: `${team.progress_pct === null ? 0 : num(team.progress_pct)}%` }}/></i></div>
+          <div className="ctwi-progress-line"><span>{c("Progress")}</span><strong>{team.progress_pct === null ? 'NO BASELINE' : `${num(team.progress_pct).toFixed(0)}%`}</strong><i><b style={{ width: `${team.progress_pct === null ? 0 : num(team.progress_pct)}%` }}/></i></div>
           <div className="ctwi-contribution">{contribution === null ? 'No completed-output distribution yet.' : `${contribution.toFixed(0)}% of completed output across your teams.`}</div>
 
           <div className="ctwi-team-foot">
@@ -110,7 +115,7 @@ export function ContractorTeamWorkerIntelligence() {
     </div>
 
     <footer className="ctwi-foot">
-      <span>REAL DATA · 7-DAY MOVEMENT WINDOW</span>
+      <span>{c("REAL DATA · 7-DAY MOVEMENT WINDOW")}</span>
       <small>Overview is intentionally team-level. Individual worker records are available inside each Team Dashboard. Slowdown is shown only when current completed output is lower than the previous 7-day period with a non-zero previous baseline.</small>
     </footer>
   </section>;
