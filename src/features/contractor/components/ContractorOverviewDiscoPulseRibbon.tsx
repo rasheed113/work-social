@@ -68,7 +68,6 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   }, [channel]);
 
   useEffect(() => {
-    offsetRef.current = 0;
     let last = performance.now();
     let cycleWidth = 0;
 
@@ -105,7 +104,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     };
-  }, [repeatCount]);
+  }, []);
 
   const health = useMemo(() => {
     const due = num(healthFinance?.due);
