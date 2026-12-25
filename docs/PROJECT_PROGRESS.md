@@ -1229,3 +1229,14 @@ Append a dated entry for each substantial task:
 - Pashto has NOT been enabled and no Pashto translations have been added. To enable it later, Urdu must first be fully localized and verified; then add the Pashto locale/catalogs, complete key parity, tests and a separately reviewed migration to extend the existing `preferred_language` allowed-value constraint.
 - No database migration, production DB change, auth/RLS change, business logic change, merge or deployment was performed in this architecture pass.
 - Exact-head `npm test`, `npm run build`, GitHub Actions and browser/device QA are still pending. Do not treat this architecture commit as verified until those checks run.
+
+
+### Contractor Overview Urdu ticker RTL correction — 2026-12-25
+
+- Fixed both live ticker strips in the existing Draft PR #306: the work/finance/health stats ribbon and the live clock/date/weather ribbon.
+- Root cause: the ticker tracks inherited the document-level RTL direction while their animation code used physical X-axis offsets and half-track widths. Mixed Urdu text, Latin labels/currency units and numeric values were also rendered in the same inherited bidi context.
+- Ticker tracks now use an explicit physical LTR coordinate system for stable duplicated-track measurement and animation. Each message is independently direction-resolved with `dir="auto"` and `unicode-bidi: plaintext` isolation; the selected language is supplied on the message span. Existing animation speed, channel rotation, data sources and English layout are preserved.
+- Added regression assertions for both ticker tracks, per-message direction, bidi isolation, and the existing stats ticker transform behavior.
+- Changed only `ContractorOverviewDiscoPulseRibbon.tsx`, `ContractorOverviewElectricClock.tsx`, and `contractorOverviewLanguage.test.ts` in the code fix; this progress entry records the change.
+- Latest code/test commit: `a7d2aa3e3444a28eafde204003f9cdfbeba6bd61`. Exact-head GitHub Actions runs have not appeared yet. No local test/build PASS is claimed. Android visual verification of Urdu and English ticker motion remains pending.
+- No RPC, data, calculation, navigation, auth, RLS, schema, or deployment behavior changed. PR #306 remains Draft; no merge or deployment.
