@@ -27,6 +27,8 @@ assert.doesNotMatch(workerNavigation, /view=dashboard.*label: 'Dashboard'/);
 assert.doesNotMatch(workerNavigation, /view=finance.*label: 'Finance'/);
 assert.match(workerNavigation, /view=team-dashboard&team=\$\{contractorPersonalTeam\}/);
 assert.match(workerNavigation, /currentView===targetView/);
+assert.match(workerNavigation, /overviewAlias=targetView==='overview'/);
+assert.match(workerNavigation, /settingsAlias=targetView==='settings'/);
 assert.doesNotMatch(workerNavigation, /teamDashboardAlias/);
 assert.match(teamFinance, /view=team-dashboard&team=\$\{encodeURIComponent/);
 assert.match(teamSettings, /view=team-work&team=\$\{team\.team_number\}/);
