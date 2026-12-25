@@ -184,6 +184,11 @@ const contractorUrdu: Record<string, string> = {
   "TODAY": "آج",
   "7 DAYS": "7 دن",
   "30 DAYS": "30 دن",
+  "This permanently removes the empty team.": "اس سے خالی ٹیم مستقل طور پر حذف ہو جائے گی۔",
+  "Real work movement chart showing taken and completed pieces over the selected period": "منتخب مدت میں لیے گئے اور مکمل کیے گئے کام کا حقیقی چارٹ",
+  "Team intelligence": "ٹیم کی صورتحال",
+  "Finance Intelligence": "مالی صورتحال",
+  "Live digital clock and weather": "براہِ راست گھڑی اور موسم",
 };
 
 export function contractorCopy(language: Language, source: string): string {
