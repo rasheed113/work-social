@@ -84,7 +84,7 @@ export function ContractorOverviewFinanceIntelligence() {
     </header>
 
     <div className="cofi-command">
-      <div className="cofi-core-stage" aria-label={`${pct(collection)} collection coverage`}>
+      <div className="cofi-core-stage" aria-label={c(`${pct(collection)} collection coverage`)}>
         <div className="cofi-shadow"/><div className="cofi-halo halo-a"/><div className="cofi-halo halo-b"/>
         <div className="cofi-ring ring-back"/><div className="cofi-ring ring-track"/><div className="cofi-ring ring-progress" style={ringStyle}/>
         <div className="cofi-chamber"><div className="cofi-glass"/><div className="cofi-core-value"><strong>{pct(collection)}</strong><span>{c("COLLECTION COVERAGE")}</span></div></div>
@@ -92,7 +92,7 @@ export function ContractorOverviewFinanceIntelligence() {
       </div>
 
       <div className="cofi-data">
-        <div className="cofi-primary"><span>{c("BUSINESS SIGNAL")}</span><strong>{state.label === 'CASH POSITIVE' ? 'Cash generation is ahead of worker outflow' : state.message}</strong></div>
+        <div className="cofi-primary"><span>{c("BUSINESS SIGNAL")}</span><strong>{c(state.label === 'CASH POSITIVE' ? 'Cash generation is ahead of worker outflow' : state.message)}</strong></div>
         <div className="cofi-metrics">
           <article className="cofi-node"><b>↗</b><div><span>{c("CASH IN")}</span><strong>{money(f.cash_in)}</strong></div></article>
           <article className="cofi-node"><b>↘</b><div><span>{c("CASH OUT")}</span><strong>{money(f.cash_out)}</strong></div></article>
@@ -107,7 +107,7 @@ export function ContractorOverviewFinanceIntelligence() {
       </div>
     </div>
 
-    <footer className="cofi-bottom"><div className="cofi-source"><i/><span>{c("SERVER-AUTHORITATIVE · ALL TEAMS · STAGE 2 + STAGE 3")}</span></div><span className="cofi-coverage-label">COLLECTION {pct(collection)} · WORKER {pct(worker)}</span></footer>
+    <footer className="cofi-bottom"><div className="cofi-source"><i/><span>{c("SERVER-AUTHORITATIVE · ALL TEAMS · STAGE 2 + STAGE 3")}</span></div><span className="cofi-coverage-label">{c('COLLECTION')} {pct(collection)} · {c('WORKER')} {pct(worker)}</span></footer>
   </section>;
 }
 
