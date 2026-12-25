@@ -1189,3 +1189,12 @@ Append a dated entry for each substantial task:
 - Latest code/test commit before this documentation update: `00c16715b744d927f4932e343e2abb8811d1981a`.
 - Exact-head GitHub Actions lookup still reports no workflow runs for the current commit. Full `npm test`, `npm run build`, and browser/device QA are therefore not claimed.
 - All four communication screens remain presentation-only changes. AI send/confirm, messaging RPCs, call history/push, Updates storage and publishing behavior are unchanged. No merge or deployment.
+
+
+### Global footer navigation localization — 2026-12-25
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new PR or branch.
+- Localized the five shared Social global footer labels through the account-wide `useLanguage()` provider: Home, Marketplace, Friends, Activity and Profile. Added the Urdu translations and localized the footer navigation accessibility label.
+- Added source-contract assertions for provider integration, all five translated footer labels, and the localized accessibility name.
+- Preserved footer routes, icons, active state, unread badge/count behavior, visibility rules, spacing and navigation behavior. No auth, database, RLS, finance or business logic changed.
+- Automated test/build and exact-head CI verification are pending; no local `npm test` or `npm run build` result is claimed. No merge or deployment performed.
