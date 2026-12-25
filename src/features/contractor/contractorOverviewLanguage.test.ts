@@ -78,6 +78,7 @@ for (const source of dynamicCases) {
 
 assert.equal(contractorCopy('en', 'CONTRACTOR OVERVIEW'), 'CONTRACTOR OVERVIEW');
 assert.equal(contractorCopy('ur', 'pcs'), 'عدد');
+assert.equal(contractorCopy('ur', 'completed pieces'), 'مکمل تعداد');
 for (const source of ['50 pcs open', '50 pcs remain', '300 PCS OPEN']) {
   const translated = contractorCopy('ur', source);
   assert.match(translated, /عدد/, `Piece counts must use Urdu عدد: ${source}`);
