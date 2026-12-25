@@ -82,7 +82,7 @@ assert.equal(hasContractorTranslation('ur', 'PKR 12,500 remains due'), true);
 
 const overview = readFileSync(resolve(process.cwd(), sourcePaths[0]), 'utf8');
 assert.match(overview, /\{c\(error\)\}/, 'Overview load errors must use Urdu copy');
-assert.match(overview, /\{deletedTeamName\} \{c\('has been permanently removed\.')\}/, 'User-entered team names must remain intact while the surrounding status is translated');
+assert.match(overview, /\{deletedTeamName\} \{c\('has been permanently removed\.'\)\}/, 'User-entered team names must remain intact while the surrounding status is translated');
 
 const ticker = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewDiscoPulseRibbon.tsx'), 'utf8');
 assert.match(ticker, /className="codpr-track" dir="ltr"/, 'Ticker track must keep a stable physical LTR animation coordinate system under an RTL document');
