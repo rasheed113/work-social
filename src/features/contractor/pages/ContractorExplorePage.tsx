@@ -33,24 +33,6 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
   useEffect(() => { void load(); }, [profileId]);
 
   return (
-      <details className="cx-route-item" key={key} open={expanded}>
-        <summary className="cx-route-head" onClick={event => {
-          event.preventDefault();
-          setExpandedRouteKey(current => current === key ? null : key);
-        }}>
-          <span className="cx-route-icon" aria-hidden="true">{icon}</span>
-          <span className="cx-route-copy"><strong>{c(title)}</strong></span>
-          <span className="cx-route-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div className="cx-route-expanded">
-          <p>{c(description)}</p>
-          <button className="cx-route-open" type="button" onClick={() => open(view, teamNumber, section)}>{c('Open screen')} <span aria-hidden="true">↗</span></button>
-        </div>
-      </details>
-    );
-  };
-
-  return (
     <div className="cx-page">
       <style>{`
         .cx-page{min-height:100dvh;box-sizing:border-box;padding:14px 11px 34px;background:linear-gradient(180deg,#F5F8FF 0%,#F8FAFC 38%,#F8F9FA 100%);color:#111827;font-family:'Poppins',sans-serif}
@@ -77,8 +59,8 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         .cx-empty,.cx-error{padding:14px;color:#526078;font-size:11px;line-height:1.5}
         .cx-error{border-color:#FECACA;background:#FEF2F2;color:#991B1B}
         .cx-error button{min-height:35px;margin-top:8px;padding:0 12px;border:0;border-radius:9px;background:#2563EB;color:#fff;font:inherit;font-size:10px;font-weight:900}
-        @media(max-width:420px){.cx-section{padding:10px}.cx-team-head{min-height:60px;padding:9px}.cx-route-head{min-height:51px;padding:6px 8px}.cx-route-expanded{padding-left:51px}}
-        @media(prefers-reduced-motion:reduce){.cx-team,.cx-team-chevron,.cx-route-item,.cx-route-chevron{transition:none}}
+        @media(max-width:420px){.cx-section{padding:10px}.cx-team-head{min-height:60px;padding:9px}}
+        @media(prefers-reduced-motion:reduce){.cx-team,.cx-team-chevron,}
       `}</style>
 
       <div className="cx-shell">
