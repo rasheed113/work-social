@@ -1010,3 +1010,17 @@ Append a dated entry for each substantial task:
 - Added the P2 acceptance/regression matrix covering no-team access, two-dashboard routing, team creation, per-piece/payable invariants, finance/payment distribution, member permissions, trash isolation, deep links, refresh/back, and settings.
 - P1 source audit only. No application, database, RLS, RPC, migration, or production data changes. Live production schema/RLS and browser/mobile behavior verification remain pre-implementation gates; no database changes are currently recommended for this navigation consolidation.
 - P2 sequence documented: tests → extract Contractor Trash → fix Team Setup refresh → route/navigation rewiring → remove only approved redundant standalone screens/routes → retire legacy aliases/DOM wiring → run full test/build/Deno and mobile QA.
+
+## Contractor Mode Cleanup — P2 implementation started (2026-12-25)
+
+- P2 continues in the existing PR #307, per Boss instruction; no replacement PR was created.
+- PR #306 is merged. P2 branch `docs/contractor-mode-p1-audit` was rebased onto latest `main` at `8c891b44e650a49f0a7c1026956347721dc7b6fe`; the PR is mergeable after sync.
+- Extracted account-level Contractor Trash into `ContractorTrashPage.tsx`. The retained `view=trash` and `/work/trash` entry now render this dedicated page instead of opening the unscoped Contractor Personal Dashboard behind a modal.
+- Preserved the existing `restore_contractor_work_entry_from_trash` and `permanently_delete_contractor_work_entry_from_trash` RPC calls and the `contractor_work_entry_trash` profile ownership filter. No SQL/RPC/RLS/migration changes.
+- Removed `initialTrashOpen` route coupling from `ContractorPersonalDashboard`; its in-dashboard Trash modal remains for the team-scoped Contractor Team Dashboard, preserving the separate team lifecycle.
+- Contractor Overview now exposes Contractor Trash, its team cards use explicit React click/keyboard handlers to open the retained team-scoped Contractor Dashboard, and the priority “View Team” action opens the Team Workers Dashboard.
+- Removed the imperative DOM event wiring for Overview team cards from `ContractorAccountPage`.
+- Updated `contractorTrashLifecycle.test.mjs`, added `contractorModeCleanup.contract.test.mjs`, and included the new regression contract in `npm test`.
+- Exact-head GitHub Actions verification is pending. No local `npm test` or `npm run build` was run because this session has no repository checkout/runtime; no PASS is claimed.
+- P2 is partial. Remaining: no-team route guards, remove redundant Operational Dashboard / Contractor Personal Dashboard unscoped route / Contractor Finance / Team Worker Overview, rewire Team Finance back, Team Settings back/exit, Payment Distribution deep link, Team Members dialog, bottom navigation active states, and remove legacy route aliases only after callers are migrated.
+- No merge, production deployment, production data mutation, database migration, or RPC/RLS change.
