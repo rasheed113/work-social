@@ -30,9 +30,9 @@ function periodBounds(range: RangeKey) {
   return { start, end, previousStart, previousEnd: start };
 }
 
-function formatBucket(value: string, unit: 'hour' | 'day') {
+function formatBucket(value: string, unit: 'hour' | 'day', language: 'en' | 'ur') {
   const date = new Date(value);
-  return new Intl.DateTimeFormat('en-PK', unit === 'hour' ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }).format(date);
+  return new Intl.DateTimeFormat(language === 'ur' ? 'ur-PK' : 'en-PK', unit === 'hour' ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }).format(date);
 }
 
 function formatComparison(value: number | null) {
