@@ -51,7 +51,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
   };
 
   return (
-    <main className="cx-page">
+    <div className="cx-page">
       <style>{`
         .cx-page{min-height:100dvh;box-sizing:border-box;padding:14px 11px 34px;background:linear-gradient(180deg,#F5F8FF 0%,#F8FAFC 38%,#F8F9FA 100%);color:#111827;font-family:'Poppins',sans-serif}
         .cx-shell{width:min(820px,100%);margin:0 auto;display:grid;gap:13px}
@@ -118,6 +118,6 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         </section>
 
       </div>
-    </main>
+    </div>
   );
 }
