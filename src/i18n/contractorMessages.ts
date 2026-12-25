@@ -174,6 +174,11 @@ const contractorUrdu: Record<string, string> = {
   "⚡ WORK": "⚡ کام",
   "◈ FINANCE": "◈ مالیات",
   "♥ HEALTH": "♥ صحت",
+  "remaining": "باقی",
+  "completed": "مکمل",
+  "events": "سرگرمیاں",
+  "real events": "حقیقی سرگرمیاں",
+  "WIND SPEED": "ہوا کی رفتار",
 };
 
 export function contractorCopy(language: Language, source: string): string {
