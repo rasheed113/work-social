@@ -95,7 +95,7 @@ assert.match(ticker, /className="codpr-cycle"/, 'Ticker content must be repeated
 assert.match(ticker, /Math\.max\(2, Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2\)/, 'Ticker must use the same viewport-measured repeat strategy as the working English clock ticker');
 assert.match(ticker, /const translateX = direction === 'rtl' \? -offsetRef\.current : offsetRef\.current - cycleWidth/, 'Contractor ticker must use the working English clock motion in LTR and its mirrored motion in RTL');
 assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be recalculated when the viewport or translated content width changes');
-assert.ok(ticker.includes("track.style.transform = 'translate3d(' + (-offsetRef.current) + 'px,0,0)'"), 'Ticker animation direction and offset behavior must remain intact');
+assert.ok(ticker.includes("track.style.transform = 'translate3d(' + translateX + 'px,0,0)'"), 'Ticker must apply the direction-aware translateX value to the track');
 assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
 assert.match(ticker, /setChannel\(current === 'work' \? 'finance' : current === 'finance' \? 'health' : 'work'\);[\s\S]*?frameRef\.current = requestAnimationFrame\(tick\);/, 'Ticker must continue scheduling animation frames after switching channels');
 assert.doesNotMatch(ticker, /offsetRef\.current = 0;/, 'Ticker offset must not reset when translated content or repeat count changes');
