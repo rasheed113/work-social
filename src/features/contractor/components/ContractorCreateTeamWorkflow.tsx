@@ -10,6 +10,8 @@ export function ContractorCreateTeamWorkflow({
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
  profileId }: Props) {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [purpose, setPurpose] = useState('');
