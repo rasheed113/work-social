@@ -12,8 +12,13 @@ const accordionHelper = read('./contractorTeamAccordion.ts');
 assert.match(accordionHelper, /return currentTeamId === selectedTeamId \? null : selectedTeamId/);
 
 assert.match(explore, /import \{ ContractorTeamDashboardPage \} from '\.\/ContractorTeamDashboardPage'/);
-assert.match(explore, /<ContractorTeamDashboardPage profileId=\{profileId\} displayName=\{null\} teamNumber=\{String\(team\.team_number\)\}/);
-assert.doesNotMatch(explore, /cx-route-item|Open screen|expandedRouteKey/);
+assert.match(explore, /expandedScreenKey/);
+assert.match(explore, /<ContractorTeamDashboardPage profileId=\{profileId\} displayName=\{null\} teamNumber=\{teamNumber\}/);
+assert.match(explore, /<ContractorTeamPage profileId=\{profileId\} teamNumber=\{teamNumber\}/);
+assert.match(explore, /<ContractorTeamFinancePage teamNumber=\{String\(teamId\)\} inlineMode/);
+assert.match(explore, /<ContractorTeamSettingsPage profileId=\{profileId\} teamNumber=\{teamNumber\}/);
+assert.match(explore, /initialMembersOpen=\{membersOpen \|\| true\}/);
+assert.doesNotMatch(explore, /Team Worker Overview|Legacy Team Workspace Route|Open existing screen|Open screen|expandedRouteKey/);
 
 const overview = read('./pages/ContractorOverviewPage.tsx');
 const teamDashboard = read('./pages/ContractorTeamDashboardPage.tsx');
