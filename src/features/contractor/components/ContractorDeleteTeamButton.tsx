@@ -14,6 +14,8 @@ export function ContractorDeleteTeamButton({
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
  teamId, teamName, onDeleted }: Props) {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
