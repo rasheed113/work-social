@@ -52,7 +52,7 @@ export function ContractorAccountPage({initialView}:{initialView?:string}={}){
 function ContractorTeamFinanceByNumber({teamNumber}:{teamNumber:string}){
  const [teamId,setTeamId]=useState<number|null>(null),[error,setError]=useState('');
  useEffect(()=>{let active=true;const resolve=async()=>{const result=await supabase.rpc('get_contractor_team_context_by_number',{p_team_number:Number(teamNumber)});if(!active)return;if(result.error||!result.data?.[0]){setError(result.error?.message||'This Team Finance workspace is unavailable or unauthorized.');return;}setTeamId(Number(result.data[0].team_id));};void resolve();return()=>{active=false}},[teamNumber]);
- if(error)return <main style={shell}><section style={{...card,marginTop:18}} role="alert"><strong>Team Finance unavailable</strong><p style={{color:'#4B5563',fontSize:12}}>{error}</p><button type="button" onClick={()=>navigate(`/work/contractor?view=team-detail&team=${teamNumber}`)}>Back to Team Overview</button></section></main>;
+ if(error)return <main style={shell}><section style={{...card,marginTop:18}} role="alert"><strong>Team Finance unavailable</strong><p style={{color:'#4B5563',fontSize:12}}>{error}</p><button type="button" onClick={()=>navigate(`/work/contractor?view=team-dashboard&team=${teamNumber}`)}>Back to Team Overview</button></section></main>;
  if(!teamId)return <WorkSocialPremiumLoader title="Team Finance" message="Resolving your Team Finance workspace…"/>;
  return <ContractorTeamFinancePage teamNumber={String(teamId)}/>;
 }
