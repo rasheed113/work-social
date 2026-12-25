@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { contractorCopy } from '../../i18n/contractorMessages';
+import { contractorCopy, hasContractorTranslation } from '../../i18n/contractorMessages';
 
 const sourcePaths = [
   'src/features/contractor/pages/ContractorOverviewPage.tsx',
@@ -76,6 +76,9 @@ for (const source of dynamicCases) {
 
 assert.equal(contractorCopy('en', 'CONTRACTOR OVERVIEW'), 'CONTRACTOR OVERVIEW');
 assert.equal(contractorCopy('ur', 'A team name entered by a user'), 'A team name entered by a user');
+assert.equal(hasContractorTranslation('ur', 'CONTRACTOR OVERVIEW'), true);
+assert.equal(hasContractorTranslation('ur', 'A team name entered by a user'), false);
+assert.equal(hasContractorTranslation('ur', 'PKR 12,500 remains due'), true);
 
 const overview = readFileSync(resolve(process.cwd(), sourcePaths[0]), 'utf8');
 assert.match(overview, /\{c\(error\)\}/, 'Overview load errors must use Urdu copy');
