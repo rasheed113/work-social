@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { navigate } from '../../../app/Router';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 import { formatContractorMoney } from '../logic/contractorEntryCalculations';
 
@@ -29,6 +30,7 @@ export function ContractorTrashPage({ profileId }: { profileId: string }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [error, setError] = useState('');
+  useOverlayBack(Boolean(confirmId), () => { setConfirmId(null); return true; });
 
   const load = async () => {
     setLoading(true);
