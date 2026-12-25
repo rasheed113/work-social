@@ -86,8 +86,16 @@ assert.equal(contractorCopy('ur', 'Operational Dashboard'), 'آپریشنل ڈی
 assert.equal(contractorCopy('ur', 'Add Team'), 'ٹیم شامل کریں');
 assert.equal(contractorCopy('ur', 'Add Entry'), 'اندراج شامل کریں');
 const contractorDashboard = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorDashboardPage.tsx'), 'utf8');
-assert.match(contractorDashboard, /navigate\('\/work\/contractor\?view=overview'\).*c\('Add Team'\)/, 'Add Team must open the existing team-creation workflow in Contractor Overview');
-assert.match(contractorDashboard, /navigate\('\/work\/contractor\?view=dashboard'\).*c\('Add Entry'\)/, 'Add Entry must open the existing Contractor Personal Dashboard entry workflow');
+assert.match(contractorDashboard, /navigate\('\/work\/contractor\?view=create-team'\).*c\('Add Team'\)/, 'Add Team must open the existing Create Team modal route');
+assert.match(contractorDashboard, /navigate\('\/work\/contractor\?view=entry'\).*c\('Add Entry'\)/, 'Add Entry must open the existing New Entry modal route');
+const contractorAccount = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorAccountPage.tsx'), 'utf8');
+assert.match(contractorAccount, /view==='create-team'.*initialCreateTeamOpen/s, 'Create Team route must mount the existing overview workflow with its modal open');
+assert.match(contractorAccount, /view==='entry'.*initialNewEntryOpen/s, 'Add Entry route must mount the existing Personal Dashboard with its modal open');
+const createTeamWorkflow = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
+assert.match(createTeamWorkflow, /initialOpen.*setOpen\(true\)/s, 'Create Team workflow must support direct opening');
+const personalDashboard = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorPersonalDashboard.tsx'), 'utf8');
+assert.match(personalDashboard, /initialNewEntryOpen.*setNewOpen\(true\)/s, 'Personal Dashboard must support direct opening of its existing New Entry modal');
+assert.match(personalDashboard, /<ContractorNewEntryModal open=\{newOpen\}/, 'Add Entry must reuse the existing New Entry modal');
 assert.equal(contractorCopy('ur', 'TAKEN PIECES'), 'لیے گئے عدد');
 assert.equal(contractorCopy('ur', 'COMPLETED PIECES'), 'مکمل عدد');
 assert.equal(contractorCopy('ur', 'REMAINING PIECES'), 'باقی عدد');
