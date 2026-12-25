@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { navigate } from '../Router';
 import { supabase } from '../../lib/supabase/client';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { LOCALES, SUPPORTED_LANGUAGES } from '../../i18n/types';
 
 export function SettingsPage() {
   const [profileId, setProfileId] = useState<string | null>(null);
@@ -61,9 +62,12 @@ export function SettingsPage() {
     <section className="foundation-card" style={{ padding: 18, border: '1px solid #D8CCFA', borderRadius: 16, background: 'linear-gradient(145deg,#FFFFFF 0%,#F8F5FF 100%)' }}>
       <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 850 }}>{t('appLanguage')}</h2>
       <p style={{ margin: '0 0 14px', color: '#6B7280', fontSize: 13, lineHeight: 1.5 }}>{t('appLanguageDescription')}</p>
-      <div dir="ltr" role="group" aria-label={t('chooseLanguage')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        <button type="button" disabled={languageBusy} aria-pressed={language === 'en'} onClick={() => void setLanguage('en')} style={{ minHeight: 46, border: language === 'en' ? '1px solid #8B7AE8' : '1px solid #E5E7EB', borderRadius: 12, background: language === 'en' ? 'linear-gradient(135deg,#EDE9FE,#E0F2FE)' : '#FFFFFF', color: '#312E81', fontSize: 14, fontWeight: 850, cursor: languageBusy ? 'default' : 'pointer' }}>English</button>
-        <button type="button" disabled={languageBusy} aria-pressed={language === 'ur'} onClick={() => void setLanguage('ur')} style={{ minHeight: 46, border: language === 'ur' ? '1px solid #8B7AE8' : '1px solid #E5E7EB', borderRadius: 12, background: language === 'ur' ? 'linear-gradient(135deg,#EDE9FE,#E0F2FE)' : '#FFFFFF', color: '#312E81', fontFamily: "'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,sans-serif", fontSize: 16, fontWeight: 850, cursor: languageBusy ? 'default' : 'pointer' }}>اردو</button>
+      <div dir="ltr" role="group" aria-label={t('chooseLanguage')} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))', gap: 10 }}>
+        {SUPPORTED_LANGUAGES.map(code => {
+          const locale = LOCALES[code];
+          const selected = language === code;
+          return <button key={code} type="button" disabled={languageBusy} aria-pressed={selected} onClick={() => void setLanguage(code)} style={{ minHeight: 46, border: selected ? '1px solid #8B7AE8' : '1px solid #E5E7EB', borderRadius: 12, background: selected ? 'linear-gradient(135deg,#EDE9FE,#E0F2FE)' : '#FFFFFF', color: '#312E81', fontFamily: locale.direction === 'rtl' ? "'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,sans-serif" : 'inherit', fontSize: locale.direction === 'rtl' ? 16 : 14, fontWeight: 850, cursor: languageBusy ? 'default' : 'pointer' }}>{locale.nativeName}</button>;
+        })}
       </div>
       {languageStatus === 'loading' && <p role="status" style={{ margin: '10px 0 0', color: '#6B7280', fontSize: 12 }}>{t('languageLoading')}</p>}
       {languageStatus === 'saving' && <p role="status" style={{ margin: '10px 0 0', color: '#6B7280', fontSize: 12 }}>{t('languageSaving')}</p>}
