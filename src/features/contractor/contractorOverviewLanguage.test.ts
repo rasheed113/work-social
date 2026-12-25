@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { contractorCopy } from '../../i18n/contractorMessages';
+
+const sourcePaths = [
+  'src/features/contractor/pages/ContractorOverviewPage.tsx',
+  'src/features/contractor/components/ContractorOverviewSmartAttention.tsx',
+  'src/features/contractor/components/ContractorWorkIntelligence.tsx',
+  'src/features/contractor/components/ContractorTeamWorkerIntelligence.tsx',
+  'src/features/contractor/components/ContractorOverviewFinanceIntelligence.tsx',
+  'src/features/contractor/components/ContractorOverviewDiscoPulseRibbon.tsx',
+  'src/features/contractor/components/ContractorOverviewElectricClock.tsx',
+  'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx',
+  'src/features/contractor/components/ContractorDeleteTeamButton.tsx',
+];
+
+for (const path of sourcePaths) {
+  const source = readFileSync(resolve(process.cwd(), path), 'utf8');
+  assert.match(source, /useLanguage/, `${path} must read the account language`);
+  assert.match(source, /contractorCopy/, `${path} must use the Contractor Urdu dictionary`);
+
+  for (const match of source.matchAll(/\bc\(\s*(['"])(.*?)\1\s*\)/g)) {
+    const key = match[2];
+    assert.notEqual(
+      contractorCopy('ur', key),
+      key,
+      `Missing Contractor Urdu translation "${key}" in ${path}`,
+    );
+  }
+}
+
+const dynamicCases = [
+  'Largest open workload: Team 12 · Stitching.',
+  'Open team workload is still present.',
+  'Current real records do not identify an outstanding command-center condition.',
+  'PKR 12,500 remains due',
+  'PKR 12,500 receivable remains due and PKR 4,250 worker obligations remain open.',
+  'PKR 12,500 remains due on contractor receivables.',
+  'PKR 4,250 remains due across team worker payables.',
+  '82.50% payment coverage across all teams.',
+  '82.50% collection coverage',
+  '82.50% payment coverage',
+  '2 / 3 in progress',
+  '5 active team workers',
+  '5 active workers',
+  '1,250 real events · 7d',
+  '1,250 TAKEN',
+  '950 COMPLETED',
+  '300 REMAINING',
+  '3/5 TEAMS IN PROGRESS',
+  '8 ACTIVE WORKERS',
+  'PKR 12,500 RECEIVABLE DUE',
+  '82.50% COLLECTION COVERAGE',
+  'PKR 8,000 CASH IN',
+  'PKR 5,000 CASH OUT',
+  'PKR 3,000 NET CASH FLOW',
+  'PKR 2,000 WORKER DUE',
+  '4 LIVE SIGNALS',
+  '300 PCS OPEN',
+  'PKR 12,500 COLLECTION PRESSURE',
+  'RECEIVABLES COVERED',
+];
+
+for (const source of dynamicCases) {
+  assert.notEqual(
+    contractorCopy('ur', source),
+    source,
+    `Dynamic Contractor copy was not localized: "${source}"`,
+  );
+}
+
+assert.equal(contractorCopy('en', 'CONTRACTOR OVERVIEW'), 'CONTRACTOR OVERVIEW');
+assert.equal(contractorCopy('ur', 'A team name entered by a user'), 'A team name entered by a user');
+
+const overview = readFileSync(resolve(process.cwd(), sourcePaths[0]), 'utf8');
+assert.match(overview, /\{c\(error\)\}/, 'Overview load errors must use Urdu copy');
+assert.match(overview, /\{deletedTeamName\} \{c\('has been permanently removed\.')\}/, 'User-entered team names must remain intact while the surrounding status is translated');
+
+const createTeam = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
+assert.match(createTeam, /\}, \[language\]\);/, 'Create Team trigger must refresh when account language changes');
+assert.doesNotMatch(createTeam, /setError\(insertError\.message/, 'Raw backend error text must not leak into the translated UI');
+
+console.log('Contractor Overview Urdu localization contracts passed.');
