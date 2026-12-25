@@ -42,6 +42,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const [channel, setChannel] = useState<Channel>('work');
   const [finance, setFinance] = useState<Finance | null>(null);
   const [healthFinance, setHealthFinance] = useState<HealthFinance | null>(null);
+  const [repeatCount, setRepeatCount] = useState(4);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<number | null>(null);
   const offsetRef = useRef(0);
@@ -62,27 +63,46 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   }, []);
 
   useEffect(() => {
-    offsetRef.current = 0;
-    if (trackRef.current) trackRef.current.style.transform = 'translate3d(0,0,0)';
+    const track = trackRef.current;
+    const windowElement = track?.parentElement;
+    const firstCycle = track?.firstElementChild as HTMLElement | null;
+    if (!track || !windowElement || !firstCycle) return;
 
+    const measure = () => {
+      const cycleWidth = firstCycle.getBoundingClientRect().width;
+      const viewportWidth = windowElement.getBoundingClientRect().width;
+      if (cycleWidth <= 0 || viewportWidth <= 0) return;
+      setRepeatCount(Math.max(2, Math.ceil(viewportWidth / cycleWidth) + 2));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(windowElement);
+    observer.observe(firstCycle);
+    return () => observer.disconnect();
+  }, [channel, content, direction]);
+
+  useEffect(() => {
+    offsetRef.current = 0;
     let last = performance.now();
     let cycleWidth = 0;
 
     const tick = (now: number) => {
       const track = trackRef.current;
-      if (!track) {
+      const firstCycle = track?.firstElementChild as HTMLElement | null;
+      if (!track || !firstCycle) {
         frameRef.current = requestAnimationFrame(tick);
         return;
       }
 
-      if (cycleWidth <= 0) cycleWidth = track.scrollWidth / 2;
+      if (cycleWidth <= 0) cycleWidth = firstCycle.getBoundingClientRect().width;
       if (cycleWidth > 0) {
-        const delta = Math.min(64, Math.max(0, now - last));
-        offsetRef.current += (24 * delta) / 1000;
+        const delta = Math.min(32, Math.max(0, now - last));
+        offsetRef.current += (20 * delta) / 1000;
         if (offsetRef.current >= cycleWidth) {
           offsetRef.current %= cycleWidth;
           setChannel((current) => current === 'work' ? 'finance' : current === 'finance' ? 'health' : 'work');
-          cycleWidth = 0;
+          return;
         }
         track.style.transform = `translate3d(${-offsetRef.current}px,0,0)`;
       }
@@ -96,7 +116,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     };
-  }, [channel]);
+  }, [channel, repeatCount]);
 
   const health = useMemo(() => {
     const due = num(healthFinance?.due);
@@ -148,10 +168,14 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
       <div className="codpr-label"><i />{c(label)}</div>
       <div className="codpr-window">
         <div ref={trackRef} className="codpr-track" dir={direction}>
-          {[...content, ...content].map((item, index) => (
-            <span className={`codpr-item codpr-${item.tone}`} key={`${channel}-${index}`}>
-              <span className="codpr-item-text" dir="auto" lang={language === 'ur' ? 'ur' : 'en'}>{c(item.value)}</span><b aria-hidden="true">·</b>
-            </span>
+          {Array.from({ length: repeatCount }, (_, copy) => (
+            <div className="codpr-cycle" dir={direction} key={`${channel}-cycle-${copy}`} aria-hidden={copy > 0}>
+              {content.map((item, index) => (
+                <span className={`codpr-item codpr-${item.tone}`} key={`${channel}-${copy}-${index}`}>
+                  <span className="codpr-item-text" dir="auto" lang={language === 'ur' ? 'ur' : 'en'}>{c(item.value)}</span><b aria-hidden="true">·</b>
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>
@@ -167,7 +191,7 @@ const styles = `
 .codpr-label i{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#67e8f9;box-shadow:0 0 8px #67e8f9;animation:codpr-live 1.8s ease-in-out infinite}
 .codpr-finance .codpr-label{background:linear-gradient(135deg,rgba(49,46,129,.98),rgba(88,28,135,.9))}.codpr-finance .codpr-label i{background:#c4b5fd;box-shadow:0 0 8px #c4b5fd}.codpr-health .codpr-label{background:linear-gradient(135deg,rgba(6,78,59,.98),rgba(22,78,99,.9))}.codpr-health .codpr-label i{background:#6ee7b7;box-shadow:0 0 8px #6ee7b7}
 .codpr-window{position:relative;z-index:2;min-width:0;flex:1;overflow:hidden;height:29px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
-.codpr-track{display:flex;width:max-content;align-items:center;direction:inherit;will-change:transform}
+.codpr-track{display:flex;width:max-content;align-items:center;direction:inherit;will-change:transform}.codpr-cycle{display:flex;flex:0 0 auto;width:max-content;align-items:center;direction:inherit}
 .codpr-item{display:inline-flex;direction:ltr;align-items:center;gap:9px;padding-inline-start:17px;font-size:7px;line-height:1;letter-spacing:.055em;font-weight:900;white-space:nowrap;text-shadow:0 0 12px currentColor}.codpr-item-text{display:inline-block;white-space:nowrap;unicode-bidi:isolate}.codpr-item b{font-size:10px;opacity:.45;color:#cbd5e1;text-shadow:none}.codpr-cyan{color:#67e8f9}.codpr-violet{color:#c4b5fd}.codpr-pink{color:#f9a8d4}.codpr-blue{color:#93c5fd}.codpr-mint{color:#6ee7b7}.codpr-amber{color:#fcd34d}
 @keyframes codpr-live{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.18)}}
 @media(max-width:620px){.codpr{min-height:29px;margin-top:9px}.codpr-label{height:23px;padding:0 8px;font-size:6px}.codpr-item{font-size:6.5px;padding-inline-start:14px;gap:7px}}
