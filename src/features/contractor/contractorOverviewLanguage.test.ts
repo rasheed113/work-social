@@ -90,6 +90,11 @@ assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker mess
 assert.match(ticker, /unicode-bidi:plaintext/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
 assert.match(ticker, /translate3d\(\$\{-offsetRef\.current\}/, 'Ticker animation direction and offset behavior must remain intact');
 
+const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewElectricClock.tsx'), 'utf8');
+assert.match(clock, /className="coec-track" dir="ltr"/, 'Clock ticker track must keep stable physical animation direction in RTL');
+assert.match(clock, /className="coec-item-text" dir="auto"/, 'Clock ticker messages must resolve Urdu/English direction independently');
+assert.match(clock, /unicode-bidi:plaintext/, 'Clock ticker must isolate mixed date, time, weather and Latin units');
+
 const createTeam = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
 assert.match(createTeam, /\}, \[language\]\);/, 'Create Team trigger must refresh when account language changes');
 assert.doesNotMatch(createTeam, /setError\(insertError\.message/, 'Raw backend error text must not leak into the translated UI');
