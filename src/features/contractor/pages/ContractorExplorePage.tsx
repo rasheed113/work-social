@@ -13,12 +13,12 @@ type Team = { team_id: number; team_number: number; team_name: string; active_wo
 type TeamScreen = 'dashboard' | 'workers' | 'finance' | 'distribution' | 'members' | 'settings';
 
 const teamScreens: { key: TeamScreen; title: string; description: string }[] = [
-  { key: 'dashboard', title: 'Contractor Team Dashboard', description: 'Team work entries, Add Entry, totals, history and team-scoped Trash.' },
-  { key: 'workers', title: 'Team Workers Dashboard', description: 'Worker work monitor, reports, team work history and member actions.' },
-  { key: 'finance', title: 'Team Finance', description: 'Worker payable, paid, advance and remaining payment records.' },
-  { key: 'distribution', title: 'Team Payment Distribution', description: 'The existing team payment-distribution workflow.' },
-  { key: 'members', title: 'Team Members', description: 'View current members and pending invitations, or add workers.' },
-  { key: 'settings', title: 'Team Settings', description: 'View and manage this team’s existing configuration.' },
+  { key: 'dashboard', title: 'Contractor Team Dashboard', description: 'Contractor-side team work, entry management and existing team history.' },
+  { key: 'workers', title: 'Team Workers Dashboard', description: 'Worker work monitor, entry reports and currently permitted work actions.' },
+  { key: 'finance', title: 'Team Finance', description: 'The existing team finance screen for worker earnings and payment records.' },
+  { key: 'distribution', title: 'Team Payment Distribution', description: 'The existing team payment-distribution panel nested in Team Finance.' },
+  { key: 'members', title: 'Team Members', description: 'The existing team workspace and add-members workflow.' },
+  { key: 'settings', title: 'Team Settings', description: 'The existing team settings and management screen.' },
 ];
 
 function TeamFinanceWorkspace({ teamNumber, initialSection, onBack }: { teamNumber: string; initialSection?: 'payment-distribution'; onBack: () => void }) {
@@ -52,7 +52,13 @@ function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { scre
   </>;
   if (screen === 'finance') return <TeamFinanceWorkspace teamNumber={teamNumber} onBack={onCollapse} />;
   if (screen === 'distribution') return <TeamFinanceWorkspace teamNumber={teamNumber} initialSection="payment-distribution" onBack={onCollapse} />;
-  if (screen === 'members') return <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} initialMembersOpen />;
+  if (screen === 'members') return <>
+    <div className="cx-member-actions">
+      <button type="button" onClick={() => setMembersOpen(true)}>{'My Team Members'}</button>
+      <button type="button" onClick={() => setAddMembersOpen(true)}>{'Add Members'}</button>
+    </div>
+    <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} initialAddOpen={addMembersOpen} initialMembersOpen={membersOpen} onCloseAddMembers={() => setAddMembersOpen(false)} onCloseMembers={() => setMembersOpen(false)} />
+  </>;
   return <ContractorTeamSettingsPage profileId={profileId} teamNumber={teamNumber} />;
 }
 
@@ -115,6 +121,8 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         .cx-screen-head{min-height:48px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;color:#172033;font-size:11px;font-weight:900}
         .cx-screen[open]{border-color:#B9D0FF;box-shadow:0 4px 12px rgba(37,99,235,.06)}
         .cx-screen-content{padding:10px;border-top:1px solid #EEF2F7;background:#FFFFFF}
+        .cx-member-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+        .cx-member-actions button{min-height:42px;border:1px solid #BFDBFE;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font:inherit;font-size:11px;font-weight:900}
         .cx-screen-description{margin:0 0 9px;color:#718096;font-size:10px;line-height:1.5}
         .cx-screen-error,.cx-screen-loading{padding:13px;border-radius:10px;background:#F8FAFC;border:1px solid #E5E7EB;color:#526078;font-size:11px;line-height:1.5}
         .cx-screen-error{border-color:#FECACA;background:#FEF2F2;color:#991B1B}
