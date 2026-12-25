@@ -84,6 +84,12 @@ const overview = readFileSync(resolve(process.cwd(), sourcePaths[0]), 'utf8');
 assert.match(overview, /\{c\(error\)\}/, 'Overview load errors must use Urdu copy');
 assert.match(overview, /\{deletedTeamName\} \{c\('has been permanently removed\.')\}/, 'User-entered team names must remain intact while the surrounding status is translated');
 
+const ticker = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewDiscoPulseRibbon.tsx'), 'utf8');
+assert.match(ticker, /className="codpr-track" dir="ltr"/, 'Ticker track must keep a stable physical LTR animation coordinate system under an RTL document');
+assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker message must resolve its own Urdu/English text direction');
+assert.match(ticker, /unicode-bidi:plaintext/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
+assert.match(ticker, /translate3d\(\$\{-offsetRef\.current\}/, 'Ticker animation direction and offset behavior must remain intact');
+
 const createTeam = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
 assert.match(createTeam, /\}, \[language\]\);/, 'Create Team trigger must refresh when account language changes');
 assert.doesNotMatch(createTeam, /setError\(insertError\.message/, 'Raw backend error text must not leak into the translated UI');
