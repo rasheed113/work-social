@@ -44,10 +44,9 @@ function Signal({ label, value, tone = 'neutral' }: { label: string; value: stri
   return <div className="wsi-signal"><span className={`wsi-signal-dot ${tone}`} aria-hidden="true" /><div><div className="wsi-signal-label">{label}</div><div className="wsi-signal-value">{value}</div></div></div>;
 }
 
-export function ContractorWorkIntelligence({
+export function ContractorWorkIntelligence({ remainingPieces }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
- remainingPieces }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
   const [range, setRange] = useState<RangeKey>('7d');
