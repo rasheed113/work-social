@@ -108,7 +108,7 @@ const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/compo
 assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker text locale must follow the active locale');
 assert.match(clock, /\.coec-track\{[^}]*direction:ltr;flex-direction:row/, 'Clock ticker copies must keep physical sequence order in RTL so the next copy follows without a gap');
 assert.match(clock, /dir=\{direction\}/, 'Clock container must anchor the LIVE label and clock according to locale direction');
-assert.match(clock, /const translateX = direction === 'rtl' \? -offset : offset - cycleWidth/, 'Urdu clock ticker must enter from the right and move right-to-left while English motion stays unchanged');
+assert.match(clock, /const translateX = offset - cycleWidth/, 'Clock ticker must preserve the existing English movement direction for both English and Urdu');
 assert.match(clock, /className="coec-cycle"/, 'Clock ticker must repeat measured content cycles');
 assert.match(clock, /Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2/, 'Clock ticker must fill the viewport regardless of Urdu text width');
 assert.match(clock, /new ResizeObserver\(measure\)/, 'Clock ticker must recalculate repetitions after resize');
