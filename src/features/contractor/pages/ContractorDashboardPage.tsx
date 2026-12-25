@@ -84,8 +84,6 @@ export function ContractorDashboardPage() {
           <h1 style={{ margin: '5px 0 0', fontSize: 'clamp(25px,6vw,34px)', lineHeight: 1.1, letterSpacing: '-.04em' }}>{c('Operational Dashboard')}</h1>
           <p style={{ margin: '7px 0 0', color: '#4B5563', fontSize: 12, lineHeight: 1.5 }}>{c('A quick operational snapshot of your owned teams, production and outstanding work.')}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-            <button type="button" onClick={() => navigate('/work/contractor?view=create-team')} style={primaryAction}>{c('Add Team')}</button>
-            <button type="button" onClick={() => navigate('/work/contractor?view=entry')} style={primaryAction}>{c('Add Entry')}</button>
             <button type="button" onClick={() => navigate('/work/contractor?view=overview')} style={secondaryAction}>{c('Open detailed Overview')}</button>
             <button type="button" onClick={() => navigate('/work/contractor?view=finance')} style={secondaryAction}>{c('Open Finance')}</button>
           </div>
