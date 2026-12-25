@@ -98,7 +98,9 @@ assert.match(ticker, /\}, \[direction\]\);/, 'Ticker animation loop must remain 
 assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be recalculated when the viewport or translated content width changes');
 assert.ok(ticker.includes("track.style.transform = 'translate3d(' + translateX + 'px,0,0)'"), 'Ticker must apply the direction-aware translateX value to the track');
 assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
-assert.match(ticker, /setChannel\(current => current === 'work' \? 'finance' : current === 'finance' \? 'health' : 'work'\);[\s\S]*?frame = requestAnimationFrame\(tick\);/, 'Ticker must continue scheduling animation frames after switching channels');
+assert.match(ticker, /return \[\.\.\.workItems, \.\.\.financeItems, \.\.\.healthItems\]/, 'Ticker must stream Work, Finance and Health results in one continuous queue instead of replacing the full strip by channel');
+assert.doesNotMatch(ticker, /setChannel|type Channel/, 'Ticker must not swap the entire visible result sequence at cycle boundaries');
+assert.match(ticker, /if \(cycleWidth > 0\) offset = \(offset \/ cycleWidth\) \* measuredWidth;/, 'Ticker must preserve its current travel progress when translated content changes width');
 assert.match(ticker, /let offset = 0;[\s\S]*?let cycleWidth = 0;/, 'Ticker must keep animation offset and measured width inside the active animation lifecycle');
 assert.match(ticker, /return \(\) => cancelAnimationFrame\(frame\);/, 'Ticker must cancel the previous animation frame before starting a new content or direction lifecycle');
 
@@ -111,7 +113,7 @@ assert.match(clock, /className="coec-cycle"/, 'Clock ticker must repeat measured
 assert.match(clock, /Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2/, 'Clock ticker must fill the viewport regardless of Urdu text width');
 assert.match(clock, /new ResizeObserver\(measure\)/, 'Clock ticker must recalculate repetitions after resize');
 assert.match(clock, /Math\.min\(32, Math\.max\(0, timestamp - last\)\)/, 'Clock animation must cap frame deltas to avoid dropped-frame jumps');
-assert.match(clock, /const measuredWidth = firstCycle\.getBoundingClientRect\(\)\.width;[\s\S]*?if \(measuredWidth > 0\) cycleWidth = measuredWidth;/, 'Clock animation must remeasure the active cycle while its content or rendered width changes');
+assert.match(clock, /const measuredWidth = firstCycle\.getBoundingClientRect\(\)\.width;[\s\S]*?if \(cycleWidth > 0\) offset = \(offset \/ cycleWidth\) \* measuredWidth;[\s\S]*?cycleWidth = measuredWidth;/, 'Clock animation must preserve travel progress when date, weather or translated content changes width');
 assert.match(clock, /\}, \[direction\]\);/, 'Clock animation loop must remain mounted across date, weather and repeat-count updates');
 assert.match(clock, /className="coec-item-text" dir="auto"/, 'Clock ticker messages must resolve Urdu/English direction independently');
 assert.match(clock, /unicode-bidi:isolate/, 'Clock ticker must isolate mixed date, time, weather and Latin units');
