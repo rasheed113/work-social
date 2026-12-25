@@ -173,7 +173,8 @@ assert.doesNotMatch(createTeam, /setError\(insertError\.message/, 'Raw backend e
 const contractorExplore = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorExplorePage.tsx'), 'utf8');
 assert.match(contractorAccount, /view==='explore'.*ContractorExplorePage/s, 'Explore must be reachable through the existing Contractor Account route');
 assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expose the Explore entry point');
-for (const route of ['view=dashboard', 'view=overview', 'view=entry', 'view=finance', 'view=settings', 'view=trash', 'view=create-team', 'view=team-dashboard', 'view=team-work', 'view=team-detail', 'view=team-finance', 'view=team-settings']) {
+assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must build route queries through the shared navigation helper');
+for (const route of ["'dashboard'", "'overview'", "'entry'", "'finance'", "'settings'", "'setup'", "'trash'", "'create-team'", "'team-dashboard'", "'team-work'", "'team-detail'", "'team-finance'", "'team-settings'", "'team'"]) {
   assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
 }
 assert.match(contractorExplore, /<details className="cx-item cx-team"/, 'Each owned team must be expandable in Explore');
