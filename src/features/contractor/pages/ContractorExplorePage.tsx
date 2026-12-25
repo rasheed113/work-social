@@ -44,6 +44,8 @@ function TeamFinanceWorkspace({ teamNumber, initialSection, onBack }: { teamNumb
 }
 
 function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { screen: TeamScreen; profileId: string; teamNumber: string; onCollapse: () => void }) {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
   const [addMembersOpen, setAddMembersOpen] = useState(false);
   if (screen === 'dashboard') return <ContractorTeamDashboardPage profileId={profileId} displayName={null} teamNumber={teamNumber} />;
   if (screen === 'workers') return <>
@@ -54,8 +56,8 @@ function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { scre
   if (screen === 'distribution') return <TeamFinanceWorkspace teamNumber={teamNumber} initialSection="payment-distribution" onBack={onCollapse} />;
   if (screen === 'members') return <>
     <div className="cx-member-actions">
-      <button type="button" onClick={() => setMembersOpen(true)}>{'My Team Members'}</button>
-      <button type="button" onClick={() => setAddMembersOpen(true)}>{'Add Members'}</button>
+      <button type="button" onClick={() => setMembersOpen(true)}>{c('My Team Members')}</button>
+      <button type="button" onClick={() => setAddMembersOpen(true)}>{c('Add Members')}</button>
     </div>
     <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} initialAddOpen={addMembersOpen} initialMembersOpen={membersOpen} onCloseAddMembers={() => setAddMembersOpen(false)} onCloseMembers={() => setMembersOpen(false)} />
   </>;
