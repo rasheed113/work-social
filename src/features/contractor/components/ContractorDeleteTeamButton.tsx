@@ -80,10 +80,10 @@ export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Prop
           setError('');
           setConfirming(true);
         }}
-        aria-label={`Delete ${teamName}`}
+        aria-label={`${c('Delete')} ${teamName}`}
       >
         <span className="co5-delete-trigger-mark">×</span>
-        Delete
+        {c('Delete')}
       </button>
 
       {confirming ? (
@@ -92,7 +92,7 @@ export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Prop
             <div className="co5-delete-modal-top">
               <div className="co5-delete-modal-icon">×</div>
               <div>
-                <span className="co5-delete-modal-kicker">{c("{c('PERMANENT ACTION')}")}</span>
+                <span className="co5-delete-modal-kicker">{c('PERMANENT ACTION')}</span>
                 <strong className="co5-delete-modal-title" id="co5-delete-title">{c('Delete')} {teamName}?</strong>
               </div>
             </div>
@@ -100,9 +100,9 @@ export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Prop
               This permanently removes the empty team. <strong>{c('No worker membership or taken work is attached to it.')}</strong>
             </p>
             <div className="co5-delete-modal-actions">
-              <button className="co5-delete-cancel" type="button" onClick={() => setConfirming(false)} disabled={deleting}>{c("{c('Keep Team')}")}</button>
+              <button className="co5-delete-cancel" type="button" onClick={() => setConfirming(false)} disabled={deleting}>{c('Keep Team')}</button>
               <button className="co5-delete-confirm-btn" type="button" onClick={() => void deleteTeam()} disabled={deleting}>
-                {deleting ? '{c('Deleting…')}' : '{c('Delete Permanently')}'}
+                {deleting ? c('Deleting…') : c('Delete Permanently')}
               </button>
             </div>
             {error ? <div className="co5-delete-error" role="alert">{c(error)}</div> : null}
