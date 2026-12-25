@@ -83,17 +83,21 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         .cx-team-meta{display:block;margin-top:3px;color:#738096;font-size:9px;font-weight:650}
         .cx-team-chevron{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid #E5EAF2;border-radius:9px;background:#F8FAFC;color:#526078;font-size:14px;transition:transform .2s ease,background .2s ease}
         .cx-team[open] .cx-team-chevron{transform:rotate(180deg);background:#EFF6FF;color:#2563EB;border-color:#D5E4FF}
-        .cx-team-routes{display:grid;gap:7px;padding:0 9px 10px;border-top:1px solid #EEF2F7}
-        .cx-route{width:100%;min-height:57px;padding:8px 10px;display:flex;align-items:center;gap:10px;border:1px solid #E8EDF4;border-radius:11px;background:#FFFFFF;color:#172033;text-align:left;font:inherit;cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
-        .cx-route:first-child{margin-top:9px}
-        .cx-route:hover{transform:translateY(-1px);border-color:#C6D8FF;background:#F9FBFF;box-shadow:0 4px 12px rgba(37,99,235,.055)}
-        .cx-route:active{transform:scale(.99)}
-        .cx-route:focus-visible{outline:3px solid #BFDBFE;outline-offset:1px}
+        .cx-team-routes{display:grid;gap:7px;padding:9px 9px 10px;border-top:1px solid #EEF2F7}
+        .cx-route-item{overflow:hidden;border:1px solid #E8EDF4;border-radius:11px;background:#FFFFFF;transition:border-color .18s ease,background .18s ease}
+        .cx-route-item[open]{border-color:#C6D8FF;background:#F9FBFF}
+        .cx-route-head{width:100%;min-height:53px;padding:7px 10px;display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}
+        .cx-route-head::-webkit-details-marker{display:none}
+        .cx-route-head:focus-visible{outline:3px solid #BFDBFE;outline-offset:-3px}
         .cx-route-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#F1F5F9;color:#315A9D;font-size:13px;font-weight:950}
         .cx-route-copy{min-width:0;flex:1}
         .cx-route-copy strong{display:block;font-size:11px;font-weight:900;line-height:1.35}
-        .cx-route-copy small{display:block;margin-top:3px;color:#778397;font-size:9px;line-height:1.4}
-        .cx-route-arrow{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:8px;background:#F3F6FB;color:#64748B;font-size:13px}
+        .cx-route-chevron{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border:1px solid #E5EAF2;border-radius:8px;background:#F3F6FB;color:#64748B;font-size:13px;transition:transform .18s ease}
+        .cx-route-item[open] .cx-route-chevron{transform:rotate(180deg);background:#EFF6FF;color:#2563EB;border-color:#D5E4FF}
+        .cx-route-expanded{padding:0 11px 10px 54px}
+        .cx-route-expanded p{margin:0 0 9px;color:#778397;font-size:9px;line-height:1.5}
+        .cx-route-open{min-height:34px;padding:0 11px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;background:#2563EB;color:#FFFFFF;font:inherit;font-size:10px;font-weight:850;cursor:pointer}
+        .cx-route-open:focus-visible{outline:3px solid #BFDBFE;outline-offset:2px}
         .cx-empty,.cx-error{padding:14px;color:#526078;font-size:11px;line-height:1.5}
         .cx-error{border-color:#FECACA;background:#FEF2F2;color:#991B1B}
         .cx-error button{min-height:35px;margin-top:8px;padding:0 12px;border:0;border-radius:9px;background:#2563EB;color:#fff;font:inherit;font-size:10px;font-weight:900}
@@ -116,8 +120,12 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
           {loading ? <div className="cx-empty" role="status">{c('Loading your teams…')}</div> : error ? (
             <div className="cx-error" role="alert"><strong>{c('Team inventory unavailable')}</strong><p>{error}</p><button type="button" onClick={() => void load()}>{c('Retry')}</button></div>
           ) : teams.length ? teams.map(team => (
-            <details className="cx-team" key={team.team_id}>
-              <summary className="cx-team-head">
+            <details className="cx-team" key={team.team_id} open={expandedTeamId === team.team_id}>
+              <summary className="cx-team-head" onClick={event => {
+                event.preventDefault();
+                setExpandedTeamId(current => current === team.team_id ? null : team.team_id);
+                setExpandedRouteKey(null);
+              }}>
                 <span className="cx-team-identity">
                   <span className="cx-team-mark" aria-hidden="true">⌂</span>
                   <span style={{minWidth:0}}>
