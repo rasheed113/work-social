@@ -1,10 +1,25 @@
+import type { Language } from '../../i18n/types';
+
 const MAX_FUTURE_CLOCK_SKEW_MS = 120_000;
 
-export function formatLastSeen(value: string, now = Date.now(), language: 'en' | 'ur' = 'en'): string {
+const relativeTimeLabels: Record<Language, {
+  recently: string;
+  justNow: string;
+  minute: string;
+  minutes: string;
+  hour: string;
+  hours: string;
+  day: string;
+  days: string;
+  ago: string;
+}> = {
+  en: { recently: 'recently', justNow: 'just now', minute: 'minute', minutes: 'minutes', hour: 'hour', hours: 'hours', day: 'day', days: 'days', ago: 'ago' },
+  ur: { recently: 'حال ہی میں', justNow: 'ابھی ابھی', minute: 'منٹ', minutes: 'منٹ', hour: 'گھنٹہ', hours: 'گھنٹے', day: 'دن', days: 'دن', ago: 'پہلے' },
+};
+
+export function formatLastSeen(value: string, now = Date.now(), language: Language = 'en'): string {
   const timestamp = new Date(value).getTime();
-  const labels = language === 'ur'
-    ? { recently: 'حال ہی میں', justNow: 'ابھی ابھی', minute: 'منٹ', minutes: 'منٹ', hour: 'گھنٹہ', hours: 'گھنٹے', day: 'دن', days: 'دن', ago: 'پہلے' }
-    : { recently: 'recently', justNow: 'just now', minute: 'minute', minutes: 'minutes', hour: 'hour', hours: 'hours', day: 'day', days: 'days', ago: 'ago' };
+  const labels = relativeTimeLabels[language];
   if (!Number.isFinite(timestamp)) return labels.recently;
   const seconds = Math.max(0, Math.floor((now - timestamp) / 1000));
   if (seconds < 60) return labels.justNow;
