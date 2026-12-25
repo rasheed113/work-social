@@ -52,7 +52,7 @@ export function ContractorCreateTeamWorkflow({ profileId }: Props) {
       window.removeEventListener('work-social:create-team', openWorkflow);
       if (wiredButtonRef.current && handlerRef.current) wiredButtonRef.current.removeEventListener('click', handlerRef.current, true);
     };
-  }, []);
+  }, [language]);
 
   const reset = () => { setOpen(false); setName(''); setPurpose(''); setError(''); setCreatedId(null); };
 
@@ -63,7 +63,7 @@ export function ContractorCreateTeamWorkflow({ profileId }: Props) {
     setCreating(true); setError('');
     const { data, error: insertError } = await supabase.from('contractor_teams').insert({ leader_profile_id: profileId, name: trimmedName, purpose: trimmedPurpose }).select('team_number').single();
     setCreating(false);
-    if (insertError) { setError(insertError.message || 'Unable to create team.'); return; }
+    if (insertError) { console.error('contractor team create failed', insertError); setError('Unable to create team.'); return; }
     setCreatedId(data.team_number);
   };
 
