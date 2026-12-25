@@ -189,6 +189,8 @@ const contractorUrdu: Record<string, string> = {
   "Team intelligence": "ٹیم کی صورتحال",
   "Finance Intelligence": "مالی صورتحال",
   "Live digital clock and weather": "براہِ راست گھڑی اور موسم",
+  "Team": "ٹیم",
+  "active": "فعال",
 };
 
 export function contractorCopy(language: Language, source: string): string {
@@ -210,6 +212,10 @@ export function contractorCopy(language: Language, source: string): string {
   if (remainingPieces) return remainingPieces[1] + ' ٹکڑے باقی ہیں';
   const active = source.match(/^(\d[\d,]*) active team workers$/);
   if (active) return active[1] + ' فعال ٹیم کارکن';
+  const workers = source.match(/^(\d[\d,]*) active workers$/);
+  if (workers) return workers[1] + ' فعال کارکن';
+  const contribution = source.match(/^(\d+(?:\.\d+)?)% of completed output across your teams\.$/);
+  if (contribution) return 'آپ کی تمام ٹیموں کی مکمل پیداوار کا ' + contribution[1] + '%';
   const progress = source.match(/^(\d+) \/ (\d+) in progress$/);
   if (progress) return progress[1] + ' / ' + progress[2] + ' جاری';
   const ticker = source
