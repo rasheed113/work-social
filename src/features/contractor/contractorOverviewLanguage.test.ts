@@ -86,7 +86,7 @@ assert.equal(contractorCopy('ur', 'Company → Contractor'), 'کمپنی → ک�
 assert.notEqual(contractorCopy('ur', 'The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.'), 'The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.');
 const contractorFinance = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorFinancePage.tsx'), 'utf8');
 assert.match(contractorFinance, /x\.team_number\?\x60Team \$\{x\.team_number\}\x60:c\('Unassigned'\)/, 'Unassigned work entries must use the Urdu dictionary');
-assert.match(contractorFinance, /modalHintTop>\{c\('Company → Contractor'\)\}/, 'Payment modal direction label must use the Urdu dictionary');
+assert.match(contractorFinance, /style=\{modalHintTop\}>\{c\('Company → Contractor'\)\}/, 'Payment modal direction label must use the Urdu dictionary');
 assert.match(contractorFinance, /modalHint>\{c\("The payment is recorded as a real Stage 2 contractor finance transaction for this selected team."\)\}/, 'Payment transaction explanation must use the Urdu dictionary');
 assert.equal(contractorCopy('ur', 'completed pieces'), 'مکمل تعداد');
 for (const source of ['50 pcs open', '50 pcs remain', '300 PCS OPEN']) {
