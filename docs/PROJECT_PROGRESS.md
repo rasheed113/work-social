@@ -3,7 +3,7 @@
 **Purpose:** Durable, evidence-based handoff between Codex chat sessions.  
 **Rule:** This file records verified repository facts and task state. It is not a substitute for checking GitHub.
 
-## Current baseline
+## Historical Phase 2 baseline (2026-12-20)
 - Repository: `rasheed113/work-social`
 - Default branch: `main`
 - Phase 2 source baseline: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405` (verified latest main at task start, 2026-12-20).
@@ -12,7 +12,7 @@
 - PRs #283 and #284: open, diverged from latest main; **do not reuse** their branches.
 - PR #282: separate Games draft; not part of this task.
 - Phase 2 branch: `docs/phase-2-source-ui-inventory`, created directly from the baseline SHA above.
-- Current task scope: documentation inventory only. No application code, database schema/migration, auth, RLS, production data, secrets, or deployment changes.
+- Historical task scope at that baseline: documentation inventory only. No application code, database schema/migration, auth, RLS, production data, secrets, or deployment changes.
 - Deployment/production migration status: not checked or changed by this task.
 
 ## Phase 2 — Source-derived UI inventory
@@ -1198,3 +1198,18 @@ Append a dated entry for each substantial task:
 - Added source-contract assertions for provider integration, all five translated footer labels, and the localized accessibility name.
 - Preserved footer routes, icons, active state, unread badge/count behavior, visibility rules, spacing and navigation behavior. No auth, database, RLS, finance or business logic changed.
 - Automated test/build and exact-head CI verification are pending; no local `npm test` or `npm run build` result is claimed. No merge or deployment performed.
+
+
+### Contractor Overview Urdu localization — 2026-12-25
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new PR or branch.
+- Reconciled the branch with the then-current `main` head `7d93d0af4863b23a7c0971d9df224a27d6facd09` using merge commit `03f3270e940579982c955e2354df0ff28cc58a7b`. The merge commit preserves both histories; no PR merge or deployment occurred.
+- Audited the complete Contractor Overview source surface: overview page, smart-attention panel, work-intelligence chart, team-worker intelligence, finance intelligence, live ticker, clock/weather strip, Create Team workflow, and Delete Team confirmation.
+- Completed missing Urdu dictionary entries and dynamic copy handling for workload/finance alerts, percentages, PKR receivables and worker obligations, progress counts, live ticker values, movement labels, and empty/error states. Fixed a missing comma in `contractorMessages.ts` that made the dictionary invalid TypeScript.
+- Localized the remaining overview page labels, error/success feedback, piece units, no-team states and remaining-work summary. User-entered team names and other database content remain unchanged.
+- Localized finance/work chart accessibility labels and dynamic status copy; the chart's date-axis formatter now receives the selected language. The Create Team trigger effect now refreshes its button label when the account language changes; raw backend create errors are logged for diagnostics while the UI displays a translated generic message.
+- Added `src/features/contractor/contractorOverviewLanguage.test.ts` to verify all literal Contractor copy keys, dynamic financial/work ticker patterns, English fallback, user-entered data preservation, and language-reactive Create Team behavior. Added this test to the repository `npm test` script.
+- Latest code/test commit before this documentation update: `ff549c5b8d2b3e511b33fd527b135292301cf7f4`. Exact-head CI has not yet been verified; no `npm test` or `npm run build` pass is claimed.
+- No RPC names/calls, finance calculations, work calculations, authorization, auth/session behavior, schema, migrations, RLS, storage contracts, user data, or navigation destinations were changed by this Contractor Overview pass.
+- Pending manual QA: live English/Urdu switch on the actual Contractor Overview; 360px/390px and short-height viewports; ticker/clock/weather; work and finance intelligence states; Create Team modal and existing dashboard trigger; Delete Team confirmation; Android keyboard and Back behavior. No real-device verification is claimed.
+- PR #306 remains Draft/open/unmerged. No production deployment or migration was performed in this pass.
