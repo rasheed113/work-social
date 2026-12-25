@@ -308,6 +308,9 @@ const contractorUrdu: Record<string, string> = {
   "How much of the selected team payable has been covered by received payments.": "منتخب ٹیم کی قابلِ ادائیگی رقم کا کتنا حصہ موصول شدہ ادائیگیوں سے پورا ہوا۔",
   "This removes the payment from the active Stage 2 finance history for the selected team. The accounting record is voided, not physically destroyed.": "اس سے منتخب ٹیم کی فعال مرحلہ 2 مالی تاریخ سے ادائیگی ہٹا دی جائے گی۔ حسابی ریکارڈ منسوخ ہوگا، جسمانی طور پر حذف نہیں ہوگا۔",
   "update the real payment record": "حقیقی ادائیگی کا ریکارڈ اپ ڈیٹ کریں",
+  "Authenticated contractor identity is unavailable.": "کنٹریکٹر کی تصدیق شدہ شناخت دستیاب نہیں۔",
+  "The selected team context is invalid.": "منتخب ٹیم کی معلومات درست نہیں۔",
+  "The selected team context is unavailable or unauthorized.": "منتخب ٹیم کی معلومات دستیاب نہیں یا اس کی اجازت نہیں۔",
 };
 
 function translateContractorUrdu(source: string): string | undefined {
