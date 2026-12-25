@@ -338,7 +338,7 @@ Tests must be added before route branches are removed. Minimum source-contract /
 
 P1 source inventory is complete for the audited `main` snapshot and the PR #306 branch-only deltas explicitly identified above. It is a source-derived architecture and risk audit, not runtime/visual QA and not a live production RLS audit.
 
-Before P2 implementation, rebase the implementation branch on the then-current `main`, resolve PR #306's merge/closure status, and re-fetch the route/component/migration files. Read-only production schema/RLS verification remains a gate before any DB/RPC change; current P1 recommendation is to make **no DB/RPC/migration changes** for the navigation consolidation.
+Before P2 implementation, rebase on the then-current `main` and re-fetch the route/component/migration files. This P2 implementation is continuing in PR #307 as explicitly requested; the branch was rebased onto merged PR #306 / `main` SHA `8c891b44e650a49f0a7c1026956347721dc7b6fe`. Read-only production schema/RLS verification remains a gate before any DB/RPC change; current recommendation remains **no DB/RPC/migration changes** for the navigation consolidation.
 
 P2 should be sequenced:
 1. Add regression tests for the acceptance matrix and the existing baseline test failure.
@@ -349,4 +349,4 @@ P2 should be sequenced:
 6. Remove legacy route aliases and DOM MutationObserver/native capture wiring after all callers have migrated.
 7. Run `npm test`, `npm run build`, relevant Deno checks and mobile/browser route QA; fix failures in the same PR.
 
-No application changes, data changes, DB migrations, merge, or deployment are part of P1.
+No application, data, or DB migration changes were part of P1. P2 implementation is now in progress in this same PR; see the P2 progress entry in `docs/PROJECT_PROGRESS.md`. No merge or deployment is authorized by this PR.
