@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { supabase } from '../lib/supabase/client';
-import { messages, translate, type MessageKey } from './messages';
+import { messages, translate, type MessageKey, type MessageParams } from './messages';
 import { DEFAULT_LANGUAGE, getLocaleDefinition, normalizeLanguage, type Language } from './types';
 
 type LanguageStatus = 'loading' | 'idle' | 'saving' | 'saved' | 'load-error' | 'save-error';
@@ -10,7 +10,7 @@ interface LanguageContextValue {
   language: Language;
   setLanguage: (nextLanguage: Language) => Promise<boolean>;
   status: LanguageStatus;
-  t: (key: MessageKey) => string;
+  t: (key: MessageKey, params?: MessageParams) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -99,7 +99,7 @@ export function LanguageProvider({ userId, children }: LanguageProviderProps) {
     }
   }, [language, status, userId]);
 
-  const t = useCallback((key: MessageKey) => translate(language, key), [language]);
+  const t = useCallback((key: MessageKey, params?: MessageParams) => translate(language, key, params), [language]);
   const value = useMemo<LanguageContextValue>(() => ({
     language,
     setLanguage,
