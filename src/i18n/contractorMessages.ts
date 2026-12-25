@@ -203,6 +203,13 @@ const contractorUrdu: Record<string, string> = {
   "Chat": "چیٹ",
   "Home": "ہوم",
   "Work Social": "ورک سوشل",
+  "Overview": "جائزہ",
+  "Dashboard": "ڈیش بورڈ",
+  "Finance": "مالیات",
+  "Settings": "ترتیبات",
+  "Contractor navigation": "کنٹریکٹر نیویگیشن",
+  "Team workspace navigation": "ٹیم ورک اسپیس نیویگیشن",
+  "Worker navigation": "ورکر نیویگیشن",
 };
 
 export function contractorCopy(language: Language, source: string): string {
