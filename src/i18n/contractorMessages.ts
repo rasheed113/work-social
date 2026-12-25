@@ -239,6 +239,7 @@ const contractorUrdu: Record<string, string> = {
   "Loading Contractor Finance…": "کنٹریکٹر کے مالیات لوڈ ہو رہے ہیں…",
   "Contractor Finance could not be loaded": "کنٹریکٹر کے مالیات لوڈ نہیں ہو سکے",
   "Company → Contractor": "کمپنی → کنٹریکٹر",
+  "The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.": "یہ ادائیگی منتخب ٹیم کے لیے مرحلہ 2 کے حقیقی کنٹریکٹر مالیاتی لین دین کے طور پر درج ہوتی ہے۔",
   "Real financial records": "حقیقی مالی ریکارڈ",
   "Payable": "قابلِ ادائیگی",
   "Received": "وصول شدہ",
