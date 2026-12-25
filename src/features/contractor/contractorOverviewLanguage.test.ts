@@ -97,7 +97,8 @@ assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be rec
 assert.ok(ticker.includes("track.style.transform = 'translate3d(' + (-offsetRef.current) + 'px,0,0)'"), 'Ticker animation direction and offset behavior must remain intact');
 assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
 assert.match(ticker, /setChannel\(current === 'work' \? 'finance' : current === 'finance' \? 'health' : 'work'\);[\s\S]*?frameRef\.current = requestAnimationFrame\(tick\);/, 'Ticker must continue scheduling animation frames after switching channels');
-assert.match(ticker, /\}, \[repeatCount\]\);/, 'Channel changes must not restart the ticker animation from its initial position');
+assert.doesNotMatch(ticker, /offsetRef\.current = 0;/, 'Ticker offset must not reset when translated content or repeat count changes');
+assert.match(ticker, /useEffect\(\(\) => \{\s*let last = performance\.now\(\);[\s\S]*?\}, \[\]\);/, 'Ticker animation loop must remain mounted across content and repeat-count changes');
 
 const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewElectricClock.tsx'), 'utf8');
 assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker text locale must follow the active locale');
