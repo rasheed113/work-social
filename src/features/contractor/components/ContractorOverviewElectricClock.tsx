@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '../../../i18n/LanguageProvider';
+import { contractorCopy } from '../../../i18n/contractorMessages';
 
 type Weather = { temperature: number; code: number; wind: number; zone: string };
 
@@ -13,6 +15,9 @@ function weatherText(code: number) {
 }
 
 export function ContractorOverviewElectricClock() {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
+
   const [now, setNow] = useState(() => new Date());
   const [weather, setWeather] = useState<Weather | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -75,7 +80,7 @@ export function ContractorOverviewElectricClock() {
 
   return <section className="coec" aria-label="Live digital clock and weather">
     <div className="coec-glow" aria-hidden="true" />
-    <div className="coec-label"><i />LIVE</div>
+    <div className="coec-label"><i />{c("LIVE")}</div>
     <time className="coec-time" dateTime={now.toISOString()}>{time}</time>
     <div className="coec-window"><div ref={trackRef} className="coec-track">{[...items, ...items].map((item, index) => <span key={`${item}-${index}`}>{item}<b>·</b></span>)}</div></div>
   </section>;
