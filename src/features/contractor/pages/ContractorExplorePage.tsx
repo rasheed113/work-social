@@ -6,6 +6,10 @@ import { ContractorTeamDashboardPage } from './ContractorTeamDashboardPage';
 
 type Team = { team_id: number; team_number: number; team_name: string; active_workers: number };
 
+export function getNextExpandedTeamId(currentTeamId: number | null, selectedTeamId: number): number | null {
+  return currentTeamId === selectedTeamId ? null : selectedTeamId;
+}
+
 export function ContractorExplorePage({ profileId }: { profileId: string }) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
@@ -80,7 +84,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
             <details className="cx-team" key={team.team_id} open={expandedTeamId === team.team_id}>
               <summary className="cx-team-head" onClick={event => {
                 event.preventDefault();
-                setExpandedTeamId(current => current === team.team_id ? null : team.team_id);
+                setExpandedTeamId(current => getNextExpandedTeamId(current, team.team_id));
               }}>
                 <span className="cx-team-identity">
                   <span className="cx-team-mark" aria-hidden="true">⌂</span>
