@@ -32,6 +32,7 @@ import { ContractorAccountPage } from '../features/contractor/pages/ContractorAc
 import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseManagerPage';
 import { consumeKeyboardBack, consumeOverlayBack, goBack, navigate, rememberCurrentHistoryEntry, watchKeyboardVisibility } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
+import { useLanguage } from '../i18n/LanguageProvider';
 export { navigate };
 
 type Route = 'home' | 'createPost' | 'updates' | 'pages' | 'pageSettings' | 'pagePostEditor' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager' | 'terms';
@@ -126,6 +127,7 @@ function persistLastVisitedRoute(): void {
 }
 
 export function Router({ profileId, accountMode }: RouterProps) {
+  const { t } = useLanguage();
   useMyOnlinePresence(profileId);
   const [route, setRoute] = useState<Route>(() => { restoreLastVisitedRoute(); return routeFromPath(window.location.pathname); });
   const [, setLocationVersion] = useState(() => `${window.location.pathname}${window.location.search}${window.location.hash}`);
@@ -288,7 +290,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
     expenseManager:<ExpenseManagerPage pathname={pathname} onNavigate={navigate}/>,
     terms:<TermsAndConditionsPage/>,
   };
-  const navItems=[{route:'home' as Route,path:'/',icon:'home',label:'Home'},{route:'marketplace' as Route,path:'/marketplace',icon:'marketplace',label:'Marketplace'},{route:'friends' as Route,path:'/friends',icon:'friends',label:'Friends'},{route:'notifications' as Route,path:'/notifications',icon:'activity',label:'Activity',count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'profile',label:'Profile'}];
+  const navItems=[{route:'home' as Route,path:'/',icon:'home',label:t('home')},{route:'marketplace' as Route,path:'/marketplace',icon:'marketplace',label:t('marketplace')},{route:'friends' as Route,path:'/friends',icon:'friends',label:t('friends')},{route:'notifications' as Route,path:'/notifications',icon:'activity',label:t('activity'),count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'profile',label:t('profile')}];
   const renderNavIcon=(name:string)=>{const paths:Record<string,ReactNode>={home:<><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></>,marketplace:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10m6-10v10"/></>,friends:<><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,activity:<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,profile:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>};return <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]??paths.home}</svg>;};
 
   return <>
@@ -351,6 +353,6 @@ export function Router({ profileId, accountMode }: RouterProps) {
     </header>}
     <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'||route==='createPost'||route==='pagePostEditor'?0:route==='home'?'calc(168px + env(safe-area-inset-bottom, 0px))':'calc(84px + env(safe-area-inset-bottom, 0px))',overflowX:'clip'}}>{pages[route]}</div>
     <StableInboxCallControls key={profileId} profileId={profileId}/>
-    {route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation homeOnly={pathname.replace(/\/$/, '')==='/work/diary'}/>:null):route==='expenseManager'||route==='inbox'||route==='pageSettings'||route==='createPost'||route==='pagePostEditor'?null:<nav className="ws-global-bottom-nav" aria-label="Main navigation">{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" data-active={active} key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined}><span className="ws-global-bottom-nav__icon">{renderNavIcon(item.icon)}</span><span className="ws-global-bottom-nav__label">{item.label}</span>{!!item.count&&<b className="ws-global-bottom-nav__badge">{badge(item.count)}</b>}</button>})}</nav>}
+    {route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation homeOnly={pathname.replace(/\/$/, '')==='/work/diary'}/>:null):route==='expenseManager'||route==='inbox'||route==='pageSettings'||route==='createPost'||route==='pagePostEditor'?null:<nav className="ws-global-bottom-nav" aria-label={t('mainNavigation')}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" data-active={active} key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined}><span className="ws-global-bottom-nav__icon">{renderNavIcon(item.icon)}</span><span className="ws-global-bottom-nav__label">{item.label}</span>{!!item.count&&<b className="ws-global-bottom-nav__badge">{badge(item.count)}</b>}</button>})}</nav>}
   </>;
 }
