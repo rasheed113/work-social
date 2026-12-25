@@ -64,8 +64,8 @@ export function ContractorTeamWorkerIntelligence() {
     return { ordered, mostActive, maxCompleted, totalCompleted };
   }, [teams]);
 
-  if (loading) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-orb"/><div><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">Reading team movement…</h2><p className="ctwi-copy">Loading real team and output records.</p></div></div></section>;
-  if (error) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">Intelligence unavailable</h2><p className="ctwi-copy">{error}</p></div></section>;
+  if (loading) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-orb"/><div><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">{c('Reading team movement…')}</h2><p className="ctwi-copy">{c('Loading real team and output records.')}</p></div></div></section>;
+  if (error) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">Intelligence unavailable</h2><p className="ctwi-copy">{c(error)}</p></div></section>;
   if (!model.ordered.length) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">{c("No teams yet")}</h2><p className="ctwi-copy">There are no contractor-owned teams available for business-wide intelligence.</p></div></section>;
 
   return <section className="ctwi" aria-labelledby="ctwi-title">
@@ -74,9 +74,9 @@ export function ContractorTeamWorkerIntelligence() {
       <div>
         <div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div>
         <h2 id="ctwi-title" className="ctwi-title">{c("Where the business is moving.")}</h2>
-        <p className="ctwi-copy">Teams are ordered by completed output, then real taken volume, then recent activity. Individual worker details stay inside each Team Dashboard.</p>
+        <p className="ctwi-copy">{c('Teams are ordered by completed output, then real taken volume, then recent activity. Individual worker details stay inside each Team Dashboard.')}</p>
       </div>
-      {model.mostActive && <div className="ctwi-lead"><span>{c("MOST ACTIVE")}</span><strong>Team {model.mostActive.team_number}</strong><small>{pcs(model.mostActive.activity_events_7d)} real events · 7d</small></div>}
+      {model.mostActive && <div className="ctwi-lead"><span>{c("MOST ACTIVE")}</span><strong>Team {model.mostActive.team_number}</strong><small>{c(`${pcs(model.mostActive.activity_events_7d)} real events · 7d`)}</small></div>}
     </header>
 
     <div className="ctwi-grid" aria-label="Team intelligence">
@@ -87,7 +87,7 @@ export function ContractorTeamWorkerIntelligence() {
           <div className="ctwi-team-top">
             <div className="ctwi-rank">#{index + 1}</div>
             <div className="ctwi-team-identity"><div className="ctwi-team-name">{team.team_name}</div><div className="ctwi-team-number">TEAM {team.team_number}</div></div>
-            <span className={`ctwi-signal ${movementTone(team.movement)}`}>{movementLabel(team.movement)}</span>
+            <span className={`ctwi-signal ${movementTone(team.movement)}`}>{c(movementLabel(team.movement))}</span>
           </div>
 
           <div className="ctwi-output">
@@ -116,7 +116,7 @@ export function ContractorTeamWorkerIntelligence() {
 
     <footer className="ctwi-foot">
       <span>{c("REAL DATA · 7-DAY MOVEMENT WINDOW")}</span>
-      <small>Overview is intentionally team-level. Individual worker records are available inside each Team Dashboard. Slowdown is shown only when current completed output is lower than the previous 7-day period with a non-zero previous baseline.</small>
+      <small>{c('Overview is intentionally team-level. Individual worker records are available inside each Team Dashboard. Slowdown is shown only when current completed output is lower than the previous 7-day period with a non-zero previous baseline.')}</small>
     </footer>
   </section>;
 }
