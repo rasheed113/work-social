@@ -17,7 +17,7 @@ assert.match(explore, /<ContractorTeamDashboardPage profileId=\{profileId\} disp
 assert.match(explore, /<ContractorTeamPage profileId=\{profileId\} teamNumber=\{teamNumber\}/);
 assert.match(explore, /<ContractorTeamFinancePage teamNumber=\{String\(teamId\)\} inlineMode/);
 assert.match(explore, /<ContractorTeamSettingsPage profileId=\{profileId\} teamNumber=\{teamNumber\}/);
-assert.match(explore, /initialMembersOpen=\{membersOpen \|\| true\}/);
+assert.match(explore, /initialMembersOpen \/>/);
 assert.doesNotMatch(explore, /Team Worker Overview|Legacy Team Workspace Route|Open existing screen|Open screen|expandedRouteKey/);
 
 const overview = read('./pages/ContractorOverviewPage.tsx');
