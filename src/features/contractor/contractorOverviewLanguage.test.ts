@@ -85,7 +85,8 @@ assert.match(overview, /\{c\(error\)\}/, 'Overview load errors must use Urdu cop
 assert.match(overview, /\{deletedTeamName\} \{c\('has been permanently removed\.'\)\}/, 'User-entered team names must remain intact while the surrounding status is translated');
 
 const ticker = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewDiscoPulseRibbon.tsx'), 'utf8');
-assert.match(ticker, /className="codpr-track" dir=\{direction\}/, 'Ticker track direction must follow the active locale');
+assert.match(ticker, /className="codpr-track" dir=\{direction\}/, 'Ticker text locale must follow the active locale');
+assert.match(ticker, /\.codpr-track\{[^}]*direction:ltr;flex-direction:row/, 'Ticker copies must keep physical sequence order so each next copy follows the previous one in RTL');
 assert.match(ticker, /dir=\{direction\}/, 'Ticker container must anchor its label and content according to locale direction');
 assert.match(ticker, /getLocaleDefinition\(language\)\.direction/, 'Ticker direction must come from shared locale metadata');
 assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker message must resolve its own Urdu/English text direction');
@@ -97,7 +98,8 @@ assert.match(ticker, /translate3d\(\$\{-offsetRef\.current\}/, 'Ticker animation
 assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
 
 const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewElectricClock.tsx'), 'utf8');
-assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker track direction must follow the active locale');
+assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker text locale must follow the active locale');
+assert.match(clock, /\.coec-track\{[^}]*direction:ltr;flex-direction:row/, 'Clock ticker copies must keep physical sequence order in RTL so the next copy follows without a gap');
 assert.match(clock, /dir=\{direction\}/, 'Clock container must anchor the LIVE label and clock according to locale direction');
 assert.match(clock, /const translateX = direction === 'rtl' \? -offset : offset - cycleWidth/, 'Urdu clock ticker must enter from the right and move right-to-left while English motion stays unchanged');
 assert.match(clock, /className="coec-cycle"/, 'Clock ticker must repeat measured content cycles');
