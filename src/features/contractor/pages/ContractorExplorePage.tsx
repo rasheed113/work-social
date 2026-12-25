@@ -47,6 +47,7 @@ function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { scre
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
   const [addMembersOpen, setAddMembersOpen] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
   if (screen === 'dashboard') return <ContractorTeamDashboardPage profileId={profileId} displayName={null} teamNumber={teamNumber} />;
   if (screen === 'workers') return <>
     <ContractorTeamPage profileId={profileId} teamNumber={teamNumber} onOpenAddMembers={() => setAddMembersOpen(true)} onOpenMembers={() => setMembersOpen(true)} />
