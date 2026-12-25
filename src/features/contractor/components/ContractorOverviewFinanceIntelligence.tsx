@@ -100,9 +100,9 @@ export function ContractorOverviewFinanceIntelligence() {
           <article className={`cofi-node ${n(f.worker_due) > 0 ? 'risk' : ''}`}><b>◈</b><div><span>{c("WORKER DUE")}</span><strong>{money(f.worker_due)}</strong></div></article>
         </div>
         <div className="cofi-secondary">
-          <span>WORKER COVERAGE <strong>{pct(worker)}</strong></span>
-          <span>ADVANCE <strong>{money(f.worker_advance)}</strong></span>
-          <span>NET CASH FLOW <strong>{money(f.net_cash_flow)}</strong></span>
+          <span>{c('WORKER COVERAGE')} <strong>{pct(worker)}</strong></span>
+          <span>{c('ADVANCE')} <strong>{money(f.worker_advance)}</strong></span>
+          <span>{c('NET CASH FLOW')} <strong>{money(f.net_cash_flow)}</strong></span>
         </div>
       </div>
     </div>
