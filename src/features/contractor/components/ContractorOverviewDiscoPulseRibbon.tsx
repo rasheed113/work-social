@@ -63,26 +63,6 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   }, []);
 
   useEffect(() => {
-    const track = trackRef.current;
-    const windowElement = track?.parentElement;
-    const firstCycle = track?.firstElementChild as HTMLElement | null;
-    if (!track || !windowElement || !firstCycle) return;
-
-    const measure = () => {
-      const cycleWidth = firstCycle.getBoundingClientRect().width;
-      const viewportWidth = windowElement.getBoundingClientRect().width;
-      if (cycleWidth <= 0 || viewportWidth <= 0) return;
-      setRepeatCount(Math.max(2, Math.ceil(viewportWidth / cycleWidth) + 2));
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(windowElement);
-    observer.observe(firstCycle);
-    return () => observer.disconnect();
-  }, [channel, content, direction]);
-
-  useEffect(() => {
     offsetRef.current = 0;
     let last = performance.now();
     let cycleWidth = 0;
@@ -159,6 +139,26 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
       { value: `${percent(health.coverage)} PAYMENT COVERAGE`, tone: 'blue' },
     ];
   }, [channel, finance, health, props]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const windowElement = track?.parentElement;
+    const firstCycle = track?.firstElementChild as HTMLElement | null;
+    if (!track || !windowElement || !firstCycle) return;
+
+    const measure = () => {
+      const cycleWidth = firstCycle.getBoundingClientRect().width;
+      const viewportWidth = windowElement.getBoundingClientRect().width;
+      if (cycleWidth <= 0 || viewportWidth <= 0) return;
+      setRepeatCount(Math.max(2, Math.ceil(viewportWidth / cycleWidth) + 2));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(windowElement);
+    observer.observe(firstCycle);
+    return () => observer.disconnect();
+  }, [channel, content, direction]);
 
   const label = channel === 'work' ? '⚡ WORK' : channel === 'finance' ? '◈ FINANCE' : '♥ HEALTH';
 
