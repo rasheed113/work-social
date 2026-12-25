@@ -6,8 +6,6 @@ import { contractorCopy, hasContractorTranslation } from '../../i18n/contractorM
 const sourcePaths = [
   'src/features/contractor/pages/ContractorOverviewPage.tsx',
   'src/features/contractor/pages/ContractorExplorePage.tsx',
-  'src/features/contractor/pages/ContractorFinancePage.tsx',
-  'src/features/contractor/pages/ContractorDashboardPage.tsx',
   'src/features/contractor/components/ContractorOverviewSmartAttention.tsx',
   'src/features/contractor/components/ContractorWorkIntelligence.tsx',
   'src/features/contractor/components/ContractorTeamWorkerIntelligence.tsx',
@@ -86,22 +84,21 @@ assert.equal(contractorCopy('ur', 'Add Received Amount'), 'وصول شدہ رق�
 assert.equal(contractorCopy('ur', 'Operational Dashboard'), 'آپریشنل ڈیش بورڈ');
 assert.equal(contractorCopy('ur', 'Add Team'), 'ٹیم شامل کریں');
 assert.equal(contractorCopy('ur', 'Add Entry'), 'اندراج شامل کریں');
-const contractorDashboard = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorDashboardPage.tsx'), 'utf8');
-assert.doesNotMatch(contractorDashboard, /c\('Add Team'\)|c\('Add Entry'\)|view=create-team|view=entry/, 'Operational Dashboard must not expose personal Add Team or Add Entry actions');
-const personalDashboardActions = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorPersonalDashboard.tsx'), 'utf8');
-assert.match(personalDashboardActions, /navigate\('\/work\/contractor\?view=create-team'\)\}>＋ Add Team/, 'Add Team must be available from the Contractor Personal Dashboard');
-assert.match(personalDashboardActions, /onClick=\{\(\)=>setNewOpen\(true\)\}>＋ New Entry/, 'New Entry must remain available from the Contractor Personal Dashboard');
+const teamDashboardActions = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorTeamDashboardPage.tsx'), 'utf8');
+assert.match(teamDashboardActions, /CONTRACTOR TEAM WORKSPACE/, 'The retained Contractor Team Dashboard must be explicitly team-scoped');
+assert.match(teamDashboardActions, /onClick=\{\(\)=>setNewOpen\(true\)\}>＋ Add Entry/, 'Add Entry must remain available inside the team-scoped Contractor Dashboard');
+assert.doesNotMatch(teamDashboardActions, /initialNewEntryOpen|Contractor Personal Dashboard|Add Team/, 'The team dashboard must not expose unscoped personal dashboard or team-creation actions');
 const operationalOverview = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorOverviewPage.tsx'), 'utf8');
 const operationalHeader = operationalOverview.match(/<header className="co5-top">[\s\S]*?<\/header>/)?.[0] ?? '';
-assert.doesNotMatch(operationalHeader, /co5-create-team|work-social:create-team|Create Team/, 'Operational Overview must not expose a Create Team action');
+assert.doesNotMatch(operationalHeader, /Create Team/, 'Create Team trigger must remain a separate explicit Overview control, not a nested header action');
 const contractorAccount = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorAccountPage.tsx'), 'utf8');
 assert.match(contractorAccount, /view==='create-team'.*initialCreateTeamOpen/s, 'Create Team route must mount the existing overview workflow with its modal open');
-assert.match(contractorAccount, /view==='entry'.*initialNewEntryOpen/s, 'Add Entry route must mount the existing Personal Dashboard with its modal open');
+assert.match(contractorAccount, /view==='entry'\)return <ContractorOverviewPage/, 'The removed unscoped Add Entry route must resolve to Contractor Overview');
 const createTeamWorkflow = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
 assert.match(createTeamWorkflow, /initialOpen.*setOpen\(true\)/s, 'Create Team workflow must support direct opening');
-const personalDashboard = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorPersonalDashboard.tsx'), 'utf8');
-assert.match(personalDashboard, /initialNewEntryOpen.*setNewOpen\(true\)/s, 'Personal Dashboard must support direct opening of its existing New Entry modal');
-assert.match(personalDashboard, /<ContractorNewEntryModal open=\{newOpen\}/, 'Add Entry must reuse the existing New Entry modal');
+const teamDashboard = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorTeamDashboardPage.tsx'), 'utf8');
+assert.doesNotMatch(teamDashboard, /initialNewEntryOpen/, 'The unscoped personal Add Entry route must be removed');
+assert.match(teamDashboard, /<ContractorNewEntryModal open=\{newOpen\}/, 'Team Add Entry must reuse the existing New Entry modal');
 assert.equal(contractorCopy('ur', 'TAKEN PIECES'), 'لیے گئے عدد');
 assert.equal(contractorCopy('ur', 'COMPLETED PIECES'), 'مکمل عدد');
 assert.equal(contractorCopy('ur', 'REMAINING PIECES'), 'باقی عدد');
@@ -109,10 +106,6 @@ assert.equal(contractorCopy('ur', 'Open Team Dashboard'), 'ٹیم ڈیش بور�
 assert.equal(contractorCopy('ur', 'Unassigned'), 'غیر مختص');
 assert.equal(contractorCopy('ur', 'Company → Contractor'), 'کمپنی → کنٹریکٹر');
 assert.notEqual(contractorCopy('ur', 'The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.'), 'The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.');
-const contractorFinance = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorFinancePage.tsx'), 'utf8');
-assert.match(contractorFinance, /x\.team_number\?\x60Team \$\{x\.team_number\}\x60:c\('Unassigned'\)/, 'Unassigned work entries must use the Urdu dictionary');
-assert.match(contractorFinance, /style=\{modalHintTop\}>\{c\('Company → Contractor'\)\}/, 'Payment modal direction label must use the Urdu dictionary');
-assert.match(contractorFinance, /style=\{modalHint\}>\{c\(\"The payment is recorded as a real Stage 2 contractor finance transaction for this selected team\.\"\)\}/, 'Payment transaction explanation must use the Urdu dictionary');
 assert.equal(contractorCopy('ur', 'completed pieces'), 'مکمل تعداد');
 for (const source of ['50 pcs open', '50 pcs remain', '300 PCS OPEN']) {
   const translated = contractorCopy('ur', source);
@@ -167,7 +160,9 @@ assert.match(clock, /const speed = 32;/, 'Clock Date and Weather ticker must use
 assert.match(clock, /unicode-bidi:isolate/, 'Clock ticker must isolate mixed date, time, weather and Latin units');
 
 const createTeam = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
-assert.match(createTeam, /\}, \[language\]\);/, 'Create Team trigger must refresh when account language changes');
+assert.match(createTeam, /className=\"co5-create-team\"/, 'Overview must expose a real Create Team button');
+assert.doesNotMatch(createTeam, /MutationObserver|querySelector|work-social:create-team/, 'Create Team must not depend on DOM interception');
+assert.match(createTeam, /onCreated\?\.\(\)/, 'A successful team creation must refresh the retained Overview');
 assert.doesNotMatch(createTeam, /setError\(insertError\.message/, 'Raw backend error text must not leak into the translated UI');
 
 const contractorExplore = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorExplorePage.tsx'), 'utf8');
