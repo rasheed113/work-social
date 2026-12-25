@@ -40,6 +40,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const direction = getLocaleDefinition(language).direction;
 
   const [channel, setChannel] = useState<Channel>('work');
+  const channelRef = useRef<Channel>('work');
   const [finance, setFinance] = useState<Finance | null>(null);
   const [healthFinance, setHealthFinance] = useState<HealthFinance | null>(null);
   const [repeatCount, setRepeatCount] = useState(4);
@@ -63,6 +64,10 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   }, []);
 
   useEffect(() => {
+    channelRef.current = channel;
+  }, [channel]);
+
+  useEffect(() => {
     offsetRef.current = 0;
     let last = performance.now();
     let cycleWidth = 0;
@@ -75,16 +80,20 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
         return;
       }
 
-      if (cycleWidth <= 0) cycleWidth = firstCycle.getBoundingClientRect().width;
+      const measuredWidth = firstCycle.getBoundingClientRect().width;
+      if (measuredWidth > 0 && measuredWidth !== cycleWidth) {
+        cycleWidth = measuredWidth;
+        offsetRef.current %= cycleWidth;
+      }
       if (cycleWidth > 0) {
         const delta = Math.min(32, Math.max(0, now - last));
         offsetRef.current += (24 * delta) / 1000;
         if (offsetRef.current >= cycleWidth) {
           offsetRef.current %= cycleWidth;
-          setChannel((current) => current === 'work' ? 'finance' : current === 'finance' ? 'health' : 'work');
-          return;
+          const current = channelRef.current;
+          setChannel(current === 'work' ? 'finance' : current === 'finance' ? 'health' : 'work');
         }
-        track.style.transform = `translate3d(${-offsetRef.current}px,0,0)`;
+        track.style.transform = 'translate3d(' + (-offsetRef.current) + 'px,0,0)';
       }
 
       last = now;
@@ -96,7 +105,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     };
-  }, [channel, repeatCount]);
+  }, [repeatCount]);
 
   const health = useMemo(() => {
     const due = num(healthFinance?.due);
