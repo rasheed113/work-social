@@ -188,5 +188,30 @@ export function contractorCopy(language: Language, source: string): string {
   if (due) return `${due[1]} ابھی واجب الادا ہے`;
   const events = source.match(/^(\d[\d,]*) real events · 7d$/);
   if (events) return `${events[1]} حقیقی سرگرمیاں · 7 دن`;
+  const coverage = source.match(/^(\d+(?:\.\d+)?%) payment coverage across all teams\.$/);
+  if (coverage) return coverage[1] + ' تمام ٹیموں میں ادائیگی کی شرح';
+  const dueAndWorker = source.match(/^(PKR [\d,]+) receivable remains due and (PKR [\d,]+) worker obligations remain open\.$/);
+  if (dueAndWorker) return dueAndWorker[1] + ' وصولی اور ' + dueAndWorker[2] + ' کارکنوں کی واجبات باقی ہیں';
+  const openPieces = source.match(/^(\d[\d,]*) pcs open$/);
+  if (openPieces) return openPieces[1] + ' ٹکڑے کھلے ہیں';
+  const remainingPieces = source.match(/^(\d[\d,]*) pcs remain$/);
+  if (remainingPieces) return remainingPieces[1] + ' ٹکڑے باقی ہیں';
+  const active = source.match(/^(\d[\d,]*) active team workers$/);
+  if (active) return active[1] + ' فعال ٹیم کارکن';
+  const progress = source.match(/^(\d+) \/ (\d+) in progress$/);
+  if (progress) return progress[1] + ' / ' + progress[2] + ' جاری';
+  const ticker = source
+    .replace(/(\d+\/\d+) TEAMS IN PROGRESS/g, '$1 ٹیمیں جاری')
+    .replace(/(\d+) ACTIVE WORKERS/g, '$1 فعال کارکن')
+    .replace(/(PKR [\d,]+) RECEIVABLE DUE/g, '$1 وصولی باقی')
+    .replace(/(PKR [\d,]+) WORKER DUE/g, '$1 کارکنوں کی واجبات')
+    .replace(/(\d+(?:\.\d+)?%) COLLECTION COVERAGE/g, '$1 وصولی کی شرح')
+    .replace(/(\d+(?:\.\d+)?%) PAYMENT COVERAGE/g, '$1 ادائیگی کی شرح')
+    .replace(/(PKR [\d,]+) CASH IN/g, '$1 نقد آمد')
+    .replace(/(PKR [\d,]+) CASH OUT/g, '$1 نقد ادائیگی')
+    .replace(/(PKR [\d,]+) NET CASH FLOW/g, '$1 خالص نقد بہاؤ')
+    .replace(/(\d[\d,]*) REMAINING/g, '$1 باقی')
+    .replace(/(\d[\d,]*) pcs COMPLETED/g, '$1 ٹکڑے مکمل');
+  if (ticker !== source) return ticker;
   return source;
 }
