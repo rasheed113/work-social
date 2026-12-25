@@ -56,5 +56,8 @@ assert.match(trash, /\.eq\('profile_id', profileId\)/);
 assert.match(trash, /restore_contractor_work_entry_from_trash/);
 assert.match(trash, /permanently_delete_contractor_work_entry_from_trash/);
 assert.match(trash, /role="alertdialog"/);
+assert.match(trash, /useOverlayBack\(Boolean\(confirmId\)/);
+assert.match(teamDashboard, /useOverlayBack\(Boolean\(trashConfirmId\)/);
+assert.match(teamDashboard, /useOverlayBack\(trashOpen/);
 
 console.log('Contractor Mode P2 Trash extraction and explicit Overview navigation contracts passed.');
