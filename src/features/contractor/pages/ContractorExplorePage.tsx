@@ -97,7 +97,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         <header className="cx-header">
           <div className="cx-eyebrow">{c('CONTRACTOR WORKSPACE')}</div>
           <h1>{c('Explore Contractor Mode')}</h1>
-          <p>{c('A discoverability inventory of existing Contractor screens and workflows. Expand any item to inspect it or open its current screen.')}</p>
+          <p>{c('A focused workspace directory. Expand a team, then tap any screen to open it directly.')}</p>
         </header>
 
         <section className="cx-section">
