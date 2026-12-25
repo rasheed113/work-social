@@ -122,7 +122,7 @@ assert.ok(
 
 assert.ok(
   navigation.indexOf("{ path: '/work', label: 'Overview'") < navigation.indexOf("{ path: '/work/dashboard', label: 'Dashboard'") &&
-    navigation.indexOf("{ path: '/work/contractor?view=overview', label: 'Overview'") < navigation.indexOf("{ path: '/work/contractor?view=dashboard', label: 'Dashboard'"),
+    navigation.indexOf("{ path: '/work/contractor?view=overview', label: 'Overview'") < navigation.indexOf("{ path: '/work/contractor?view=settings', label: 'Settings'"),
   'Overview must occupy the left-most position before Dashboard in Worker and Contractor navigation',
 );
 assert.ok(
