@@ -11,7 +11,7 @@ import { ContractorSmartAttention } from '../components/ContractorOverviewSmartA
 import { ContractorCreateTeamWorkflow } from '../components/ContractorCreateTeamWorkflow';
 import { ContractorDeleteTeamButton } from '../components/ContractorDeleteTeamButton';
 
-interface Props { profileId: string; }
+interface Props { profileId: string; initialCreateTeamOpen?: boolean; }
 type Team = { team_id:number; team_number:number; team_name:string; active_workers:number; taken_pieces:number; taken_amount:number; completed_pieces:number; completed_amount:number; remaining_pieces:number };
 type Activity = { id:string; item_name:string|null; quantity:number; total:number; occurred_at:string; team_number:number; team_name:string; worker_profile_id:string; worker_display_name:string|null; worker_username:string|null; worker_avatar_url:string|null };
 type Payload = { overall:{ taken_pieces:number; taken_amount:number; completed_pieces:number; completed_amount:number; active_workers:number }; teams:Team[]; recent_activity:Activity[] };
@@ -22,7 +22,7 @@ const pkr=(v:unknown)=>`PKR ${pcs(v)}`;
 const pct=(d:number,t:number)=>t>0?Math.min(100,Math.max(0,d/t*100)):null;
 function status(t:Team){if(t.taken_pieces>0&&t.remaining_pieces===0)return{label:'COMPLETE',tone:'complete'}as const;if(t.taken_pieces>0)return{label:'IN PROGRESS',tone:'progress'}as const;return{label:'NO WORK',tone:'idle'}as const}
 
-export function ContractorOverviewPage({profileId}:Props){
+export function ContractorOverviewPage({profileId,initialCreateTeamOpen=false}:Props){
  const { language } = useLanguage();
  const c = (source: string) => contractorCopy(language, source);
  const[payload,setPayload]=useState<Payload|null>(null);const[loading,setLoading]=useState(true);const[error,setError]=useState('');const[deletedTeamName,setDeletedTeamName]=useState('');
@@ -34,7 +34,7 @@ export function ContractorOverviewPage({profileId}:Props){
  return <main className="co5-page"><style>{styles}</style><div className="co5-shell">
   {deletedTeamName?<div className="co5-delete-success" role="status"><div className="co5-delete-success-icon">✓</div><div><strong>{c("Team deleted successfully")}</strong><span>{deletedTeamName} {c('has been permanently removed.')}</span></div><button type="button" aria-label={c("Dismiss")} onClick={()=>setDeletedTeamName('')}>×</button></div>:null}
   <header className="co5-top"><div><div className="co5-brand">{c("WORK SOCIAL")}</div><div className="co5-context">{c("CONTRACTOR · OPERATIONAL COMMAND CENTER")}</div></div><div className="co5-top-actions"><button className="co5-settings" type="button" onClick={()=>navigate('/work/contractor?view=dashboard')}>{c("Personal Dashboard")}</button><button className="co5-create-team" type="button" onClick={()=>window.dispatchEvent(new Event('work-social:create-team'))}>{c("＋ Create Team")}</button><button className="co5-settings" type="button" onClick={()=>document.getElementById('contractor-team-operations')?.scrollIntoView({behavior:'smooth',block:'start'})}>{c("My Teams")}</button></div></header>
-  <ContractorCreateTeamWorkflow profileId={profileId}/>
+  <ContractorCreateTeamWorkflow profileId={profileId} initialOpen={initialCreateTeamOpen}/>
   {loading?<><div className="co5-card co5-skeleton"/><div className="co5-card co5-skeleton"/></>:error?<section className="co5-card co5-empty"><strong>{c("Overview unavailable")}</strong><p>{c(error)}</p><button className="co5-retry" type="button" onClick={()=>void load()}>{c("Retry")}</button></section>:<>
    <section className="co5-hero"><div className="co5-kicker">{c("CONTRACTOR OVERVIEW")}</div><h1>{c("Work, in one view.")}</h1><p>{c('See what remains, where it sits, how work is moving, and which teams are producing real output.')}</p><div className="co5-progress"><div className="co5-ring" style={{'--p':overallPct??0} as CSSProperties}><div><strong>{overallPct===null?'—':`${overallPct.toFixed(0)}%`}</strong><span>{c("overall complete")}</span></div></div><div className="co5-kpis"><div><span>{c("TAKEN")}</span><strong>{pcs(taken)} {c('pcs')}</strong><small>{pkr(o?.taken_amount)}</small></div><div><span>{c("COMPLETED")}</span><strong>{pcs(done)} {c('pcs')}</strong><small>{pkr(o?.completed_amount)}</small></div><div className="co5-remaining">{taken>0?<><span>{c("REMAINING WORK")}</span><strong>{pcs(remaining)}</strong><small>{c("pieces remaining")}</small><b>{c('OPEN')}</b></>:<span className="co5-remaining-empty">{c("No taken work baseline is available yet.")}</span>}</div></div></div></section>
    <section className="co5-section"><ContractorSmartAttention remainingPieces={remaining} priorityTeamName={d.priority?.team_name??null} priorityTeamNumber={d.priority?.team_number??null} remainingTeams={d.remainingTeams} inProgressTeams={d.inProgressTeams} totalTeams={totalTeams} activeWorkers={activeWorkers}/></section>
