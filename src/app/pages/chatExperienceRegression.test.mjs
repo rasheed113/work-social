@@ -144,8 +144,8 @@ assert.doesNotMatch(inbox, /onClickCapture=\{e=>e\.stopPropagation\(\)\}/, 'Popu
 assert.match(inbox, /className="premium-message-actions"[\s\S]*?onMouseDown=\{e=>e\.stopPropagation\(\)\}[\s\S]*?onClick=\{e=>e\.stopPropagation\(\)\}/, 'Portal mouse and click events must stop bubbling to the message-row long-press handlers after child callbacks run');
 assert.match(inbox, /deleteId&&createPortal\(/, 'Delete confirmation must render in a document-level portal to escape clipped chat containers');
 assert.match(inbox, /role="alertdialog" aria-modal="true"/, 'Delete confirmation must be an accessible modal dialog');
-assert.match(inbox, /t\('deleteForMe'\) <span[^>]*>\{t\('removeOnlyYourChat'\)\}/, 'Delete for me must clearly explain its scope using localized labels');
-assert.match(inbox, /t\('deleteForEveryone'\) <span[^>]*>\{t\('removeAllParticipants'\)\}/, 'Delete for everyone must clearly explain its scope using localized labels');
+assert.match(inbox, /\{t\('deleteForMe'\)\}\s*<span[^>]*>\{t\('removeOnlyYourChat'\)\}/, 'Delete for me must clearly explain its scope using localized labels');
+assert.match(inbox, /\{t\('deleteForEveryone'\)\}\s*<span[^>]*>\{t\('removeAllParticipants'\)\}/, 'Delete for everyone must clearly explain its scope using localized labels');
 assert.match(inbox, /gridTemplateColumns:'minmax\(0,1fr\)'/, 'Delete actions must stack vertically without overlapping on mobile');
 
 assert.doesNotMatch(inbox, /onMouseDownCapture=\\{e=>e\\.stopPropagation\(\)\\}/, 'Picker mouse-down callbacks must remain reachable');
