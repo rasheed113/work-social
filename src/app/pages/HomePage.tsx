@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { PostFeed } from '../../features/posts/components/PostFeed';
 import { HomeContactsStrip } from '../components/HomeContactsStrip';
 import { supabase } from '../../lib/supabase/client';
@@ -84,6 +85,7 @@ async function focusNotificationTarget(target: NotificationTarget) {
 }
 
 export function HomePage({ profileId }: HomePageProps) {
+  const { t } = useLanguage();
   const [refreshKey] = useState(0);
   const sharedPageUrl = (() => {
     const raw = new URLSearchParams(window.location.search).get('sharePage');
@@ -103,18 +105,18 @@ export function HomePage({ profileId }: HomePageProps) {
         <header className="ws-home-header">
           <div className="ws-home-heading">
             <span className="ws-home-eyebrow">WORK SOCIAL</span>
-            <h1>Home</h1>
-            <p>Your community, all in one place.</p>
+            <h1>{t('home')}</h1>
+            <p>{t('homeDescription')}</p>
           </div>
-          <nav className="ws-home-shortcuts" aria-label="Social shortcuts">
-            <button type="button" onClick={() => navigate('/pages')} aria-label="Explore Pages" className="ws-home-pages-shortcut">
+          <nav className="ws-home-shortcuts" aria-label={t('socialShortcuts')}>
+            <button type="button" onClick={() => navigate('/pages')} aria-label={t('explorePages')} className="ws-home-pages-shortcut">
               <span className="ws-home-pages-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 21V4" /><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0" />
                   <path d="M9 9.5c2 .2 3.6 1.1 5.2 1.1" />
                 </svg>
               </span>
-              <span className="ws-home-pages-copy"><strong>Pages</strong><small>Explore communities</small></span>
+              <span className="ws-home-pages-copy"><strong>Pages</strong><small>{t('exploreCommunities')}</small></span>
               <span className="ws-home-pages-arrow" aria-hidden="true">↗</span>
             </button>
           </nav>
@@ -125,7 +127,7 @@ export function HomePage({ profileId }: HomePageProps) {
         <button
           type="button"
           onClick={() => navigate(sharedPageUrl ? '/create-post?sharePage=' + encodeURIComponent(sharedPageUrl) : '/create-post')}
-          aria-label="Create a post"
+          aria-label={t('createPost')}
           className="ws-home-composer-entry"
         >
           <span className="ws-home-composer-icon" aria-hidden="true">
@@ -135,20 +137,20 @@ export function HomePage({ profileId }: HomePageProps) {
             </svg>
           </span>
           <span className="ws-home-composer-copy">
-            <span className="ws-home-composer-kicker">SHARE WITH YOUR COMMUNITY</span>
-            <strong>Create a post</strong>
-            <small>Photos, updates and moments — all in one place</small>
+            <span className="ws-home-composer-kicker">{t('shareWithCommunity')}</span>
+            <strong>{t('createPost')}</strong>
+            <small>{t('createPostDescription')}</small>
           </span>
           <span className="ws-home-composer-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </span>
         </button>
 
-        <section className="ws-home-feed-section" aria-label="Community feed">
+        <section className="ws-home-feed-section" aria-label={t('communityFeed')}>
           <div className="ws-home-feed-heading">
             <div>
-              <h2>Community feed</h2>
-              <p>See what people are sharing</p>
+              <h2>{t('communityFeed')}</h2>
+              <p>{t('seeWhatPeopleShare')}</p>
             </div>
             <span className="ws-home-feed-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

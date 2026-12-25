@@ -32,6 +32,8 @@ import { ContractorAccountPage } from '../features/contractor/pages/ContractorAc
 import { ExpenseManagerPage } from '../features/expense-manager/pages/ExpenseManagerPage';
 import { consumeKeyboardBack, consumeOverlayBack, goBack, navigate, rememberCurrentHistoryEntry, watchKeyboardVisibility } from './navigationHistory';
 import { shouldRestoreLastVisitedRoute } from './routePersistence';
+import { useLanguage } from '../i18n/LanguageProvider';
+import { contractorCopy } from '../i18n/contractorMessages';
 export { navigate };
 
 type Route = 'home' | 'createPost' | 'updates' | 'pages' | 'pageSettings' | 'pagePostEditor' | 'marketplace' | 'friends' | 'notifications' | 'profile' | 'settings' | 'inbox' | 'blockedUsers' | 'publicProfile' | 'work' | 'expenseManager' | 'terms';
@@ -126,6 +128,8 @@ function persistLastVisitedRoute(): void {
 }
 
 export function Router({ profileId, accountMode }: RouterProps) {
+  const { t, language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
   useMyOnlinePresence(profileId);
   const [route, setRoute] = useState<Route>(() => { restoreLastVisitedRoute(); return routeFromPath(window.location.pathname); });
   const [, setLocationVersion] = useState(() => `${window.location.pathname}${window.location.search}${window.location.hash}`);
@@ -288,12 +292,12 @@ export function Router({ profileId, accountMode }: RouterProps) {
     expenseManager:<ExpenseManagerPage pathname={pathname} onNavigate={navigate}/>,
     terms:<TermsAndConditionsPage/>,
   };
-  const navItems=[{route:'home' as Route,path:'/',icon:'home',label:'Home'},{route:'marketplace' as Route,path:'/marketplace',icon:'marketplace',label:'Marketplace'},{route:'friends' as Route,path:'/friends',icon:'friends',label:'Friends'},{route:'notifications' as Route,path:'/notifications',icon:'activity',label:'Activity',count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'profile',label:'Profile'}];
+  const navItems=[{route:'home' as Route,path:'/',icon:'home',label:t('home')},{route:'marketplace' as Route,path:'/marketplace',icon:'marketplace',label:t('marketplace')},{route:'friends' as Route,path:'/friends',icon:'friends',label:t('friends')},{route:'notifications' as Route,path:'/notifications',icon:'activity',label:t('activity'),count:notificationUnread},{route:'profile' as Route,path:'/profile',icon:'profile',label:t('profile')}];
   const renderNavIcon=(name:string)=>{const paths:Record<string,ReactNode>={home:<><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></>,marketplace:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10m6-10v10"/></>,friends:<><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,activity:<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,profile:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>};return <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]??paths.home}</svg>;};
 
   return <>
     <style>{`\
-      .ws-global-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:11000;box-sizing:border-box;width:100%;max-width:100vw;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px max(9px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-right));background:linear-gradient(115deg,rgba(255,255,255,.97),rgba(247,249,255,.98) 55%,rgba(255,248,252,.98));border:1px solid #E2E8F5;border-radius:22px 22px 0 0;box-shadow:0 -5px 24px rgba(56,67,120,.09);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      .ws-global-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:11000;box-sizing:border-box;width:100vw;max-width:100vw;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px max(3px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-right));background:linear-gradient(115deg,rgba(255,255,255,.97),rgba(247,249,255,.98) 55%,rgba(255,248,252,.98));border:1px solid #E2E8F5;border-radius:22px 22px 0 0;box-shadow:0 -5px 24px rgba(56,67,120,.09);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
       .ws-global-bottom-nav__item{position:relative;min-width:0;width:100%;min-height:54px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;white-space:nowrap;border:1px solid transparent;border-radius:14px;color:#77819A;background:transparent;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
       .ws-global-bottom-nav__item:active{transform:translateY(1px)}
       .ws-global-bottom-nav__item[data-active=true]{color:#4058C8;background:linear-gradient(145deg,#EAF0FF,#F2ECFF);border-color:#DCE3FF;box-shadow:0 3px 10px rgba(79,94,190,.1)}
@@ -302,7 +306,7 @@ export function Router({ profileId, accountMode }: RouterProps) {
       .ws-global-bottom-nav__item[data-active=true] .ws-global-bottom-nav__icon{background:linear-gradient(135deg,#D9E5FF,#E8DCFF);color:#4655C8}
       .ws-global-bottom-nav__label{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,2.35vw,10px);line-height:1.2;letter-spacing:-.015em;font-weight:800;text-align:center}
       .ws-global-bottom-nav__badge{position:absolute;top:1px;right:calc(50% - 24px);min-width:16px;padding:2px 4px;box-sizing:border-box;border:1px solid #fff;border-radius:999px;background:linear-gradient(135deg,#F472B6,#DB2777);color:#fff;font-size:8px;line-height:1.2;font-weight:900}
-      @media(max-width:360px){.ws-global-bottom-nav{gap:3px;padding-left:6px;padding-right:6px}.ws-global-bottom-nav__item{min-height:51px;border-radius:11px}.ws-global-bottom-nav__icon{width:26px;height:24px}.ws-global-bottom-nav__label{font-size:7.5px}}
+      @media(max-width:360px){.ws-global-bottom-nav{gap:2px;padding-left:max(2px,env(safe-area-inset-left));padding-right:max(2px,env(safe-area-inset-right))}.ws-global-bottom-nav__item{min-height:51px;border-radius:11px}.ws-global-bottom-nav__icon{width:26px;height:24px}.ws-global-bottom-nav__label{font-size:7.5px}}
       .ws-main-header{position:sticky;top:0;z-index:900;width:100%;max-width:100%;min-width:0;margin:0 0 18px;padding:9px 12px;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:68px;overflow:visible;background:linear-gradient(105deg,#EAF2FF 0%,#F2EDFF 48%,#FFF0F7 100%);border:1px solid #D9E3FA;border-top-color:#D9E3FA;border-radius:0 0 20px 20px;box-shadow:0 5px 18px rgba(51,65,117,.10);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}\
       .ws-main-header::before{content:none}\
       .ws-main-header__brand,.ws-main-header__chat{position:relative;z-index:1}\
@@ -334,23 +338,23 @@ export function Router({ profileId, accountMode }: RouterProps) {
       @media (max-width:340px){.ws-invite-trigger{width:40px;height:44px;min-height:44px;padding:0}.ws-invite-label{display:none}.ws-main-header{gap:4px}.ws-main-header__brand{gap:5px;padding-left:0;padding-right:0}.ws-main-header__logo{width:34px;height:34px;flex-basis:34px;font-size:15px}.ws-main-header__title{font-size:13px}.ws-main-header__tagline{font-size:5px;letter-spacing:.065em}.ws-main-header__chat{min-width:0;padding:0 7px;font-size:11px;gap:4px}.ws-header-action-icon{width:16px;height:16px;flex-basis:16px}.ws-header-action-label{font-size:10px}}\
     `}</style>
     {route !== 'pageSettings' && route !== 'createPost' && route !== 'pagePostEditor' && <header className="ws-main-header">
-      <button type="button" className="ws-main-header__brand" onClick={()=>navigate('/')} aria-label="Work Social home"><img className="ws-main-header__logo" src="/icons/work-social.png" alt="" aria-hidden="true"/><span className="ws-main-header__brand-copy"><strong className="ws-main-header__title">Work Social</strong><span className="ws-main-header__tagline">Connect · Work · Grow</span></span></button>
+      <button type="button" className="ws-main-header__brand" onClick={()=>navigate('/')} aria-label={c("Work Social")}><img className="ws-main-header__logo" src="/icons/work-social.png" alt="" aria-hidden="true"/><span className="ws-main-header__brand-copy"><strong className="ws-main-header__title">Work Social</strong><span className="ws-main-header__tagline">{c("Connect · Work · Grow")}</span></span></button>
       <div className="ws-invite-control">
-        <button type="button" className="ws-invite-trigger" aria-haspopup="menu" aria-expanded={inviteMenuOpen} aria-label="Invite friends" onClick={()=>setInviteMenuOpen(open=>!open)}>
-          <svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span className="ws-header-action-label ws-invite-label">Invite</span>
+        <button type="button" className="ws-invite-trigger" aria-haspopup="menu" aria-expanded={inviteMenuOpen} aria-label={c("Invite friends")} onClick={()=>setInviteMenuOpen(open=>!open)}>
+          <svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span className="ws-header-action-label ws-invite-label">{c("Invite")}</span>
         </button>
-        {inviteMenuOpen&&<div className="ws-invite-menu" role="menu" aria-label="Invite friends">
-          <button type="button" role="menuitem" onClick={()=>void copyInviteLink()}>▣ <span>Copy Invite Link</span></button>
+        {inviteMenuOpen&&<div className="ws-invite-menu" role="menu" aria-label={c("Invite friends")}>
+          <button type="button" role="menuitem" onClick={()=>void copyInviteLink()}>▣ <span>{c("Copy Invite Link")}</span></button>
           <button type="button" role="menuitem" onClick={shareOnWhatsApp}>◉ <span>WhatsApp</span></button>
-          <button type="button" role="menuitem" onClick={()=>void shareInvite()}>↗ <span>More Sharing Options</span></button>
+          <button type="button" role="menuitem" onClick={()=>void shareInvite()}>↗ <span>{c("More Sharing Options")}</span></button>
         </div>}
         {inviteFeedback&&<span className="ws-invite-feedback" role="status">{inviteFeedback}</span>}
       </div>
-      {route==='inbox'?<button type="button" className="ws-main-header__chat" aria-label="Exit Inbox and return Home" onClick={()=>navigate('/')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span className="ws-header-action-label">Home</span></button>:<button type="button" className="ws-main-header__chat" aria-label="Open Chat" onClick={()=>navigate('/inbox')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span className="ws-header-action-label">Chat</span>{chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>}
+      {route==='inbox'?<button type="button" className="ws-main-header__chat" aria-label={c("Exit Inbox and return Home")} onClick={()=>navigate('/')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span className="ws-header-action-label">{c("Home")}</span></button>:<button type="button" className="ws-main-header__chat" aria-label={c("Open Chat")} onClick={()=>navigate('/inbox')}><svg className="ws-header-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span className="ws-header-action-label">{c("Chat")}</span>{chatUnread>0&&<b className="ws-main-header__badge">{badge(chatUnread)}</b>}</button>}
       <GlobalModuleMenu onNavigate={navigate}/>
     </header>}
     <div className={route==='inbox'?'work-social-page-content work-social-inbox-content':'work-social-page-content'} style={{width:'100%',boxSizing:'border-box',paddingBottom:route==='inbox'||route==='createPost'||route==='pagePostEditor'?0:route==='home'?'calc(168px + env(safe-area-inset-bottom, 0px))':'calc(84px + env(safe-area-inset-bottom, 0px))',overflowX:'clip'}}>{pages[route]}</div>
     <StableInboxCallControls key={profileId} profileId={profileId}/>
-    {route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation homeOnly={pathname.replace(/\/$/, '')==='/work/diary'}/>:null):route==='expenseManager'||route==='inbox'||route==='pageSettings'||route==='createPost'||route==='pagePostEditor'?null:<nav className="ws-global-bottom-nav" aria-label="Main navigation">{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" data-active={active} key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined}><span className="ws-global-bottom-nav__icon">{renderNavIcon(item.icon)}</span><span className="ws-global-bottom-nav__label">{item.label}</span>{!!item.count&&<b className="ws-global-bottom-nav__badge">{badge(item.count)}</b>}</button>})}</nav>}
+    {route==='work'?(shouldShowWorkerNavigation(pathname)?<WorkerNavigation homeOnly={pathname.replace(/\/$/, '')==='/work/diary'}/>:null):route==='expenseManager'||route==='inbox'||route==='pageSettings'||route==='createPost'||route==='pagePostEditor'?null:<nav className="ws-global-bottom-nav" aria-label={t('mainNavigation')}>{navItems.map(item=>{const active=route===item.route||(item.route==='profile'&&route==='publicProfile');return <button className="ws-global-bottom-nav__item" data-active={active} key={item.route} type="button" onClick={()=>navigate(item.path)} aria-current={active?'page':undefined}><span className="ws-global-bottom-nav__icon">{renderNavIcon(item.icon)}</span><span className="ws-global-bottom-nav__label">{item.label}</span>{!!item.count&&<b className="ws-global-bottom-nav__badge">{badge(item.count)}</b>}</button>})}</nav>}
   </>;
 }

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLanguage } from '../../../i18n/LanguageProvider';
+import { contractorCopy } from '../../../i18n/contractorMessages';
 import type { CSSProperties } from 'react';
 import { supabase } from '../../../lib/supabase/client';
 
@@ -40,6 +42,9 @@ function position(f: Finance | null): { tone: Tone; label: string; message: stri
 }
 
 export function ContractorOverviewFinanceIntelligence() {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
+
   const [finance, setFinance] = useState<Finance | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -61,8 +66,8 @@ export function ContractorOverviewFinanceIntelligence() {
   useEffect(() => { void load(); }, []);
   const state = useMemo(() => position(finance), [finance]);
 
-  if (loading) return <section className="cofi cofi-loading" aria-label="Loading Finance Intelligence"><style>{styles}</style><div className="cofi-loader"/><div><span className="cofi-eyebrow">FINANCE INTELLIGENCE</span><strong>Reading all financial layers…</strong></div></section>;
-  if (error) return <section className="cofi cofi-error" role="alert"><style>{styles}</style><span className="cofi-eyebrow">FINANCE INTELLIGENCE</span><strong>Financial intelligence unavailable</strong><p>{error}</p><button type="button" onClick={() => void load()}>Retry</button></section>;
+  if (loading) return <section className="cofi cofi-loading" aria-label={c('Loading Finance Intelligence')}><style>{styles}</style><div className="cofi-loader"/><div><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE")}</span><strong>{c('Reading all financial layers…')}</strong></div></section>;
+  if (error) return <section className="cofi cofi-error" role="alert"><style>{styles}</style><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE")}</span><strong>{c('Financial intelligence unavailable')}</strong><p>{c(error)}</p><button type="button" onClick={() => void load()}>{c("Retry")}</button></section>;
   if (!finance) return null;
 
   const f = finance;
@@ -70,39 +75,39 @@ export function ContractorOverviewFinanceIntelligence() {
   const worker = Math.max(0, Math.min(100, n(f.worker_coverage)));
   const ringStyle = { '--coverage': `${collection * 3.6}deg` } as CSSProperties;
 
-  return <section className={`cofi cofi-${state.tone}`} aria-label="Finance Intelligence">
+  return <section className={`cofi cofi-${state.tone}`} aria-label={c('Finance Intelligence')}>
     <style>{styles}</style>
     <div className="cofi-atmosphere" aria-hidden="true"><i/><b/><em/></div>
     <header className="cofi-head">
-      <div><span className="cofi-eyebrow">FINANCE INTELLIGENCE · ALL TEAMS</span><h2>Financial health</h2><p>{state.message}</p></div>
-      <span className={`cofi-state ${state.tone}`}><i/>{state.label}</span>
+      <div><span className="cofi-eyebrow">{c("FINANCE INTELLIGENCE · ALL TEAMS")}</span><h2>{c("Financial health")}</h2><p>{c(state.message)}</p></div>
+      <span className={`cofi-state ${state.tone}`}><i/>{c(state.label)}</span>
     </header>
 
     <div className="cofi-command">
-      <div className="cofi-core-stage" aria-label={`${pct(collection)} collection coverage`}>
+      <div className="cofi-core-stage" aria-label={c(`${pct(collection)} collection coverage`)}>
         <div className="cofi-shadow"/><div className="cofi-halo halo-a"/><div className="cofi-halo halo-b"/>
         <div className="cofi-ring ring-back"/><div className="cofi-ring ring-track"/><div className="cofi-ring ring-progress" style={ringStyle}/>
-        <div className="cofi-chamber"><div className="cofi-glass"/><div className="cofi-core-value"><strong>{pct(collection)}</strong><span>COLLECTION COVERAGE</span></div></div>
-        <span className="cofi-marker marker-one">01</span><span className="cofi-marker marker-two">LIVE</span>
+        <div className="cofi-chamber"><div className="cofi-glass"/><div className="cofi-core-value"><strong>{pct(collection)}</strong><span>{c("COLLECTION COVERAGE")}</span></div></div>
+        <span className="cofi-marker marker-one">01</span><span className="cofi-marker marker-two">{c("LIVE")}</span>
       </div>
 
       <div className="cofi-data">
-        <div className="cofi-primary"><span>BUSINESS SIGNAL</span><strong>{state.label === 'CASH POSITIVE' ? 'Cash generation is ahead of worker outflow' : state.message}</strong></div>
+        <div className="cofi-primary"><span>{c("BUSINESS SIGNAL")}</span><strong>{c(state.label === 'CASH POSITIVE' ? 'Cash generation is ahead of worker outflow' : state.message)}</strong></div>
         <div className="cofi-metrics">
-          <article className="cofi-node"><b>↗</b><div><span>CASH IN</span><strong>{money(f.cash_in)}</strong></div></article>
-          <article className="cofi-node"><b>↘</b><div><span>CASH OUT</span><strong>{money(f.cash_out)}</strong></div></article>
-          <article className={`cofi-node ${n(f.receivable_due) > 0 ? 'risk' : ''}`}><b>!</b><div><span>RECEIVABLE DUE</span><strong>{money(f.receivable_due)}</strong></div></article>
-          <article className={`cofi-node ${n(f.worker_due) > 0 ? 'risk' : ''}`}><b>◈</b><div><span>WORKER DUE</span><strong>{money(f.worker_due)}</strong></div></article>
+          <article className="cofi-node"><b>↗</b><div><span>{c("CASH IN")}</span><strong>{money(f.cash_in)}</strong></div></article>
+          <article className="cofi-node"><b>↘</b><div><span>{c("CASH OUT")}</span><strong>{money(f.cash_out)}</strong></div></article>
+          <article className={`cofi-node ${n(f.receivable_due) > 0 ? 'risk' : ''}`}><b>!</b><div><span>{c("RECEIVABLE DUE")}</span><strong>{money(f.receivable_due)}</strong></div></article>
+          <article className={`cofi-node ${n(f.worker_due) > 0 ? 'risk' : ''}`}><b>◈</b><div><span>{c("WORKER DUE")}</span><strong>{money(f.worker_due)}</strong></div></article>
         </div>
         <div className="cofi-secondary">
-          <span>WORKER COVERAGE <strong>{pct(worker)}</strong></span>
-          <span>ADVANCE <strong>{money(f.worker_advance)}</strong></span>
-          <span>NET CASH FLOW <strong>{money(f.net_cash_flow)}</strong></span>
+          <span>{c('WORKER COVERAGE')} <strong>{pct(worker)}</strong></span>
+          <span>{c('ADVANCE')} <strong>{money(f.worker_advance)}</strong></span>
+          <span>{c('NET CASH FLOW')} <strong>{money(f.net_cash_flow)}</strong></span>
         </div>
       </div>
     </div>
 
-    <footer className="cofi-bottom"><div className="cofi-source"><i/><span>SERVER-AUTHORITATIVE · ALL TEAMS · STAGE 2 + STAGE 3</span></div><span className="cofi-coverage-label">COLLECTION {pct(collection)} · WORKER {pct(worker)}</span></footer>
+    <footer className="cofi-bottom"><div className="cofi-source"><i/><span>{c("SERVER-AUTHORITATIVE · ALL TEAMS · STAGE 2 + STAGE 3")}</span></div><span className="cofi-coverage-label">{c('COLLECTION')} {pct(collection)} · {c('WORKER')} {pct(worker)}</span></footer>
   </section>;
 }
 

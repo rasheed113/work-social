@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { contractorCopy, hasContractorTranslation } from '../../i18n/contractorMessages';
+
+const sourcePaths = [
+  'src/features/contractor/pages/ContractorOverviewPage.tsx',
+  'src/features/contractor/pages/ContractorExplorePage.tsx',
+  'src/features/contractor/pages/ContractorFinancePage.tsx',
+  'src/features/contractor/pages/ContractorDashboardPage.tsx',
+  'src/features/contractor/components/ContractorOverviewSmartAttention.tsx',
+  'src/features/contractor/components/ContractorWorkIntelligence.tsx',
+  'src/features/contractor/components/ContractorTeamWorkerIntelligence.tsx',
+  'src/features/contractor/components/ContractorOverviewFinanceIntelligence.tsx',
+  'src/features/contractor/components/ContractorOverviewDiscoPulseRibbon.tsx',
+  'src/features/contractor/components/ContractorOverviewElectricClock.tsx',
+  'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx',
+  'src/features/contractor/components/ContractorDeleteTeamButton.tsx',
+];
+
+for (const path of sourcePaths) {
+  const source = readFileSync(resolve(process.cwd(), path), 'utf8');
+  assert.match(source, /useLanguage/, `${path} must read the account language`);
+  assert.match(source, /contractorCopy/, `${path} must use the Contractor Urdu dictionary`);
+
+  for (const match of source.matchAll(/\bc\(\s*(['"])(.*?)\1\s*\)/g)) {
+    const key = match[2];
+    assert.notEqual(
+      contractorCopy('ur', key),
+      key,
+      `Missing Contractor Urdu translation "${key}" in ${path}`,
+    );
+  }
+}
+
+const dynamicCases = [
+  'Largest open workload: Team 12 · Stitching.',
+  'Open team workload is still present.',
+  'Current real records do not identify an outstanding command-center condition.',
+  'PKR 12,500 remains due',
+  'PKR 12,500 receivable remains due and PKR 4,250 worker obligations remain open.',
+  'PKR 12,500 remains due on contractor receivables.',
+  'PKR 4,250 remains due across team worker payables.',
+  '82.50% payment coverage across all teams.',
+  '82.50% collection coverage',
+  '82.50% payment coverage',
+  '2 / 3 in progress',
+  '5 active team workers',
+  '5 active workers',
+  '1,250 real events · 7d',
+  '1,250 TAKEN',
+  '950 COMPLETED',
+  '300 REMAINING',
+  '3/5 TEAMS IN PROGRESS',
+  '8 ACTIVE WORKERS',
+  'PKR 12,500 RECEIVABLE DUE',
+  '82.50% COLLECTION COVERAGE',
+  'PKR 8,000 CASH IN',
+  'PKR 5,000 CASH OUT',
+  'PKR 3,000 NET CASH FLOW',
+  'PKR 2,000 WORKER DUE',
+  '4 LIVE SIGNALS',
+  '300 PCS OPEN',
+  '50 pcs open',
+  '50 pcs remain',
+  'PKR 12,500 COLLECTION PRESSURE',
+  'RECEIVABLES COVERED',
+  '1 TEAM WITH REMAINING WORK',
+  '3 TEAMS WITH REMAINING WORK',
+  '1 team with remaining work',
+  '3 teams with remaining work',
+];
+
+for (const source of dynamicCases) {
+  assert.notEqual(
+    contractorCopy('ur', source),
+    source,
+    `Dynamic Contractor copy was not localized: "${source}"`,
+  );
+}
+
+assert.equal(contractorCopy('en', 'CONTRACTOR OVERVIEW'), 'CONTRACTOR OVERVIEW');
+assert.equal(contractorCopy('ur', 'pcs'), 'عدد');
+assert.equal(contractorCopy('ur', 'Payment Position'), 'ادائیگی کی صورتحال');
+assert.equal(contractorCopy('ur', 'Add Received Amount'), 'وصول شدہ رقم شامل کریں');
+assert.equal(contractorCopy('ur', 'Operational Dashboard'), 'آپریشنل ڈیش بورڈ');
+assert.equal(contractorCopy('ur', 'Add Team'), 'ٹیم شامل کریں');
+assert.equal(contractorCopy('ur', 'Add Entry'), 'اندراج شامل کریں');
+const contractorDashboard = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorDashboardPage.tsx'), 'utf8');
+assert.doesNotMatch(contractorDashboard, /c\('Add Team'\)|c\('Add Entry'\)|view=create-team|view=entry/, 'Operational Dashboard must not expose personal Add Team or Add Entry actions');
+const personalDashboardActions = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorPersonalDashboard.tsx'), 'utf8');
+assert.match(personalDashboardActions, /navigate\('\/work\/contractor\?view=create-team'\)\}>＋ Add Team/, 'Add Team must be available from the Contractor Personal Dashboard');
+assert.match(personalDashboardActions, /onClick=\{\(\)=>setNewOpen\(true\)\}>＋ New Entry/, 'New Entry must remain available from the Contractor Personal Dashboard');
+const operationalOverview = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorOverviewPage.tsx'), 'utf8');
+const operationalHeader = operationalOverview.match(/<header className="co5-top">[\s\S]*?<\/header>/)?.[0] ?? '';
+assert.doesNotMatch(operationalHeader, /co5-create-team|work-social:create-team|Create Team/, 'Operational Overview must not expose a Create Team action');
+const contractorAccount = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorAccountPage.tsx'), 'utf8');
+assert.match(contractorAccount, /view==='create-team'.*initialCreateTeamOpen/s, 'Create Team route must mount the existing overview workflow with its modal open');
+assert.match(contractorAccount, /view==='entry'.*initialNewEntryOpen/s, 'Add Entry route must mount the existing Personal Dashboard with its modal open');
+const createTeamWorkflow = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
+assert.match(createTeamWorkflow, /initialOpen.*setOpen\(true\)/s, 'Create Team workflow must support direct opening');
+const personalDashboard = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorPersonalDashboard.tsx'), 'utf8');
+assert.match(personalDashboard, /initialNewEntryOpen.*setNewOpen\(true\)/s, 'Personal Dashboard must support direct opening of its existing New Entry modal');
+assert.match(personalDashboard, /<ContractorNewEntryModal open=\{newOpen\}/, 'Add Entry must reuse the existing New Entry modal');
+assert.equal(contractorCopy('ur', 'TAKEN PIECES'), 'لیے گئے عدد');
+assert.equal(contractorCopy('ur', 'COMPLETED PIECES'), 'مکمل عدد');
+assert.equal(contractorCopy('ur', 'REMAINING PIECES'), 'باقی عدد');
+assert.equal(contractorCopy('ur', 'Open Team Dashboard'), 'ٹیم ڈیش بورڈ کھولیں');
+assert.equal(contractorCopy('ur', 'Unassigned'), 'غیر مختص');
+assert.equal(contractorCopy('ur', 'Company → Contractor'), 'کمپنی → کنٹریکٹر');
+assert.notEqual(contractorCopy('ur', 'The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.'), 'The payment is recorded as a real Stage 2 contractor finance transaction for this selected team.');
+const contractorFinance = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorFinancePage.tsx'), 'utf8');
+assert.match(contractorFinance, /x\.team_number\?\x60Team \$\{x\.team_number\}\x60:c\('Unassigned'\)/, 'Unassigned work entries must use the Urdu dictionary');
+assert.match(contractorFinance, /style=\{modalHintTop\}>\{c\('Company → Contractor'\)\}/, 'Payment modal direction label must use the Urdu dictionary');
+assert.match(contractorFinance, /style=\{modalHint\}>\{c\(\"The payment is recorded as a real Stage 2 contractor finance transaction for this selected team\.\"\)\}/, 'Payment transaction explanation must use the Urdu dictionary');
+assert.equal(contractorCopy('ur', 'completed pieces'), 'مکمل تعداد');
+for (const source of ['50 pcs open', '50 pcs remain', '300 PCS OPEN']) {
+  const translated = contractorCopy('ur', source);
+  assert.match(translated, /عدد/, `Piece counts must use Urdu عدد: ${source}`);
+  assert.doesNotMatch(translated, /ٹکڑے|حصے/, `Legacy or ambiguous piece unit remains: ${source}`);
+}
+assert.equal(contractorCopy('ur', 'A team name entered by a user'), 'A team name entered by a user');
+assert.equal(hasContractorTranslation('ur', 'CONTRACTOR OVERVIEW'), true);
+assert.equal(hasContractorTranslation('ur', 'A team name entered by a user'), false);
+assert.equal(hasContractorTranslation('ur', 'PKR 12,500 remains due'), true);
+
+const overview = readFileSync(resolve(process.cwd(), sourcePaths[0]), 'utf8');
+assert.match(overview, /\{c\(error\)\}/, 'Overview load errors must use Urdu copy');
+assert.match(overview, /\{deletedTeamName\} \{c\('has been permanently removed\.'\)\}/, 'User-entered team names must remain intact while the surrounding status is translated');
+
+const ticker = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewDiscoPulseRibbon.tsx'), 'utf8');
+assert.match(ticker, /className="codpr-track" dir=\{direction\}/, 'Ticker text locale must follow the active locale');
+assert.match(ticker, /\.codpr-window\{[^}]*direction:ltr/, 'Ticker viewport must keep a left-to-right physical origin in RTL so the translated track does not start outside the clipping window');
+assert.match(ticker, /\.codpr-track\{[^}]*direction:ltr;flex-direction:row/, 'Ticker copies must keep physical sequence order so each next copy follows the previous one in RTL');
+assert.match(ticker, /dir=\{direction\}/, 'Ticker container must anchor its label and content according to locale direction');
+assert.match(ticker, /getLocaleDefinition\(language\)\.direction/, 'Ticker direction must come from shared locale metadata');
+assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker message must resolve its own Urdu/English text direction');
+assert.match(ticker, /unicode-bidi:isolate/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
+assert.match(ticker, /className="codpr-cycle"/, 'Ticker content must be repeated as measured full cycles');
+assert.match(ticker, /Math\.max\(2, Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2\)/, 'Ticker must use the same viewport-measured repeat strategy as the working English clock ticker');
+assert.match(ticker, /const translateX = -offset/, 'Contractor ribbon must keep the existing continuous leftward movement so each repeated result enters before the previous one exits');
+assert.match(ticker, /\}, \[direction\]\);/, 'Ticker animation loop must remain mounted across content and repeat-count updates');
+assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be recalculated when the viewport or translated content width changes');
+assert.ok(ticker.includes("track.style.transform = 'translate3d(' + translateX + 'px,0,0)'"), 'Ticker must apply the direction-aware translateX value to the track');
+assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
+assert.match(ticker, /return \[\.\.\.workItems, \.\.\.financeItems, \.\.\.healthItems\]/, 'Ticker must stream Work, Finance and Health results in one continuous queue instead of replacing the full strip by channel');
+assert.doesNotMatch(ticker, /setChannel|type Channel/, 'Ticker must not swap the entire visible result sequence at cycle boundaries');
+assert.match(ticker, /if \(cycleWidth > 0\) offset = \(offset \/ cycleWidth\) \* measuredWidth;/, 'Ticker must preserve its current travel progress when translated content changes width');
+assert.match(ticker, /let offset = 0;[\s\S]*?let cycleWidth = 0;/, 'Ticker must keep animation offset and measured width inside the active animation lifecycle');
+assert.match(ticker, /return \(\) => cancelAnimationFrame\(frame\);/, 'Ticker must cancel the previous animation frame before starting a new content or direction lifecycle');
+
+const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewElectricClock.tsx'), 'utf8');
+assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker text locale must follow the active locale');
+assert.match(clock, /\.coec-window\{[^}]*direction:ltr/, 'Clock viewport must keep a left-to-right physical origin in RTL so the translated track does not start outside the clipping window');
+assert.match(clock, /\.coec-track\{[^}]*direction:ltr;flex-direction:row/, 'Clock ticker copies must keep physical sequence order in RTL so the next copy follows without a gap');
+assert.match(clock, /dir=\{direction\}/, 'Clock container must anchor the LIVE label and clock according to locale direction');
+assert.match(clock, /const translateX = offset - cycleWidth/, 'Clock ticker must preserve the existing English movement direction for both English and Urdu');
+assert.match(clock, /className="coec-cycle"/, 'Clock ticker must repeat measured content cycles');
+assert.match(clock, /Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2/, 'Clock ticker must fill the viewport regardless of Urdu text width');
+assert.match(clock, /new ResizeObserver\(measure\)/, 'Clock ticker must recalculate repetitions after resize');
+assert.match(clock, /Math\.min\(32, Math\.max\(0, timestamp - last\)\)/, 'Clock animation must cap frame deltas to avoid dropped-frame jumps');
+assert.match(clock, /const measuredWidth = firstCycle\.getBoundingClientRect\(\)\.width;[\s\S]*?if \(cycleWidth > 0\) offset = \(offset \/ cycleWidth\) \* measuredWidth;[\s\S]*?cycleWidth = measuredWidth;/, 'Clock animation must preserve travel progress when date, weather or translated content changes width');
+assert.match(clock, /\}, \[direction\]\);/, 'Clock animation loop must remain mounted across date, weather and repeat-count updates');
+assert.match(clock, /className="coec-item-text" dir="auto"/, 'Clock ticker messages must resolve Urdu/English direction independently');
+assert.match(clock, /useMemo\(\(\) => \[`📅 \$\{date\}`, weatherLine\], \[date, weatherLine\]\)/, 'Clock ticker must stream Date and Weather directly without inserting an unrelated third message between them');
+assert.match(clock, /const speed = 32;/, 'Clock Date and Weather ticker must use the improved continuous scroll speed');
+assert.match(clock, /unicode-bidi:isolate/, 'Clock ticker must isolate mixed date, time, weather and Latin units');
+
+const createTeam = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
+assert.match(createTeam, /\}, \[language\]\);/, 'Create Team trigger must refresh when account language changes');
+assert.doesNotMatch(createTeam, /setError\(insertError\.message/, 'Raw backend error text must not leak into the translated UI');
+
+const contractorExplore = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorExplorePage.tsx'), 'utf8');
+assert.match(contractorAccount, /view==='explore'.*ContractorExplorePage/s, 'Explore must be reachable through the existing Contractor Account route');
+assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expose the Explore entry point');
+assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must build route queries through the shared navigation helper');
+for (const route of ["'dashboard'", "'overview'", "'entry'", "'finance'", "'settings'", "'setup'", "'trash'", "'create-team'", "'team-dashboard'", "'team-work'", "'team-detail'", "'team-finance'", "'team-settings'", "'team'"]) {
+  assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
+}
+assert.match(contractorExplore, /<details className="cx-item cx-team"/, 'Each owned team must be expandable in Explore');
+assert.match(contractorExplore, /<details className="cx-item">/, 'Each discovered workflow must be expandable in Explore');
+assert.match(contractorExplore, /get_contractor_overview_phase4/, 'Explore must reuse the existing contractor-owned teams overview source');
+
+console.log('Contractor Overview Urdu localization contracts passed.');

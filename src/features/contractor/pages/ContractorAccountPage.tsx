@@ -2,6 +2,7 @@ import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremi
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ContractorDashboardPage } from './ContractorDashboardPage';
+import { ContractorExplorePage } from './ContractorExplorePage';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
 import { AccountModeSwitchCard } from '../../account/components/AccountModeSwitchCard';
@@ -33,7 +34,10 @@ export function ContractorAccountPage({initialView}:{initialView?:string}={}){
  const save=async()=>{if(!profile)return;if(commissionBased===null)return setError('Please choose whether you are a commission-based contractor.');if(!workTypes.length)return setError('Please select at least one contracting work type.');if(!worksWith.length)return setError('Please select workers, teams, or both.');setSaving(true);setError('');const r=await supabase.from('contractor_accounts').upsert({profile_id:profile.id,is_commission_based:commissionBased,work_types:workTypes,works_with:worksWith,business_name:businessName.trim()||null},{onConflict:'profile_id'}).select('profile_id,contractor_id,is_commission_based,work_types,works_with,business_name').single<ContractorAccount>();setSaving(false);if(r.error||!r.data){setError(r.error?.message||'Contractor profile could not be saved.');return;}const modeSave = await saveAccountMode(profile.id,'contractor');if(modeSave.error){setError(modeSave.error.message);return;}setLastAccountMode(profile.id,'contractor');setAccount(r.data);setSaved(true);window.setTimeout(()=>navigate('/work/contractor?view=overview'),500)};
  if (loading) return <WorkSocialPremiumLoader title="Contractor Account" message="Loading Contractor Account…" />;
  if(!profile)return <main style={shell}><section style={{...card,marginTop:18}} role="alert"><strong>Unable to load Contractor Account</strong><p style={{color:'#4B5563',fontSize:12}}>{error}</p><button type="button" onClick={()=>void load()}>Retry</button></section></main>;
+ if(account&&!editing&&view==='create-team')return <ContractorOverviewPage profileId={profile.id} initialCreateTeamOpen/>;
+ if(account&&!editing&&view==='entry')return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} initialNewEntryOpen/>;
  if(account&&!editing&&view==='dashboard')return <ContractorDashboardPage/>;
+ if(account&&!editing&&view==='explore')return <ContractorExplorePage profileId={profile.id}/>;
  if(account&&!editing&&view==='trash')return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} initialTrashOpen/>;
  if(account&&!editing&&(!view||view==='overview'))return <ContractorOverviewPage profileId={profile.id}/>;
  if(account&&!editing&&view==='finance')return <ContractorFinancePage/>;

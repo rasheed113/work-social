@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useOverlayBack } from '../../navigationHistory';
+import { useLanguage } from '../../../i18n/LanguageProvider';
 import { ExpenseManagerSlide } from './slides/ExpenseManagerSlide';
 import { InboxAISlide } from './slides/InboxAISlide';
 import { PersonalDiarySlide } from './slides/PersonalDiarySlide';
@@ -7,8 +8,6 @@ import { SocialMediaSlide } from './slides/SocialMediaSlide';
 import { WorkSlide } from './slides/WorkSlide';
 
 interface WorkSocialUserGuideProps { userId: string; }
-type GuideLanguage = 'ur' | 'en';
-
 const slides = [SocialMediaSlide, WorkSlide, ExpenseManagerSlide, InboxAISlide, PersonalDiarySlide];
 
 function storageKey(userId: string) {
@@ -18,7 +17,7 @@ function storageKey(userId: string) {
 export function WorkSocialUserGuide({ userId }: WorkSocialUserGuideProps) {
   const [visible, setVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [language, setLanguage] = useState<GuideLanguage>('ur');
+  const { language, setLanguage, status: languageStatus, t } = useLanguage();
 
   const close = useCallback(() => {
     setVisible(false);
@@ -83,13 +82,15 @@ export function WorkSocialUserGuide({ userId }: WorkSocialUserGuideProps) {
             <div><strong id="ws-guide-title">{urdu ? 'ورک سوشل میں خوش آمدید' : 'Welcome to Work Social'}</strong><small>{urdu ? 'آپ کے تمام کاموں کے لیے ایک آسان رہنما' : 'Your workspace, one simple guide'}</small></div>
           </div>
           <div className="ws-guide-header-actions">
-            <div className="ws-guide-language" role="group" aria-label={urdu ? 'زبان منتخب کریں' : 'Choose language'}>
-              <button type="button" className={urdu ? 'is-active' : ''} aria-pressed={urdu} onClick={() => setLanguage('ur')}>اردو</button>
-              <button type="button" className={!urdu ? 'is-active' : ''} aria-pressed={!urdu} onClick={() => setLanguage('en')}>English</button>
+            <div className="ws-guide-language" role="group" aria-label={t('chooseLanguage')}>
+              <button type="button" className={urdu ? 'is-active' : ''} aria-pressed={urdu} disabled={languageStatus === 'loading' || languageStatus === 'saving'} onClick={() => void setLanguage('ur')}>اردو</button>
+              <button type="button" className={!urdu ? 'is-active' : ''} aria-pressed={!urdu} disabled={languageStatus === 'loading' || languageStatus === 'saving'} onClick={() => void setLanguage('en')}>English</button>
             </div>
             <button type="button" className="ws-guide-close" onClick={close} aria-label={urdu ? 'رہنما بند کریں' : 'Close user guide'}>×</button>
           </div>
         </header>
+        {languageStatus === 'saving' && <p className="ws-guide-language-feedback" role="status">{t('languageSaving')}</p>}
+        {languageStatus === 'save-error' && <p className="ws-guide-language-feedback is-error" role="alert">{t('languageSaveError')}</p>}
 
         <div className="ws-guide-progress" aria-label={urdu ? `مرحلہ ${activeIndex + 1} از ${slides.length}` : `Step ${activeIndex + 1} of ${slides.length}`}>
           {slides.map((_, index) => <span key={index} className={index <= activeIndex ? 'is-active' : ''} />)}

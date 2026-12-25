@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { supabase } from '../../lib/supabase/client';
@@ -38,6 +39,7 @@ function ChevronDownIcon() {
 }
 
 export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps) {
+  const { t } = useLanguage();
   const [pages, setPages] = useState<PageRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -105,12 +107,12 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
         .eq('is_active', true)
         .order('created_at', { ascending: false });
       if (queryError) {
-        setLoadError('Could not load Pages. Please try again.');
+        setLoadError(t('couldNotLoadPageList'));
         return;
       }
       setPages((data ?? []) as PageRow[]);
     } catch {
-      setLoadError('Could not load Pages. Please try again.');
+      setLoadError(t('couldNotLoadPageList'));
     } finally {
       setLoading(false);
     }
@@ -143,8 +145,8 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       });
       if (insertError) {
         if (isMissingPagesTable(insertError)) setError(MIGRATION_PENDING_MESSAGE);
-        else if (insertError.code === '23505') setError('A Page with this name or link already exists. Please choose another name.');
-        else setError('Could not create Page. Please try again.');
+        else if (insertError.code === '23505') setError(t('duplicatePageName'));
+        else setError(t('couldNotCreatePage'));
         return;
       }
       setName('');
@@ -155,11 +157,11 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       setWhatsapp('');
       setShowCreate(false);
       setSearch('');
-      setSuccess('Page created successfully');
+      setSuccess(t('pageCreated'));
       await loadPages();
       window.requestAnimationFrame(() => myPagesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     } catch {
-      setError('Could not create Page. Please try again.');
+      setError(t('couldNotCreatePage'));
     } finally {
       setSaving(false);
     }
@@ -370,11 +372,11 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
 `}
 </style>
     <header className="ws-pages-head">
-      <button className="ws-pages-back" type="button" aria-label="Back to Social Home" onClick={() => onNavigate('/')}><ChevronLeftIcon /></button>
-      <div className="ws-pages-hero-copy"><span className="ws-pages-eyebrow">WORK SOCIAL · COMMUNITY</span><h1 className="ws-pages-title">Pages</h1><p className="ws-pages-sub">Showcase your work and business to everyone</p></div>
+      <button className="ws-pages-back" type="button" aria-label={t('backToSocialHomeLabel')} onClick={() => onNavigate('/')}><ChevronLeftIcon /></button>
+      <div className="ws-pages-hero-copy"><span className="ws-pages-eyebrow">WORK SOCIAL · COMMUNITY</span><h1 className="ws-pages-title">{t('pages')}</h1><p className="ws-pages-sub">{t('pagesDescription')}</p></div>
     </header>
     <button className="ws-pages-create" type="button" onClick={() => { setShowCreate(true); setCategoryOpen(false); setError(''); }}>
-      {<><PlusIcon />Create a Page</>}
+      {<><PlusIcon />{t('createPage')}</>}
     </button>
     {success && <p className="ws-pages-notice" role="status">{success}</p>}
     <dialog
@@ -387,45 +389,45 @@ export function PagesModulePage({ profileId, onNavigate }: PagesModulePageProps)
       <form className="ws-pages-create-form" onSubmit={createPage}>
         <header className="ws-pages-modal-head">
           <span className="ws-pages-modal-icon" aria-hidden="true"><FlagIcon /></span>
-          <div className="ws-pages-modal-copy"><span className="ws-pages-modal-eyebrow">WORK SOCIAL · YOUR BUSINESS</span><h2 className="ws-pages-form-title" id="ws-page-create-title">Create New Page</h2><p className="ws-pages-modal-subtitle">Set up your Page and let people discover your work.</p></div>
-          <button className="ws-pages-modal-close" type="button" aria-label="Close Create New Page" onClick={() => { setShowCreate(false); setCategoryOpen(false); setError(''); }}>×</button>
+          <div className="ws-pages-modal-copy"><span className="ws-pages-modal-eyebrow">WORK SOCIAL · YOUR BUSINESS</span><h2 className="ws-pages-form-title" id="ws-page-create-title">{t('createNewPage')}</h2><p className="ws-pages-modal-subtitle">{t('createPageDescription')}</p></div>
+          <button className="ws-pages-modal-close" type="button" aria-label={t('closeCreatePage')} onClick={() => { setShowCreate(false); setCategoryOpen(false); setError(''); }}>×</button>
         </header>
         <div className="ws-pages-modal-body">
-          <div><label className="ws-pages-label" htmlFor="ws-page-name">Page Name *</label><input ref={pageNameInputRef} className="ws-pages-input" id="ws-page-name" value={name} onChange={event=>setName(event.target.value)} placeholder="e.g. Ali Garments" autoComplete="organization" enterKeyHint="next" maxLength={80} required /></div>
+          <div><label className="ws-pages-label" htmlFor="ws-page-name">{t('pageName')}</label><input ref={pageNameInputRef} className="ws-pages-input" id="ws-page-name" value={name} onChange={event=>setName(event.target.value)} placeholder={t('pageNamePlaceholder')} autoComplete="organization" enterKeyHint="next" maxLength={80} required /></div>
           <div className="ws-pages-category">
-            <span className="ws-pages-label" id="ws-page-category-label">Page Category</span>
+            <span className="ws-pages-label" id="ws-page-category-label">{t('pageCategory')}</span>
             <button className="ws-pages-input ws-pages-category-trigger" type="button" id="ws-page-category" aria-labelledby="ws-page-category-label ws-page-category-value" aria-haspopup="listbox" aria-expanded={categoryOpen} aria-controls="ws-page-category-options" onClick={() => setCategoryOpen(open => !open)} onKeyDown={event => { if (event.key === 'Escape' && categoryOpen) { event.preventDefault(); event.stopPropagation(); setCategoryOpen(false); } }}>
               <span className="ws-pages-category-value" id="ws-page-category-value">{category}</span><span className="ws-pages-category-chevron"><ChevronDownIcon /></span>
             </button>
-            {categoryOpen && <div className="ws-pages-category-menu" id="ws-page-category-options" role="listbox" aria-labelledby="ws-page-category-label">{categories.map(item => <button key={item} type="button" role="option" aria-selected={category === item} className="ws-pages-category-option" onClick={() => { setCategory(item); setCategoryOpen(false); }}><span>{item}</span>{category === item && <span className="ws-pages-category-option-mark" aria-hidden="true">✓</span>}</button>)}</div>}
+            {categoryOpen && <div className="ws-pages-category-menu" id="ws-page-category-options" role="listbox" aria-labelledby="ws-page-category-label">{categories.map(item => <button key={item} type="button" role="option" aria-selected={category === item} className="ws-pages-category-option" onClick={() => { setCategory(item); setCategoryOpen(false); }}><span>{t(item === 'Contractor' ? 'contractorCategory' : item === 'Shop' ? 'shopCategory' : item === 'Job' ? 'jobCategory' : 'communityCategory')}</span>{category === item && <span className="ws-pages-category-option-mark" aria-hidden="true">✓</span>}</button>)}</div>}
           </div>
-          <div><label className="ws-pages-label" htmlFor="ws-page-bio">About</label><textarea className="ws-pages-input" id="ws-page-bio" value={bio} onChange={event=>setBio(event.target.value)} placeholder="What work do you do? e.g. Stitching, Construction" rows={3} maxLength={500} enterKeyHint="next" /></div>
-          <div><label className="ws-pages-label" htmlFor="ws-page-location">City / Area</label><input className="ws-pages-input" id="ws-page-location" value={location} onChange={event=>setLocation(event.target.value)} placeholder="e.g. Karachi" autoComplete="address-level2" enterKeyHint="next" maxLength={120} /></div>
-          <div><label className="ws-pages-label" htmlFor="ws-page-whatsapp">WhatsApp Number</label><input className="ws-pages-input" id="ws-page-whatsapp" value={whatsapp} onChange={event=>setWhatsapp(event.target.value)} placeholder="03XXXXXXXXX" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="done" maxLength={30} /></div>
+          <div><label className="ws-pages-label" htmlFor="ws-page-bio">{t('about')}</label><textarea className="ws-pages-input" id="ws-page-bio" value={bio} onChange={event=>setBio(event.target.value)} placeholder={t('pageWorkPlaceholder')} rows={3} maxLength={500} enterKeyHint="next" /></div>
+          <div><label className="ws-pages-label" htmlFor="ws-page-location">{t('cityArea')}</label><input className="ws-pages-input" id="ws-page-location" value={location} onChange={event=>setLocation(event.target.value)} placeholder={t('cityPlaceholder')} autoComplete="address-level2" enterKeyHint="next" maxLength={120} /></div>
+          <div><label className="ws-pages-label" htmlFor="ws-page-whatsapp">{t('whatsappNumber')}</label><input className="ws-pages-input" id="ws-page-whatsapp" value={whatsapp} onChange={event=>setWhatsapp(event.target.value)} placeholder="03XXXXXXXXX" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="done" maxLength={30} /></div>
           {error && <p className="ws-pages-modal-error" role="alert">{error}</p>}
         </div>
         <footer className="ws-pages-modal-footer">
-          <button className="ws-pages-cancel" type="button" onClick={()=>{setShowCreate(false);setCategoryOpen(false);setError('');}}>Cancel</button>
-          <button className="ws-pages-save" type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create Page'}</button>
+          <button className="ws-pages-cancel" type="button" onClick={()=>{setShowCreate(false);setCategoryOpen(false);setError('');}}>{t('cancel')}</button>
+          <button className="ws-pages-save" type="submit" disabled={saving}>{saving ? t('creating') : t('createPageButton')}</button>
         </footer>
       </form>
     </dialog>
     <div className="ws-pages-search-wrap">
-      <label className="ws-pages-label" htmlFor="ws-pages-search">Search Pages</label>
+      <label className="ws-pages-label" htmlFor="ws-pages-search">{t('searchPages')}</label>
       <span className="ws-pages-search-icon"><SearchIcon /></span>
-      <input className="ws-pages-input ws-pages-search" id="ws-pages-search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search by name, category or city" />
+      <input className="ws-pages-input ws-pages-search" id="ws-pages-search" value={search} onChange={event=>setSearch(event.target.value)} placeholder={t('searchPagesPlaceholder')} />
     </div>
-    {loading ? <p role="status" style={{padding:14,textAlign:'center',fontSize:14}}>Loading Pages…</p> : loadError ? <div role="alert" style={{marginTop:12,padding:12,border:'1px solid #FECACA',borderRadius:10,background:'#FEF2F2',color:'#991B1B'}}>
-      <p className="ws-pages-error">Could not load Pages. Please try again.</p>
-      <button className="ws-pages-retry" type="button" onClick={()=>void loadPages()} style={{display:'block',marginTop:9}}>Try Again</button>
+    {loading ? <p role="status" style={{padding:14,textAlign:'center',fontSize:14}}>{t('loadingPages')}</p> : loadError ? <div role="alert" style={{marginTop:12,padding:12,border:'1px solid #FECACA',borderRadius:10,background:'#FEF2F2',color:'#991B1B'}}>
+      <p className="ws-pages-error">{t('couldNotLoadPages')}</p>
+      <button className="ws-pages-retry" type="button" onClick={()=>void loadPages()} style={{display:'block',marginTop:9}}>{t('tryAgain')}</button>
     </div> : <>
       <section id="ws-my-pages" ref={myPagesRef}>
-        <h2 className="ws-pages-section">My Pages ({ownPages.length})</h2>
-        {ownPages.length ? <div style={{display:'grid',gap:8}}>{ownPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta"><span className="ws-pages-category-pill">{page.category}</span>{page.location && <span className="ws-pages-location">⌖ {page.location}</span>}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">You have not created a Page yet. Select “Create a Page” above to get started.</p>}
+        <h2 className="ws-pages-section">{t('myPages')} ({ownPages.length})</h2>
+        {ownPages.length ? <div style={{display:'grid',gap:8}}>{ownPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={t('openPage') + ": " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta"><span className="ws-pages-category-pill">{t(page.category === 'Contractor' ? 'contractorCategory' : page.category === 'Shop' ? 'shopCategory' : page.category === 'Job' ? 'jobCategory' : 'communityCategory')}</span>{page.location && <span className="ws-pages-location">⌖ {page.location}</span>}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">{t('noPagesCreated')}</p>}
       </section>
       <section>
-        <h2 className="ws-pages-section">Explore Pages ({discoverPages.length})</h2>
-        {discoverPages.length ? <div style={{display:'grid',gap:8}}>{discoverPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta"><span className="ws-pages-category-pill">{page.category}</span>{page.location && <span className="ws-pages-location">⌖ {page.location}</span>}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">No other public Pages found yet.</p>}
+        <h2 className="ws-pages-section">{t('explorePages')} ({discoverPages.length})</h2>
+        {discoverPages.length ? <div style={{display:'grid',gap:8}}>{discoverPages.map(page=><button className="ws-pages-card" type="button" key={page.id} onClick={() => openPage(page)} aria-label={"Open Page: " + page.name}><span className="ws-pages-avatar">{page.profile_photo_url ? <img src={page.profile_photo_url} alt="" /> : page.name.charAt(0).toUpperCase()}</span><span style={{minWidth:0,flex:1}}><strong className="ws-pages-card-name">{page.name}</strong><small className="ws-pages-card-meta"><span className="ws-pages-category-pill">{page.category}</span>{page.location && <span className="ws-pages-location">⌖ {page.location}</span>}</small></span><span aria-hidden="true" style={{color:"#9CA3AF",fontSize:24,lineHeight:1}}>›</span></button>)}</div> : <p className="ws-pages-empty">{t('noPublicPages')}</p>}
       </section>
     </>}
   </main>;

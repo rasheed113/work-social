@@ -1,0 +1,85 @@
+/* Global language direction is set by LanguageProvider on the document root. */
+html[data-language='ur'] {
+  font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, 'Poppins', sans-serif;
+}
+
+html[dir='rtl'],
+html[dir='rtl'] body {
+  direction: rtl;
+}
+
+html[dir='rtl'] input:not([type='number']):not([type='tel']),
+html[dir='rtl'] textarea {
+  text-align: start;
+}
+
+html[dir='rtl'] [dir='ltr'],
+html[dir='rtl'] .ws-ltr-content {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+html[dir='rtl'] .ws-guide-dialog {
+  font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, 'Poppins', sans-serif;
+  text-align: right;
+}
+
+html[dir='rtl'] .ws-guide-progress {
+  direction: rtl;
+}
+
+.ws-guide-language-feedback {
+  margin: 0;
+  padding: 6px 18px;
+  color: #64748B;
+  font-size: 11px;
+  text-align: center;
+}
+.ws-guide-language-feedback.is-error {
+  color: #B91C1C;
+}
+
+/* Identifiers, numeric fields and phone/email input remain left-to-right in Urdu. */
+html[dir='rtl'] input[type='email'],
+html[dir='rtl'] input[type='url'],
+html[dir='rtl'] input[type='password'],
+html[dir='rtl'] input[type='number'],
+html[dir='rtl'] input[type='tel'] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Mirror the shared workspace menu's text and active-edge treatment. */
+html[dir='rtl'] .ws-module,
+html[dir='rtl'] .ws-account {
+  text-align: right;
+}
+
+html[dir='rtl'] .ws-module[data-active='true'] {
+  box-shadow: inset -3px 0 #7C3AED, 0 3px 10px rgba(109,40,217,.07);
+}
+
+html[dir='rtl'] .ws-module:hover {
+  transform: translateX(-2px);
+}
+
+html[dir='rtl'] .ws-account-panel {
+  right: auto;
+  left: 18px;
+}
+
+/* The workspace trigger sits at the left edge in RTL; open its panel inward. */
+html[dir='rtl'] .ws-workspace-panel {
+  right: auto;
+  left: 0;
+}
+
+/* Marketplace popovers open inward and align to the reading direction. */
+html[dir='rtl'] .ws-marketplace-dropdown-menu { left: 0; right: 0; text-align: right; }
+html[dir='rtl'] .ws-marketplace-dropdown > button,
+html[dir='rtl'] .ws-marketplace-dropdown-menu button { text-align: right !important; }
+html[dir='rtl'] .ws-marketplace-card [role='menu'] { left: 12px; right: auto; text-align: right; }
+html[dir='rtl'] .ws-marketplace-search-icon { left: auto !important; right: 14px !important; }
+html[dir='rtl'] .ws-marketplace-search-field input { padding-left: 13px !important; padding-right: 40px !important; }
+html[dir='rtl'] .ws-marketplace-gallery-prev { left: auto; right: 8px; }
+html[dir='rtl'] .ws-marketplace-gallery-next { right: auto; left: 8px; }
