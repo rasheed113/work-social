@@ -179,11 +179,18 @@ const contractorUrdu: Record<string, string> = {
   "events": "سرگرمیاں",
   "real events": "حقیقی سرگرمیاں",
   "WIND SPEED": "ہوا کی رفتار",
+  "No active attention signal": "توجہ طلب کوئی فعال اشارہ نہیں",
+  "Largest open workload": "سب سے زیادہ باقی کام",
+  "TODAY": "آج",
+  "7 DAYS": "7 دن",
+  "30 DAYS": "30 دن",
 };
 
 export function contractorCopy(language: Language, source: string): string {
   if (language !== 'ur') return source;
   if (contractorUrdu[source]) return contractorUrdu[source];
+  const priority = source.match(/^Largest open workload: Team (\d+) · (.+)\.$/);
+  if (priority) return 'سب سے زیادہ باقی کام: ٹیم ' + priority[1] + ' · ' + priority[2];
   const due = source.match(/^(PKR [\d,]+) remains due$/);
   if (due) return `${due[1]} ابھی واجب الادا ہے`;
   const events = source.match(/^(\d[\d,]*) real events · 7d$/);
