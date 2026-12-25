@@ -3,12 +3,9 @@ import { supabase } from '../../../lib/supabase/client';
 import { useLanguage } from '../../../i18n/LanguageProvider';
 import { contractorCopy } from '../../../i18n/contractorMessages';
 import { ContractorTeamDashboardPage } from './ContractorTeamDashboardPage';
+import { getNextExpandedTeamId } from '../contractorTeamAccordion';
 
 type Team = { team_id: number; team_number: number; team_name: string; active_workers: number };
-
-export function getNextExpandedTeamId(currentTeamId: number | null, selectedTeamId: number): number | null {
-  return currentTeamId === selectedTeamId ? null : selectedTeamId;
-}
 
 export function ContractorExplorePage({ profileId }: { profileId: string }) {
   const { language } = useLanguage();
