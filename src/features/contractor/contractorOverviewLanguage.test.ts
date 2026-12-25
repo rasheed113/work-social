@@ -191,11 +191,15 @@ for (const route of ["'team-dashboard'", "'team-work'", "'team-finance'"]) {
 }
 assert.doesNotMatch(contractorExplore, /'team-settings'/, 'Team Settings must be accessed through the Teams Settings accordion, not the Explore directory.');
 assert.match(contractorAccount, /Teams Settings[\s\S]*?team-settings&team=\$\{team\.team_number\}&from=account-settings/, 'Teams Settings accordion must list each owned team and open its existing Team Settings screen.');
-assert.match(contractorExplore, /<details className="cx-item cx-team"/, 'Each owned team must be expandable in Explore');
+assert.match(contractorExplore, /<details className="cx-team"/, 'Each owned team must use the modern expandable workspace accordion');
+assert.match(contractorExplore, /cx-team-chevron/, 'The team accordion must show a clear animated expand/collapse indicator');
+assert.match(contractorExplore, /cx-route.*onClick=\{\(\) => open\(view, teamNumber, section\)\}/s, 'Selecting a workflow row must open its existing screen directly');
 assert.match(contractorExplore, /'team-work', team\.team_number, 'members'/, 'Team Members must deep-link to the real members dialog');
 assert.match(contractorExplore, /'team-finance', team\.team_number, 'payment-distribution'/, 'Team Payment Distribution must deep-link to its nested finance section');
 assert.doesNotMatch(contractorExplore, /Operational Dashboard|Contractor Personal Dashboard|Contractor Finance|Team Worker Overview|Legacy Team Workspace Route|Add Entry workflow/, 'Explore must not advertise redundant standalone screens or legacy routes');
-assert.match(contractorExplore, /<details className="cx-item">/, 'Each discovered workflow must be expandable in Explore');
+assert.doesNotMatch(contractorExplore, /Open existing screen|cx-item-body|<details className="cx-item"/, 'Explore must not require a redundant Open existing screen button or nested disclosure for each workflow');
+assert.doesNotMatch(contractorExplore, /Audit note|Explore exposes existing routes/, 'Internal audit guidance must not appear in the user-facing Explore screen');
+assert.match(contractorExplore, /cx-route-copy/, 'Workflow destinations must be presented as compact descriptive route rows');
 assert.match(contractorExplore, /get_contractor_overview_phase4/, 'Explore must reuse the existing contractor-owned teams overview source');
 
 console.log('Contractor Overview Urdu localization contracts passed.');
