@@ -76,7 +76,7 @@ export function ContractorTeamWorkerIntelligence() {
         <h2 id="ctwi-title" className="ctwi-title">{c("Where the business is moving.")}</h2>
         <p className="ctwi-copy">{c('Teams are ordered by completed output, then real taken volume, then recent activity. Individual worker details stay inside each Team Dashboard.')}</p>
       </div>
-      {model.mostActive && <div className="ctwi-lead"><span>{c("MOST ACTIVE")}</span><strong>Team {model.mostActive.team_number}</strong><small>{c(`${pcs(model.mostActive.activity_events_7d)} real events · 7d`)}</small></div>}
+      {model.mostActive && <div className="ctwi-lead"><span>{c("MOST ACTIVE")}</span><strong>{c('Team')} {model.mostActive.team_number}</strong><small>{c(`${pcs(model.mostActive.activity_events_7d)} real events · 7d`)}</small></div>}
     </header>
 
     <div className="ctwi-grid" aria-label={c('Team intelligence')}>
@@ -86,7 +86,7 @@ export function ContractorTeamWorkerIntelligence() {
         return <article className={`ctwi-team ${index === 0 ? 'leader' : ''}`} key={team.team_id}>
           <div className="ctwi-team-top">
             <div className="ctwi-rank">#{index + 1}</div>
-            <div className="ctwi-team-identity"><div className="ctwi-team-name">{team.team_name}</div><div className="ctwi-team-number">TEAM {team.team_number}</div></div>
+            <div className="ctwi-team-identity"><div className="ctwi-team-name">{team.team_name}</div><div className="ctwi-team-number">{c('TEAM')} {team.team_number}</div></div>
             <span className={`ctwi-signal ${movementTone(team.movement)}`}>{c(movementLabel(team.movement))}</span>
           </div>
 
@@ -103,12 +103,12 @@ export function ContractorTeamWorkerIntelligence() {
             <div><span>{c("WORKERS")}</span><strong>{pcs(team.worker_count)}</strong></div>
           </div>
 
-          <div className="ctwi-progress-line"><span>{c("Progress")}</span><strong>{team.progress_pct === null ? 'NO BASELINE' : `${num(team.progress_pct).toFixed(0)}%`}</strong><i><b style={{ width: `${team.progress_pct === null ? 0 : num(team.progress_pct)}%` }}/></i></div>
-          <div className="ctwi-contribution">{contribution === null ? 'No completed-output distribution yet.' : `${contribution.toFixed(0)}% of completed output across your teams.`}</div>
+          <div className="ctwi-progress-line"><span>{c("Progress")}</span><strong>{team.progress_pct === null ? c('NO BASELINE') : `${num(team.progress_pct).toFixed(0)}%`}</strong><i><b style={{ width: `${team.progress_pct === null ? 0 : num(team.progress_pct)}%` }}/></i></div>
+          <div className="ctwi-contribution">{contribution === null ? c('No completed-output distribution yet.') : c(`${contribution.toFixed(0)}% of completed output across your teams.`)}</div>
 
           <div className="ctwi-team-foot">
-            <span>{team.worker_count ? `${pcs(team.worker_count)} active workers` : 'NO ACTIVE WORKERS'}</span>
-            <span>{movementLabel(team.movement)}</span>
+            <span>{team.worker_count ? c(`${pcs(team.worker_count)} active workers`) : c('NO ACTIVE WORKERS')}</span>
+            <span>{c(movementLabel(team.movement))}</span>
           </div>
         </article>;
       })}
