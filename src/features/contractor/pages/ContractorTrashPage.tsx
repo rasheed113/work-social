@@ -18,7 +18,6 @@ type TrashEntry = {
   occurred_at: string;
   special_note: string | null;
   deleted_at: string;
-  team_id: number | null;
 };
 
 const select = 'id,item_name,size,pieces,rate_per_piece,commission_type,commission_value,commission_mode,commission_per_piece,actual_rate_per_piece,total,occurred_at,special_note';
@@ -36,7 +35,7 @@ export function ContractorTrashPage({ profileId }: { profileId: string }) {
     setError('');
     const [list, count] = await Promise.all([
       supabase.from('contractor_work_entry_trash')
-        .select(`${select},deleted_at,team_id`)
+        .select(`${select},deleted_at`)
         .eq('profile_id', profileId)
         .order('deleted_at', { ascending: false })
         .limit(100),
@@ -127,7 +126,7 @@ export function ContractorTrashPage({ profileId }: { profileId: string }) {
       : <div className="contractor-trash-list">{rows.map(row => <article className="contractor-trash-card" key={row.id}>
         <div className="contractor-trash-card-top"><div className="contractor-trash-name">{row.item_name}</div><strong>PKR {formatContractorMoney(row.total)}</strong></div>
         <div className="contractor-trash-meta">{formatContractorMoney(row.pieces)} pieces · Size {row.size || '—'} · PKR {formatContractorMoney(row.actual_rate_per_piece)}/piece</div>
-        <div className="contractor-trash-meta">Deleted {new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'}).format(new Date(row.deleted_at))}{row.team_id ? ` · Team #${row.team_id}` : ''}</div>
+        <div className="contractor-trash-meta">Deleted {new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'}).format(new Date(row.deleted_at))}</div>
         {row.special_note && <p className="contractor-trash-note">{row.special_note}</p>}
         <div className="contractor-trash-actions"><button type="button" disabled={!!busyId} onClick={() => void restore(row.id)}>{busyId === row.id ? 'Restoring…' : '↶ Restore'}</button><button className="danger" type="button" disabled={!!busyId} onClick={() => setConfirmId(row.id)}>Remove permanently</button></div>
       </article>)}</div>}
