@@ -239,6 +239,8 @@ const contractorUrdu: Record<string, string> = {
 
 function translateContractorUrdu(source: string): string | undefined {
   if (contractorUrdu[source]) return contractorUrdu[source];
+  const remainingWork = source.match(/^(\d+) teams? with remaining work$/i);
+  if (remainingWork) return remainingWork[1] + (remainingWork[1] === '1' ? ' ٹیم کا کام باقی ہے' : ' ٹیموں کا کام باقی ہے');
   const priority = source.match(/^Largest open workload: Team (\d+) · (.+)\.$/);
   if (priority) return 'سب سے زیادہ باقی کام: ٹیم ' + priority[1] + ' · ' + priority[2];
   const due = source.match(/^(PKR [\d,.]+) remains due$/);
