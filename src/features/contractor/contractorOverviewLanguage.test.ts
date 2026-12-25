@@ -5,6 +5,7 @@ import { contractorCopy, hasContractorTranslation } from '../../i18n/contractorM
 
 const sourcePaths = [
   'src/features/contractor/pages/ContractorOverviewPage.tsx',
+  'src/features/contractor/pages/ContractorExplorePage.tsx',
   'src/features/contractor/pages/ContractorFinancePage.tsx',
   'src/features/contractor/pages/ContractorDashboardPage.tsx',
   'src/features/contractor/components/ContractorOverviewSmartAttention.tsx',
@@ -168,5 +169,15 @@ assert.match(clock, /unicode-bidi:isolate/, 'Clock ticker must isolate mixed dat
 const createTeam = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
 assert.match(createTeam, /\}, \[language\]\);/, 'Create Team trigger must refresh when account language changes');
 assert.doesNotMatch(createTeam, /setError\(insertError\.message/, 'Raw backend error text must not leak into the translated UI');
+
+const contractorExplore = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorExplorePage.tsx'), 'utf8');
+assert.match(contractorAccount, /view==='explore'.*ContractorExplorePage/s, 'Explore must be reachable through the existing Contractor Account route');
+assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expose the Explore entry point');
+for (const route of ['view=dashboard', 'view=overview', 'view=entry', 'view=finance', 'view=settings', 'view=trash', 'view=create-team', 'view=team-dashboard', 'view=team-work', 'view=team-detail', 'view=team-finance', 'view=team-settings']) {
+  assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
+}
+assert.match(contractorExplore, /<details className="cx-item cx-team"/, 'Each owned team must be expandable in Explore');
+assert.match(contractorExplore, /<details className="cx-item">/, 'Each discovered workflow must be expandable in Explore');
+assert.match(contractorExplore, /get_contractor_overview_phase4/, 'Explore must reuse the existing contractor-owned teams overview source');
 
 console.log('Contractor Overview Urdu localization contracts passed.');
