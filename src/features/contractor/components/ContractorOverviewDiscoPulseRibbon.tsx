@@ -43,7 +43,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const channelRef = useRef<Channel>('work');
   const [finance, setFinance] = useState<Finance | null>(null);
   const [healthFinance, setHealthFinance] = useState<HealthFinance | null>(null);
-  const [repeatCount, setRepeatCount] = useState(4);
+  const [repeatCount, setRepeatCount] = useState(8);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<number | null>(null);
   const offsetRef = useRef(0);
@@ -158,7 +158,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
       const cycleWidth = firstCycle.getBoundingClientRect().width;
       const viewportWidth = windowElement.getBoundingClientRect().width;
       if (cycleWidth <= 0 || viewportWidth <= 0) return;
-      setRepeatCount(Math.max(2, Math.ceil(viewportWidth / cycleWidth) + 2));
+      setRepeatCount(Math.max(8, Math.ceil(viewportWidth / cycleWidth) + 2));
     };
 
     measure();
