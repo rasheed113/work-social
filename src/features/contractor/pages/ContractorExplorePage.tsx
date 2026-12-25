@@ -96,8 +96,6 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
           <h2>{c('Contractor-level screens')}</h2>
           <p className="cx-section-note">{c('Existing account-level routes found in the current Contractor source.')}</p>
           {item('Contractor Overview', 'The existing all-teams overview, intelligence, recent activity and team list.', 'overview')}
-          {item('Contractor Account Settings', 'The existing contractor account identity and setup settings.', 'settings')}
-          {item('Contractor Account Setup', 'The existing contractor account setup and edit flow.', 'setup')}
           {item('Contractor Trash', 'The existing contractor work and finance trash entry point.', 'trash')}
         </section>
 
