@@ -16,6 +16,8 @@ The document direction is derived from this registry in `LanguageProvider`. Comp
 
 - `src/i18n/messages.ts` contains the shared typed UI message catalog. Every enabled language must provide the same keys; the `Record<Language, ...>` contract makes missing catalogs a TypeScript error.
 - `src/i18n/contractorMessages.ts` contains locale-keyed Contractor Overview copy catalogs and dynamic phrase translators. It currently retains a source-text adapter for the existing Contractor Overview implementation while that screen is migrated to stable keys.
+- Language selectors render from `SUPPORTED_LANGUAGES` and `LOCALES`; adding a locale does not require adding another hard-coded button to Settings or the workspace menu.
+- Locale-aware date/time and relative-presence labels read the locale registry or per-language label catalog.
 - New UI should use typed message keys through `useLanguage().t(key, params)`, not language-specific conditionals or concatenated translated fragments.
 - Use named parameters (for example `{ current }` and `{ total }`) for values embedded in sentences. Keep user-entered names, identifiers, money values, and counts as data; never translate them.
 
@@ -23,10 +25,11 @@ The document direction is derived from this registry in `LanguageProvider`. Comp
 
 1. Add `ps` to `SUPPORTED_LANGUAGES` and add its locale metadata to `LOCALES` (native name `پښتو`, direction `rtl`, and the selected Pashto Intl locale).
 2. Add a complete `ps` catalog to `messages`. TypeScript will identify every missing language catalog/key.
-3. Add the Pashto Contractor catalog and its dynamic phrase translator to `contractorMessages.ts`.
-4. Add parity tests for all shared message keys and Contractor UI strings, plus interpolation tests.
-5. Verify persisted preference load/save, RTL layout, dates/numbers, accessibility labels, dialogs, empty/error/success states, and refresh/login persistence.
-6. Only then expose Pashto in the language selector.
+3. Prepare an explicitly reviewed Supabase migration to extend the `preferred_language` allowed-value constraint from `en|ur` to include `ps`. Do not change the database constraint before Pashto is approved for release.
+4. Add the Pashto Contractor catalog and its dynamic phrase translator to `contractorMessages.ts`.
+5. Add parity tests for all shared message keys and Contractor UI strings, plus interpolation tests.
+6. Verify persisted preference load/save, RTL layout, dates/numbers, accessibility labels, dialogs, empty/error/success states, and refresh/login persistence.
+7. Only then expose Pashto in the language selector.
 
 Do not add a partially translated language to the selector. A missing translation must be caught by tests before release; English fallback is only a runtime safety net, not evidence that localization is complete.
 
