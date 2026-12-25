@@ -93,8 +93,8 @@ assert.match(ticker, /className="codpr-item-text" dir="auto"/, 'Each ticker mess
 assert.match(ticker, /unicode-bidi:isolate/, 'Mixed Urdu, Latin currency and numeric values must be isolated as one readable text run');
 assert.match(ticker, /className="codpr-cycle"/, 'Ticker content must be repeated as measured full cycles');
 assert.match(ticker, /Math\.max\(2, Math\.ceil\(viewportWidth \/ cycleWidth\) \+ 2\)/, 'Ticker must use the same viewport-measured repeat strategy as the working English clock ticker');
-assert.match(ticker, /const translateX = direction === 'rtl' \? -offset : offset - cycleWidth/, 'Contractor ticker must use the same direction-aware movement formula as the working English clock');
-assert.match(ticker, /\}, \[direction\]\);/, 'Ticker animation loop must remain mounted across channel, content and repeat-count updates');
+assert.match(ticker, /const translateX = -offset/, 'Contractor ribbon must keep the existing continuous leftward movement so each repeated result enters before the previous one exits');
+assert.match(ticker, /\}, \[direction\]\);/, 'Ticker animation loop must remain mounted across content and repeat-count updates');
 assert.match(ticker, /new ResizeObserver\(measure\)/, 'Ticker copies must be recalculated when the viewport or translated content width changes');
 assert.ok(ticker.includes("track.style.transform = 'translate3d(' + translateX + 'px,0,0)'"), 'Ticker must apply the direction-aware translateX value to the track');
 assert.match(ticker, /Math\.min\(32, Math\.max\(0, now - last\)\)/, 'Ticker animation must cap frame deltas to avoid visible jumps after dropped frames');
