@@ -1213,3 +1213,19 @@ Append a dated entry for each substantial task:
 - No RPC names/calls, finance calculations, work calculations, authorization, auth/session behavior, schema, migrations, RLS, storage contracts, user data, or navigation destinations were changed by this Contractor Overview pass.
 - Pending manual QA: live English/Urdu switch on the actual Contractor Overview; 360px/390px and short-height viewports; ticker/clock/weather; work and finance intelligence states; Create Team modal and existing dashboard trigger; Delete Team confirmation; Android keyboard and Back behavior. No real-device verification is claimed.
 - PR #306 remains Draft/open/unmerged. No production deployment or migration was performed in this pass.
+
+
+### Extensible multi-language localization foundation — 2026-12-25
+
+- Continued the same Draft PR #306 and branch `feat/account-language-engine`; no new PR/branch.
+- Replaced the two-language hard-coded document direction check with a typed locale registry in `src/i18n/types.ts`. Each enabled language now declares its native name, English name, text direction and Intl locale. English remains the default; English and Urdu are the only enabled languages.
+- Updated `LanguageProvider` to apply document direction from locale metadata rather than an Urdu-only conditional.
+- Made both Settings and Global Workspace Menu language selectors render from the supported-language registry. A future language can appear in both selectors by registering it once, after its catalog is complete.
+- Organized Contractor Overview copy as locale-keyed catalogs and per-language dynamic translators. The existing source-text adapter remains for compatibility while that screen is migrated to stable namespaced keys; new UI should use typed message keys.
+- Added named-parameter interpolation to the shared translator and exposed it through `useLanguage().t(key, params)`, so translated sentences can safely contain counts, amounts and other runtime values without concatenating translated fragments.
+- Moved Contractor Overview date/time formatting to locale metadata and organized relative-presence labels as a per-language catalog.
+- Added `docs/I18N_ARCHITECTURE.md` with the language addition workflow, catalog rules, testing requirements, RTL guidance and the future database-constraint migration requirement.
+- Updated source-contract and unit tests for registry-driven selectors, locale direction, named interpolation and locale-based relative-time labels.
+- Pashto has NOT been enabled and no Pashto translations have been added. To enable it later, Urdu must first be fully localized and verified; then add the Pashto locale/catalogs, complete key parity, tests and a separately reviewed migration to extend the existing `preferred_language` allowed-value constraint.
+- No database migration, production DB change, auth/RLS change, business logic change, merge or deployment was performed in this architecture pass.
+- Exact-head `npm test`, `npm run build`, GitHub Actions and browser/device QA are still pending. Do not treat this architecture commit as verified until those checks run.
