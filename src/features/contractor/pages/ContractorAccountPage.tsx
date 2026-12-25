@@ -6,7 +6,7 @@ import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
 import { AccountModeSwitchCard } from '../../account/components/AccountModeSwitchCard';
 import { saveAccountMode, setLastAccountMode } from '../../account/accountModePersistence';
-import { ContractorPersonalDashboard } from '../components/ContractorPersonalDashboard';
+import { ContractorTeamDashboardPage } from './ContractorTeamDashboardPage';
 import { ContractorTrashPage } from './ContractorTrashPage';
 import { ContractorAddMembersWorkflow } from '../components/ContractorAddMembersWorkflow';
 import { ContractorTeamPage } from './ContractorTeamPage';
@@ -43,7 +43,7 @@ export function ContractorAccountPage({initialView}:{initialView?:string}={}){
  if(account&&!editing&&(!view||view==='overview'))return <ContractorOverviewPage profileId={profile.id}/>;
  if(account&&!editing&&view==='finance')return <ContractorOverviewPage profileId={profile.id}/>;
  if(account&&!editing&&view==='team-finance'&&teamNumber)return <ContractorTeamFinanceByNumber teamNumber={teamNumber}/>;
- if(account&&!editing&&view==='team-dashboard'&&teamNumber)return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} teamNumber={teamNumber}/>;
+ if(account&&!editing&&view==='team-dashboard'&&teamNumber)return <ContractorTeamDashboardPage profileId={profile.id} displayName={profile.display_name} teamNumber={teamNumber}/>;
  if(account&&!editing&&view==='team-work'&&teamNumber)return <><ContractorTeamPage profileId={profile.id} teamNumber={teamNumber} onOpenAddMembers={()=>changeTeamMemberPanel('add')} onOpenMembers={()=>changeTeamMemberPanel('members')}/><ContractorAddMembersWorkflow profileId={profile.id} teamNumber={teamNumber} initialAddOpen={teamMemberPanel==='add'} initialMembersOpen={teamMemberPanel==='members'} onCloseAddMembers={()=>changeTeamMemberPanel(null)} onCloseMembers={()=>changeTeamMemberPanel(null)}/></>;
  if(account&&!editing&&view==='team-settings'&&teamNumber)return <ContractorTeamSettingsPage profileId={profile.id} teamNumber={teamNumber}/>;
  if(account&&!editing&&view==='settings')return <main style={shell}><header style={{marginBottom:14}}><div style={{color:'#2563EB',fontSize:10,fontWeight:900,letterSpacing:'.12em'}}>CONTRACTOR ACCOUNT</div><h1 style={{margin:'4px 0',fontSize:34}}>Settings</h1></header><section style={{...card,display:'grid',gap:10}}><Info title="Contractor ID">{account.contractor_id}</Info><Info title="Commission-based contractor">{account.is_commission_based?'Yes':'No'}</Info><Info title="Contracting work">{account.work_types.join(' · ')}</Info><Info title="Works with">{account.works_with.join(' · ')}</Info><Info title="Company / Business Name">{account.business_name||'Not provided'}</Info></section><button type="button" onClick={()=>navigate('/work/contractor?view=setup')} style={{width:'100%',marginTop:12,minHeight:46,borderRadius:12,border:'1px solid #BFDBFE',background:'#EFF6FF',color:'#1D4ED8',fontWeight:900}}>Edit Contractor Setup</button><div style={{marginTop:12}}><AccountModeSwitchCard currentMode="contractor" profileId={profile.id}/></div></main>;
