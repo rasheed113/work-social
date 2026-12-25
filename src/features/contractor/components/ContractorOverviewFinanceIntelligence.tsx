@@ -107,7 +107,7 @@ export function ContractorOverviewFinanceIntelligence() {
       </div>
     </div>
 
-    <footer className="cofi-bottom"><div className="cofi-source"><i/><span>SERVER-AUTHORITATIVE · ALL TEAMS · STAGE 2 + STAGE 3</span></div><span className="cofi-coverage-label">COLLECTION {pct(collection)} · WORKER {pct(worker)}</span></footer>
+    <footer className="cofi-bottom"><div className="cofi-source"><i/><span>{c("SERVER-AUTHORITATIVE · ALL TEAMS · STAGE 2 + STAGE 3")}</span></div><span className="cofi-coverage-label">COLLECTION {pct(collection)} · WORKER {pct(worker)}</span></footer>
   </section>;
 }
 
