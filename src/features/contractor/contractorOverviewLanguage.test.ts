@@ -86,8 +86,12 @@ assert.equal(contractorCopy('ur', 'Operational Dashboard'), 'آپریشنل ڈی
 assert.equal(contractorCopy('ur', 'Add Team'), 'ٹیم شامل کریں');
 assert.equal(contractorCopy('ur', 'Add Entry'), 'اندراج شامل کریں');
 const contractorDashboard = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorDashboardPage.tsx'), 'utf8');
-assert.match(contractorDashboard, /navigate\('\/work\/contractor\?view=create-team'\).*c\('Add Team'\)/, 'Add Team must open the existing Create Team modal route');
-assert.match(contractorDashboard, /navigate\('\/work\/contractor\?view=entry'\).*c\('Add Entry'\)/, 'Add Entry must open the existing New Entry modal route');
+assert.doesNotMatch(contractorDashboard, /c\('Add Team'\)|c\('Add Entry'\)|view=create-team|view=entry/, 'Operational Dashboard must not expose personal Add Team or Add Entry actions');
+const personalDashboardActions = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorPersonalDashboard.tsx'), 'utf8');
+assert.match(personalDashboardActions, /navigate\('\/work\/contractor\?view=create-team'\)>＋ Add Team/, 'Add Team must be available from the Contractor Personal Dashboard');
+assert.match(personalDashboardActions, /onClick=\{\(\)=>setNewOpen\(true\)\}>＋ New Entry/, 'New Entry must remain available from the Contractor Personal Dashboard');
+const operationalOverview = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorOverviewPage.tsx'), 'utf8');
+assert.doesNotMatch(operationalOverview, /co5-create-team|work-social:create-team|Create Team\)\}/, 'Operational Overview must not expose a Create Team action');
 const contractorAccount = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorAccountPage.tsx'), 'utf8');
 assert.match(contractorAccount, /view==='create-team'.*initialCreateTeamOpen/s, 'Create Team route must mount the existing overview workflow with its modal open');
 assert.match(contractorAccount, /view==='entry'.*initialNewEntryOpen/s, 'Add Entry route must mount the existing Personal Dashboard with its modal open');
