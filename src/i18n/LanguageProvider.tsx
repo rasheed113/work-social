@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import { supabase } from '../lib/supabase/client';
 import { messages, translate, type MessageKey } from './messages';
-import { DEFAULT_LANGUAGE, normalizeLanguage, type Language } from './types';
+import { DEFAULT_LANGUAGE, getLocaleDefinition, normalizeLanguage, type Language } from './types';
 
 type LanguageStatus = 'loading' | 'idle' | 'saving' | 'saved' | 'load-error' | 'save-error';
 
@@ -62,7 +62,7 @@ export function LanguageProvider({ userId, children }: LanguageProviderProps) {
   useEffect(() => {
     const root = document.documentElement;
     root.lang = language;
-    root.dir = language === 'ur' ? 'rtl' : 'ltr';
+    root.dir = getLocaleDefinition(language).direction;
     root.dataset.language = language;
 
     return () => {
