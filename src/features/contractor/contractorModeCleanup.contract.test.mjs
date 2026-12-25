@@ -49,15 +49,8 @@ assert.doesNotMatch(overview, /view=trash/, 'Contractor Overview must not link t
 assert.match(teamDashboard, /contractor_work_entry_trash/, 'Team Dashboard must retain its team-scoped Trash data source.');
 assert.match(teamDashboard, /restore_contractor_work_entry_from_trash/);
 assert.match(teamDashboard, /permanently_delete_contractor_work_entry_from_trash/);
-assert.match(teamDashboard, /q=q\\.eq\\('team_id',team\\.id\\)/);
-assert.match(teamDashboard, /countQuery=countQuery\\.eq\\('team_id',team\\.id\\)/);
-assert.doesNotMatch(account, /ContractorTrashPage|view==='trash'/, 'Contractor account must not expose a duplicate Trash page.');
-assert.doesNotMatch(overview, /view=trash/, 'Contractor Overview must not link to a contractor-wide Trash screen.');
-assert.match(teamDashboard, /contractor_work_entry_trash/, 'Team Dashboard must retain its team-scoped Trash data source.');
-assert.match(teamDashboard, /restore_contractor_work_entry_from_trash/);
-assert.match(teamDashboard, /permanently_delete_contractor_work_entry_from_trash/);
-assert.match(teamDashboard, /q=q\\.eq\\('team_id',team\\.id\\)/);
-assert.match(teamDashboard, /countQuery=countQuery\\.eq\\('team_id',team\\.id\\)/);
+assert.ok(teamDashboard.includes("q=q.eq('team_id',team.id)"), 'Trash rows must be filtered to the selected team.');
+assert.ok(teamDashboard.includes("countQuery=countQuery.eq('team_id',team.id)"), 'Trash count must be filtered to the selected team.');
 assert.match(teamDashboard, /useOverlayBack\\(Boolean\\(trashConfirmId\\)/);
 assert.match(teamDashboard, /useOverlayBack\\(trashOpen/);
 assert.doesNotMatch(teamDashboard, /initialTrashOpen/);
