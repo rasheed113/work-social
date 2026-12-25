@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const teamDashboard = read('./pages/ContractorTeamDashboardPage.tsx');
-const accountTrash = read('./pages/ContractorTrashPage.tsx');
 const teamTrash = read('./components/ContractorTeamTrash.tsx');
 const teamWorkersDashboard = read('./pages/ContractorTeamPage.tsx');
 const account = read('./pages/ContractorAccountPage.tsx');
@@ -19,14 +18,13 @@ assert.match(teamDashboard, /role="alertdialog"/);
 assert.match(teamDashboard, /Trash is empty/);
 assert.match(teamDashboard, /Showing the latest/);
 
-assert.match(accountTrash, /restore_contractor_work_entry_from_trash/);
-assert.match(accountTrash, /permanently_delete_contractor_work_entry_from_trash/);
-assert.match(accountTrash, /\.eq\('profile_id', profileId\)/);
-assert.match(accountTrash, /role="alertdialog"/);
-assert.match(accountTrash, /Trash is empty/);
-assert.match(accountTrash, /Showing the latest/);
-assert.match(account, /view==='trash'\)return <ContractorTrashPage profileId=\{profile.id\}\/?>/);
+assert.match(teamDashboard, /\.eq\('profile_id',profileId\)/);
+assert.match(teamDashboard, /q=q\.eq\('team_id',team\.id\);countQuery=countQuery\.eq\('team_id',team\.id\)/);
+assert.match(teamDashboard, /role="alertdialog"/);
+assert.match(teamDashboard, /Trash is empty/);
+assert.match(teamDashboard, /Showing the latest/);
 assert.match(account, /initialView\?\?query\.get\('view'\)/);
+assert.doesNotMatch(account, /ContractorTrashPage|view==='trash'/);
 assert.match(router, /pathname==='\/work\/trash' && accountMode==='contractor'/);
 assert.match(router, /<ContractorAccountPage initialView="trash"\/>/);
 
@@ -56,4 +54,4 @@ assert.match(teamWorkersDashboard, /ctd-card-caption\{font-size:10px/);
 assert.match(teamWorkersDashboard, /ctd-work-meta\{font-size:11px/);
 assert.match(teamWorkersDashboard, /@media\(max-width:360px\)/);
 
-console.log('Contractor teamWorkersDashboard/team Trash and readable Team Dashboard history regression checks passed.');
+console.log('Team-only Contractor Trash lifecycle and readable Team Dashboard history regression checks passed.');
