@@ -86,6 +86,7 @@ assert.match(overview, /\{deletedTeamName\} \{c\('has been permanently removed\.
 
 const ticker = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewDiscoPulseRibbon.tsx'), 'utf8');
 assert.match(ticker, /className="codpr-track" dir=\{direction\}/, 'Ticker text locale must follow the active locale');
+assert.match(ticker, /\.codpr-window\{[^}]*direction:ltr/, 'Ticker viewport must keep a left-to-right physical origin in RTL so the translated track does not start outside the clipping window');
 assert.match(ticker, /\.codpr-track\{[^}]*direction:ltr;flex-direction:row/, 'Ticker copies must keep physical sequence order so each next copy follows the previous one in RTL');
 assert.match(ticker, /dir=\{direction\}/, 'Ticker container must anchor its label and content according to locale direction');
 assert.match(ticker, /getLocaleDefinition\(language\)\.direction/, 'Ticker direction must come from shared locale metadata');
@@ -106,6 +107,7 @@ assert.match(ticker, /return \(\) => cancelAnimationFrame\(frame\);/, 'Ticker mu
 
 const clock = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorOverviewElectricClock.tsx'), 'utf8');
 assert.match(clock, /className="coec-track" dir=\{direction\}/, 'Clock ticker text locale must follow the active locale');
+assert.match(clock, /\.coec-window\{[^}]*direction:ltr/, 'Clock viewport must keep a left-to-right physical origin in RTL so the translated track does not start outside the clipping window');
 assert.match(clock, /\.coec-track\{[^}]*direction:ltr;flex-direction:row/, 'Clock ticker copies must keep physical sequence order in RTL so the next copy follows without a gap');
 assert.match(clock, /dir=\{direction\}/, 'Clock container must anchor the LIVE label and clock according to locale direction');
 assert.match(clock, /const translateX = offset - cycleWidth/, 'Clock ticker must preserve the existing English movement direction for both English and Urdu');
