@@ -94,7 +94,8 @@ export function ContractorOverviewElectricClock() {
         frame = window.requestAnimationFrame(tick);
         return;
       }
-      if (cycleWidth <= 0) cycleWidth = firstCycle.getBoundingClientRect().width;
+      const measuredWidth = firstCycle.getBoundingClientRect().width;
+      if (measuredWidth > 0) cycleWidth = measuredWidth;
       const elapsed = Math.min(32, Math.max(0, timestamp - last));
       last = timestamp;
       if (cycleWidth > 0) {
@@ -108,7 +109,7 @@ export function ContractorOverviewElectricClock() {
 
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [items, direction, repeatCount]);
+  }, [direction]);
 
   return <section className="coec" dir={direction} aria-label={c('Live digital clock and weather')}>
     <div className="coec-glow" aria-hidden="true" />
