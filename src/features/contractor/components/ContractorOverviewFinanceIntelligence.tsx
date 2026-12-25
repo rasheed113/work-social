@@ -75,7 +75,7 @@ export function ContractorOverviewFinanceIntelligence() {
   const worker = Math.max(0, Math.min(100, n(f.worker_coverage)));
   const ringStyle = { '--coverage': `${collection * 3.6}deg` } as CSSProperties;
 
-  return <section className={`cofi cofi-${state.tone}`} aria-label="Finance Intelligence">
+  return <section className={`cofi cofi-${state.tone}`} aria-label={c('Finance Intelligence')}>
     <style>{styles}</style>
     <div className="cofi-atmosphere" aria-hidden="true"><i/><b/><em/></div>
     <header className="cofi-head">
