@@ -10,10 +10,9 @@ interface Props {
   onDeleted: () => void;
 }
 
-export function ContractorDeleteTeamButton({
+export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
- teamId, teamName, onDeleted }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
   const [confirming, setConfirming] = useState(false);
