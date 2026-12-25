@@ -57,7 +57,7 @@ export function ContractorOverviewElectricClock() {
   const weatherLine = weather
     ? `☀ ${weather.zone} · ${weather.temperature.toFixed(0)}°C · ${c(weatherText(weather.code))} · ${c('WIND')} ${weather.wind.toFixed(0)} KM/H`
     : c('☁ WEATHER · ALLOW LOCATION FOR LIVE CONDITIONS');
-  const items = useMemo(() => [`📅 ${date}`, weatherLine, c('⚡ WORK SOCIAL · LIVE COMMAND CENTER')], [date, weatherLine]);
+  const items = useMemo(() => [`📅 ${date}`, weatherLine], [date, weatherLine]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -86,7 +86,7 @@ export function ContractorOverviewElectricClock() {
     let last = performance.now();
     let offset = 0;
     let cycleWidth = 0;
-    const speed = 24;
+    const speed = 32;
 
     const tick = (timestamp: number) => {
       const firstCycle = track.firstElementChild as HTMLElement | null;
