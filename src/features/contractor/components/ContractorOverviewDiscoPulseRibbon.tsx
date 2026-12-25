@@ -91,7 +91,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [channel, content, direction, repeatCount]);
+  }, [direction]);
 
   const health = useMemo(() => {
     const due = num(healthFinance?.due);
