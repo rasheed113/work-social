@@ -45,6 +45,7 @@ assert.match(addMembers, /initialMembersOpen/);
 assert.match(addMembers, /invite_worker_to_contractor_team/);
 assert.match(addMembers, /remove_contractor_team_member/);
 assert.match(account, /section==='members'\?'members'/);
+assert.match(account, /setTeamMemberPanel\(section==='members'\?'members'/);
 assert.match(account, /onCloseMembers=\{\(\)=>changeTeamMemberPanel\(null\)\}/);
 
 assert.doesNotMatch(teamDashboard, /initialTrashOpen/);
