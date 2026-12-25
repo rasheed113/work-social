@@ -78,7 +78,7 @@ export function ContractorOverviewElectricClock() {
     return () => window.cancelAnimationFrame(frame);
   }, [items]);
 
-  return <section className="coec" aria-label="Live digital clock and weather">
+  return <section className="coec" aria-label={c('Live digital clock and weather')}>
     <div className="coec-glow" aria-hidden="true" />
     <div className="coec-label"><i />{c("LIVE")}</div>
     <time className="coec-time" dateTime={now.toISOString()}>{time}</time>
