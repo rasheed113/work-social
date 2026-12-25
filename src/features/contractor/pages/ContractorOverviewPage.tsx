@@ -22,10 +22,9 @@ const pkr=(v:unknown)=>`PKR ${pcs(v)}`;
 const pct=(d:number,t:number)=>t>0?Math.min(100,Math.max(0,d/t*100)):null;
 function status(t:Team){if(t.taken_pieces>0&&t.remaining_pieces===0)return{label:'COMPLETE',tone:'complete'}as const;if(t.taken_pieces>0)return{label:'IN PROGRESS',tone:'progress'}as const;return{label:'NO WORK',tone:'idle'}as const}
 
-export function ContractorOverviewPage({
-  const { language } = useLanguage();
-  const c = (source: string) => contractorCopy(language, source);
-profileId}:Props){
+export function ContractorOverviewPage({profileId}:Props){
+ const { language } = useLanguage();
+ const c = (source: string) => contractorCopy(language, source);
  const[payload,setPayload]=useState<Payload|null>(null);const[loading,setLoading]=useState(true);const[error,setError]=useState('');const[deletedTeamName,setDeletedTeamName]=useState('');
  const load=async()=>{setLoading(true);setError('');const r=await supabase.rpc('get_contractor_overview_phase4');if(r.error){console.error('get_contractor_overview_phase4 failed',r.error);setError('We could not load your contractor overview. Please try again.');setLoading(false);return}const x=r.data as Partial<Payload>|null;setPayload({overall:x?.overall??{taken_pieces:0,taken_amount:0,completed_pieces:0,completed_amount:0,active_workers:0},teams:Array.isArray(x?.teams)?x.teams:[],recent_activity:Array.isArray(x?.recent_activity)?x.recent_activity:[]});setLoading(false)};
  useEffect(()=>{void load()},[profileId]);
