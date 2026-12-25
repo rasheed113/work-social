@@ -118,6 +118,8 @@ assert.match(clock, /Math\.min\(32, Math\.max\(0, timestamp - last\)\)/, 'Clock 
 assert.match(clock, /const measuredWidth = firstCycle\.getBoundingClientRect\(\)\.width;[\s\S]*?if \(cycleWidth > 0\) offset = \(offset \/ cycleWidth\) \* measuredWidth;[\s\S]*?cycleWidth = measuredWidth;/, 'Clock animation must preserve travel progress when date, weather or translated content changes width');
 assert.match(clock, /\}, \[direction\]\);/, 'Clock animation loop must remain mounted across date, weather and repeat-count updates');
 assert.match(clock, /className="coec-item-text" dir="auto"/, 'Clock ticker messages must resolve Urdu/English direction independently');
+assert.match(clock, /useMemo\(\(\) => \[`📅 \$\{date\}`, weatherLine\], \[date, weatherLine\]\)/, 'Clock ticker must stream Date and Weather directly without inserting an unrelated third message between them');
+assert.match(clock, /const speed = 32;/, 'Clock Date and Weather ticker must use the improved continuous scroll speed');
 assert.match(clock, /unicode-bidi:isolate/, 'Clock ticker must isolate mixed date, time, weather and Latin units');
 
 const createTeam = readFileSync(resolve(process.cwd(), 'src/features/contractor/components/ContractorCreateTeamWorkflow.tsx'), 'utf8');
