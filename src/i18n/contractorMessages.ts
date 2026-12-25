@@ -70,7 +70,7 @@ const contractorUrdu: Record<string, string> = {
   "TEAM INTELLIGENCE": "ٹیم کی صورتحال",
   "Where the business is moving.": "کاروبار کس سمت آگے بڑھ رہا ہے۔",
   "MOST ACTIVE": "سب سے زیادہ فعال",
-  "completed pieces": "مکمل عدد",
+  "completed pieces": "مکمل تعداد",
   "REMAINING": "باقی",
   "7D ACTIVITY": "7 دن کی سرگرمی",
   "WORKERS": "کارکن",
