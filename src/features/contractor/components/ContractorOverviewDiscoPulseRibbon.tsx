@@ -71,7 +71,10 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
         return;
       }
       const measuredWidth = firstCycle.getBoundingClientRect().width;
-      if (measuredWidth > 0) cycleWidth = measuredWidth;
+      if (measuredWidth > 0 && measuredWidth !== cycleWidth) {
+        if (cycleWidth > 0) offset = (offset / cycleWidth) * measuredWidth;
+        cycleWidth = measuredWidth;
+      }
       const delta = Math.min(32, Math.max(0, now - last));
       last = now;
       if (cycleWidth > 0) {
@@ -144,9 +147,9 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
     observer.observe(windowElement);
     observer.observe(firstCycle);
     return () => observer.disconnect();
-  }, [channel, content, direction]);
+  }, [content, direction]);
 
-  const label = '⚡ LIVE INTELLIGENCE';
+  const label = 'LIVE';
 
   return (
     <section className="codpr" dir={direction} aria-label={c('Live ticker')}>
