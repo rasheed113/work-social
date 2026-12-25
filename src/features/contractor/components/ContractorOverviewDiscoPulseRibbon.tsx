@@ -98,7 +98,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
       if (cycleWidth <= 0) cycleWidth = firstCycle.getBoundingClientRect().width;
       if (cycleWidth > 0) {
         const delta = Math.min(32, Math.max(0, now - last));
-        offsetRef.current += (20 * delta) / 1000;
+        offsetRef.current += (24 * delta) / 1000;
         if (offsetRef.current >= cycleWidth) {
           offsetRef.current %= cycleWidth;
           setChannel((current) => current === 'work' ? 'finance' : current === 'finance' ? 'health' : 'work');
