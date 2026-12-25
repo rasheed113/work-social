@@ -237,8 +237,7 @@ const contractorUrdu: Record<string, string> = {
   "Worker navigation": "ورکر نیویگیشن",
 };
 
-export function contractorCopy(language: Language, source: string): string {
-  if (language !== 'ur') return source;
+function translateContractorUrdu(source: string): string | undefined {
   if (contractorUrdu[source]) return contractorUrdu[source];
   const priority = source.match(/^Largest open workload: Team (\d+) · (.+)\.$/);
   if (priority) return 'سب سے زیادہ باقی کام: ٹیم ' + priority[1] + ' · ' + priority[2];
@@ -296,5 +295,33 @@ export function contractorCopy(language: Language, source: string): string {
     .replace(/(\d[\d,]*) real events/g, '$1 حقیقی سرگرمیاں')
     .replace(/(\d[\d,]*) pcs/g, '$1 ٹکڑے');
   if (ticker !== source) return ticker;
-  return source;
+  return undefined;
+}
+
+/**
+ * Locale-specific text catalogs. Keep each language's strings together so a
+ * future language is added by registering one catalog and its dynamic rules.
+ * English is the source catalog: unknown source text remains readable as-is.
+ */
+export const contractorCatalogs: Record<Language, Readonly<Record<string, string>>> = {
+  en: Object.freeze({}),
+  ur: contractorUrdu,
+};
+
+const contractorDynamicTranslators: Record<Language, (source: string) => string | undefined> = {
+  en: () => undefined,
+  ur: translateContractorUrdu,
+};
+
+/** Legacy source-text adapter; new UI should prefer stable namespaced keys. */
+export function contractorCopy(language: Language, source: string): string {
+  return contractorCatalogs[language][source]
+    ?? contractorDynamicTranslators[language](source)
+    ?? source;
+}
+
+export function hasContractorTranslation(language: Language, source: string): boolean {
+  return language === 'en'
+    || contractorCatalogs[language][source] !== undefined
+    || contractorDynamicTranslators[language](source) !== undefined;
 }
