@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
 import { useLanguage } from '../../../i18n/LanguageProvider';
@@ -6,7 +7,7 @@ import { contractorCopy } from '../../../i18n/contractorMessages';
 
 type Team = { team_id: number; team_number: number; team_name: string; active_workers: number };
 
-const panel: React.CSSProperties = {
+const panel: CSSProperties = {
   border: '1px solid #E5E7EB',
   borderRadius: 12,
   background: '#FFFFFF',
