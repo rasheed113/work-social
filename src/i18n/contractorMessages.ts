@@ -119,14 +119,49 @@ const contractorUrdu: Record<string, string> = {
   "STORM": "طوفان",
   "WEATHER": "موسم",
   "LOCAL": "مقامی"
+  "See what remains, where it sits, how work is moving, and which teams are producing real output.": "دیکھیں کتنا کام باقی ہے، کہاں موجود ہے، کام کس رفتار سے آگے بڑھ رہا ہے اور کون سی ٹیم حقیقی پیداوار دے رہی ہے۔",
+  "All teams with a taken-work baseline are complete, or there is no remaining team work to prioritize.": "بنیادی ریکارڈ والی تمام ٹیموں کا کام مکمل ہے، یا ترجیح دینے کے لیے کوئی کام باقی نہیں۔",
+  "No contractor-side taken baseline for this team.": "اس ٹیم کے لیے کنٹریکٹر کی جانب سے لیے گئے کام کا بنیادی ریکارڈ موجود نہیں۔",
+  "Your contractor account does not have an owned team to operate yet.": "آپ کے کنٹریکٹر اکاؤنٹ میں ابھی انتظام کے لیے کوئی اپنی ٹیم موجود نہیں۔",
+  "Deterministic signals from the existing Work and Finance records. No invented alerts, scores, or history.": "موجودہ کام اور مالی ریکارڈ سے حاصل شدہ حقیقی اشارے۔ کوئی فرضی الرٹ، اسکور یا تاریخ شامل نہیں۔",
+  "Real taken work and real completed output, bucketed only where records exist. No synthetic history fills the surface.": "صرف حقیقی لیے گئے کام اور مکمل پیداوار دکھائی جاتی ہے، اور صرف انہی مدتوں میں جہاں ریکارڈ موجود ہو۔ فرضی تاریخ شامل نہیں کی جاتی۔",
+  "Reading real work movement…": "کام کی حقیقی پیش رفت پڑھی جا رہی ہے…",
+  "There are no real work records in this selected period. Additional recorded work is required before movement can be shown.": "منتخب مدت میں کام کا کوئی حقیقی ریکارڈ موجود نہیں۔ پیش رفت دکھانے کے لیے مزید ریکارڈ درکار ہے۔",
+  "ONE REAL MOVEMENT POINT": "پیش رفت کا صرف ایک حقیقی ریکارڈ",
+  "The selected period contains one timestamped movement point. A trend is intentionally not drawn until more real history exists.": "منتخب مدت میں پیش رفت کا صرف ایک وقت درج ریکارڈ ہے۔ مزید حقیقی ریکارڈ آنے تک رجحان نہیں دکھایا جائے گا۔",
+  "Work intelligence time range": "کام کی صورتحال کی مدت",
+  "Loading work intelligence": "کام کی صورتحال لوڈ ہو رہی ہے",
+  "Teams are ordered by completed output, then real taken volume, then recent activity. Individual worker details stay inside each Team Dashboard.": "ٹیموں کی ترتیب مکمل پیداوار، لیے گئے حقیقی کام اور حالیہ سرگرمی کے مطابق ہے۔ کارکنوں کی تفصیلات متعلقہ ٹیم ڈیش بورڈ میں دستیاب ہیں۔",
+  "Overview is intentionally team-level. Individual worker records are available inside each Team Dashboard. Slowdown is shown only when current completed output is lower than the previous 7-day period with a non-zero previous baseline.": "یہ جائزہ صرف ٹیم کی سطح پر ہے۔ کارکنوں کا ریکارڈ متعلقہ ٹیم ڈیش بورڈ میں دستیاب ہے۔ رفتار میں کمی صرف اسی وقت دکھائی جاتی ہے جب موجودہ تکمیل گزشتہ 7 دن کے غیر صفر ریکارڈ سے کم ہو۔",
+  "Loading Finance Intelligence": "مالی صورتحال لوڈ ہو رہی ہے",
+  "Reading all financial layers…": "تمام مالی تفصیلات پڑھی جا رہی ہیں…",
+  "Financial intelligence unavailable": "مالی صورتحال دستیاب نہیں",
+  "SERVER-AUTHORITATIVE · ALL TEAMS · STAGE 2 + STAGE 3": "سرور سے تصدیق شدہ · تمام ٹیمیں · مرحلہ 2 + مرحلہ 3",
+  "Team and worker intelligence could not be loaded.": "ٹیم اور کارکنوں کی صورتحال لوڈ نہیں ہو سکی۔",
+  "Intelligence unavailable": "صورتحال دستیاب نہیں",
+  "Reading team movement…": "ٹیم کی پیش رفت پڑھی جا رہی ہے",
+  "Loading real team and output records.": "ٹیم اور پیداوار کا حقیقی ریکارڈ لوڈ ہو رہا ہے",
+  "There are no contractor-owned teams available for business-wide intelligence.": "کاروباری سطح کی صورتحال کے لیے کنٹریکٹر کی کوئی ٹیم دستیاب نہیں۔",
+  "Team Name and Team Purpose are required.": "ٹیم کا نام اور مقصد درج کرنا ضروری ہے۔",
+  "Unable to create team.": "ٹیم نہیں بنائی جا سکی۔",
+  "You are the Team Leader. Your unique numeric Team ID is ready.": "آپ ٹیم لیڈر ہیں۔ آپ کی منفرد عددی ٹیم آئی ڈی تیار ہے۔",
+  "Delete could not be completed. Please try again.": "ٹیم حذف نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+  "This team is no longer eligible for deletion. Refresh and try again.": "اب یہ ٹیم حذف کرنے کے قابل نہیں۔ ریفریش کرکے دوبارہ کوشش کریں۔",
+  "No worker membership or taken work is attached to it.": "اس ٹیم کے ساتھ کوئی کارکن رکنیت یا لیا گیا کام منسلک نہیں۔",
+  "☁ WEATHER · ALLOW LOCATION FOR LIVE CONDITIONS": "☁ موسم · براہِ راست معلومات کے لیے مقام کی اجازت دیں",
+  "⚡ WORK SOCIAL · LIVE COMMAND CENTER": "⚡ ورک سوشل · براہِ راست کمانڈ سینٹر",
+  "Work intelligence signals": "کام کی صورتحال کے اشارے",
+  "Taken work": "لیا گیا کام",
+  "Completed output": "مکمل پیداوار",
+  "COMPLETION COMPARISON": "تکمیل کا موازنہ",
 };
 
 export function contractorCopy(language: Language, source: string): string {
   if (language !== 'ur') return source;
   if (contractorUrdu[source]) return contractorUrdu[source];
-  const due = source.match(/^(PKR [\\d,]+) remains due$/);
+  const due = source.match(/^(PKR [\d,]+) remains due$/);
   if (due) return `${due[1]} ابھی واجب الادا ہے`;
-  const events = source.match(/^(\\d[\\d,]*) real events · 7d$/);
+  const events = source.match(/^(\d[\d,]*) real events · 7d$/);
   if (events) return `${events[1]} حقیقی سرگرمیاں · 7 دن`;
   return source;
 }
