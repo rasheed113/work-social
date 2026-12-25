@@ -51,13 +51,11 @@ assert.match(teamDashboard, /restore_contractor_work_entry_from_trash/);
 assert.match(teamDashboard, /permanently_delete_contractor_work_entry_from_trash/);
 assert.ok(teamDashboard.includes("q=q.eq('team_id',team.id)"), 'Trash rows must be filtered to the selected team.');
 assert.ok(teamDashboard.includes("countQuery=countQuery.eq('team_id',team.id)"), 'Trash count must be filtered to the selected team.');
-assert.match(teamDashboard, /useOverlayBack\\(Boolean\\(trashConfirmId\\)/);
-assert.match(teamDashboard, /useOverlayBack\\(trashOpen/);
+assert.ok(teamDashboard.includes('useOverlayBack(Boolean(trashConfirmId)'), 'Trash confirmation must retain Android Back handling.');
+assert.ok(teamDashboard.includes('useOverlayBack(trashOpen'), 'Team Trash overlay must retain Android Back handling.');
 assert.doesNotMatch(teamDashboard, /initialTrashOpen/);
 assert.match(teamDashboard, /teamNumber: string/);
 assert.doesNotMatch(teamDashboard, /teamNumber\?:/);
 assert.match(teamDashboard, /eq\('team_id',resolved\.id\)/);
-assert.match(teamDashboard, /useOverlayBack\(Boolean\(trashConfirmId\)/);
-assert.match(teamDashboard, /useOverlayBack\(trashOpen/);
 
 console.log('Contractor Mode cleanup: duplicate account Trash removed; team-scoped Trash lifecycle and explicit Overview navigation contracts passed.');
