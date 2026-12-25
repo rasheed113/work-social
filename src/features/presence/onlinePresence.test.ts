@@ -9,6 +9,8 @@ assert.equal(formatLastSeen(new Date(now - 3 * 60_000).toISOString(), now), '3 m
 assert.equal(formatLastSeen(new Date(now - 60 * 60_000).toISOString(), now), '1 hour ago');
 assert.equal(formatLastSeen(new Date(now - 24 * 60 * 60_000).toISOString(), now), '1 day ago');
 assert.equal(formatLastSeen(new Date(now - 7 * 24 * 60 * 60_000).toISOString(), now), '7 days ago');
+assert.equal(formatLastSeen(new Date(now - 60_000).toISOString(), now, 'ur'), '1 منٹ پہلے');
+assert.equal(formatLastSeen('invalid-date', now, 'ur'), 'حال ہی میں');
 assert.equal(isPresenceOnline(new Date(now - 60_000).toISOString(), now), true);
 assert.equal(isPresenceOnline(new Date(now - 91_000).toISOString(), now), false);
 assert.equal(isPresenceOnline(new Date(now + 60_000).toISOString(), now), true);
