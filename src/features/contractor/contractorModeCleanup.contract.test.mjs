@@ -16,10 +16,10 @@ assert.match(explore, /expandedScreenKey/);
 assert.match(explore, /<ContractorTeamDashboardPage profileId=\{profileId\} displayName=\{null\} teamNumber=\{teamNumber\}/);
 assert.match(explore, /<ContractorTeamPage profileId=\{profileId\} teamNumber=\{teamNumber\}/);
 assert.match(explore, /<ContractorTeamFinancePage teamNumber=\{String\(teamId\)\} inlineMode/);
-assert.match(explore, /initialMembersOpen=\{membersOpen\}/);
-assert.match(explore, /cx-member-actions/);
-assert.match(explore, /c\('Team Members'\)/);
-assert.match(explore, /c\('Add'\)/);
+assert.match(explore, /inlineMembers \/>/, 'Team Members must render the real member list directly inside the expanded directory page.');
+assert.match(addMembers, /inlineMembers&&<section className=\"ctm-inline\"/, 'The inline Team Members view must render its own member list.');
+assert.match(addMembers, /＋ Add Members/, 'The inline Team Members view must keep an Add Members action.');
+assert.match(addMembers, /if\(inlineMembers\)void loadMembers\(\)/, 'A successful invitation must refresh the inline members list.');
 assert.doesNotMatch(explore, /Team Worker Overview|Legacy Team Workspace Route|Open existing screen|Open screen|expandedRouteKey/);
 
 const overview = read('./pages/ContractorOverviewPage.tsx');
