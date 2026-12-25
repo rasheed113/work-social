@@ -9,6 +9,7 @@ const trash = read('./pages/ContractorTrashPage.tsx');
 const workerNavigation = read('../../features/worker/components/WorkerNavigation.tsx');
 const teamPage = read('./pages/ContractorTeamPage.tsx');
 const addMembers = read('./components/ContractorAddMembersWorkflow.tsx');
+const createTeam = read('./components/ContractorCreateTeamWorkflow.tsx');
 const teamFinance = read('./pages/ContractorTeamFinancePage.tsx');
 const teamSettings = read('./pages/ContractorTeamSettingsPage.tsx');
 
@@ -34,6 +35,10 @@ assert.match(teamPage, /onOpenAddMembers\?\.\(\)/);
 assert.match(teamPage, /onOpenMembers\?\.\(\)/);
 assert.doesNotMatch(teamPage, /No fake member records/);
 assert.doesNotMatch(addMembers, /MutationObserver|querySelectorAll<HTMLButtonElement>/);
+assert.doesNotMatch(createTeam, /MutationObserver|querySelector|work-social:create-team/);
+assert.match(createTeam, /className=\"co5-create-team\"/);
+assert.match(createTeam, /onCreated\?\.\(\)/);
+assert.match(overview, /initialOpen=\{initialCreateTeamOpen\} onCreated=\{\(\)=>void load\(\)\}/);
 assert.match(addMembers, /initialMembersOpen/);
 assert.match(addMembers, /invite_worker_to_contractor_team/);
 assert.match(addMembers, /remove_contractor_team_member/);
