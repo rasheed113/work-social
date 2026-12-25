@@ -369,6 +369,7 @@ const contractorUrdu: Record<string, string> = {
   "The existing team settings and management screen.": "ٹیم کی موجودہ ترتیبات اور انتظامی اسکرین۔",
   "No owned teams are available yet. Create a team to see its existing workspace routes here.": "ابھی آپ کی کوئی ٹیم موجود نہیں۔ یہاں اس کے ورک اسپیس کے راستے دیکھنے کے لیے ٹیم بنائیں۔",
   "Audit note": "آڈٹ نوٹ",
+  "Each owned team exposes its existing dashboard, worker monitor, finance and member routes.": "ہر ٹیم کا اپنا موجودہ ڈیش بورڈ، ورکر مانیٹر، مالیات اور ممبرز کے راستے دستیاب ہیں۔",
   "Explore exposes existing routes; it does not merge, delete, rewrite, or change permissions for the underlying modules. A route that fails to open will be recorded as a wiring issue for the next audit pass.": "Explore موجودہ راستے سامنے لاتا ہے؛ یہ ماڈیولز کو ضم، حذف یا دوبارہ نہیں لکھتا اور نہ ہی اجازتیں تبدیل کرتا ہے۔ جو راستہ نہ کھلے اسے اگلے آڈٹ میں نیویگیشن کا مسئلہ درج کیا جائے گا۔",
   "Open existing screen": "موجودہ اسکرین کھولیں",
   "Contractor Account Setup": "کنٹریکٹر اکاؤنٹ سیٹ اپ",
