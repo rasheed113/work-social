@@ -65,8 +65,8 @@ export function ContractorTeamWorkerIntelligence() {
   }, [teams]);
 
   if (loading) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-orb"/><div><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">{c('Reading team movement…')}</h2><p className="ctwi-copy">{c('Loading real team and output records.')}</p></div></div></section>;
-  if (error) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">Intelligence unavailable</h2><p className="ctwi-copy">{c(error)}</p></div></section>;
-  if (!model.ordered.length) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">{c("No teams yet")}</h2><p className="ctwi-copy">There are no contractor-owned teams available for business-wide intelligence.</p></div></section>;
+  if (error) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">{c("Intelligence unavailable")}</h2><p className="ctwi-copy">{c(error)}</p></div></section>;
+  if (!model.ordered.length) return <section className="ctwi" aria-labelledby="ctwi-title"><style>{styles}</style><div className="ctwi-state"><div className="ctwi-kicker">{c("TEAM INTELLIGENCE")}</div><h2 id="ctwi-title" className="ctwi-title">{c("No teams yet")}</h2><p className="ctwi-copy">{c("There are no contractor-owned teams available for business-wide intelligence.")}</p></div></section>;
 
   return <section className="ctwi" aria-labelledby="ctwi-title">
     <style>{styles}</style>
