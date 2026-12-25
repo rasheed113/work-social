@@ -13,7 +13,7 @@ const contractorUrdu: Record<string, string> = {
   "TAKEN": "لیا گیا کام",
   "COMPLETED": "مکمل کام",
   "REMAINING WORK": "باقی کام",
-  "pieces remaining": "ٹکڑے باقی",
+  "pieces remaining": "عدد باقی",
   "No taken work baseline is available yet.": "ابھی لیے گئے کام کا بنیادی ریکارڈ دستیاب نہیں۔",
   "Team deleted successfully": "ٹیم کامیابی سے حذف ہو گئی",
   "has been permanently removed.": "مستقل طور پر ہٹا دی گئی ہے۔",
@@ -70,7 +70,7 @@ const contractorUrdu: Record<string, string> = {
   "TEAM INTELLIGENCE": "ٹیم کی صورتحال",
   "Where the business is moving.": "کاروبار کس سمت آگے بڑھ رہا ہے۔",
   "MOST ACTIVE": "سب سے زیادہ فعال",
-  "completed pieces": "مکمل ٹکڑے",
+  "completed pieces": "مکمل عدد",
   "REMAINING": "باقی",
   "7D ACTIVITY": "7 دن کی سرگرمی",
   "WORKERS": "کارکن",
@@ -187,7 +187,7 @@ const contractorUrdu: Record<string, string> = {
   "with remaining work": "کا کام باقی ہے",
   "team": "ٹیم",
   "teams": "ٹیمیں",
-  "pcs": "ٹکڑے",
+  "pcs": "عدد",
   "complete": "مکمل",
   "TEAM": "ٹیم",
   "TEAMS": "ٹیمیں",
@@ -252,9 +252,9 @@ function translateContractorUrdu(source: string): string | undefined {
   const dueAndWorker = source.match(/^(PKR [\d,.]+) receivable remains due and (PKR [\d,.]+) worker obligations remain open\.$/);
   if (dueAndWorker) return dueAndWorker[1] + ' وصولی اور ' + dueAndWorker[2] + ' کارکنوں کی واجبات باقی ہیں';
   const openPieces = source.match(/^(\d[\d,]*) pcs open$/);
-  if (openPieces) return openPieces[1] + ' ٹکڑے کھلے ہیں';
+  if (openPieces) return openPieces[1] + ' عدد کھلے ہیں';
   const remainingPieces = source.match(/^(\d[\d,]*) pcs remain$/);
-  if (remainingPieces) return remainingPieces[1] + ' ٹکڑے باقی ہیں';
+  if (remainingPieces) return remainingPieces[1] + ' عدد باقی ہیں';
   const active = source.match(/^(\d[\d,]*) active team workers$/);
   if (active) return active[1] + ' فعال ٹیم کارکن';
   const workers = source.match(/^(\d[\d,]*) active workers$/);
@@ -287,15 +287,15 @@ function translateContractorUrdu(source: string): string | undefined {
     .replace(/(PKR [\d,]+) CASH OUT/g, '$1 نقد ادائیگی')
     .replace(/(PKR [\d,]+) NET CASH FLOW/g, '$1 خالص نقد بہاؤ')
     .replace(/(\d[\d,]*) REMAINING/g, '$1 باقی')
-    .replace(/(\d[\d,]*) pcs COMPLETED/g, '$1 ٹکڑے مکمل')
-    .replace(/(\d[\d,]*) pcs open/g, '$1 ٹکڑے باقی')
-    .replace(/(\d[\d,]*) pcs remain/g, '$1 ٹکڑے باقی')
-    .replace(/(\d[\d,]*) PCS OPEN/g, '$1 ٹکڑے باقی')
+    .replace(/(\d[\d,]*) pcs COMPLETED/g, '$1 عدد مکمل')
+    .replace(/(\d[\d,]*) pcs open/g, '$1 عدد باقی')
+    .replace(/(\d[\d,]*) pcs remain/g, '$1 عدد باقی')
+    .replace(/(\d[\d,]*) PCS OPEN/g, '$1 عدد باقی')
     .replace(/(\d[\d,]*) LIVE SIGNALS/g, '$1 براہِ راست اشارے')
     .replace(/(PKR [\d,.]+) COLLECTION PRESSURE/g, '$1 وصولی کا دباؤ')
     .replace(/RECEIVABLES COVERED/g, 'وصولیاں پوری ہیں')
     .replace(/(\d[\d,]*) real events/g, '$1 حقیقی سرگرمیاں')
-    .replace(/(\d[\d,]*) pcs/g, '$1 ٹکڑے');
+    .replace(/(\d[\d,]*) pcs/g, '$1 عدد');
   if (ticker !== source) return ticker;
   return undefined;
 }
