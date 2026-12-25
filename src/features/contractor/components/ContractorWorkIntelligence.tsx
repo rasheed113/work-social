@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageProvider';
 import { contractorCopy } from '../../../i18n/contractorMessages';
+import { getLocaleDefinition } from '../../../i18n/types';
 import { supabase } from '../../../lib/supabase/client';
 
 type RangeKey = 'today' | '7d' | '30d';
@@ -32,7 +33,7 @@ function periodBounds(range: RangeKey) {
 
 function formatBucket(value: string, unit: 'hour' | 'day', language: 'en' | 'ur') {
   const date = new Date(value);
-  return new Intl.DateTimeFormat(language === 'ur' ? 'ur-PK' : 'en-PK', unit === 'hour' ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }).format(date);
+  return new Intl.DateTimeFormat(getLocaleDefinition(language).intlLocale, unit === 'hour' ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }).format(date);
 }
 
 function formatComparison(value: number | null) {
