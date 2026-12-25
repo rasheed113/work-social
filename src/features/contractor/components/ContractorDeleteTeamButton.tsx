@@ -97,7 +97,7 @@ export function ContractorDeleteTeamButton({ teamId, teamName, onDeleted }: Prop
               </div>
             </div>
             <p className="co5-delete-modal-copy" id="co5-delete-copy">
-              This permanently removes the empty team. <strong>{c('No worker membership or taken work is attached to it.')}</strong>
+              {c('This permanently removes the empty team.')} <strong>{c('No worker membership or taken work is attached to it.')}</strong>
             </p>
             <div className="co5-delete-modal-actions">
               <button className="co5-delete-cancel" type="button" onClick={() => setConfirming(false)} disabled={deleting}>{c('Keep Team')}</button>
