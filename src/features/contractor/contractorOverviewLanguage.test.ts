@@ -171,12 +171,22 @@ assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expo
 assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must build route queries through the shared navigation helper');
 assert.doesNotMatch(contractorExplore, /Contractor Account Settings|Contractor Account Setup|item\('Contractor Account Settings'|item\('Contractor Account Setup'/, 'Account Settings and Account Setup must not appear in the Explore directory inventory.');
 assert.doesNotMatch(contractorExplore, /item\('Contractor Overview'/, 'Contractor Overview must not appear in Explore because it remains available in footer navigation.');
+assert.doesNotMatch(contractorExplore, /Contractor Trash|item\('Contractor Trash'/, 'Contractor Trash must not appear in Explore because Trash is already available inside each team workspace.');
+assert.doesNotMatch(contractorAccount, /ContractorTrashPage|view==='trash'|new Set\(\[[^\]]*'trash'/, 'The duplicate contractor-level Trash screen and route must be removed.');
+const contractorRouter = readFileSync(resolve(process.cwd(), 'src/app/Router.tsx'), 'utf8');
+assert.match(contractorRouter, /pathname==='\/work\/trash' && accountMode==='contractor'[\s\S]*?initialView="trash"/, 'Legacy /work/trash deep links must pass through the retired view guard and return to Contractor Overview.');
+const contractorTeamPage = readFileSync(resolve(process.cwd(), 'src/features/contractor/pages/ContractorTeamPage.tsx'), 'utf8');
+assert.match(contractorTeamPage, /import \{ ContractorTeamTrash \}/, 'Worker-submitted Team Work Trash must remain available.');
+assert.match(contractorTeamPage, /<ContractorTeamTrash teamNumber=\{parsedTeamNumber\}/, 'Worker Team Trash must remain mounted inside the selected team workspace.');
+assert.match(teamDashboard, /q=q\.eq\('team_id',team\.id\);countQuery=countQuery\.eq\('team_id',team\.id\)/, 'Contractor-created work Trash must remain scoped to the selected team.');
+assert.match(teamDashboard, /restore_contractor_work_entry_from_trash/, 'Team-scoped Contractor Work Trash restore must remain intact.');
+assert.match(teamDashboard, /permanently_delete_contractor_work_entry_from_trash/, 'Team-scoped Contractor Work Trash permanent deletion must remain intact.');
 const contractorNavigation = readFileSync(resolve(process.cwd(), 'src/features/worker/components/WorkerNavigation.tsx'), 'utf8');
 assert.match(contractorNavigation, /\{ path: '\/work\/contractor\?view=overview', label: 'Overview'/, 'Removing Overview from Explore must preserve the Contractor Overview footer navigation.');
 assert.match(contractorAccount, /!view\|\|view==='overview'/, 'Removing Overview from Explore must preserve the actual Contractor Overview route.');
 assert.match(contractorAccount, /view==='settings'\|\|view==='setup'/, 'Removing account routes from Explore must preserve their direct account-level screens.');
 assert.doesNotMatch(contractorExplore, /'create-team'/, 'Create Team must remain available through the Overview route, not the Explore directory inventory.');
-for (const route of ["'trash'", "'team-dashboard'", "'team-work'", "'team-finance'"]) {
+for (const route of ["'team-dashboard'", "'team-work'", "'team-finance'"]) {
   assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
 }
 assert.doesNotMatch(contractorExplore, /'team-settings'/, 'Team Settings must be accessed through the Teams Settings accordion, not the Explore directory.');
