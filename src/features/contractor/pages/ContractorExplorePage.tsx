@@ -64,9 +64,6 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         .cx-eyebrow{font-size:10px;font-weight:900;letter-spacing:.12em;color:#2563EB}
         .cx-header h1{margin:5px 0;font-size:clamp(23px,6vw,30px);line-height:1.1;letter-spacing:-.04em}
         .cx-header p{margin:5px 0 0;color:#4B5563;font-size:12px;line-height:1.5}
-        .cx-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-        .cx-actions button,.cx-item-body button{min-height:38px;padding:0 12px;border:1px solid #2563EB;border-radius:9px;background:#2563EB;color:#fff;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
-        .cx-actions .cx-secondary{border-color:#D1D5DB;background:#fff;color:#374151}
         .cx-section{padding:12px;display:grid;gap:9px}
         .cx-section h2{margin:0;font-size:13px;font-weight:900}
         .cx-section-note{margin:-4px 0 2px;color:#6B7280;font-size:10px;line-height:1.5}
@@ -92,10 +89,6 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
           <div className="cx-eyebrow">{c('CONTRACTOR WORKSPACE')}</div>
           <h1>{c('Explore Contractor Mode')}</h1>
           <p>{c('A discoverability inventory of existing Contractor screens and workflows. Expand any item to inspect it or open its current screen.')}</p>
-          <div className="cx-actions">
-            <button type="button" onClick={() => open('create-team')}>{c('＋ Create Team')}</button>
-            <button type="button" className="cx-secondary" onClick={() => open('overview')}>{c('Back to Overview')}</button>
-          </div>
         </header>
 
         <section className="cx-section" style={panel}>
@@ -105,7 +98,6 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
           {item('Contractor Account Settings', 'The existing contractor account identity and setup settings.', 'settings')}
           {item('Contractor Account Setup', 'The existing contractor account setup and edit flow.', 'setup')}
           {item('Contractor Trash', 'The existing contractor work and finance trash entry point.', 'trash')}
-          {item('Add Team workflow', 'The existing Create Team workflow, opened from its current route.', 'create-team')}
         </section>
 
         <section className="cx-section" style={panel}>
