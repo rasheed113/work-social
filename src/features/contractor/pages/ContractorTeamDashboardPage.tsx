@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { navigate } from '../../../app/Router';
+import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 import { ContractorNewEntryModal, type ContractorEntryInput } from '../components/ContractorNewEntryModal';
 import { ContractorEntryEditModal } from '../components/ContractorEntryEditModal';
@@ -39,6 +40,11 @@ export function ContractorTeamDashboardPage({profileId,displayName,teamNumber}:P
  const restoreTrashEntry=async(id:string)=>{setTrashActionId(id);setTrashError('');const result=await supabase.rpc('restore_contractor_work_entry_from_trash',{p_entry_id:id});setTrashActionId(null);if(result.error){setTrashError(result.error.message);return}if(result.data!==true){setTrashError('This entry could not be restored. Refresh Trash and try again.');return}setTrashConfirmId(null);await Promise.all([load(),loadTrash()])};
  const permanentlyDeleteTrashEntry=async(id:string)=>{setTrashActionId(id);setTrashError('');const result=await supabase.rpc('permanently_delete_contractor_work_entry_from_trash',{p_entry_id:id});setTrashActionId(null);if(result.error){setTrashError(result.error.message);return}if(result.data!==true){setTrashError('This entry was not found in your Trash. Refresh and try again.');return}setTrashConfirmId(null);await loadTrash()};
  const closeTrash=()=>{setTrashOpen(false);setTrashConfirmId(null)};
+ useOverlayBack(Boolean(trashConfirmId),()=>{setTrashConfirmId(null);return true});
+ useOverlayBack(trashOpen,()=>{closeTrash();return true});
+ useOverlayBack(Boolean(deleteEntry),()=>{setDeleteEntry(null);return true});
+ useOverlayBack(Boolean(viewEntry),()=>{setViewEntry(null);return true});
+ useOverlayBack(Boolean(detail),()=>{setDetail(null);return true});
  const saveEntry=async(input:ContractorEntryInput)=>{if(!team){const e=new Error('Team context is unavailable.');setError(e.message);return{error:e}}setSaving(true);const r=await supabase.from('contractor_work_entries').insert({profile_id:profileId,team_id:team.id,...input});setSaving(false);if(r.error){setError(r.error.message);return{error:r.error}}setNewOpen(false);await load();return{error:null}};
  const updateEntry=async(id:string,input:Partial<Entry>)=>{if(!team)return{error:new Error('Team context is unavailable.')};setSaving(true);const r=await supabase.from('contractor_work_entries').update(input).eq('id',id).eq('profile_id',profileId).eq('team_id',team.id);setSaving(false);if(r.error){setError(r.error.message);return{error:r.error}}setEditEntry(null);await load();return{error:null}};
  const removeEntry=async()=>{if(!deleteEntry||!team)return;setSaving(true);const r=await supabase.from('contractor_work_entries').delete().eq('id',deleteEntry.id).eq('profile_id',profileId).eq('team_id',team.id);setSaving(false);if(r.error){setError(r.error.message);return}setDeleteEntry(null);await load();await loadTrash()};
