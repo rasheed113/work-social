@@ -47,7 +47,32 @@ export function ContractorAccountPage({initialView}:{initialView?:string}={}){
  if(account&&!editing&&view==='team-dashboard'&&teamNumber)return <ContractorTeamDashboardPage profileId={profile.id} displayName={profile.display_name} teamNumber={teamNumber}/>;
  if(account&&!editing&&view==='team-work'&&teamNumber)return <><ContractorTeamPage profileId={profile.id} teamNumber={teamNumber} onOpenAddMembers={()=>changeTeamMemberPanel('add')} onOpenMembers={()=>changeTeamMemberPanel('members')}/><ContractorAddMembersWorkflow profileId={profile.id} teamNumber={teamNumber} initialAddOpen={teamMemberPanel==='add'} initialMembersOpen={teamMemberPanel==='members'} onCloseAddMembers={()=>changeTeamMemberPanel(null)} onCloseMembers={()=>changeTeamMemberPanel(null)}/></>;
  if(account&&!editing&&view==='team-settings'&&teamNumber)return <ContractorTeamSettingsPage profileId={profile.id} teamNumber={teamNumber}/>;
- if(account&&!editing&&(view==='settings'||view==='setup'))return <main style={shell}><header style={{marginBottom:14}}><div style={{color:'#2563EB',fontSize:10,fontWeight:900,letterSpacing:'.12em'}}>CONTRACTOR ACCOUNT</div><h1 style={{margin:'4px 0',fontSize:34}}>Account Settings</h1><p style={{margin:'4px 0 0',color:'#4B5563',fontSize:12}}>Manage your contractor profile and account preferences in one place.</p></header><section style={{...card,display:'grid',gap:10}}><Info title="Contractor ID">{account.contractor_id}</Info><Info title="Commission-based contractor">{account.is_commission_based?'Yes':'No'}</Info><Info title="Contracting work">{account.work_types.join(' · ')}</Info><Info title="Works with">{account.works_with.join(' · ')}</Info><Info title="Company / Business Name">{account.business_name||'Not provided'}</Info></section><button type="button" aria-expanded={accountSetupExpanded} aria-controls="contractor-account-setup-panel" onClick={()=>navigate(accountSetupExpanded?'/work/contractor?view=settings':'/work/contractor?view=settings&section=setup')} style={{width:'100%',marginTop:12,minHeight:48,padding:'0 14px',display:'flex',alignItems:'center',justifyContent:'space-between',borderRadius:12,border:'1px solid #BFDBFE',background:'#EFF6FF',color:'#1D4ED8',fontWeight:900}}><span>Accou return <ContractorAccountSetupForm profile={profile} account={account} commissionBased={commissionBased} setCommissionBased={setCommissionBased} workTypes={workTypes} setWorkTypes={setWorkTypes} worksWith={worksWith} setWorksWith={setWorksWith} businessName={businessName} setBusinessName={setBusinessName} error={error} saving={saving} saved={saved} onSave={()=>void save()} onBack={()=>navigate(account?'/work/contractor?view=settings':'/work/contractor?view=overview')}/>;id',gap:7,fontWeight:900,fontSize:14}}>Company / Business Name <span style={{fontSize:10,color:'#6B7280'}}>Optional</span><input value={businessName} onChange={e=>setBusinessName(e.target.value)} maxLength={160} placeholder="Optional business name" style={input}/></label>{error&&<div role="alert" style={{padding:10,borderRadius:11,background:'#FEF2F2',border:'1px solid #FECACA',color:'#991B1B',fontSize:11}}>{error}</div>}<button type="button" disabled={saving} onClick={()=>void save()} style={{minHeight:48,border:0,borderRadius:13,background:'#2563EB',color:'#fff',fontWeight:950}}>{saving?'Saving…':editing?'Save Changes':'Save Contractor Profile'}</button>{saved&&<div role="status" style={{padding:12,borderRadius:12,background:'#EFF6FF',border:'1px solid #BFDBFE',color:'#1D4ED8',fontWeight:900}}>Saved Successfully ✓</div>}</section></main>;
+ if(account&&!editing&&(view==='settings'||view==='setup'))return (
+  <main style={shell}>
+   <header style={{marginBottom:14}}>
+    <div style={{color:'#2563EB',fontSize:10,fontWeight:900,letterSpacing:'.12em'}}>CONTRACTOR ACCOUNT</div>
+    <h1 style={{margin:'4px 0',fontSize:34}}>Account Settings</h1>
+    <p style={{margin:'4px 0 0',color:'#4B5563',fontSize:12}}>Manage your contractor profile and account preferences in one place.</p>
+   </header>
+   <section style={{...card,display:'grid',gap:10}}>
+    <Info title="Contractor ID">{account.contractor_id}</Info>
+    <Info title="Commission-based contractor">{account.is_commission_based?'Yes':'No'}</Info>
+    <Info title="Contracting work">{account.work_types.join(' · ')}</Info>
+    <Info title="Works with">{account.works_with.join(' · ')}</Info>
+    <Info title="Company / Business Name">{account.business_name||'Not provided'}</Info>
+   </section>
+   <button type="button" aria-expanded={accountSetupExpanded} aria-controls="contractor-account-setup-panel"
+    onClick={()=>navigate(accountSetupExpanded?'/work/contractor?view=settings':'/work/contractor?view=settings&section=setup')}
+    style={{width:'100%',marginTop:12,minHeight:48,padding:'0 14px',display:'flex',alignItems:'center',justifyContent:'space-between',borderRadius:12,border:'1px solid #BFDBFE',background:'#EFF6FF',color:'#1D4ED8',fontWeight:900}}>
+    <span>Account Setup</span>
+    <span aria-hidden="true" style={{display:'inline-block',transition:'transform 180ms ease',transform:accountSetupExpanded?'rotate(180deg)':'rotate(0deg)'}}>⌄</span>
+   </button>
+   <div id="contractor-account-setup-panel" hidden={!accountSetupExpanded} style={{marginTop:10}}>
+    <ContractorAccountSetupForm profile={profile} account={account} commissionBased={commissionBased} setCommissionBased={setCommissionBased} workTypes={workTypes} setWorkTypes={setWorkTypes} worksWith={worksWith} setWorksWith={setWorksWith} businessName={businessName} setBusinessName={setBusinessName} error={error} saving={saving} saved={saved} onSave={()=>void save()}/>
+   </div>
+   <div style={{marginTop:12}}><AccountModeSwitchCard currentMode="contractor" profileId={profile.id}/></div>
+  </main>
+ );
 }
 function ContractorAccountSetupForm({profile,account,commissionBased,setCommissionBased,workTypes,setWorkTypes,worksWith,setWorksWith,businessName,setBusinessName,error,saving,saved,onSave,onBack}:{profile:Profile;account:ContractorAccount|null;commissionBased:boolean|null;setCommissionBased:(v:boolean|null)=>void;workTypes:string[];setWorkTypes:(v:string[])=>void;worksWith:string[];setWorksWith:(v:string[])=>void;businessName:string;setBusinessName:(v:string)=>void;error:string;saving:boolean;saved:boolean;onSave:()=>void;onBack?:()=>void}){
  const toggle=(values:string[],value:string,setter:(v:string[])=>void)=>setter(values.includes(value)?values.filter(x=>x!==value):[...values,value]);
