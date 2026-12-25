@@ -1,5 +1,7 @@
 # Contractor Mode Cleanup — P1 Source Audit
 
+> Historical baseline note: the route inventory below records PR #306 as open/unmerged at the time of the original P1 audit. PR #306 was subsequently merged into `main` at `8c891b44e650a49f0a7c1026956347721dc7b6fe`. P2 re-audited the merged source and implemented the resulting approved cleanup in this same PR #307.
+
 **Audit date:** 2026-12-25  
 **Repository:** `rasheed113/work-social`  
 **Audit baseline:** `main` at `7d93d0af4863b23a7c0971d9df224a27d6facd09`  
@@ -338,7 +340,7 @@ Tests must be added before route branches are removed. Minimum source-contract /
 
 P1 source inventory is complete for the audited `main` snapshot and the PR #306 branch-only deltas explicitly identified above. It is a source-derived architecture and risk audit, not runtime/visual QA and not a live production RLS audit.
 
-Before P2 implementation, rebase on the then-current `main` and re-fetch the route/component/migration files. This P2 implementation is continuing in PR #307 as explicitly requested; the branch was rebased onto merged PR #306 / `main` SHA `8c891b44e650a49f0a7c1026956347721dc7b6fe`. Read-only production schema/RLS verification remains a gate before any DB/RPC change; current recommendation remains **no DB/RPC/migration changes** for the navigation consolidation.
+PR #306 was merged before P2. P2 re-fetched the merged route/component/migration files and continues in this same PR #307. The P2 implementation and current CI evidence are recorded in `docs/PROJECT_PROGRESS.md`. Read-only production schema/RLS verification remains a gate before any DB/RPC change; current recommendation remains **no DB/RPC/migration changes** for the navigation consolidation.
 
 P2 should be sequenced:
 1. Add regression tests for the acceptance matrix and the existing baseline test failure.
