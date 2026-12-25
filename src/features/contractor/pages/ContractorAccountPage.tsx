@@ -8,6 +8,7 @@ import { supabase } from '../../../lib/supabase/client';
 import { AccountModeSwitchCard } from '../../account/components/AccountModeSwitchCard';
 import { saveAccountMode, setLastAccountMode } from '../../account/accountModePersistence';
 import { ContractorPersonalDashboard } from '../components/ContractorPersonalDashboard';
+import { ContractorTrashPage } from './ContractorTrashPage';
 import { ContractorAddMembersWorkflow } from '../components/ContractorAddMembersWorkflow';
 import { ContractorTeamPage } from './ContractorTeamPage';
 import { ContractorTeamSettingsPage } from './ContractorTeamSettingsPage';
@@ -38,7 +39,7 @@ export function ContractorAccountPage({initialView}:{initialView?:string}={}){
  if(account&&!editing&&view==='entry')return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} initialNewEntryOpen/>;
  if(account&&!editing&&view==='dashboard')return <ContractorDashboardPage/>;
  if(account&&!editing&&view==='explore')return <ContractorExplorePage profileId={profile.id}/>;
- if(account&&!editing&&view==='trash')return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} initialTrashOpen/>;
+ if(account&&!editing&&view==='trash')return <ContractorTrashPage profileId={profile.id}/>;
  if(account&&!editing&&(!view||view==='overview'))return <ContractorOverviewPage profileId={profile.id}/>;
  if(account&&!editing&&view==='finance')return <ContractorFinancePage/>;
  if(account&&!editing&&view==='team-detail'&&teamNumber)return <ContractorTeamDetailPage profileId={profile.id} teamNumber={teamNumber}/>;
