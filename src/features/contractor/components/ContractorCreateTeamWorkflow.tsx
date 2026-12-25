@@ -4,9 +4,9 @@ import { contractorCopy } from '../../../i18n/contractorMessages';
 import { useOverlayBack } from '../../../app/navigationHistory';
 import { supabase } from '../../../lib/supabase/client';
 
-interface Props { profileId: string; }
+interface Props { profileId: string; initialOpen?: boolean; }
 
-export function ContractorCreateTeamWorkflow({ profileId }: Props) {
+export function ContractorCreateTeamWorkflow({ profileId, initialOpen = false }: Props) {
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
   const [open, setOpen] = useState(false);
@@ -53,6 +53,13 @@ export function ContractorCreateTeamWorkflow({ profileId }: Props) {
       if (wiredButtonRef.current && handlerRef.current) wiredButtonRef.current.removeEventListener('click', handlerRef.current, true);
     };
   }, [language]);
+
+  useEffect(() => {
+    if (!initialOpen) return;
+    setError('');
+    setCreatedId(null);
+    setOpen(true);
+  }, [initialOpen]);
 
   const reset = () => { setOpen(false); setName(''); setPurpose(''); setError(''); setCreatedId(null); };
 
