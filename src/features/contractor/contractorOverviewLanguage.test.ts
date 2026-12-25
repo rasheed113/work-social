@@ -170,9 +170,13 @@ assert.match(contractorAccount, /view==='explore'.*ContractorExplorePage/s, 'Exp
 assert.match(operationalOverview, /view=explore/, 'Contractor Overview must expose the Explore entry point');
 assert.match(contractorExplore, /new URLSearchParams\(\{ view \}\)/, 'Explore must build route queries through the shared navigation helper');
 assert.doesNotMatch(contractorExplore, /Contractor Account Settings|Contractor Account Setup|item\('Contractor Account Settings'|item\('Contractor Account Setup'/, 'Account Settings and Account Setup must not appear in the Explore directory inventory.');
+assert.doesNotMatch(contractorExplore, /item\('Contractor Overview'/, 'Contractor Overview must not appear in Explore because it remains available in footer navigation.');
+const contractorNavigation = readFileSync(resolve(process.cwd(), 'src/features/worker/components/WorkerNavigation.tsx'), 'utf8');
+assert.match(contractorNavigation, /\{ path: '\/work\/contractor\?view=overview', label: 'Overview'/, 'Removing Overview from Explore must preserve the Contractor Overview footer navigation.');
+assert.match(contractorAccount, /!view\|\|view==='overview'/, 'Removing Overview from Explore must preserve the actual Contractor Overview route.');
 assert.match(contractorAccount, /view==='settings'\|\|view==='setup'/, 'Removing account routes from Explore must preserve their direct account-level screens.');
 assert.doesNotMatch(contractorExplore, /'create-team'/, 'Create Team must remain available through the Overview route, not the Explore directory inventory.');
-for (const route of ["'overview'", "'trash'", "'team-dashboard'", "'team-work'", "'team-finance'"]) {
+for (const route of ["'trash'", "'team-dashboard'", "'team-work'", "'team-finance'"]) {
   assert.ok(contractorExplore.includes(route), `Explore inventory must expose existing route ${route}`);
 }
 assert.doesNotMatch(contractorExplore, /'team-settings'/, 'Team Settings must be accessed through the Teams Settings accordion, not the Explore directory.');
