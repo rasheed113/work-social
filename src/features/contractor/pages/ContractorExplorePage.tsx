@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
 import { useLanguage } from '../../../i18n/LanguageProvider';
 import { contractorCopy } from '../../../i18n/contractorMessages';
@@ -60,7 +59,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         .cx-error{border-color:#FECACA;background:#FEF2F2;color:#991B1B}
         .cx-error button{min-height:35px;margin-top:8px;padding:0 12px;border:0;border-radius:9px;background:#2563EB;color:#fff;font:inherit;font-size:10px;font-weight:900}
         @media(max-width:420px){.cx-section{padding:10px}.cx-team-head{min-height:60px;padding:9px}}
-        @media(prefers-reduced-motion:reduce){.cx-team,.cx-team-chevron,}
+        @media(prefers-reduced-motion:reduce){.cx-team,.cx-team-chevron{transition:none}}
       `}</style>
 
       <div className="cx-shell">
