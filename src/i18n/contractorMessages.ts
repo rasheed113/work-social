@@ -120,6 +120,7 @@ const contractorUrdu: Record<string, string> = {
   "ADVANCE": "ایڈوانس",
   "NET CASH FLOW": "خالص نقد بہاؤ",
   "CONTRACTOR WORKSPACE": "کنٹریکٹر ورک اسپیس",
+  "A focused workspace directory. Expand a team, then tap any screen to open it directly.": "ٹیم کو کھولیں، پھر مطلوبہ اسکرین پر ٹیپ کرکے اسے براہِ راست کھولیں۔",
   "Create a Team": "ٹیم بنائیں",
   "Build a dedicated team for your work operations.": "اپنے کام کے انتظام کے لیے ایک مخصوص ٹیم بنائیں۔",
   "Close": "بند کریں",
