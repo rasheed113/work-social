@@ -7,7 +7,7 @@ const account = read('./pages/ContractorAccountPage.tsx');
 const explore = read('./pages/ContractorExplorePage.tsx');
 assert.match(explore, /expandedTeamId/);
 assert.match(explore, /open=\{expandedTeamId === team\.team_id\}/);
-assert.match(explore, /setExpandedTeamId\(current => getNextExpandedTeamId\(current, team\.team_id\)\)/, 'The Explore accordion must use the tested one-team-at-a-time state transition.');
+assert.match(explore, /setExpandedTeamId\(getNextExpandedTeamId\(expandedTeamId, teamId\)\)/, 'The Explore accordion must use the tested one-team-at-a-time state transition.');
 const accordionHelper = read('./contractorTeamAccordion.ts');
 assert.match(accordionHelper, /return currentTeamId === selectedTeamId \? null : selectedTeamId/);
 
@@ -19,8 +19,8 @@ assert.match(explore, /<ContractorTeamFinancePage teamNumber=\{String\(teamId\)\
 assert.match(explore, /<ContractorTeamSettingsPage profileId=\{profileId\} teamNumber=\{teamNumber\}/);
 assert.match(explore, /initialMembersOpen=\{membersOpen\}/);
 assert.match(explore, /cx-member-actions/);
-assert.match(explore, /c\('My Team Members'\)/);
-assert.match(explore, /c\('Add Members'\)/);
+assert.match(explore, /c\('Team Members'\)/);
+assert.match(explore, /c\('Add'\)/);
 assert.doesNotMatch(explore, /Team Worker Overview|Legacy Team Workspace Route|Open existing screen|Open screen|expandedRouteKey/);
 
 const overview = read('./pages/ContractorOverviewPage.tsx');
