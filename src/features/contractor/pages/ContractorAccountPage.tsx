@@ -2,6 +2,7 @@ import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremi
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ContractorDashboardPage } from './ContractorDashboardPage';
+import { ContractorExplorePage } from './ContractorExplorePage';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
 import { AccountModeSwitchCard } from '../../account/components/AccountModeSwitchCard';
@@ -36,6 +37,7 @@ export function ContractorAccountPage({initialView}:{initialView?:string}={}){
  if(account&&!editing&&view==='create-team')return <ContractorOverviewPage profileId={profile.id} initialCreateTeamOpen/>;
  if(account&&!editing&&view==='entry')return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} initialNewEntryOpen/>;
  if(account&&!editing&&view==='dashboard')return <ContractorDashboardPage/>;
+ if(account&&!editing&&view==='explore')return <ContractorExplorePage profileId={profile.id}/>;
  if(account&&!editing&&view==='trash')return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} initialTrashOpen/>;
  if(account&&!editing&&(!view||view==='overview'))return <ContractorOverviewPage profileId={profile.id}/>;
  if(account&&!editing&&view==='finance')return <ContractorFinancePage/>;
