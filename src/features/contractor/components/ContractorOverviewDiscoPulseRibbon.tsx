@@ -141,7 +141,7 @@ export function ContractorOverviewDiscoPulseRibbon(props: WorkProps) {
   const label = channel === 'work' ? '⚡ WORK' : channel === 'finance' ? '◈ FINANCE' : '♥ HEALTH';
 
   return (
-    <section className={`codpr codpr-${channel}`} aria-label={`${label.replace(/^[^ ]+ /, '')} live ticker`}>
+    <section className={`codpr codpr-${channel}`} aria-label={c('Live ticker')}>
       <div className="codpr-glow" aria-hidden="true" />
       <div className="codpr-label"><i />{c(label)}</div>
       <div className="codpr-window">
