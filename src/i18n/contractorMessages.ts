@@ -316,6 +316,17 @@ const contractorUrdu: Record<string, string> = {
   "How much of the selected team payable has been covered by received payments.": "منتخب ٹیم کی قابلِ ادائیگی رقم کا کتنا حصہ موصول شدہ ادائیگیوں سے پورا ہوا۔",
   "No work history available.": "کام کی تاریخ دستیاب نہیں۔",
   "This removes the payment from the active Stage 2 finance history for the selected team. The accounting record is voided, not physically destroyed.": "اس سے منتخب ٹیم کی فعال مرحلہ 2 مالی تاریخ سے ادائیگی ہٹا دی جائے گی۔ حسابی ریکارڈ منسوخ ہوگا، جسمانی طور پر حذف نہیں ہوگا۔",
+  "Submit Received Amount": "وصول شدہ رقم جمع کریں",
+  "Submitting…": "جمع ہو رہا ہے…",
+  "Save Payment Changes": "ادائیگی کی تبدیلیاں محفوظ کریں",
+  "Saving…": "محفوظ ہو رہا ہے…",
+  "Deleting…": "حذف ہو رہی ہے…",
+  "Payment received": "ادائیگی موصول ہوئی",
+  "No payment history available.": "ادائیگیوں کی تاریخ دستیاب نہیں۔",
+  "Team": "ٹیم",
+  "pcs": "عدد",
+  "Open": "کھولیں",
+  "history": "تاریخ",
 };
 
 function translateContractorUrdu(source: string): string | undefined {
