@@ -1,7 +1,6 @@
 import { WorkSocialPremiumLoader } from '../../../app/components/WorkSocialPremiumLoader';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ContractorDashboardPage } from './ContractorDashboardPage';
 import { ContractorExplorePage } from './ContractorExplorePage';
 import { navigate } from '../../../app/Router';
 import { supabase } from '../../../lib/supabase/client';
@@ -13,8 +12,6 @@ import { ContractorAddMembersWorkflow } from '../components/ContractorAddMembers
 import { ContractorTeamPage } from './ContractorTeamPage';
 import { ContractorTeamSettingsPage } from './ContractorTeamSettingsPage';
 import { ContractorOverviewPage } from './ContractorOverviewPage';
-import { ContractorTeamDetailPage } from './ContractorTeamDetailPage';
-import { ContractorFinancePage } from './ContractorFinancePage';
 import { ContractorTeamFinancePage } from './ContractorTeamFinancePage';
 
 type Profile={id:string;display_name:string|null;username:string|null;avatar_url:string|null};
@@ -36,13 +33,13 @@ export function ContractorAccountPage({initialView}:{initialView?:string}={}){
  if (loading) return <WorkSocialPremiumLoader title="Contractor Account" message="Loading Contractor Account…" />;
  if(!profile)return <main style={shell}><section style={{...card,marginTop:18}} role="alert"><strong>Unable to load Contractor Account</strong><p style={{color:'#4B5563',fontSize:12}}>{error}</p><button type="button" onClick={()=>void load()}>Retry</button></section></main>;
  if(account&&!editing&&view==='create-team')return <ContractorOverviewPage profileId={profile.id} initialCreateTeamOpen/>;
- if(account&&!editing&&view==='entry')return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} initialNewEntryOpen/>;
- if(account&&!editing&&view==='dashboard')return <ContractorDashboardPage/>;
+ if(account&&!editing&&view==='entry')return <ContractorOverviewPage profileId={profile.id}/>;
+ if(account&&!editing&&view==='dashboard')return <ContractorOverviewPage profileId={profile.id}/>;
  if(account&&!editing&&view==='explore')return <ContractorExplorePage profileId={profile.id}/>;
  if(account&&!editing&&view==='trash')return <ContractorTrashPage profileId={profile.id}/>;
  if(account&&!editing&&(!view||view==='overview'))return <ContractorOverviewPage profileId={profile.id}/>;
- if(account&&!editing&&view==='finance')return <ContractorFinancePage/>;
- if(account&&!editing&&view==='team-detail'&&teamNumber)return <ContractorTeamDetailPage profileId={profile.id} teamNumber={teamNumber}/>;
+ if(account&&!editing&&view==='finance')return <ContractorOverviewPage profileId={profile.id}/>;
+ if(account&&!editing&&view==='team-detail'&&teamNumber)return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} teamNumber={teamNumber}/>;
  if(account&&!editing&&view==='team-finance'&&teamNumber)return <ContractorTeamFinanceByNumber teamNumber={teamNumber}/>;
  if(account&&!editing&&view==='team-dashboard'&&teamNumber)return <ContractorPersonalDashboard profileId={profile.id} displayName={profile.display_name} teamNumber={teamNumber}/>;
  if(account&&!editing&&view==='team-work'&&teamNumber)return <><ContractorTeamPage profileId={profile.id} teamNumber={teamNumber}/><ContractorAddMembersWorkflow profileId={profile.id} teamNumber={teamNumber}/></>;
