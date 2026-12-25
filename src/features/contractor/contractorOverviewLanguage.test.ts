@@ -60,6 +60,10 @@ const dynamicCases = [
   '300 PCS OPEN',
   'PKR 12,500 COLLECTION PRESSURE',
   'RECEIVABLES COVERED',
+  '1 TEAM WITH REMAINING WORK',
+  '3 TEAMS WITH REMAINING WORK',
+  '1 team with remaining work',
+  '3 teams with remaining work',
 ];
 
 for (const source of dynamicCases) {
