@@ -38,18 +38,19 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
 
   useEffect(() => { void load(); }, [profileId]);
 
-  const open = (view: string, teamNumber?: number) => {
+  const open = (view: string, teamNumber?: number, section?: string) => {
     const query = new URLSearchParams({ view });
     if (teamNumber !== undefined) query.set('team', String(teamNumber));
+    if (section) query.set('section', section);
     navigate(`/work/contractor?${query.toString()}`);
   };
 
-  const item = (title: string, description: string, view: string, teamNumber?: number) => (
+  const item = (title: string, description: string, view: string, teamNumber?: number, section?: string) => (
     <details className="cx-item">
       <summary><span>{c(title)}</span><span className="cx-chevron" aria-hidden="true">⌄</span></summary>
       <div className="cx-item-body">
         <p>{c(description)}</p>
-        <button type="button" onClick={() => open(view, teamNumber)}>{c('Open existing screen')}</button>
+        <button type="button" onClick={() => open(view, teamNumber, section)}>{c('Open existing screen')}</button>
       </div>
     </details>
   );
@@ -90,7 +91,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         <header className="cx-header">
           <div className="cx-eyebrow">{c('CONTRACTOR WORKSPACE')}</div>
           <h1>{c('Explore Contractor Mode')}</h1>
-          <p>{c('A discoverability inventory of existing Contractor screens and workflows. Expand any item to inspect it or open its current screen.')}</p>
+          <p>{c('A compact map of retained Contractor and team workspaces. Expand an item to open its real screen or workflow.')}</p>
           <div className="cx-actions">
             <button type="button" onClick={() => open('create-team')}>{c('＋ Create Team')}</button>
             <button type="button" className="cx-secondary" onClick={() => open('overview')}>{c('Back to Overview')}</button>
@@ -99,22 +100,18 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
 
         <section className="cx-section" style={panel}>
           <h2>{c('Contractor-level screens')}</h2>
-          <p className="cx-section-note">{c('Existing account-level routes found in the current Contractor source.')}</p>
-          {item('Operational Dashboard', 'The existing compact operational snapshot and team progress screen.', 'dashboard')}
+          <p className="cx-section-note">{c('Retained account-level destinations after the Contractor Mode cleanup.')}</p>
           {item('Contractor Overview', 'The existing all-teams overview, intelligence, recent activity and team list.', 'overview')}
-          {item('Contractor Personal Dashboard', 'The existing contractor personal work-entry screen and its history.', 'entry')}
-          {item('Contractor Finance', 'The existing contractor-level finance screen and its payment history.', 'finance')}
-          {item('Contractor Account Settings', 'The existing contractor account identity and setup settings.', 'settings')}
-          {item('Contractor Account Setup', 'The existing contractor account setup and edit flow.', 'setup')}
-          {item('Contractor Trash', 'The existing contractor work and finance trash entry point.', 'trash')}
+          {item('Contractor Account Settings', 'The retained contractor account identity and setup settings.', 'settings')}
+          {item('Contractor Account Setup', 'The retained contractor account setup and edit flow.', 'setup')}
+          {item('Contractor Trash', 'The account-level Contractor work Trash and its recovery actions.', 'trash')}
           {item('Add Team workflow', 'The existing Create Team workflow, opened from its current route.', 'create-team')}
-          {item('Add Entry workflow', 'The existing New Entry workflow, opened from its current route.', 'entry')}
         </section>
 
         <section className="cx-section" style={panel}>
           <div>
             <h2>{c('Team workspaces')}</h2>
-            <p className="cx-section-note">{c('Each owned team exposes its existing dashboard, worker monitor, finance, member and settings routes.')}</p>
+            <p className="cx-section-note">{c('Each owned team keeps its Contractor Team Dashboard, Team Workers Dashboard, Team Finance, Team Members and Team Settings.')}</p>
           </div>
           {loading ? <div className="cx-empty" role="status">{c('Loading your teams…')}</div> : error ? (
             <div className="cx-error" role="alert"><strong>{c('Team inventory unavailable')}</strong><p>{error}</p><button type="button" onClick={() => void load()}>{c('Retry')}</button></div>
@@ -126,12 +123,10 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
               </summary>
               {item('Contractor Team Dashboard', 'Contractor-side team work, entry management and existing team history.', 'team-dashboard', team.team_number)}
               {item('Team Workers Dashboard', 'Worker work monitor, entry reports and currently permitted work actions.', 'team-work', team.team_number)}
-              {item('Team Worker Overview', 'The existing team-level worker and production detail screen.', 'team-detail', team.team_number)}
-              {item('Team Finance', 'The existing team finance screen for worker earnings and payment records.', 'team-finance', team.team_number)}
-              {item('Team Payment Distribution', 'The existing team payment-distribution panel nested in Team Finance.', 'team-finance', team.team_number)}
-              {item('Team Members', 'The existing team workspace and add-members workflow.', 'team-work', team.team_number)}
+                            {item('Team Finance', 'The existing team finance screen for worker earnings and payment records.', 'team-finance', team.team_number)}
+              {item('Team Payment Distribution', 'The existing team payment-distribution panel nested in Team Finance.', 'team-finance', team.team_number, 'payment-distribution')}
+              {item('Team Members', 'Open the real team member list and pending invitations.', 'team-work', team.team_number, 'members')}
               {item('Team Settings', 'The existing team settings and management screen.', 'team-settings', team.team_number)}
-              {item('Legacy Team Workspace Route', 'The existing legacy team route alias, retained here to identify duplicate navigation wiring.', 'team', team.team_number)}
             </details>
           )) : <div className="cx-empty">{c('No owned teams are available yet. Create a team to see its existing workspace routes here.')}</div>}
         </section>
