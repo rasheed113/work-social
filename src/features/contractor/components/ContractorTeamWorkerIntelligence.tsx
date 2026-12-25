@@ -79,7 +79,7 @@ export function ContractorTeamWorkerIntelligence() {
       {model.mostActive && <div className="ctwi-lead"><span>{c("MOST ACTIVE")}</span><strong>Team {model.mostActive.team_number}</strong><small>{c(`${pcs(model.mostActive.activity_events_7d)} real events · 7d`)}</small></div>}
     </header>
 
-    <div className="ctwi-grid" aria-label="Team intelligence">
+    <div className="ctwi-grid" aria-label={c('Team intelligence')}>
       {model.ordered.map((team, index) => {
         const contribution = model.totalCompleted > 0 ? num(team.completed_pieces) / model.totalCompleted * 100 : null;
         const outputWidth = num(team.completed_pieces) / model.maxCompleted * 100;
