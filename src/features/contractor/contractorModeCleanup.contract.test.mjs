@@ -5,7 +5,6 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const account = read('./pages/ContractorAccountPage.tsx');
 const overview = read('./pages/ContractorOverviewPage.tsx');
 const teamDashboard = read('./pages/ContractorTeamDashboardPage.tsx');
-const trash = read('./pages/ContractorTrashPage.tsx');
 const workerNavigation = read('../../features/worker/components/WorkerNavigation.tsx');
 const teamPage = read('./pages/ContractorTeamPage.tsx');
 const addMembers = read('./components/ContractorAddMembersWorkflow.tsx');
@@ -20,7 +19,6 @@ assert.doesNotMatch(account, /document\.querySelectorAll<HTMLElement>\('\.co-tea
 assert.match(overview, /onClick=\{event=>\{if\(\(event\.target as HTMLElement\)\.closest/);
 assert.match(overview, /view=team-dashboard&team=\$\{team\.team_number\}/);
 assert.match(overview, /onKeyDown=\{event=>\{if\(event\.target!==event\.currentTarget\)return/);
-assert.match(overview, /view=trash/);
 assert.doesNotMatch(overview, /Personal Dashboard/);
 assert.match(workerNavigation, /label: 'Overview'[\s\S]*?label: 'Settings'/);
 assert.doesNotMatch(workerNavigation, /view=dashboard.*label: 'Dashboard'/);
@@ -48,6 +46,15 @@ assert.match(account, /section==='members'\?'members'/);
 assert.match(account, /setTeamMemberPanel\(section==='members'\?'members'/);
 assert.match(account, /onCloseMembers=\{\(\)=>changeTeamMemberPanel\(null\)\}/);
 
+assert.doesNotMatch(account, /ContractorTrashPage|view==='trash'/, 'Contractor account must not expose a duplicate Trash page.');
+assert.doesNotMatch(overview, /view=trash/, 'Contractor Overview must not link to a contractor-wide Trash screen.');
+assert.match(teamDashboard, /contractor_work_entry_trash/, 'Team Dashboard must retain its team-scoped Trash data source.');
+assert.match(teamDashboard, /restore_contractor_work_entry_from_trash/);
+assert.match(teamDashboard, /permanently_delete_contractor_work_entry_from_trash/);
+assert.match(teamDashboard, /q=q\\.eq\\('team_id',team\\.id\\)/);
+assert.match(teamDashboard, /countQuery=countQuery\\.eq\\('team_id',team\\.id\\)/);
+assert.match(teamDashboard, /useOverlayBack\\(Boolean\\(trashConfirmId\\)/);
+assert.match(teamDashboard, /useOverlayBack\\(trashOpen/);
 assert.doesNotMatch(teamDashboard, /initialTrashOpen/);
 assert.match(teamDashboard, /teamNumber: string/);
 assert.doesNotMatch(teamDashboard, /teamNumber\?:/);
@@ -60,4 +67,4 @@ assert.match(trash, /useOverlayBack\(Boolean\(confirmId\)/);
 assert.match(teamDashboard, /useOverlayBack\(Boolean\(trashConfirmId\)/);
 assert.match(teamDashboard, /useOverlayBack\(trashOpen/);
 
-console.log('Contractor Mode P2 Trash extraction and explicit Overview navigation contracts passed.');
+console.log('Contractor Mode cleanup: duplicate account Trash removed; team-scoped Trash lifecycle and explicit Overview navigation contracts passed.');
