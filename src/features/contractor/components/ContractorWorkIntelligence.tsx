@@ -48,6 +48,8 @@ export function ContractorWorkIntelligence({
   const { language } = useLanguage();
   const c = (source: string) => contractorCopy(language, source);
  remainingPieces }: Props) {
+  const { language } = useLanguage();
+  const c = (source: string) => contractorCopy(language, source);
   const [range, setRange] = useState<RangeKey>('7d');
   const [payload, setPayload] = useState<IntelligencePayload | null>(null);
   const [loading, setLoading] = useState(true);
