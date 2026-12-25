@@ -3,6 +3,19 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const account = read('./pages/ContractorAccountPage.tsx');
+
+const explore = read('./pages/ContractorExplorePage.tsx');
+assert.match(explore, /expandedTeamId/);
+assert.match(explore, /expandedRouteKey/);
+assert.match(explore, /open=\\{expandedTeamId === team\\.team_id\\}/);
+assert.match(explore, /setExpandedTeamId\\(current => current === team\\.team_id \\? null : team\\.team_id\\)/);
+assert.match(explore, /open=\\{expanded\\}/);
+assert.match(explore, /setExpandedRouteKey\\(current => current === key \\? null : key\\)/);
+assert.match(explore, /className="cx-route-open"/);
+assert.match(explore, /setExpandedRouteKey\\(null\\)/);
+assert.match(explore, /payment-distribution/);
+assert.match(explore, /section=\x27members\x27/);
+
 const overview = read('./pages/ContractorOverviewPage.tsx');
 const teamDashboard = read('./pages/ContractorTeamDashboardPage.tsx');
 const workerNavigation = read('../../features/worker/components/WorkerNavigation.tsx');
