@@ -3,7 +3,7 @@
 **Purpose:** Durable, evidence-based handoff between Codex chat sessions.  
 **Rule:** This file records verified repository facts and task state. It is not a substitute for checking GitHub.
 
-## Current baseline
+## Historical Phase 2 baseline (2026-12-20)
 - Repository: `rasheed113/work-social`
 - Default branch: `main`
 - Phase 2 source baseline: `0fe883c23e9a9ccd2112a913ce2d7c9cc05fc405` (verified latest main at task start, 2026-12-20).
@@ -12,7 +12,7 @@
 - PRs #283 and #284: open, diverged from latest main; **do not reuse** their branches.
 - PR #282: separate Games draft; not part of this task.
 - Phase 2 branch: `docs/phase-2-source-ui-inventory`, created directly from the baseline SHA above.
-- Current task scope: documentation inventory only. No application code, database schema/migration, auth, RLS, production data, secrets, or deployment changes.
+- Historical task scope at that baseline: documentation inventory only. No application code, database schema/migration, auth, RLS, production data, secrets, or deployment changes.
 - Deployment/production migration status: not checked or changed by this task.
 
 ## Phase 2 — Source-derived UI inventory
@@ -977,50 +977,281 @@ Append a dated entry for each substantial task:
 - Verification is pending on this combined branch. No merge, production migration or deployment is performed.
 
 
-## 2026-12-25 — Contractor Mode Cleanup P1 source audit
+## 2026-12-24 — Account language engine foundation
 
-- Verified current `main` at `7d93d0af4863b23a7c0971d9df224a27d6facd09`; PR #306 remains open, Draft and unmerged at head `e0ac69f02ad94e16906cf10efb80b460062a373f`.
-- The visible Contractor Explore inventory is on PR #306's branch; `ContractorExplorePage.tsx` is not present on the audited `main` baseline. Audit records both snapshots and does not modify PR #306.
-- Created `docs/CONTRACTOR_MODE_CLEANUP_AUDIT.md` with the approved target architecture, route/component map, hidden workflows, source-level wiring defects, backend dependency map, current tests and verification gaps.
-- Confirmed source-level issues: Operational Dashboard and Overview call the same `get_contractor_overview_phase4` RPC; `ContractorPersonalDashboard` is shared by unscoped personal, team-scoped dashboard and Contractor Trash modes; Team Payment Distribution Explore item omits `section=payment-distribution`; Team Members Explore item opens only the parent Team Workers Dashboard; `view=team` and `view=team-work` are aliases; member workflows use MutationObserver/native capture listeners plus duplicate placeholder states; Create Team uses a legacy dashboard DOM hook and does not refresh/navigate the parent Overview after success; Team Settings is currently read-only and exits to the dashboard route scheduled for removal.
-- Confirmed the no-team guard is incomplete: account existence alone currently allows direct `view=dashboard` and `view=finance` routes without checking owned team count. Contractor Trash and account Settings must remain available independently.
-- Backend/data guardrails: no table, RPC, migration, RLS, permission, calculation, worker record, payment history or production data was changed. Overview's embedded all-team Finance Intelligence and Smart Attention have shared RPC dependencies; preserve those until their remaining consumers are traced.
-- Existing relevant tests found: `contractorStage2Finance.test.ts`, `contractorTrashLifecycle.test.mjs`, and `workerTeamTrashPayableIntegrity.test.mjs`. Dedicated route/wiring/no-team tests are not present in the audited main tree.
-- `npm test` and `npm run build` were not run because this audit session has GitHub source access only and no local checkout/runtime. No browser/Android QA and no CI run are claimed.
-- Branch: `docs/contractor-mode-p1-audit`, created from the exact verified main SHA above. Documentation-only Draft review; not merged or deployed.
-- Next action: finish route cross-reference and SQL ownership/policy audit, then add route-level regression tests before any route/component removal.
-
-- Follow-up navigation cross-reference: `WorkerNavigation.tsx` currently exposes account-level Overview / Dashboard / Finance / Settings; Dashboard and Finance must be removed from account navigation. Team-context Overview currently points to the soon-to-be-removed `team-detail` route, while Dashboard points to `team-work`; rewire these to Contractor Team Dashboard (`team-dashboard`) and Team Workers Dashboard (`team-work`) respectively, and update active-tab matching plus legacy `team` aliases. Contractor Settings is already present in the persistent Contractor navigation bar; no duplicate Overview-header Settings control is required.
-
-- First-pass migration-source review recorded: Contractor team ownership is tied to `auth.uid()`; team finance context and Team Payment Distribution mutations enforce owner-team context; distribution trash has separate receipt/distribution/worker-payment branches; Contractor Trash restore is authenticated and team-scoped; Team Work Trash/disputes distinguish owner and member permissions; empty-team deletion remains server-guarded. No Supabase query or production policy/data operation was performed; live schema/RLS verification remains a pre-implementation gate.
-
-- CI evidence for the audit PR: workflow run `51779328626` on intermediate merge commit `513231145a33431448a992962ce3a3efe81d7867` completed with `npm install` PASS and `npm test` FAIL at `src/app/pages/chatExperienceRegression.test.mjs:41` (expected literal `<h2 id="delete-message-title">Delete message?</h2>`). `npm run build` and later steps were skipped. Neither Inbox source nor its regression test is changed by this docs-only PR. No exact-head run is available for the latest audit head; no PASS is claimed.
-
-- Additional reachability finding: Contractor Trash is currently a modal/overlay mode inside the unscoped `ContractorPersonalDashboard`; the persistent Contractor navigation has no Trash item. Removing Personal Dashboard without first extracting/re-homing Trash and adding an Overview entry point would orphan it. Team-scoped Contractor Team Dashboard Trash is a different filtered lifecycle and is not a replacement.
-
-- Baseline confirmation for the CI failure: current audited `main` SHA `7d93d0af4863b23a7c0971d9df224a27d6facd09` has build run `51589756491` with the same `npm test` failure at `src/app/pages/chatExperienceRegression.test.mjs:41`; `npm run build` was skipped. This confirms the Inbox assertion is a baseline failure, not introduced by the docs-only P1 branch.
-
-- Exact-head CI result for audit head `98bb7393f5622a2bdb6e8b37386c418b2b3a4fc8`: run `51779633051` completed `npm install` PASS, `npm test` FAIL at the same baseline Inbox assertion (`chatExperienceRegression.test.mjs:41`), `npm run build` skipped, Pages security regression skipped. This is consistent with main baseline run `51589756491`; no build PASS is claimed.
+- Base: latest verified `main` SHA `1f5a61e00302f21333657b589cd5fa4f677f19be`.
+- Branch: `feat/account-language-engine`; current implementation head before this progress entry: `ace55dc022b3130793494251b0625bae56467467`.
+- Product contract: English remains the default; Urdu is optional and uses Urdu script. The preference is account-wide and is loaded from Supabase for each authenticated account/device.
+- Read-only production schema audit (Supabase project `ejpcgcaoqyqjionvtsdi`): `public.user_settings` exists with RLS enabled; current authenticated SELECT/INSERT/UPDATE policies scope rows to `profile_id = auth.uid()`; authenticated table grants already support SELECT/INSERT/UPDATE. `preferred_language` did not exist at audit time. No production schema/data change was applied.
+- Added central `src/i18n` language types, English/Urdu dictionaries, React provider, typed translation function and global language metadata. Provider loads/saves `user_settings.preferred_language`, defaults to English, scopes requests to the signed-in profile, and applies document `lang` plus LTR/RTL direction.
+- Added the account language selector to Profile Settings. Shared workspace navigation and the User Guide now consume the same account language preference; the Guide no longer owns a separate local language state.
+- Added Urdu RTL/system-font foundation. Email, URL, password, numeric and telephone fields remain LTR. This is a foundation only: module-specific RTL layout corrections and full translation coverage remain pending.
+- Added migration `supabase/migrations/20261224062500_add_preferred_language_to_user_settings.sql` with an English default and an `en|ur` check constraint; existing RLS policies/grants are not widened. Added schema/policy pgTAP assertions.
+- Supabase CLI is not installed in the current execution environment, so the migration file was authored using the repository's timestamp naming convention; it has not been applied to production or verified against a disposable database.
+- Added dictionary/normalization and source integration regression tests and wired them into `npm test`. Local `npm test` / `npm run build` were not run because this environment has no repository checkout or GitHub network access. Exact-head CI is pending after PR creation.
+- Current translated surfaces: Profile Settings, shared workspace menu, and User Guide shell/slides (existing guide translations now follow the account preference). Remaining translation phases: Social, Pages, Inbox, Work/Contractor, Expense Manager, Personal Diary, Games and AI interface.
+- Protected: no changes to posts/messages/names/user-generated content, amounts/currency/calculations, auth/session logic, work/finance business rules, Pages permissions/RLS, storage contracts or AI launcher behavior.
+- Manual verification pending: 360px/390px, short viewport, language switch persistence after refresh and second-device/account switch, RTL nested menus/forms/dialogs, and real Android device QA. No visual/device PASS is claimed.
+- Next action: open a Draft PR, run exact-head CI, fix failures on this branch, then continue module-by-module translation and RTL verification. No merge, production migration or deployment is authorized/performed by this task.
 
 
-## Contractor Mode Cleanup P1 — source audit complete
+### Language engine CI recovery — 2026-12-24
 
-- Completed route-to-component and navigation caller/back-link cross-reference for the audited `main` snapshot; recorded all retained/removed route targets and legacy alias dependencies.
-- Completed the visible/hidden workflow inventory for Overview, Contractor Account Setup, Team Setup, both team dashboards, Add Entry/edit/delete, Team Members/invitations, Team Finance, Payment Distribution, Team Settings, Contractor Trash, Team Work Trash, and dispute/report states.
-- Added the P2 acceptance/regression matrix covering no-team access, two-dashboard routing, team creation, per-piece/payable invariants, finance/payment distribution, member permissions, trash isolation, deep links, refresh/back, and settings.
-- P1 source audit only. No application, database, RLS, RPC, migration, or production data changes. Live production schema/RLS and browser/mobile behavior verification remain pre-implementation gates; no database changes are currently recommended for this navigation consolidation.
-- P2 sequence documented: tests → extract Contractor Trash → fix Team Setup refresh → route/navigation rewiring → remove only approved redundant standalone screens/routes → retire legacy aliases/DOM wiring → run full test/build/Deno and mobile QA.
+- First PR CI run `51526570337` failed in the existing `userGuideCollageBilingualRegression.test.mjs` because it asserted the retired local `GuideLanguage` state. This was a real regression-contract mismatch caused by the approved move to the shared account provider; it was not ignored.
+- Updated the existing User Guide regression to require `useLanguage()` and reject the old independent `useState<GuideLanguage>` state.
+- Run `51526717419` on commit `49c9d4919ede96862ed08fa7d3517475b9e16695`: `npm install` PASS and full `npm test` PASS; production build was still in progress at the time of this note.
+- Added explicit network-failure handling to both preference load/save paths and RTL mirroring for the shared workspace menu.
+- Latest branch head: `7698ca4165da5815199b76c193676635eb3bc2b7`. Exact-head CI run `51526763224` is in progress; do not use the earlier build state as evidence for this latest head.
+- Follow-up read-only grant audit: authenticated has SELECT/INSERT/UPDATE on `public.user_settings`; anon has neither SELECT nor INSERT. Existing owner-only RLS policies remain unchanged.
 
-## Contractor Mode Cleanup — P2 implementation started (2026-12-25)
 
-- P2 continues in the existing PR #307, per Boss instruction; no replacement PR was created.
-- PR #306 is merged. P2 branch `docs/contractor-mode-p1-audit` was rebased onto latest `main` at `8c891b44e650a49f0a7c1026956347721dc7b6fe`; the PR is mergeable after sync.
-- Extracted account-level Contractor Trash into `ContractorTrashPage.tsx`. The retained `view=trash` and `/work/trash` entry now render this dedicated page instead of opening the unscoped Contractor Personal Dashboard behind a modal.
-- Preserved the existing `restore_contractor_work_entry_from_trash` and `permanently_delete_contractor_work_entry_from_trash` RPC calls and the `contractor_work_entry_trash` profile ownership filter. No SQL/RPC/RLS/migration changes.
-- Removed `initialTrashOpen` route coupling from `ContractorPersonalDashboard`; its in-dashboard Trash modal remains for the team-scoped Contractor Team Dashboard, preserving the separate team lifecycle.
-- Contractor Overview now exposes Contractor Trash, its team cards use explicit React click/keyboard handlers to open the retained team-scoped Contractor Dashboard, and the priority “View Team” action opens the Team Workers Dashboard.
-- Removed the imperative DOM event wiring for Overview team cards from `ContractorAccountPage`.
-- Updated `contractorTrashLifecycle.test.mjs`, added `contractorModeCleanup.contract.test.mjs`, and included the new regression contract in `npm test`.
-- Exact-head GitHub Actions verification is pending. No local `npm test` or `npm run build` was run because this session has no repository checkout/runtime; no PASS is claimed.
-- P2 is partial. Remaining: no-team route guards, remove redundant Operational Dashboard / Contractor Personal Dashboard unscoped route / Contractor Finance / Team Worker Overview, rewire Team Finance back, Team Settings back/exit, Payment Distribution deep link, Team Members dialog, bottom navigation active states, and remove legacy route aliases only after callers are migrated.
-- No merge, production deployment, production data mutation, database migration, or RPC/RLS change.
+- Final exact-head verification: workflow run `51526872398` on `87223e70144e6f32179fc1faa8ad4a11edfb866c` completed **SUCCESS**. `npm install`, `npm test`, `npm run build`, service-worker syntax check, all three Deno checks and all three Deno test files passed. Pages security regression was skipped by its path condition and is not claimed as tested here.
+
+
+### Social module language integration — 2026-12-24
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new PR or branch was created.
+- Reverified `main` remains at `1f5a61e00302f21333657b589cd5fa4f677f19be`; PR base is unchanged. Latest implementation commit at this entry: `83c556186d8f609c88043dfae83e520407ebd5ef`.
+- Added English/Urdu dictionary coverage for Social Home, the Home contacts/24-hour update viewer, the post composer and tag flow, core PostFeed/comment surfaces, and Notifications headings/actions.
+- Integrated the shared `useLanguage()` provider into `HomePage`, `HomeContactsStrip`, `CreatePostForm`, `PostFeed`, and `NotificationsPage`. Language remains account-wide; no independent module-level language state was introduced.
+- User-generated post/comment/update text, names, profile data, uploaded media, location values and business data remain unchanged. No translation is applied to user-authored content.
+- Added source-contract assertions covering Social Home, status viewer, composer, feed and Notifications provider integration. Dictionary parity remains required for every English/Urdu key.
+- This is partial Social localization, not complete module translation: remaining PostFeed action labels/reaction picker/report-reason choices and other Social surfaces still need audit and localization. Pages, Inbox, Work/Contractor, Expense Manager, Personal Diary, Games and AI remain pending.
+- Automated verification for this new exact head: pending GitHub Actions; no local repository checkout is available to run `npm test` or `npm run build` in this environment. Do not reuse the earlier green CI run as evidence for this newer head.
+- Manual verification remains pending: 360px/390px, short viewport, RTL mirroring of menus/dialogs, keyboard states, account persistence after refresh/device change, and real Android device QA.
+- Database migration remains unvalidated against a disposable database and unapplied to production. No merge or production deployment was performed or authorized.
+- Next action: inspect exact-head CI and fix any failures on this same PR branch, then complete remaining Social translations before moving to the next module.
+
+
+### Social language rollout — verification and recovery — 2026-12-24
+
+- Expanded the same Draft PR #306 / `feat/account-language-engine`; no new PR or branch was created.
+- Additional PostFeed localization now covers post menus, privacy labels, reactions, comments/replies, tag selection, report reason choices, delete/report dialogs, copy-link feedback and media accessibility labels.
+- Notifications now localizes common notification descriptions, friend/tag/timeline requests, team invitations, report fallbacks, marketplace availability prompts/outcomes, action labels, fixed validation messages and date/time locale formatting.
+- User-generated post/comment/status text, display names, profile data, uploaded media, listing titles, contractor report notes, location values, amounts, currency and calculations remain untouched.
+- Fixed a CSS regression introduced while localizing accessible labels: selectors now target stable menu-trigger classes instead of embedding translated aria-label expressions in CSS. Verified no translation function calls remain inside authored CSS template strings.
+- CI recovery findings:
+  - Run `51528017374` exposed an existing regression test that required the literal English video-toolbar aria label. Updated that test to assert the shared `t('videoControls')` key; no video-control behavior changed.
+  - Run `51529129279` passed `npm test` but the TypeScript build exposed a stale `pronoun()` reference in the invitation notification branch. Replaced that remaining English-only path with the shared invitation dictionary.
+  - Run `51529312677` on `53df293629874afb974b979b0146a8d19507d215` completed **SUCCESS**: `npm install`, `npm test`, `npm run build`, service-worker syntax check, all three Deno checks and all three Deno test files passed.
+  - Final exact code-head run `51529408848` on `47ebab1678b79c146fee699fb7349c9875722dba` completed **SUCCESS** for the same steps. Pages security regression was skipped by its workflow path condition and is not claimed as tested.
+- Current code head at verification: `47ebab1678b79c146fee699fb7349c9875722dba`. Latest Cloudflare Worker PR build check was still in progress at the time of this entry; it is a PR build/preview check, not authorization for production deployment.
+- PR #306 remains open, Draft, mergeable and unmerged. No production migration or deployment was performed.
+- Still pending: disposable-database validation of the language migration, module-wide remaining Social sub-screen audit, Pages/Inbox/Work/Contractor/Expense/Diary/Games/AI localization, 360px/390px and short-viewport RTL QA, keyboard behavior, cross-device preference persistence, and real Android device verification.
+
+
+### Profile, Friends and presence localization — 2026-12-24
+
+- Continued the same Draft PR #306 and branch `feat/account-language-engine`.
+- Added shared English/Urdu dictionary coverage and `useLanguage()` integration for the Profile route/account shell, ProfilePanel editing and privacy settings, Friends search/request screen, and shared OnlineStatusLabel.
+- Profile join date and presence Last Seen formatting now follow the selected locale; existing `formatLastSeen(value, now)` callers remain compatible because the language argument is optional and defaults to English.
+- Profile tabs, account actions, privacy controls, tag-privacy options, block/unblock prompts, friend requests, follow/friend states, search/empty states, and accessibility labels use dictionary keys.
+- Kept user-authored display names, bios, profile details, friend names, and other user data unchanged.
+- Updated the existing Profile regression contract to assert the shared translation keys while retaining checks for the existing Posts/About tabs, sign-out action and account switcher behavior.
+- A build caught a malformed FriendsPage state declaration introduced during hook insertion; it was corrected on the same branch.
+- Exact code-head CI run `51530848820` on `22dd2f22a293650f85d2299a0d5a6fe0a2144f02` completed **SUCCESS**: `npm install`, full `npm test`, `npm run build`, service-worker syntax check, all three Deno checks and all three Deno test files passed. Pages security regression was skipped by its workflow path condition and is not claimed as tested.
+- Cloudflare Workers PR preview build for this exact code head completed **SUCCESS**. This is a preview build, not a production deployment.
+- PR #306 remains open, Draft, mergeable and unmerged. No production migration or deployment was performed.
+- Remaining: Marketplace and other uncovered Social surfaces, then Pages, Inbox, Work/Contractor, Expense Manager, Personal Diary, Games and AI localization; disposable-database migration validation; 360px/390px and short-viewport RTL QA; keyboard behavior; cross-device persistence; real Android device verification.
+
+
+## 2026-12-24 — Global language navigation in PR #306
+
+- Branch: `feat/account-language-engine`; continued the existing Draft PR #306 (no new branch or PR).
+- Base: `main` at PR base SHA `1f5a61e00302f21333657b589cd5fa4f677f19be`.
+- Added a visible **App language** row to the Global Workspace Menu, between workspace navigation and User Guide. It expands an inline English / اردو selector in the menu, so language can be changed from any module without first opening Profile Settings.
+- The global selector reuses the existing `useLanguage()` provider and account-persisted `setLanguage` operation; no duplicate preference state, route, table, or persistence path was introduced. Profile Settings remains available as a second entry point.
+- The menu exposes selected state, expanded state, accessible group labels, disables choices while loading/saving, and shows the provider's real loading/saving/success/error feedback.
+- Updated `src/i18n/languageProvider.contract.test.mjs` with source-contract assertions for the global selector.
+- Changed files in this increment: `src/app/components/GlobalModuleMenu.tsx`, `src/i18n/languageProvider.contract.test.mjs`, and this progress document.
+- Verification for this increment: automated tests/build/CI not yet run after these commits. No browser/device visual verification performed yet.
+- Database/auth/RLS/business rules/finance calculations unchanged. No migration applied, no merge, and no deployment.
+- Next action: run focused language contract tests, full `npm test`, and `npm run build`; inspect the final diff and exact-head CI before claiming verification.
+
+
+### Production language preference migration and RTL menu correction — 2026-12-24
+
+- Boss explicitly approved applying the account-language preference migration to production Supabase project `ejpcgcaoqyqjionvtsdi`.
+- Applied the exact PR #306 migration `20261224062500_add_preferred_language_to_user_settings.sql` as migration `add_preferred_language_to_user_settings`; Supabase returned success.
+- Read-only post-migration verification confirmed `public.user_settings.preferred_language` exists as `text NOT NULL DEFAULT 'en'`, with check constraint allowing only `en` and `ur`.
+- Re-read existing policies: SELECT/UPDATE remain scoped to `profile_id = auth.uid()`; INSERT WITH CHECK remains scoped to `profile_id = auth.uid()`. Authenticated SELECT/INSERT/UPDATE grants remain; no anon grants were added. No user preference rows were manually changed.
+- Reported RTL defect: in Urdu, the hamburger trigger moves to the left but the workspace dropdown remained anchored with `right: 0`, causing the panel to open off-screen. Added `html[dir='rtl'] .ws-workspace-panel { right: auto; left: 0; }` so it opens inward from the left edge. English positioning is unchanged.
+- Added a regression contract asserting the RTL workspace panel's inward anchor.
+- Changes are on the existing `feat/account-language-engine` branch / Draft PR #306; no new PR. No merge or production application deployment performed.
+- Exact-head CI and browser/device visual verification for this RTL correction are pending. Do not claim the menu has been visually verified until tested at mobile viewport widths.
+
+### Marketplace account-language localization — 2026-12-24
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new branch or PR.
+- Added paired English/Urdu dictionary entries for Marketplace navigation, search/categories, listing types/statuses, listing cards, create/edit form labels and placeholders, photo selection, applications/inquiries, listing management/status actions, delete confirmation, success/error feedback, gallery accessibility labels, and comment/reaction controls.
+- Integrated the shared `useLanguage()` provider into MarketplacePage, its custom dropdown/photo helper components, and MarketplaceListingSocial. Date labels follow the selected locale; amount/currency formatting remains unchanged.
+- Added RTL inward anchoring for Marketplace custom dropdowns and listing menus, mirrored search field/icon placement, and gallery navigation arrows.
+- Added source-contract assertions for Marketplace provider integration, translated flows, dictionary parity, and preservation of user-authored listing titles/descriptions/location and comment text.
+- Explicitly preserved listing titles/descriptions, seller names, user comments/replies, locations, prices/currency, and business data. Marketplace API/service, storage, auth, RLS, listing lifecycle, response submission, and business rules were not changed.
+- Automated tests/build and exact-head CI are not yet verified for this increment. Mobile browser/device QA (360px/390px, short viewport, keyboard, RTL dialogs/dropdowns, Android Back) remains pending. No merge or deployment.
+- Next action: inspect exact-head CI, fix any test/type/build issues on this same branch, and complete any uncovered Marketplace strings/states.
+
+### Marketplace localization — regression recovery — 2026-12-24
+
+- Continued PR #306 on `feat/account-language-engine`; the current branch head before this progress update is `56dc853d690c3e3d6ec5a5e719dfb0fb20fd83a5`.
+- Marketplace page and Marketplace listing social component now use the shared account language provider. English/Urdu dictionaries cover Marketplace heading/navigation, category filters, search, listing kinds/statuses, browse cards, application list, create/edit listing form, custom dropdown options, photo picker/gallery/viewer accessibility, seller/menu actions, status management, delete confirmation, and listing comments/replies/reactions.
+- Marketplace date labels use the selected locale. Currency amounts and values remain formatted with the existing PKR/currency behavior; one-time pricing retains its previous display behavior.
+- Added RTL inward alignment for Marketplace dropdown/listing menus, search icon/input, and photo gallery navigation. No API, database, storage, auth, RLS, permissions, listing lifecycle, or finance/business logic was changed.
+- User-authored listing title/description, seller identity, location, phone, comments/replies, application messages, price/amount/currency, and other business data remain unchanged.
+- Added Marketplace localization assertions to `src/i18n/languageProvider.contract.test.mjs` and updated `src/features/marketplace/marketplaceSocialRegression.test.mjs` to assert translated UI keys rather than English literals.
+- CI run `51584006869` on earlier head `d63c52bae55abf614015ef52667c5e3cd1ea0893` completed with `npm install` PASS and `npm test` FAIL. The failure was an existing Marketplace regression assertion expecting literal `Copy listing link` after the UI moved to `t('copyListingLink')`. Updated that assertion and other identified English-literal assertions (reply fallback, collapsed reply label, reaction modal title, and View comments action) to check the translation contract.
+- Latest exact-head CI has not yet been reported by GitHub Actions; no successful `npm test` or `npm run build` is claimed for the current Marketplace implementation. No local checkout is available in this execution environment for local test/build execution.
+- Manual verification remains pending: 360px/390px, short viewport, Android keyboard and Back behavior, RTL dropdown/photo viewer positioning, and real-device testing.
+- PR #306 remains Draft/open/unmerged. The account-language preference migration was separately approved, applied, and verified in production earlier; this Marketplace increment makes no database changes. No merge or deployment.
+- Next action: obtain a fresh CI run on the latest branch head and fix any remaining regression/type/build failures on this same PR.
+
+### Marketplace regression and RTL selector follow-up — 2026-12-24
+
+- Updated the existing `marketplaceSocialRegression.test.mjs` source contracts to assert dictionary keys for Copy listing link, reply fallback, collapsed replies, comment reaction modal title, and View comments instead of requiring English-only strings.
+- Corrected the final RTL selector details after tracing the actual Marketplace CSS class names: dropdowns retain full trigger width and right-align their trigger/options; photo arrows now use the existing `.ws-marketplace-gallery-prev` / `.ws-marketplace-gallery-next` selectors. Listing action menus continue opening inward from the RTL edge.
+- Preserved the existing one-time price display behavior while localizing non-one-time period labels.
+- Current implementation head before this progress update: `a670b21344f91dd0a92d3e469e1ce160da263a3d`.
+- Source-level validation: all 515 English dictionary keys have Urdu counterparts; all literal `t('…')` references in MarketplacePage and MarketplaceListingSocial resolve to dictionary keys. This is a static source check, not a substitute for `npm test` or a TypeScript build.
+- No new exact-head GitHub Actions run is visible for the current branch commits. The earlier CI failure remains the only test execution evidence for this Marketplace increment; the assertion fixes have not yet been run by CI.
+
+### Shared reaction picker localization — 2026-12-24
+
+- Extended the same language foundation into the shared `ReactionPickerModal`, which is used by Marketplace and Social feed interactions. Its close button, available-reactions group label, and More reactions / Show less control now use the account language dictionary; reaction option labels continue to come from the caller's localized options.
+- Added paired English/Urdu dictionary entries and regression assertions for the shared modal. Updated Marketplace's social regression to assert the translated modal label rather than the former English literal.
+- Corrected the Marketplace reply-author fallback to use the translated `Member` label and fixed the resulting expression before verification.
+- Current code head before this progress update: `5da2d71bb3e54c78a86ca28091a0b0140ca88ef6`.
+- Source-level checks confirm 519 English/Urdu dictionary keys are paired and all Marketplace/ReactionPickerModal `t('…')` references resolve. These static checks do not replace the full test suite or build.
+- No new exact-head CI run is available yet. The earlier Marketplace CI failure was caused by stale source-contract expectations for English-only strings; the affected assertions have been updated but are not yet rerun by CI.
+
+
+## 2026-12-24 — Account-wide language engine: Pages localization phase
+
+- Continued the existing draft PR #306 on `feat/account-language-engine`; base remains `main`. No new PR, merge, or deployment.
+- Pages localization is presentation-only and consumes the existing account-wide `useLanguage()` preference. Existing Pages routes, Page data, Supabase queries, media uploads/storage paths, roles, visibility, permissions, RLS, and business workflows were not intentionally changed.
+- Localized the Pages directory: hero and create-page copy, form labels, search, loading/retry/error and empty states.
+- Localized Page settings: profile/post settings labels, reviews description, roles, privacy and danger-zone copy.
+- Localized Page profile and Showcase surfaces: upload guidance, Page-not-found/loading, sharing actions, follower states, post/showcase entry labels, review/rating prompts, and About/City/Chat labels.
+- Localized Page post editor visibility options and discard confirmation, plus Page post and Showcase comment loading/reply/send/empty prompts.
+- Added a Pages regression contract requiring the directory, profile, settings, editor, post-social and showcase-social surfaces to use the shared language provider and requiring every referenced `t('key')` to exist in the dictionary.
+- Dictionary parity and duplicate-key verification is being rechecked on the exact current head. Exact-head GitHub Actions has not yet produced a run; local `npm test` / `npm run build` and full Android Pages RTL visual QA are not claimed as passed.
+- User confirmed the Marketplace Android keyboard action-footer fix passed on their device. That is user-reported device QA, not a CI/build result.
+- Remaining Pages localization audit: deeper nested Page profile forms/dialogs, role-management feedback, share/follower controls and any untranslated accessible labels. Do not mark the whole Pages module complete until this audit and exact-head verification are closed.
+
+
+## 2026-12-24 — Pages localization completion pass (PR #306)
+
+- Continued only on the existing draft branch `feat/account-language-engine`; no new PR, merge, or deployment.
+- Expanded Pages account-language coverage across directory, profile, settings, post editor, Page post social and Showcase social surfaces.
+- Added bilingual coverage for nested Page actions and feedback: follow/unfollow, share menu, followers modal, profile/cover photo upload, Showcase add/edit/remove and upload progress, reviews/rating feedback, privacy limitations, role management, Page settings save/delete confirmations, post editor validation and publishing states.
+- Localized the Page visibility dropdown, profile tabs, directory section headings, Page categories, settings category/role options, and accessibility labels/placeholders. Category values and all user-owned Page names, descriptions, comments, locations, rates, phone numbers and other business content remain data, not translated.
+- Fixed JSX accessibility attributes to use valid translated expressions; kept `signPageMediaUrls` error text passed in from the provider-aware caller rather than referencing translation state from a module-scope helper.
+- Dictionary exact-head audit: 750 English keys / 750 Urdu keys, no duplicate keys, no missing Urdu keys. All `t('key')` references in the six Pages source surfaces resolve.
+- Regression contract now checks that the directory, profile, settings, editor, Page post social and Showcase social surfaces use the account-wide language provider, and that each translation reference exists in the dictionary.
+- CI and build remain unverified: the GitHub Actions run query for the exact current head has returned no workflow runs. No local checkout/build runner is available in this session, so do not report `npm test` or `npm run build` as passed. Android RTL/mobile visual QA for Pages remains pending.
+- Marketplace keyboard-safe composer fix remains user-device PASS as confirmed by the user; this is separate from CI/build evidence.
+
+
+## 2026-12-24 — Inbox and communication localization pass (PR #306)
+
+- Continued on the existing draft PR #306 branch `feat/account-language-engine`, based on `main` SHA `1f5a61e00302f21333657b589cd5fa4f677f19be`. No new PR was opened.
+- Implemented account-language-provider integration across the Inbox workspace tabs, conversation list and message view, message composer and message actions, group creation and group management dialogs, 24-hour Updates composer/list/viewer, and call history/incoming-alert settings.
+- Localized the shared chat tab labels (Chats, Updates, Calls, AI Chat). The AI Chat assistant itself remains under the later AI localization phase; its underlying assistant behavior and launcher were not changed.
+- Localized chat empty/loading states, message action labels, delete scopes and confirmation copy, media/voice accessibility labels, group creation/member-management actions, update publishing/viewer labels and call status/alert labels.
+- Preserved user-generated messages, names, group titles, Page names/categories, update text/media, call timestamps/records, message reactions, media files, RPCs, Supabase tables, storage paths, auth/session behavior, permissions and RLS. No database migration or production data change was made.
+- Updated the existing `chatExperienceRegression.test.mjs` source-contract checks to expect localized labels and added provider/dictionary-reference assertions for Inbox, tabs, group creation, group management, Updates and call history. This test is already included in the repository's `npm test` script.
+- Dictionary audit on the current working head: 914 English keys and 914 Urdu keys; no duplicate keys and no missing Urdu entries. All `t('key')` references in the six Inbox/communication source files resolve against the English dictionary.
+- The source audit is implementation evidence only. `npm test` and `npm run build` were not executed in this environment; no local repository checkout/build runner is available. Exact-head GitHub Actions status must be checked after this commit sequence; no CI pass is claimed here.
+- Pending manual QA: Android real-device Urdu RTL across 360px/390px and short-height viewports; chat list/detail Back behavior; keyboard-open composer, emoji/reaction menus, message delete dialog, group creation/member dialogs; image/video upload and voice recording permissions; Updates composer/viewer; Calls alerts. No sticky action bars or changes to the existing keyboard scroll policy were introduced.
+- PR remains draft/open/unmerged and has not been deployed.
+
+
+### 2026-12-24 — Inbox, Updates, Calls and AI Chat localization completion pass (PR #306)
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new PR or branch.
+- Integrated `WorkSocialAiAssistant` with the account-wide `useLanguage()` provider. Localized assistant history labels, welcome guidance, privacy description, prompt placeholder, send/close/read-aloud controls, voice states and permission/fallback messages, loading feedback, provenance mode labels, and pending-action confirmation labels.
+- Kept AI user prompts, assistant response content, conversation titles, pending-action summaries, provider names and backend error details as content/data. Added `dir="auto"` to user and assistant message bubbles so mixed English/Urdu conversation text reads naturally without translating it.
+- Preserved `sendAiMessage`, `confirmAiAction`, pending-action state, voice confirmation/cancellation, conversation history loading, account-mode isolation, streaming, and the existing AI launcher behavior. No AI API, runtime, confirmation semantics, or data contract changed.
+- Inbox follow-up localizes the remaining voice/deleted-message reply-preview labels and Page-opening accessible label. Updates follow-up localizes the Seen-by heading and delete-confirmation dialog accessible name. Calls timestamps now use `ur-PK` or `en-PK` based on the selected account language; existing call records/statuses and push-alert behavior remain unchanged.
+- Added AI source-contract assertions to `chatExperienceRegression.test.mjs` for provider use, translated welcome/confirmation/composer labels, retained send/confirm API calls, and automatic text direction.
+- Dictionary source audit: 958 English / 958 Urdu keys, zero duplicate keys, zero missing translations. All static `t('key')` references in WorkSocialAiAssistant, InboxPage, WorkSocialCallsPage and WorkSocialUpdatesPage resolve.
+- Latest commit recorded for this pass: `69e86e1dac4db9f6bf97e9c45aacecb860ee858a`. The branch remains based on `main` SHA `1f5a61e00302f21333657b589cd5fa4f677f19be`.
+- Exact-head GitHub Actions workflow-run lookup returned no runs for this commit (both pull-request and push event queries). No `npm test` or `npm run build` pass is claimed. No local checkout/build runner was available in this session.
+- Manual verification remains pending: English/Urdu live app pass, 360px/390px and short viewport, RTL AI panel and history, keyboard-open composer, voice permissions and recognition, conversation list/detail navigation, Updates viewer and Calls alerts on Android.
+- No database, auth, RLS, messaging, calls, media-storage, AI backend, confirmation behavior, finance or business-rule changes. PR #306 remains Draft/open/unmerged; no deployment.
+
+
+### 2026-12-24 — Final communication-surface source audit
+
+- Expanded the same PR #306 pass to cover the remaining static Inbox/Updates labels and accessibility names: chat-tab navigation, media validation, delete-message fallback copy, shared-Page links, viewer progress, upload-path failure, and media fallback labels.
+- Removed the remaining hard-coded Roman Urdu validation/fallback messages from Inbox and Updates. Existing server-returned error details remain unchanged.
+- Regression contracts now cover the AI provider integration and preserved send/confirmation APIs, plus the localized Inbox, Updates and Calls labels/locale formatting.
+- Final dictionary source audit at this increment: 966 English / 966 Urdu entries; no duplicate keys and no missing counterparts. All static translation references in AI assistant, Inbox, Calls, Updates and ChatExperiencePage resolve.
+- Latest code/test commit before this documentation update: `00c16715b744d927f4932e343e2abb8811d1981a`.
+- Exact-head GitHub Actions lookup still reports no workflow runs for the current commit. Full `npm test`, `npm run build`, and browser/device QA are therefore not claimed.
+- All four communication screens remain presentation-only changes. AI send/confirm, messaging RPCs, call history/push, Updates storage and publishing behavior are unchanged. No merge or deployment.
+
+
+### Global footer navigation localization — 2026-12-25
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new PR or branch.
+- Localized the five shared Social global footer labels through the account-wide `useLanguage()` provider: Home, Marketplace, Friends, Activity and Profile. Added the Urdu translations and localized the footer navigation accessibility label.
+- Added source-contract assertions for provider integration, all five translated footer labels, and the localized accessibility name.
+- Preserved footer routes, icons, active state, unread badge/count behavior, visibility rules, spacing and navigation behavior. No auth, database, RLS, finance or business logic changed.
+- Automated test/build and exact-head CI verification are pending; no local `npm test` or `npm run build` result is claimed. No merge or deployment performed.
+
+
+### Contractor Overview Urdu localization — 2026-12-25
+
+- Continued the existing Draft PR #306 on `feat/account-language-engine`; no new PR or branch.
+- Reconciled the branch with the then-current `main` head `7d93d0af4863b23a7c0971d9df224a27d6facd09` using merge commit `03f3270e940579982c955e2354df0ff28cc58a7b`. The merge commit preserves both histories; no PR merge or deployment occurred.
+- Audited the complete Contractor Overview source surface: overview page, smart-attention panel, work-intelligence chart, team-worker intelligence, finance intelligence, live ticker, clock/weather strip, Create Team workflow, and Delete Team confirmation.
+- Completed missing Urdu dictionary entries and dynamic copy handling for workload/finance alerts, percentages, PKR receivables and worker obligations, progress counts, live ticker values, movement labels, and empty/error states. Fixed a missing comma in `contractorMessages.ts` that made the dictionary invalid TypeScript.
+- Localized the remaining overview page labels, error/success feedback, piece units, no-team states and remaining-work summary. User-entered team names and other database content remain unchanged.
+- Localized finance/work chart accessibility labels and dynamic status copy; the chart's date-axis formatter now receives the selected language. The Create Team trigger effect now refreshes its button label when the account language changes; raw backend create errors are logged for diagnostics while the UI displays a translated generic message.
+- Added `src/features/contractor/contractorOverviewLanguage.test.ts` to verify all literal Contractor copy keys, dynamic financial/work ticker patterns, English fallback, user-entered data preservation, and language-reactive Create Team behavior. Added this test to the repository `npm test` script.
+- Latest code/test commit before this documentation update: `ff549c5b8d2b3e511b33fd527b135292301cf7f4`. Exact-head CI has not yet been verified; no `npm test` or `npm run build` pass is claimed.
+- No RPC names/calls, finance calculations, work calculations, authorization, auth/session behavior, schema, migrations, RLS, storage contracts, user data, or navigation destinations were changed by this Contractor Overview pass.
+- Pending manual QA: live English/Urdu switch on the actual Contractor Overview; 360px/390px and short-height viewports; ticker/clock/weather; work and finance intelligence states; Create Team modal and existing dashboard trigger; Delete Team confirmation; Android keyboard and Back behavior. No real-device verification is claimed.
+- PR #306 remains Draft/open/unmerged. No production deployment or migration was performed in this pass.
+
+
+### Extensible multi-language localization foundation — 2026-12-25
+
+- Continued the same Draft PR #306 and branch `feat/account-language-engine`; no new PR/branch.
+- Replaced the two-language hard-coded document direction check with a typed locale registry in `src/i18n/types.ts`. Each enabled language now declares its native name, English name, text direction and Intl locale. English remains the default; English and Urdu are the only enabled languages.
+- Updated `LanguageProvider` to apply document direction from locale metadata rather than an Urdu-only conditional.
+- Made both Settings and Global Workspace Menu language selectors render from the supported-language registry. A future language can appear in both selectors by registering it once, after its catalog is complete.
+- Organized Contractor Overview copy as locale-keyed catalogs and per-language dynamic translators. The existing source-text adapter remains for compatibility while that screen is migrated to stable namespaced keys; new UI should use typed message keys.
+- Added named-parameter interpolation to the shared translator and exposed it through `useLanguage().t(key, params)`, so translated sentences can safely contain counts, amounts and other runtime values without concatenating translated fragments.
+- Moved Contractor Overview date/time formatting to locale metadata and organized relative-presence labels as a per-language catalog.
+- Added `docs/I18N_ARCHITECTURE.md` with the language addition workflow, catalog rules, testing requirements, RTL guidance and the future database-constraint migration requirement.
+- Updated source-contract and unit tests for registry-driven selectors, locale direction, named interpolation and locale-based relative-time labels.
+- Pashto has NOT been enabled and no Pashto translations have been added. To enable it later, Urdu must first be fully localized and verified; then add the Pashto locale/catalogs, complete key parity, tests and a separately reviewed migration to extend the existing `preferred_language` allowed-value constraint.
+- No database migration, production DB change, auth/RLS change, business logic change, merge or deployment was performed in this architecture pass.
+- Exact-head `npm test`, `npm run build`, GitHub Actions and browser/device QA are still pending. Do not treat this architecture commit as verified until those checks run.
+
+
+### Contractor Overview Urdu ticker RTL correction — 2026-12-25
+
+- Fixed both live ticker strips in the existing Draft PR #306: the work/finance/health stats ribbon and the live clock/date/weather ribbon.
+- Root cause: the ticker tracks inherited the document-level RTL direction while their animation code used physical X-axis offsets and half-track widths. Mixed Urdu text, Latin labels/currency units and numeric values were also rendered in the same inherited bidi context.
+- Ticker tracks now use an explicit physical LTR coordinate system for stable duplicated-track measurement and animation. Each message is independently direction-resolved with `dir="auto"` and `unicode-bidi: plaintext` isolation; the selected language is supplied on the message span. Existing animation speed, channel rotation, data sources and English layout are preserved.
+- Added regression assertions for both ticker tracks, per-message direction, bidi isolation, and the existing stats ticker transform behavior.
+- Changed only `ContractorOverviewDiscoPulseRibbon.tsx`, `ContractorOverviewElectricClock.tsx`, and `contractorOverviewLanguage.test.ts` in the code fix; this progress entry records the change.
+- Latest code/test commit: `a7d2aa3e3444a28eafde204003f9cdfbeba6bd61`. Exact-head GitHub Actions runs have not appeared yet. No local test/build PASS is claimed. Android visual verification of Urdu and English ticker motion remains pending.
+- No RPC, data, calculation, navigation, auth, RLS, schema, or deployment behavior changed. PR #306 remains Draft; no merge or deployment.
+
+
+## Contractor Mode Cleanup — P2 implementation update (2026-12-25)
+
+- Continuing in existing PR #307, branch `docs/contractor-mode-p1-audit`; PR #306 merged into `main` at `8c891b44e650a49f0a7c1026956347721dc7b6fe`.
+- Extracted account-level Contractor Trash into `ContractorTrashPage.tsx`; the account `view=trash` route and `/work/trash` alias render the dedicated page. Profile ownership filter and existing restore/permanent-delete RPCs are preserved. Team-scoped Contractor Work Trash remains filtered by both profile and team ID inside `ContractorTeamDashboardPage`; Worker Team Work Trash/disputes remain separate.
+- Removed the unscoped Contractor Personal Dashboard route/component and retained its team-scoped implementation as `ContractorTeamDashboardPage`. Removed standalone `ContractorDashboardPage` (Operational Dashboard), `ContractorFinancePage`, and `ContractorTeamDetailPage`.
+- Contractor account bottom navigation now exposes only Overview and Settings. Legacy account dashboard/finance URLs resolve to Overview rather than opening standalone screens. Team navigation distinguishes Contractor Team Dashboard (`team-dashboard`) from Team Workers Dashboard (`team-work`).
+- Contractor Overview team cards now use React click/keyboard handlers; the priority action routes to Team Workers Dashboard. The imperative DOM team-card wiring was removed.
+- Team Finance back returns to Contractor Team Dashboard. Team Settings back returns to Team Workers Dashboard and Exit returns to Contractor Overview. Payment Distribution remains a nested Team Finance section via `section=payment-distribution`. Team Members and Add Members dialogs are wired through explicit props, URL section state, and Android/browser Back handling.
+- Removed the old MutationObserver/event interception from Team Setup and account Overview card wiring; Team Setup refreshes the Overview after successful creation.
+- Added/updated Contractor Mode source regression tests and the existing worker overview polish test no longer references the removed `ContractorDashboardPage`.
+- Exact-head GitHub Actions run `51785777418` for commit `98e6e695f194e2a456c82ba5d2d0c87f796fb1e7`: `npm install` PASS; `npm test` PASS; `npm run build` PASS; service-worker syntax check PASS; 3 Deno checks PASS; 3 Deno test files PASS. `pages-security-regression` was skipped by workflow condition and is not claimed.
+- No local test/build was run because no repository checkout/runtime was available in this session. No browser/Android visual QA or production schema/RLS audit is claimed.
+- No database/RPC/RLS/schema/migration or production data changes. PR remains Draft; no merge or deployment.
