@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { messages, translate } from './messages';
-import { DEFAULT_LANGUAGE, normalizeLanguage } from './types';
+import { DEFAULT_LANGUAGE, getLocaleDefinition, normalizeLanguage, SUPPORTED_LANGUAGES } from './types';
 
 assert.equal(DEFAULT_LANGUAGE, 'en');
 assert.equal(normalizeLanguage('ur'), 'ur');
 assert.equal(normalizeLanguage('en'), 'en');
 assert.equal(normalizeLanguage(undefined), 'en');
 assert.equal(normalizeLanguage('roman-ur'), 'en');
+assert.deepEqual(SUPPORTED_LANGUAGES, ['en', 'ur']);
+assert.equal(getLocaleDefinition('en').direction, 'ltr');
+assert.equal(getLocaleDefinition('ur').direction, 'rtl');
+assert.equal(getLocaleDefinition('ur').intlLocale, 'ur-PK');
 
 const englishKeys = Object.keys(messages.en).sort();
 const urduKeys = Object.keys(messages.ur).sort();
