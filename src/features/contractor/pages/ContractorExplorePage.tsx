@@ -5,12 +5,11 @@ import { contractorCopy } from '../../../i18n/contractorMessages';
 import { ContractorTeamDashboardPage } from './ContractorTeamDashboardPage';
 import { ContractorTeamPage } from './ContractorTeamPage';
 import { ContractorTeamFinancePage } from './ContractorTeamFinancePage';
-import { ContractorTeamSettingsPage } from './ContractorTeamSettingsPage';
 import { ContractorAddMembersWorkflow } from '../components/ContractorAddMembersWorkflow';
 import { getNextExpandedTeamId } from '../contractorTeamAccordion';
 
 type Team = { team_id: number; team_number: number; team_name: string; active_workers: number };
-type TeamScreen = 'dashboard' | 'workers' | 'finance' | 'distribution' | 'members' | 'settings';
+type TeamScreen = 'dashboard' | 'workers' | 'finance' | 'distribution' | 'members';
 
 const teamScreens: { key: TeamScreen; title: string; description: string }[] = [
   { key: 'dashboard', title: 'Contractor Team Dashboard', description: 'Contractor-side team work, entry management and existing team history.' },
@@ -18,7 +17,6 @@ const teamScreens: { key: TeamScreen; title: string; description: string }[] = [
   { key: 'finance', title: 'Team Finance', description: 'The existing team finance screen for worker earnings and payment records.' },
   { key: 'distribution', title: 'Team Payment Distribution', description: 'The existing team payment-distribution panel nested in Team Finance.' },
   { key: 'members', title: 'Team Members', description: 'The existing team workspace and add-members workflow.' },
-  { key: 'settings', title: 'Team Settings', description: 'The existing team settings and management screen.' },
 ];
 
 function TeamFinanceWorkspace({ teamNumber, initialSection, onBack }: { teamNumber: string; initialSection?: 'payment-distribution'; onBack: () => void }) {
@@ -62,7 +60,7 @@ function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { scre
     </div>
     <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} initialAddOpen={addMembersOpen} initialMembersOpen={membersOpen} onCloseAddMembers={() => setAddMembersOpen(false)} onCloseMembers={() => setMembersOpen(false)} />
   </>;
-  return <ContractorTeamSettingsPage profileId={profileId} teamNumber={teamNumber} />;
+  return null;
 }
 
 export function ContractorExplorePage({ profileId }: { profileId: string }) {
@@ -144,7 +142,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         <section className="cx-section">
           <div>
             <h2>{c('Team workspaces')}</h2>
-            <p className="cx-section-note">{c('Each team lists its existing dashboard, worker monitor, finance, payment distribution, members and settings pages. Only one team and one page stay expanded at a time.')}</p>
+            <p className="cx-section-note">{c('Each team lists its existing dashboard, worker monitor, finance, payment distribution and members pages. Only one team and one page stay expanded at a time.')}</p>
           </div>
           {loading ? <div className="cx-empty" role="status">{c('Loading your teams…')}</div> : error ? (
             <div className="cx-error" role="alert"><strong>{c('Team inventory unavailable')}</strong><p>{error}</p><button type="button" onClick={() => void load()}>{c('Retry')}</button></div>
