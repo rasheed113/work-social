@@ -106,8 +106,8 @@ assert.match(teamPaymentDistribution, /get_contractor_team_company_lot_finance_h
 assert.match(teamPaymentDistribution, /COMPANY LOT VALUE/);
 assert.match(teamPaymentDistribution, /COMPANY RECEIVABLE/);
 assert.match(teamPaymentDistribution, /Company Lot History/);
-assert.match(teamPaymentDistribution, /useOverlayBack\\(lotHistoryOpen/);
-assert.match(teamPaymentDistribution, /hideWorkerPaymentAction\\?'Company Finance'/);
+assert.ok(teamPaymentDistribution.includes('useOverlayBack(lotHistoryOpen'));
+assert.ok(teamPaymentDistribution.includes("hideWorkerPaymentAction?'Company Finance'"));
 assert.match(teamPaymentDistribution, /get_contractor_team_company_lot_finance_summary/);
 assert.match(teamPaymentDistribution, /const hasReceivable=lotSummary!==null&&hasSummary/);
 
