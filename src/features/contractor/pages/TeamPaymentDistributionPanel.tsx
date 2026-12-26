@@ -32,7 +32,8 @@ export function TeamPaymentDistributionPanel({teamId,teamName,onBack,hideWorkerP
   const [s,w,h,lots]=await Promise.all([
    supabase.rpc('get_contractor_team_payment_distribution_summary',{p_team_id:teamId}),
    supabase.rpc('get_contractor_team_payment_distribution_workers',{p_team_id:teamId}),
-   supabase.rpc('get_contractor_team_payment_distribution_history',{p_team_id:teamId})
+   supabase.rpc('get_contractor_team_payment_distribution_history',{p_team_id:teamId}),
+    supabase.rpc('get_contractor_team_company_lot_finance_summary',{p_team_id:teamId})
   ]);
   const errors:string[]=[];
   if(s.error){
