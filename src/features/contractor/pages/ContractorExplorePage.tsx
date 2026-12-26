@@ -5,22 +5,27 @@ import { contractorCopy } from '../../../i18n/contractorMessages';
 import { ContractorTeamDashboardPage } from './ContractorTeamDashboardPage';
 import { ContractorTeamPage } from './ContractorTeamPage';
 import { ContractorTeamFinancePage } from './ContractorTeamFinancePage';
+import { TeamPaymentDistributionPanel } from './TeamPaymentDistributionPanel';
 import { ContractorAddMembersWorkflow } from '../components/ContractorAddMembersWorkflow';
 import { getNextExpandedTeamId } from '../contractorTeamAccordion';
 
 type Team = { team_id: number; team_number: number; team_name: string; active_workers: number };
-type TeamScreen = 'dashboard' | 'workers' | 'finance' | 'distribution' | 'members';
+type TeamScreen = 'dashboard' | 'finance';
+type TeamSide = 'company' | 'worker';
 
 const teamScreens: { key: TeamScreen; title: string; description: string }[] = [
-  { key: 'dashboard', title: 'Contractor Team Dashboard', description: 'Contractor-side team work, entry management and existing team history.' },
-  { key: 'workers', title: 'Team Workers Dashboard', description: 'Worker work monitor, entry reports and currently permitted work actions.' },
-  { key: 'finance', title: 'Team Finance', description: 'The existing team finance screen for worker earnings and payment records.' },
-  { key: 'distribution', title: 'Team Payment Distribution', description: 'The existing team payment-distribution panel nested in Team Finance.' },
-  { key: 'members', title: 'Team Members', description: 'The existing team workspace and add-members workflow.' },
+  { key: 'dashboard', title: 'Team Dashboard', description: 'One dashboard with the existing Company Side and Worker Side workspaces.' },
+  { key: 'finance', title: 'Team Finance', description: 'One finance workspace with the existing Company Side and Worker Side ledgers.' },
 ];
 
-function TeamFinanceWorkspace({ teamNumber, initialSection, onBack }: { teamNumber: string; initialSection?: 'payment-distribution'; onBack: () => void }) {
+const teamSides: { key: TeamSide; title: string; description: string }[] = [
+  { key: 'company', title: 'Company Side', description: 'Company lots, contractor entries, company receipts, payouts and company-side history.' },
+  { key: 'worker', title: 'Worker Side', description: 'Worker work monitoring, payable, paid, due, advances and worker-wise history.' },
+];
+
+function TeamFinanceWorkspace({ teamNumber, side, onBack }: { teamNumber: string; side: TeamSide; onBack: () => void }) {
   const [teamId, setTeamId] = useState<number | null>(null);
+  const [teamName, setTeamName] = useState('Team');
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
@@ -32,28 +37,28 @@ function TeamFinanceWorkspace({ teamNumber, initialSection, onBack }: { teamNumb
         return;
       }
       setTeamId(Number(result.data[0].team_id));
+      setTeamName(String(result.data[0].team_name || 'Team'));
     };
     void resolve();
     return () => { active = false; };
   }, [teamNumber]);
   if (error) return <div role="alert" className="cx-screen-error">{error}</div>;
   if (!teamId) return <div role="status" className="cx-screen-loading">Loading real Team Finance…</div>;
-  return <ContractorTeamFinancePage teamNumber={String(teamId)} inlineMode initialSection={initialSection} onBack={onBack} />;
+  if (side === 'company') return <TeamPaymentDistributionPanel teamId={teamId} teamName={teamName} onBack={onBack} />;
+  return <ContractorTeamFinancePage teamNumber={String(teamId)} inlineMode hideDistributionNavigation onBack={onBack} />;
 }
 
-function TeamScreenContent({ screen, profileId, teamNumber, onCollapse }: { screen: TeamScreen; profileId: string; teamNumber: string; onCollapse: () => void }) {
-  const { language } = useLanguage();
-  const c = (source: string) => contractorCopy(language, source);
+function TeamScreenContent({ screen, side, profileId, teamNumber, onCollapse }: { screen: TeamScreen; side: TeamSide; profileId: string; teamNumber: string; onCollapse: () => void }) {
   const [addMembersOpen, setAddMembersOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
-  if (screen === 'dashboard') return <ContractorTeamDashboardPage profileId={profileId} displayName={null} teamNumber={teamNumber} />;
-  if (screen === 'workers') return <>
+  if (screen === 'dashboard' && side === 'company') {
+    return <ContractorTeamDashboardPage profileId={profileId} displayName={null} teamNumber={teamNumber} />;
+  }
+  if (screen === 'dashboard' && side === 'worker') return <>
     <ContractorTeamPage profileId={profileId} teamNumber={teamNumber} onOpenAddMembers={() => setAddMembersOpen(true)} onOpenMembers={() => setMembersOpen(true)} />
     <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} initialAddOpen={addMembersOpen} initialMembersOpen={membersOpen} onCloseAddMembers={() => setAddMembersOpen(false)} onCloseMembers={() => setMembersOpen(false)} />
   </>;
-  if (screen === 'finance') return <TeamFinanceWorkspace teamNumber={teamNumber} onBack={onCollapse} />;
-  if (screen === 'distribution') return <TeamFinanceWorkspace teamNumber={teamNumber} initialSection="payment-distribution" onBack={onCollapse} />;
-  if (screen === 'members') return <ContractorAddMembersWorkflow profileId={profileId} teamNumber={teamNumber} inlineMembers />;
+  if (screen === 'finance') return <TeamFinanceWorkspace teamNumber={teamNumber} side={side} onBack={onCollapse} />;
   return null;
 }
 
@@ -65,6 +70,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
   const [error, setError] = useState('');
   const [expandedTeamId, setExpandedTeamId] = useState<number | null>(null);
   const [expandedScreenKey, setExpandedScreenKey] = useState<string | null>(null);
+  const [expandedSideKey, setExpandedSideKey] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -86,6 +92,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
   const toggleTeam = (teamId: number) => {
     setExpandedTeamId(getNextExpandedTeamId(expandedTeamId, teamId));
     setExpandedScreenKey(null);
+    setExpandedSideKey(null);
   };
 
   return (
@@ -111,7 +118,7 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         .cx-team-meta{display:block;margin-top:3px;color:#738096;font-size:9px;font-weight:650}
         .cx-team-chevron,.cx-screen-chevron{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid #E5EAF2;border-radius:9px;background:#F8FAFC;color:#526078;font-size:14px;transition:transform .2s ease,background .2s ease}
         .cx-team[open]>.cx-team-head .cx-team-chevron,.cx-screen[open] .cx-screen-chevron{transform:rotate(180deg);background:#EFF6FF;color:#2563EB;border-color:#D5E4FF}
-        .cx-team-screens{border-top:1px solid #EEF2F7;padding:10px;display:grid;gap:8px;background:#F8FAFC}
+        .cx-team-screens{border-top:1px solid #EEF2F7;padding:10px;display:grid;gap:8px;background:#F8FAFC}.cx-side-list{display:grid;gap:7px}.cx-side{border-color:#E8EDF5;background:#FBFCFE}.cx-side .cx-screen-head{min-height:44px;padding-left:12px}
         .cx-screen{overflow:hidden;border:1px solid #E2E8F0;border-radius:12px;background:#FFFFFF}
         .cx-screen-head{min-height:48px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;color:#172033;font-size:11px;font-weight:900}
         .cx-screen[open]{border-color:#B9D0FF;box-shadow:0 4px 12px rgba(37,99,235,.06)}
@@ -131,12 +138,12 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
         <header className="cx-header">
           <div className="cx-eyebrow">{c('CONTRACTOR WORKSPACE')}</div>
           <h1>{c('Explore Contractor Mode')}</h1>
-          <p>{c('Expand a team to see its existing pages. Expand any page name to open that screen here.')}</p>
+          <p>{c('Expand a team, then open Team Dashboard or Team Finance. Each has Company Side and Worker Side.')}</p>
         </header>
         <section className="cx-section">
           <div>
             <h2>{c('Team workspaces')}</h2>
-            <p className="cx-section-note">{c('Each team lists its existing dashboard, worker monitor, finance, payment distribution and members pages. Only one team and one page stay expanded at a time.')}</p>
+            <p className="cx-section-note">{c('Each team has one Major Team Dashboard and one Major Team Finance. Expand either one, then choose Company Side or Worker Side.')}</p>
           </div>
           {loading ? <div className="cx-empty" role="status">{c('Loading your teams…')}</div> : error ? (
             <div className="cx-error" role="alert"><strong>{c('Team inventory unavailable')}</strong><p>{error}</p><button type="button" onClick={() => void load()}>{c('Retry')}</button></div>
@@ -157,12 +164,26 @@ export function ContractorExplorePage({ profileId }: { profileId: string }) {
                   const key = `${team.team_id}:${screen.key}`;
                   const expanded = expandedScreenKey === key;
                   return <details className="cx-screen" key={key} open={expanded}>
-                    <summary className="cx-screen-head" onClick={event => { event.preventDefault(); setExpandedScreenKey(current => current === key ? null : key); }}>
+                    <summary className="cx-screen-head" onClick={event => { event.preventDefault(); setExpandedScreenKey(current => current === key ? null : key); setExpandedSideKey(null); }}>
                       <span>{c(screen.title)}</span><span className="cx-screen-chevron" aria-hidden="true">⌄</span>
                     </summary>
                     {expanded && <div className="cx-screen-content">
                       <p className="cx-screen-description">{c(screen.description)}</p>
-                      <TeamScreenContent screen={screen.key} profileId={profileId} teamNumber={String(team.team_number)} onCollapse={() => setExpandedScreenKey(null)} />
+                      <div className="cx-side-list">
+                        {teamSides.map(side => {
+                          const sideKey = `${key}:${side.key}`;
+                          const sideExpanded = expandedSideKey === sideKey;
+                          return <details className="cx-screen cx-side" key={sideKey} open={sideExpanded}>
+                            <summary className="cx-screen-head" onClick={event => { event.preventDefault(); setExpandedSideKey(current => current === sideKey ? null : sideKey); }}>
+                              <span>{c(side.title)}</span><span className="cx-screen-chevron" aria-hidden="true">⌄</span>
+                            </summary>
+                            {sideExpanded && <div className="cx-screen-content">
+                              <p className="cx-screen-description">{c(side.description)}</p>
+                              <TeamScreenContent screen={screen.key} side={side.key} profileId={profileId} teamNumber={String(team.team_number)} onCollapse={() => setExpandedSideKey(null)} />
+                            </div>}
+                          </details>;
+                        })}
+                      </div>
                     </div>}
                   </details>;
                 })}
