@@ -13,13 +13,19 @@ assert.match(accordionHelper, /return currentTeamId === selectedTeamId \? null :
 
 assert.match(explore, /import \{ ContractorTeamDashboardPage \} from '\.\/ContractorTeamDashboardPage'/);
 assert.match(explore, /expandedScreenKey/);
+assert.match(explore, /TeamScreen = 'dashboard' \\| 'finance'/);
+assert.match(explore, /TeamSide = 'company' \\| 'worker'/);
+assert.match(explore, /expandedSideKey/);
+assert.match(explore, /TeamPaymentDistributionPanel teamId=\\{teamId\\} teamName=\\{teamName\\} hideWorkerPaymentAction/);
+assert.match(explore, /ContractorTeamFinancePage teamNumber=\\{String\\(teamId\\)\\} inlineMode hideDistributionNavigation/);
+assert.match(explore, /screen=\\{screen\\.key\\} side=\\{side\\.key\\}/);
+assert.doesNotMatch(explore, /key: 'workers'|key: 'distribution'|key: 'members'/);
+assert.match(read('./pages/TeamPaymentDistributionPanel.tsx'), /hideWorkerPaymentAction=false/);
+assert.match(read('./pages/TeamPaymentDistributionPanel.tsx'), /!hideWorkerPaymentAction&&<button className=\\"tpd-btn\\"/);
+
 assert.match(explore, /<ContractorTeamDashboardPage profileId=\{profileId\} displayName=\{null\} teamNumber=\{teamNumber\}/);
 assert.match(explore, /<ContractorTeamPage profileId=\{profileId\} teamNumber=\{teamNumber\}/);
-assert.match(explore, /<ContractorTeamFinancePage teamNumber=\{String\(teamId\)\} inlineMode/);
-assert.match(explore, /inlineMembers \/>/, 'Team Members must render the real member list directly inside the expanded directory page.');
-assert.match(read('./components/ContractorAddMembersWorkflow.tsx'), /inlineMembers&&<section className=\"ctm-inline\"/, 'The inline Team Members view must render its own member list.');
-assert.match(read('./components/ContractorAddMembersWorkflow.tsx'), /＋ Add Members/, 'The inline Team Members view must keep an Add Members action.');
-assert.match(read('./components/ContractorAddMembersWorkflow.tsx'), /if\(inlineMembers\)void loadMembers\(\)/, 'A successful invitation must refresh the inline members list.');
+assert.match(explore, /hideDistributionNavigation/);
 assert.doesNotMatch(explore, /Team Worker Overview|Legacy Team Workspace Route|Open existing screen|Open screen|expandedRouteKey/);
 
 const overview = read('./pages/ContractorOverviewPage.tsx');
