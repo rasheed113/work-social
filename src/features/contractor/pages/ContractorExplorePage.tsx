@@ -44,7 +44,7 @@ function TeamFinanceWorkspace({ teamNumber, side, onBack }: { teamNumber: string
   }, [teamNumber]);
   if (error) return <div role="alert" className="cx-screen-error">{error}</div>;
   if (!teamId) return <div role="status" className="cx-screen-loading">Loading real Team Finance…</div>;
-  if (side === 'company') return <TeamPaymentDistributionPanel teamId={teamId} teamName={teamName} onBack={onBack} />;
+  if (side === 'company') return <TeamPaymentDistributionPanel teamId={teamId} teamName={teamName} hideWorkerPaymentAction onBack={onBack} />;
   return <ContractorTeamFinancePage teamNumber={String(teamId)} inlineMode hideDistributionNavigation onBack={onBack} />;
 }
 
