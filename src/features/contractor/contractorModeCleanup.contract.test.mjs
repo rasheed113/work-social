@@ -106,6 +106,11 @@ assert.match(teamPaymentDistribution, /get_contractor_team_company_lot_finance_h
 assert.match(teamPaymentDistribution, /COMPANY LOT VALUE/);
 assert.match(teamPaymentDistribution, /COMPANY RECEIVABLE/);
 assert.match(teamPaymentDistribution, /Company Lot History/);
+assert.match(teamPaymentDistribution, /useOverlayBack\\(lotHistoryOpen/);
+assert.match(teamPaymentDistribution, /hideWorkerPaymentAction\\?'Company Finance'/);
+assert.match(teamPaymentDistribution, /get_contractor_team_company_lot_finance_summary/);
+assert.match(teamPaymentDistribution, /const hasReceivable=lotSummary!==null&&hasSummary/);
+
 assert.ok(teamPaymentDistribution.includes('Math.max(0,completedLotValue-companyReceivedValue)'), 'Company receivable must use completed lot value less company receipts.');
 assert.ok(teamPaymentDistribution.includes('Finance summary only. Full lot details and photos remain in Team Dashboard.'), 'Finance history must not duplicate dashboard lot details.');
 assert.ok(teamPaymentDistribution.includes('type LotHistory={id:string;total:number|string;'), 'Finance lot history must remain amount/status-only.');
