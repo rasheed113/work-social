@@ -91,6 +91,12 @@ assert.match(teamDashboard, /Mark as Complete/);
 assert.match(teamDashboard, /Completed · Payment Due/);
 assert.match(companyLotMigration, /company_work_status text not null default 'pending'/);
 assert.match(companyLotMigration, /company_completed_at timestamptz/);
+assert.match(companyLotMigration, /alter table public\\.contractor_work_entry_trash/);
+assert.ok(companyLotMigration.includes('company_work_status text not null default \'pending\''), 'Trash must retain the company lot status.');
+assert.ok(companyLotMigration.includes('company_completed_at = excluded.company_completed_at'), 'Trash snapshots must preserve the completion timestamp.');
+assert.ok(companyLotMigration.includes('v_entry.company_work_status,v_entry.company_completed_at'), 'Restoring a lot must restore its original company status.');
+assert.match(teamDashboard, /contractor_work_entry_trash.*activeSelect/);
+
 assert.match(companyLotMigration, /mark_contractor_team_company_lot_completed/);
 assert.match(companyLotMigration, /get_contractor_team_company_lot_finance_summary/);
 assert.match(companyLotMigration, /get_contractor_team_company_lot_finance_history/);
