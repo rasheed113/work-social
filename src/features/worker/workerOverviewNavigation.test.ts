@@ -57,32 +57,25 @@ assert.ok(
 
 
 const contractorAccount = readFileSync('src/features/contractor/pages/ContractorAccountPage.tsx', 'utf8');
-const contractorDashboard = readFileSync('src/features/contractor/pages/ContractorDashboardPage.tsx', 'utf8');
 
 assert.ok(
-  navigation.includes("{ path: '/work/contractor?view=dashboard', label: 'Dashboard', icon: '▦' }") &&
-    navigation.includes("{ path: '/work/contractor?view=overview', label: 'Overview', icon: '⌂' }") &&
-    navigation.includes("{ path: '/work/contractor?view=finance', label: 'Finance', icon: '¤' }") &&
-    navigation.includes("{ path: '/work/contractor?view=settings', label: 'Settings', icon: '⚙' }"),
-  'Contractor personal navigation must expose four distinct Dashboard, Overview, Finance and Settings destinations',
+  navigation.includes("{ path: '/work/contractor?view=overview', label: 'Overview', icon: '⌂' }") &&
+    navigation.includes("{ path: '/work/contractor?view=settings', label: 'Settings', icon: '⚙' }") &&
+    !navigation.includes("/work/contractor?view=dashboard") &&
+    !navigation.includes("/work/contractor?view=finance"),
+  'Contractor account navigation must expose only the retained Overview and Settings destinations',
 );
 assert.ok(
-  contractorAccount.includes("view==='dashboard')return <ContractorDashboardPage/>") &&
-    contractorAccount.includes("view==='overview'))return <ContractorOverviewPage"),
-  'Contractor Dashboard and Overview must render different page components',
-);
-assert.ok(
-  contractorDashboard.includes("supabase.rpc('get_contractor_overview_phase4')") &&
-    contractorDashboard.includes('Operational Dashboard') &&
-    contractorDashboard.includes('Production progress'),
-  'Contractor Dashboard must render real contractor operational data, not an Overview alias',
+  contractorAccount.includes("view==='dashboard')return <ContractorOverviewPage") &&
+    contractorAccount.includes("view==='finance')return <ContractorOverviewPage") &&
+    !contractorAccount.includes("ContractorDashboardPage"),
+  'Legacy standalone dashboard and finance URLs must resolve to Contractor Overview, not redundant screens',
 );
 
 const workerHouse = readFileSync('src/features/worker/pages/WorkerWorkHousePage.tsx', 'utf8');
 const workerTeamDashboard = readFileSync('src/features/worker/pages/WorkerTeamDashboardPage.tsx', 'utf8');
 const salaryOverview = readFileSync('src/features/worker/pages/SalaryOverviewPage.tsx', 'utf8');
 const contractorOverview = readFileSync('src/features/contractor/pages/ContractorOverviewPage.tsx', 'utf8');
-const contractorTeamDetail = readFileSync('src/features/contractor/pages/ContractorTeamDetailPage.tsx', 'utf8');
 const contractorTeamPage = readFileSync('src/features/contractor/pages/ContractorTeamPage.tsx', 'utf8');
 const teamFinance = readFileSync('src/features/worker/pages/WorkerTeamFinancePage.tsx', 'utf8');
 assert.ok(
@@ -106,19 +99,19 @@ assert.ok(
   'Work per Job Team Dashboard and Overview must render distinct pages',
 );
 assert.ok(
-  navigation.includes("view=team-work&team=${contractorPersonalTeam}") &&
-    navigation.includes("view=team-detail&team=${contractorPersonalTeam}") &&
+  navigation.includes("view=team-dashboard&team=${contractorPersonalTeam}") &&
+    navigation.includes("view=team-work&team=${contractorPersonalTeam}") &&
     navigation.includes("view=team-finance&team=${contractorPersonalTeam}") &&
     navigation.includes("view=team-settings&team=${contractorPersonalTeam}") &&
-    navigation.includes("teamDashboardAlias=targetView==='team-work'&&currentView==='team-dashboard'") ,
-  'Contractor team-scoped personal workspace must retain four correctly connected navigation destinations',
+    !navigation.includes("teamDashboardAlias"),
+  'Contractor team-scoped navigation must distinguish Contractor Team Dashboard from Team Workers Dashboard',
 );
 assert.ok(
   navigation.includes("view=team-work&team=${resolvedTeamNumber}") &&
-    navigation.includes("view=team-detail&team=${resolvedTeamNumber}") &&
+    navigation.includes("view=team-dashboard&team=${resolvedTeamNumber}") &&
     navigation.includes("view=team-finance&team=${resolvedTeamNumber}") &&
     navigation.includes("view=team-settings&team=${resolvedTeamNumber}"),
-  'Contractor Team navigation must expose four distinct Dashboard, Overview, Finance and Settings destinations',
+  'Contractor Team navigation must expose four retained team-scoped destinations with the correct Overview and Dashboard targets',
 );
 assert.ok(
   contractorAccount.includes("view==='team-finance'&&teamNumber)return <ContractorTeamFinanceByNumber teamNumber={teamNumber}/>") &&
@@ -129,7 +122,7 @@ assert.ok(
 
 assert.ok(
   navigation.indexOf("{ path: '/work', label: 'Overview'") < navigation.indexOf("{ path: '/work/dashboard', label: 'Dashboard'") &&
-    navigation.indexOf("{ path: '/work/contractor?view=overview', label: 'Overview'") < navigation.indexOf("{ path: '/work/contractor?view=dashboard', label: 'Dashboard'"),
+    navigation.indexOf("{ path: '/work/contractor?view=overview', label: 'Overview'") < navigation.indexOf("{ path: '/work/contractor?view=settings', label: 'Settings'"),
   'Overview must occupy the left-most position before Dashboard in Worker and Contractor navigation',
 );
 assert.ok(
@@ -162,10 +155,10 @@ assert.ok(
 assert.ok(
   workerTeamDashboard.includes('Personal Overview') &&
     workerTeamDashboard.includes('My Teams') &&
-    contractorTeamDetail.includes('Personal Overview') &&
     contractorTeamPage.includes('Back to Contractor Overview') &&
-    contractorTeamPage.includes('Personal Overview'),
-  'Team pages must expose clear navigation back to Personal Overview and team workspace context',
+    contractorTeamPage.includes('Personal Overview') &&
+    readFileSync('src/features/contractor/pages/ContractorTeamSettingsPage.tsx', 'utf8').includes("navigate('/work/contractor?view=overview')"),
+  'Retained team screens must expose clear navigation back to Contractor Overview and team workspace context',
 );
 
 const workerTrash = readFileSync('src/features/worker/components/WorkerTrash.tsx', 'utf8');
