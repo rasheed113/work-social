@@ -7,13 +7,13 @@ type EntryKind='company_received'|'worker_payment'|'legacy_worker_payment';
 type History={id:string;entry_kind:EntryKind;worker_profile_id:string|null;worker_name:string|null;amount:number|string;occurred_at:string;note:string|null};
 type TrashEntry=History&{deleted_at:string};
 type HistoryView='all'|'received'|'paid';
-type Props={teamId:number;teamName:string;onBack:()=>void};
+type Props={teamId:number;teamName:string;onBack:()=>void;hideWorkerPaymentAction?:boolean};
 const money=(v:number|string)=>'PKR '+Number(v||0).toLocaleString('en-PK',{maximumFractionDigits:2});
 const dateText=(v:string)=>new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(v));
 const localDateInput=(v:string)=>{const d=new Date(v),local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)};
 const entryLabel=(x:History)=>x.entry_kind==='company_received'?'Company received':`Paid to ${x.worker_name||'Worker'}`;
 
-export function TeamPaymentDistributionPanel({teamId,teamName,onBack}:Props){
+export function TeamPaymentDistributionPanel({teamId,teamName,onBack,hideWorkerPaymentAction=false}:Props){
  const [summary,setSummary]=useState<Summary|null>(null),[workers,setWorkers]=useState<Worker[]>([]),[history,setHistory]=useState<History[]>([]);
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[historyUnavailable,setHistoryUnavailable]=useState(false),[workersUnavailable,setWorkersUnavailable]=useState(false),[message,setMessage]=useState('');
  const [receiptOpen,setReceiptOpen]=useState(false),[paymentOpen,setPaymentOpen]=useState(false),[balanceOpen,setBalanceOpen]=useState(false),[workerPickerOpen,setWorkerPickerOpen]=useState(false);
@@ -134,7 +134,7 @@ export function TeamPaymentDistributionPanel({teamId,teamName,onBack}:Props){
  `}</style>
  <div className="tpd-shell">
   <header className="tpd-top"><button className="tpd-back" onClick={onBack} aria-label="Back to Team Finance">‹</button><div><div className="tpd-kicker">CONTRACTOR · TEAM FINANCE</div><h1 className="tpd-title">Team Payment Distribution</h1><p className="tpd-sub">{teamName} · Company receipts and worker payouts</p></div></header>
-  <div className="tpd-actions"><button className="tpd-btn secondary" onClick={()=>{setMessage('');setReceiptOpen(true)}}>＋ Add Company Received</button><button className="tpd-btn" onClick={()=>{setMessage('');setPaymentOpen(true)}}>＋ Pay Team Member</button></div>
+  <div className="tpd-actions"><button className="tpd-btn secondary" onClick={()=>{setMessage('');setReceiptOpen(true)}}>＋ Add Company Received</button>{!hideWorkerPaymentAction&&<button className="tpd-btn" onClick={()=>{setMessage('');setPaymentOpen(true)}}>＋ Pay Team Member</button>}</div>{hideWorkerPaymentAction&&<p className="tpd-state">Worker payments are recorded in Worker Side so the same payable payment is reflected in both finance views.</p>}
   {error&&<div className="tpd-state" role="status">{error}</div>}
   {loading&&!hasSummary&&<div className="tpd-state">Loading real payment records…</div>}
   <section className="tpd-cards">
