@@ -8,7 +8,6 @@ const contractorUrdu: Record<string, string> = {
   "Expand a team, then open Team Dashboard or Team Finance. Each has Company Side and Worker Side.": "ٹیم کو کھولیں، پھر ٹیم ڈیش بورڈ یا ٹیم فنانس منتخب کریں۔ دونوں میں کمپنی اور ورکر کے الگ حصے ہیں۔",
   "Each team has one Major Team Dashboard and one Major Team Finance. Expand either one, then choose Company Side or Worker Side.": "ہر ٹیم میں ایک مرکزی ٹیم ڈیش بورڈ اور ایک مرکزی ٹیم فنانس ہے۔ کسی ایک کو کھول کر کمپنی یا ورکر کا حصہ منتخب کریں۔",
   "Team Dashboard": "ٹیم ڈیش بورڈ",
-  "Team Finance": "ٹیم فنانس",
   "Company Side": "کمپنی کا حصہ",
   "Worker Side": "ورکر کا حصہ",
   "One dashboard with the existing Company Side and Worker Side workspaces.": "موجودہ کمپنی اور ورکر ورک اسپیس ایک ڈیش بورڈ میں۔",
