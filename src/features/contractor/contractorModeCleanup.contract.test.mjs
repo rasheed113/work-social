@@ -84,7 +84,7 @@ assert.ok(teamDashboard.includes('useOverlayBack(Boolean(trashConfirmId)'), 'Tra
 assert.ok(teamDashboard.includes('useOverlayBack(trashOpen'), 'Team Trash overlay must retain Android Back handling.');
 assert.doesNotMatch(teamDashboard, /initialTrashOpen/);
 assert.match(teamDashboard, /teamNumber: string/);
-assert.match(teamDashboard, /company_work_status:'pending'\\|'completed'/, 'Company lots must have a separate pending/completed status.');
+assert.ok(teamDashboard.includes("company_work_status:'pending'|'completed'"), 'Company lots must have a separate pending/completed status.');
 assert.match(teamDashboard, /activeSelect=.*company_work_status/);
 assert.match(teamDashboard, /mark_contractor_team_company_lot_completed/);
 assert.match(teamDashboard, /Mark as Complete/);
@@ -94,15 +94,15 @@ assert.match(companyLotMigration, /company_completed_at timestamptz/);
 assert.match(companyLotMigration, /mark_contractor_team_company_lot_completed/);
 assert.match(companyLotMigration, /get_contractor_team_company_lot_finance_summary/);
 assert.match(companyLotMigration, /get_contractor_team_company_lot_finance_history/);
-assert.match(companyLotMigration, /leader_profile_id=\\(select auth\\.uid\\(\\)\\)/);
+assert.ok(companyLotMigration.includes('t.leader_profile_id=(select auth.uid())'), 'Company lot RPCs must be owner-scoped.');
 assert.match(teamPaymentDistribution, /get_contractor_team_company_lot_finance_summary/);
 assert.match(teamPaymentDistribution, /get_contractor_team_company_lot_finance_history/);
 assert.match(teamPaymentDistribution, /COMPANY LOT VALUE/);
 assert.match(teamPaymentDistribution, /COMPANY RECEIVABLE/);
 assert.match(teamPaymentDistribution, /Company Lot History/);
-assert.match(teamPaymentDistribution, /Math\\.max\\(0,completedLotValue-companyReceivedValue\\)/);
-assert.match(teamPaymentDistribution, /Finance summary only\\. Full lot details and photos remain in Team Dashboard/);
-assert.match(teamPaymentDistribution, /type LotHistory=\\{id:string;total:number\\|string;/);
+assert.ok(teamPaymentDistribution.includes('Math.max(0,completedLotValue-companyReceivedValue)'), 'Company receivable must use completed lot value less company receipts.');
+assert.ok(teamPaymentDistribution.includes('Finance summary only. Full lot details and photos remain in Team Dashboard.'), 'Finance history must not duplicate dashboard lot details.');
+assert.ok(teamPaymentDistribution.includes('type LotHistory={id:string;total:number|string;'), 'Finance lot history must remain amount/status-only.');
 
 assert.doesNotMatch(teamDashboard, /teamNumber\?:/);
 assert.match(teamDashboard, /eq\('team_id',resolved\.id\)/);
