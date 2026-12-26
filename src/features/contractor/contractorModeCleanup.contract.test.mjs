@@ -13,15 +13,16 @@ assert.match(accordionHelper, /return currentTeamId === selectedTeamId \? null :
 
 assert.match(explore, /import \{ ContractorTeamDashboardPage \} from '\.\/ContractorTeamDashboardPage'/);
 assert.match(explore, /expandedScreenKey/);
-assert.match(explore, /TeamScreen = 'dashboard' \\| 'finance'/);
-assert.match(explore, /TeamSide = 'company' \\| 'worker'/);
+assert.ok(explore.includes("type TeamScreen = 'dashboard' | 'finance';"));
+assert.ok(explore.includes("type TeamSide = 'company' | 'worker';"));
 assert.match(explore, /expandedSideKey/);
-assert.match(explore, /TeamPaymentDistributionPanel teamId=\\{teamId\\} teamName=\\{teamName\\} hideWorkerPaymentAction/);
-assert.match(explore, /ContractorTeamFinancePage teamNumber=\\{String\\(teamId\\)\\} inlineMode hideDistributionNavigation/);
-assert.match(explore, /screen=\\{screen\\.key\\} side=\\{side\\.key\\}/);
+assert.ok(explore.includes("<TeamPaymentDistributionPanel teamId={teamId} teamName={teamName} hideWorkerPaymentAction"));
+assert.ok(explore.includes("<ContractorTeamFinancePage teamNumber={String(teamId)} inlineMode hideDistributionNavigation"));
+assert.ok(explore.includes("screen={screen.key} side={side.key}"));
 assert.doesNotMatch(explore, /key: 'workers'|key: 'distribution'|key: 'members'/);
-assert.match(read('./pages/TeamPaymentDistributionPanel.tsx'), /hideWorkerPaymentAction=false/);
-assert.match(read('./pages/TeamPaymentDistributionPanel.tsx'), /!hideWorkerPaymentAction&&<button className=\\"tpd-btn\\"/);
+const paymentDistribution = read('./pages/TeamPaymentDistributionPanel.tsx');
+assert.match(paymentDistribution, /hideWorkerPaymentAction=false/);
+assert.ok(paymentDistribution.includes('!hideWorkerPaymentAction&&<button className="tpd-btn"'));
 
 assert.match(explore, /<ContractorTeamDashboardPage profileId=\{profileId\} displayName=\{null\} teamNumber=\{teamNumber\}/);
 assert.match(explore, /<ContractorTeamPage profileId=\{profileId\} teamNumber=\{teamNumber\}/);
