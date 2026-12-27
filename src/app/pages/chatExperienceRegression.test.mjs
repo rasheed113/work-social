@@ -215,3 +215,11 @@ assert.doesNotMatch(inbox, /r\.onstop=async/, 'Stopping a recording must not aut
 assert.ok(dictionaryKeys.has('resumeVoiceRecording'), 'Resume recording must have English and Urdu dictionary entries');
 
 console.log('Inbox account-language regression checks passed.');
+
+
+// WebRTC call acceptance and signaling must be idempotent across Realtime
+// broadcast + persisted call_signals delivery.
+assert.match(calls, /pc\.signalingState !== 'have-local-offer' \|\| pc\.remoteDescription/, 'A duplicate remote answer must be ignored once the peer connection is stable');
+assert.match(calls, /await pc\.setRemoteDescription\(s\.sdp\)/, 'The first valid remote answer must still be applied');
+assert.match(calls, /acceptingCallRef\.current = s\.callId;[\s\S]*?stopCallRingtone\(\);[\s\S]*?await setup\(s\.kind/, 'Accepting an incoming call must stop its ringtone before WebRTC setup');
+assert.match(calls, /if \(incomingRef\.current\?\.callId === s\.callId\) \{[\s\S]*?startCallRingtone\(\);/, 'A failed accept must restore the ringtone while the incoming call remains active');
