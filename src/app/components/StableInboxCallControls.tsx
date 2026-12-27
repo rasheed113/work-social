@@ -188,8 +188,14 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
       }
       if ((s.type === 'hangup' || s.type === 'reject') && (activeRef.current?.id === s.callId || incomingRef.current?.callId === s.callId)) { void updateCallSession(s.callId,s.type==='reject'?'rejected':'ended',{ended_at:new Date().toISOString()}); cleanup(); return; }
       if (s.type === 'answer' && s.sdp && activeRef.current?.id === s.callId && pcRef.current) {
-        await pcRef.current.setRemoteDescription(s.sdp);
-        for (const c of pendingIceRef.current.splice(0)) await pcRef.current.addIceCandidate(c);
+        const pc = pcRef.current;
+        // The answer is delivered over both Realtime broadcast and the persisted
+        // signal row. Apply it only once, while this peer still has a local offer.
+        // A second delivery arrives after the first answer moves signalingState
+        // to "stable" and must be ignored rather than surfaced as a call error.
+        if (pc.signalingState !== 'have-local-offer' || pc.remoteDescription) return;
+        await pc.setRemoteDescription(s.sdp);
+        for (const c of pendingIceRef.current.splice(0)) await pc.addIceCandidate(c);
         return;
       }
       if (s.type === 'ice' && s.candidate && (activeRef.current?.id === s.callId || incomingRef.current?.callId === s.callId)) {
@@ -277,6 +283,9 @@ export function StableInboxCallControls({ profileId }: { profileId: string }) {
     // lose browser media permission context; the user must still be able to
     // tap Accept in the app instead of the call disappearing.
     acceptingCallRef.current = s.callId;
+    // Stop the incoming ringtone as soon as the user accepts. If setup fails,
+    // the catch path below restores it while the incoming call is still active.
+    stopCallRingtone();
     setError(null);
     try {
       await setup(s.kind, s.callId, s.conversationId, target, s.sdp);
