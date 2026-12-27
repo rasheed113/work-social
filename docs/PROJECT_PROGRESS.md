@@ -1240,3 +1240,14 @@ Append a dated entry for each substantial task:
 - Changed only `ContractorOverviewDiscoPulseRibbon.tsx`, `ContractorOverviewElectricClock.tsx`, and `contractorOverviewLanguage.test.ts` in the code fix; this progress entry records the change.
 - Latest code/test commit: `a7d2aa3e3444a28eafde204003f9cdfbeba6bd61`. Exact-head GitHub Actions runs have not appeared yet. No local test/build PASS is claimed. Android visual verification of Urdu and English ticker motion remains pending.
 - No RPC, data, calculation, navigation, auth, RLS, schema, or deployment behavior changed. PR #306 remains Draft; no merge or deployment.
+
+
+## Video call signaling correction — 2026-12-27
+
+- User-reported behavior: after the recipient accepts, media audio can work while the call UI/ringtone still appears to be ringing; caller also receives `setRemoteDescription` / `Called in wrong state: stable`.
+- Source inspection found the incoming ringtone was not stopped on the successful Accept path. The ringtone is now stopped immediately when Accept begins and is restored only if setup fails while the incoming call is still active.
+- The remote SDP answer is delivered through both Realtime broadcast and the persisted `call_signals` row. The caller now applies an answer only while its peer connection is in `have-local-offer` and has no remote description; duplicate/late answers after the transition to `stable` are ignored.
+- Added source regression assertions for duplicate-answer protection and ringtone stop/retry behavior.
+- Branch: `fix/webrtc-answer-state-and-ringtone`, based on main `8c891b44e650a49f0a7c1026956347721dc7b6fe`.
+- `npm test`, `npm run build`, CI and two-device Android/browser call verification: pending. No PASS is claimed.
+- No database/schema/RLS changes, no production data changes, no merge and no deployment.
